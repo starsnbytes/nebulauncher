@@ -192,4 +192,6 @@
     <string name="licenses_use_bouncycastle">verifica la firma del download di Linux</string>
     <string name="licenses_use_ghostty">motore del terminale integrato</string>
     <string name="licenses_use_ghostty_part">parte del motore del terminale integrato</string>
+    <string name="licenses_use_sherpa">riconoscimento vocale sul dispositivo per l’input vocale</string>
+    <string name="licenses_use_onnxruntime">il motore su cui gira il riconoscimento vocale sul dispositivo</string>
 </resources>

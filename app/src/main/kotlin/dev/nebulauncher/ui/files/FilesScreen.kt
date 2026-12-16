@@ -343,7 +343,12 @@ fun FilesScreen(
         }
     }
 
-    viewing?.let { file -> ImageViewer(file, onClose = { viewing = null }) }
+    viewing?.let { file ->
+        ImageViewer(file, onUndecodable = {
+            viewing = null
+            openWithAndroid(file)
+        }, onClose = { viewing = null })
+    }
 
     when (val d = dialog) {
         null -> {}

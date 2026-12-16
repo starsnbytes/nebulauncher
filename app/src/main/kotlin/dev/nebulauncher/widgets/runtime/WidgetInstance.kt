@@ -1125,6 +1125,7 @@ class WidgetInstance(
         if (src == "stop") return services.sound(this, null, null)
         if (inTrigger && !foreground()) return report("sound(...) in a trigger plays only while the app or screen is open")
         val scope = scope ?: return
+        val shown = foreground()
         scope.launch {
             val (file, bytes) =
                 withContext(Dispatchers.IO) {
@@ -1134,7 +1135,7 @@ class WidgetInstance(
                         else -> services.guestFile(src)?.takeIf { it.isFile } to null
                     }
                 }
-            if (n != sounds) return@launch
+            if (n != sounds || closed || (shown && !foreground())) return@launch
             if (file == null && bytes == null) return@launch report("sound '$src' couldn't be ${if (src.startsWith("https://")) "downloaded" else "found"}")
             services.sound(this@WidgetInstance, file, bytes) { report("sound '$src' couldn't play: $it") }
         }

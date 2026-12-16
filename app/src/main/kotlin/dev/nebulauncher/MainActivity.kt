@@ -174,7 +174,7 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) keyPressed(window.decorView)
-        if (event.isMetaPressed && event.action == KeyEvent.ACTION_DOWN && shortcut(event.keyCode)) return true
+        if (event.isMetaPressed && event.action == KeyEvent.ACTION_DOWN && shortcut(event.keyCode, repeat = event.repeatCount > 0)) return true
         if (event.keyCode != KeyEvent.KEYCODE_BACK && runtime.terminals.active != null && runtime.keyboard.handle(event)) return true
         if (movesFocus(event.keyCode) && event.action == KeyEvent.ACTION_DOWN) {
             if (keysStartAgain(window.decorView) || !keysFocused(window.decorView) && state.focusHome()) return true
@@ -207,20 +207,24 @@ class MainActivity : ComponentActivity() {
         BrowserPages.started(false)
     }
 
-    private fun shortcut(keyCode: Int): Boolean {
+    private fun shortcut(
+        keyCode: Int,
+        repeat: Boolean,
+    ): Boolean {
+        fun act(action: () -> Unit) {
+            if (!repeat) action()
+        }
         when (keyCode) {
-            KeyEvent.KEYCODE_ESCAPE -> if (runtime.terminals.active != null) runtime.terminals.deactivate() else return false
+            KeyEvent.KEYCODE_ESCAPE -> if (runtime.terminals.active != null) act { runtime.terminals.deactivate() } else return false
             // Android keeps Super+Space (the Assistant on a Pixel) and Super+Enter (Home) for itself.
-            KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_SPACE -> state.toggle()
-            KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_ENTER -> runtime.terminal(null, "Terminal")
-            KeyEvent.KEYCODE_DPAD_DOWN ->
-                if (state.pulled != null) {
-                    state.closePull()
-                } else {
-                    state.openPull(runtime.panelOf(runtime.gestures.swipeDown) ?: return false)
-                }
-            KeyEvent.KEYCODE_A -> state.promptRequest = PromptRequest.Type
-            in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> state.requestedPage = keyCode - KeyEvent.KEYCODE_0
+            KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_SPACE -> act { state.toggle() }
+            KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_ENTER -> act { runtime.terminal(null, "Terminal") }
+            KeyEvent.KEYCODE_DPAD_DOWN -> {
+                val panel = if (state.pulled != null) null else runtime.panelOf(runtime.gestures.swipeDown) ?: return false
+                act { if (panel == null) state.closePull() else state.openPull(panel) }
+            }
+            KeyEvent.KEYCODE_A -> act { state.promptRequest = PromptRequest.Type }
+            in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> act { state.requestedPage = keyCode - KeyEvent.KEYCODE_0 }
             else -> return false
         }
         return true

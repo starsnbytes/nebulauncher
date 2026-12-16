@@ -1,5 +1,6 @@
 package dev.nebulauncher.ui.home
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.nebulauncher.widgets.render.LocalHomeCovered
 import dev.nebulauncher.widgets.render.LocalLongPressClaim
@@ -86,7 +87,7 @@ import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.frame
 
 @Immutable
-private class Grid(
+internal class Grid(
     val width: Int,
     height: Int,
     val gap: Int,
@@ -103,6 +104,8 @@ private class Grid(
     private val down = height - pad.top - pad.bottom + gap
 
     fun rowsFor(columns: Int) = if (turned) squareRows(down, across, columns) else squareRows(across, down, columns)
+
+    fun regridRows(multiWindow: Boolean): ((Int) -> Int)? = if (turned || multiWindow) null else ::rowsFor
 
     val rows = maxOf((if (turned) portraitRows else null) ?: rowsFor(cols), used)
 
@@ -193,7 +196,7 @@ internal data class GridPad(
 
 internal fun IntRect.has(p: Offset) = p.x >= left && p.x < right && p.y >= top && p.y < bottom
 
-private data class Edges(
+internal data class Edges(
     val left: Boolean,
     val top: Boolean,
     val right: Boolean,
@@ -342,6 +345,7 @@ internal fun HomeGrid(
         val height = constraints.maxHeight
         val width = constraints.maxWidth / per
         val window = LocalWindowInfo.current.containerSize
+        val multiWindow = LocalActivity.current?.isInMultiWindowMode == true
         val windowSize = "${minOf(window.width, window.height)}x${maxOf(window.width, window.height)}"
         val used by remember(slots, itemsOn, layout) {
             derivedStateOf { slots.flatten().flatMap(itemsOn).maxOfOrNull { item -> layout.cell(item.key)?.let { if (item.resizable) it.bottom else it.y + 1 } ?: 0 } ?: 0 }
@@ -360,7 +364,7 @@ internal fun HomeGrid(
             layout.geometry = Triple(grid.cellW, grid.cellH, gap)
             layout.pageSize = wide.width to wide.height
             layout.turned = turned
-            layout.rowsFor = layout.screen to grid::rowsFor
+            layout.rowsFor = grid.regridRows(multiWindow)?.let { layout.screen to it }
         }
         val grab = with(density) { 20.dp.roundToPx() }
         val sideGrab = with(density) { 36.dp.roundToPx() }

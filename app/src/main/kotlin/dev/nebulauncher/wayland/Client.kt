@@ -178,6 +178,10 @@ class Client(
                 val n = Native.recv(fd, buf, len, fdTmp)
                 if (n <= 0) break
                 for (i in 1..fdTmp[0]) fds.addLast(fdTmp[i])
+                if (fds.size > MAX_QUEUED_FDS) {
+                    postError(1, 2, "too many unclaimed fds")
+                    break
+                }
                 len += n
                 var pos = 0
                 while (alive && len - pos >= 8) {
@@ -247,6 +251,7 @@ class Client(
 
     private companion object {
         const val MAX_FDS = 28
+        const val MAX_QUEUED_FDS = 1024
 
         val FD_REQUESTS = mapOf("wl_shm" to setOf(0), "wl_data_offer" to setOf(1))
     }

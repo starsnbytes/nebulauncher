@@ -44,11 +44,11 @@ object PresetColors {
         default("selection") { c["selection_background"] ?: c["color8"] ?: c["color0"] ?: c["background"] }
         default("selection_background") { c["selection"] }
         default("selection_foreground") { c["bright_foreground"] }
-        default("brown") { c["orange"]?.let { mix(it, "#000000", 0.5) } }
-        default("dark_background") { c["background"]?.let { mix(it, "#000000", 0.25) } }
-        default("darker_background") { c["background"]?.let { mix(it, "#000000", 0.5) } }
+        default("brown") { c["orange"]?.takeIf(::isHex)?.let { mix(it, "#000000", 0.5) } }
+        default("dark_background") { c["background"]?.takeIf(::isHex)?.let { mix(it, "#000000", 0.25) } }
+        default("darker_background") { c["background"]?.takeIf(::isHex)?.let { mix(it, "#000000", 0.5) } }
         for (name in listOf("red", "yellow", "green", "cyan", "blue", "magenta")) {
-            default("bright_$name") { c[name]?.let { mix(it, "#ffffff", 0.2) } }
+            default("bright_$name") { c[name]?.takeIf(::isHex)?.let { mix(it, "#ffffff", 0.2) } }
         }
         alias("purple", "magenta")
         alias("bright_purple", "bright_magenta")
@@ -58,10 +58,14 @@ object PresetColors {
             "bright_cyan", "bright_foreground",
         ).forEachIndexed { n, key -> alias("color$n", key) }
         alias("mode", "theme_type")
-        default("mode") { if (luminance(c["background"] ?: "#000000") > 0.5) "light" else "dark" }
+        default("mode") { if ((c["background"]?.takeIf(::isHex)?.let(::luminance) ?: 0.0) > 0.5) "light" else "dark" }
         c["theme_type"] = c.getValue("mode")
         return c
     }
+
+    private val HEX = Regex("#[0-9a-fA-F]{6}")
+
+    private fun isHex(value: String) = HEX.matches(value)
 
     private val SECTION = Regex("""^\s*\[([^\]]*)]\s*$""")
     private val HEX_VALUE = Regex("""^(?:["'](?:0[xX]|#)?([0-9a-fA-F]{6})["'](?:\s*#.*)?|(?:0[xX])?([0-9a-fA-F]{6})(?:\s*#.*)?)$""")

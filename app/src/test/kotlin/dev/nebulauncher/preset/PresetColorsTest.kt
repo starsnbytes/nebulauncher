@@ -53,6 +53,16 @@ class PresetColorsTest {
         assertEquals("light", PresetColors.resolve(mapOf("background" to "#1a1b26", "theme_type" to "light"))["mode"])
     }
 
+    @Test fun colorsThatArentSixDigitHexStayAsWrittenAndDeriveNothing() {
+        val c = PresetColors.resolve(mapOf("background" to "#fff", "red" to "rgb(255, 0, 0)", "orange" to "0xff8800", "blue" to "#0000ff"))
+        assertEquals("#fff", c["background"])
+        assertNull(c["dark_background"])
+        assertNull(c["bright_red"])
+        assertNull(c["brown"])
+        assertEquals("dark", c["mode"])
+        assertEquals("#3333ff", c["bright_blue"])
+    }
+
     @Test fun needsAllNormalColors() {
         assertNull(PresetColors.fromAlacritty("[colors.normal]\nblack = \"#000000\"\n"))
     }

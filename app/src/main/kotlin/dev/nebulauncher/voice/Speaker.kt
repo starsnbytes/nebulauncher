@@ -86,6 +86,7 @@ class Speaker(
 
     private val waiting = ArrayDeque<String>()
     private var next = 0
+    private var generation = 0
 
     private var queued = 0
     private val main = Handler(Looper.getMainLooper())
@@ -110,6 +111,7 @@ class Speaker(
 
     fun stop() {
         waiting.clear()
+        generation++
         queued = 0
         speaking = false
         tts?.let { engine -> engineCalls.launch { engine.stop() } }
@@ -155,6 +157,7 @@ class Speaker(
 
                         override fun onDone(id: String?) =
                             main.post {
+                                if (!current(id)) return@post
                                 problem = null
                                 finished()
                             }.let {}
@@ -162,6 +165,7 @@ class Speaker(
                         @Deprecated("Deprecated in Java")
                         override fun onError(id: String?) =
                             main.post {
+                                if (!current(id)) return@post
                                 problem = CANT_READ
                                 finished()
                             }.let {}
@@ -169,7 +173,7 @@ class Speaker(
                         override fun onStop(
                             id: String?,
                             interrupted: Boolean,
-                        ) = main.post(::finished).let {}
+                        ) = main.post { if (current(id)) finished() }.let {}
                     },
                 )
                 ready = true
@@ -178,6 +182,8 @@ class Speaker(
             }
         if (failed) engine.shutdown() else tts = engine
     }
+
+    private fun current(id: String?) = generationOf(id) == generation
 
     private fun finished() {
         queued = (queued - 1).coerceAtLeast(0)
@@ -255,12 +261,13 @@ class Speaker(
     private fun say(text: String) {
         val engine = tts
         val want = wanted()
-        val id = "s${next++}"
+        val id = utteranceId(generation, next++)
         queued++
         engineCalls.launch {
             if (engine != null) apply(engine, want)
             if (engine?.speak(text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) {
                 main.post {
+                    if (!current(id)) return@post
                     problem = CANT_READ
                     finished()
                 }
@@ -274,3 +281,10 @@ class Speaker(
         const val CANT_READ = "text-to-speech couldn't read the reply; is a voice for its language installed?"
     }
 }
+
+internal fun utteranceId(
+    generation: Int,
+    index: Int,
+) = "$generation-$index"
+
+internal fun generationOf(id: String?) = id?.substringBefore('-')?.toIntOrNull()

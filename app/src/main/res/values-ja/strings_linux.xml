@@ -186,4 +186,6 @@
     <string name="licenses_use_bouncycastle">Linux のダウンロードの署名の確認</string>
     <string name="licenses_use_ghostty">内蔵ターミナルのエンジン</string>
     <string name="licenses_use_ghostty_part">内蔵ターミナルのエンジンの一部</string>
+    <string name="licenses_use_sherpa">音声入力のための端末上の音声認識</string>
+    <string name="licenses_use_onnxruntime">端末上の音声認識を動かすエンジン</string>
 </resources>

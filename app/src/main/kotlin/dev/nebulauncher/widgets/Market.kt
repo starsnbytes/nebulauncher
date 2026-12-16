@@ -26,6 +26,7 @@ import dev.nebulauncher.widgets.lang.OwlKind
 import dev.nebulauncher.widgets.market.Catalog
 import dev.nebulauncher.widgets.market.CatalogEntry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -184,10 +185,10 @@ class Market(
         page: Int,
     ): StoreMessage? {
         val update = installedVersion(e) != null
-        return put(e, page, if (update) R.string.store_updating else R.string.store_installing) { exists -> !update || exists }
+        return engine.scope.async { put(e, page, if (update) R.string.store_updating else R.string.store_installing) { exists -> !update || exists } }.await()
     }
 
-    suspend fun addPages(e: CatalogEntry): StoreMessage? = put(e, 0, R.string.store_adding_pages) { exists -> !exists }
+    suspend fun addPages(e: CatalogEntry): StoreMessage? = engine.scope.async { put(e, 0, R.string.store_adding_pages) { exists -> !exists } }.await()
 
     private suspend fun put(
         e: CatalogEntry,

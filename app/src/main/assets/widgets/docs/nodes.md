@@ -273,6 +273,8 @@ widget "shell" {
   is removed or its file changes. When `command` exits, it stays stopped until you
   tap the restart hint, even after leaving and returning to its page. Use
   `"btop; exec bash"` to fall back to a shell.
+- A Terminal can't go inside a `for` or a component: its session is the node's,
+  so copies would close each other's. Write each one out.
 - `padding: 0` lets the terminal fill the tile's frame.
 - Its background is see-through: the tile's glass (`widgets.opacity` in style.toml), or a `background`
   behind it, shows where the program leaves the terminal's own. Cells a program colors, like a status line, stay solid.

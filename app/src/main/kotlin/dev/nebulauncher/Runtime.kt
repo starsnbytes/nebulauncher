@@ -215,6 +215,7 @@ class Runtime(
     val terminalWindows = TerminalWindows(proot, scope)
     private var started = false
     private var prepared = false
+    private var rootfsPrepared = false
 
     private val prefs = LauncherData.prefs(context)
 
@@ -381,10 +382,13 @@ class Runtime(
             if (!prepared) {
                 proot.prepare()
                 prepared = true
+                rootfsPrepared = proot.rootfs.isDirectory
             }
         }
         work()
-        if (bootstrap.isInstalled) onLinuxReady() else setService(false)
+        if (!bootstrap.isInstalled) return setService(false)
+        if (!rootfsPrepared) rootfsPrepared = withContext(Dispatchers.IO) { proot.prepareRootfs() }
+        onLinuxReady()
     }
 
     fun stopLinux() {
@@ -426,6 +430,7 @@ class Runtime(
                 sessionBus.stop()
                 withContext(Dispatchers.IO) { proot.killAll() }
                 bootstrap.remove()
+                rootfsPrepared = false
                 withContext(Dispatchers.IO) {
                     updates.forget()
                     agents.load()
@@ -718,7 +723,7 @@ class Runtime(
     fun launch(app: LinuxApp) {
         if (app.exec == FILES_COMMAND) return openFiles()
         if (app.exec == EDIT_COMMAND) return edit()
-        if (app.exec == VOICE_COMMAND) return if (style.style[Style.BAR_VOICE]) openVoice() else Unit
+        if (app.exec == VOICE_COMMAND) return openVoice()
         if (app.terminal) return terminal(app.exec, app.name)
         if (app.exec == TERMINAL_COMMAND) return terminal(null, app.name)
         wm.appWindows

@@ -20,7 +20,6 @@ import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.system.assetText
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.decodeForScreen
-import dev.nebulauncher.upgrade.appStamp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -267,14 +266,9 @@ class PresetStore(
         val preset = presets.firstOrNull { it.name == picked } ?: return
         current = preset
         Palette.apply(preset.colors)
-        if (isLinux() && prefs.getString(RENDERED_BY, null) != appStamp(context)) {
-            onGuest { guest.render(preset) }
-            prefs.edit { putString(RENDERED_BY, appStamp(context)) }
-        }
         val bg = backgroundOf(preset, report = false)
         val changed = bg != background
         background = bg
-        if (bg != null && isLinux()) onGuest { runCatching { guest.linkBackground(bg) } }
         refreshLiveWallpaper()
         if (changed && wallpaper != null && !liveWallpaperActive) wallpaper = decodeWallpaper(bg)
         if (changed) changeListeners.forEach { it() }
@@ -299,9 +293,8 @@ class PresetStore(
                     downloadRelease()
                 }
             if (swapped) {
-                prefs.edit { remove(RENDERED_BY) }
                 request(picked, SwitchFrom.NewFiles).await()
-                onConfigChanged()
+                onGuest { onConfigChanged() }
             }
         }
 
@@ -324,7 +317,6 @@ class PresetStore(
             onGuest {
                 runCatching {
                     guest.render(preset)
-                    prefs.edit { putString(RENDERED_BY, appStamp(context)) }
                     onConfigChanged()
                     guest.recolorTerminals(preset)
                 }.onFailure { Log.e(TAG, "preset ${preset.name} not written to the guest", it) }
@@ -350,7 +342,6 @@ class PresetStore(
             guest.render(preset)
             background?.let(guest::linkBackground)
         }
-        prefs.edit { putString(RENDERED_BY, appStamp(context)) }
         hookRuns.trySend(preset)
     }
 
@@ -415,7 +406,6 @@ class PresetStore(
         const val GUEST_DIR = ".config/nebulauncher/presets"
 
         private const val DEFAULT_ASSETS = "presets/default"
-        private const val RENDERED_BY = "rendered_by"
         private const val LAST_ANIMATED = "last_animated"
 
         val changeListeners = CopyOnWriteArraySet<() -> Unit>()

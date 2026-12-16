@@ -118,7 +118,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
 
-enum class PromptRequest { Type, Send, Listen, Release }
+enum class PromptRequest { Type, Listen, Release }
 
 internal fun promptInset(height: Dp): Dp = ((height - 24.dp) / 2).coerceAtLeast(0.dp)
 
@@ -218,7 +218,7 @@ internal fun PromptBar(
         }
 
     fun talk(hold: Boolean) {
-        if (!linux) return offerLinux()
+        if (hold && asks && !linux) return offerLinux()
         if (context.hasPermission(Manifest.permission.RECORD_AUDIO)) {
             listen(hold)
         } else {
@@ -314,6 +314,10 @@ internal fun PromptBar(
         val query = remember(state) { { state.query } }
         if (owl.query !== query) owl.query = query
         if (owl.bar !== host) owl.bar = host
+        DisposableEffect(owl) {
+            runtime.widgets.barShown(true)
+            onDispose { runtime.widgets.barShown(false) }
+        }
         DisposableEffect(owl, query) {
             onDispose {
                 if (owl.query === query) owl.query = { "" }
@@ -329,7 +333,6 @@ internal fun PromptBar(
                 focusField()
                 keyboard?.show()
             }
-            PromptRequest.Send -> send(text)
             PromptRequest.Listen -> tapMic()
             PromptRequest.Release -> {
                 focusManager.clearFocus()

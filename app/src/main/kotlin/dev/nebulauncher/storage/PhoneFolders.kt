@@ -10,16 +10,23 @@ import androidx.annotation.WorkerThread
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import dev.nebulauncher.linux.deleteWithoutFollowing
 import dev.nebulauncher.ui.files.mimeOf
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.OutputStream
+import java.nio.channels.Channels
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.BasicFileAttributeView
+import java.nio.file.attribute.FileTime
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.CancellationException
 
 internal fun Intent.showingStorage(): Intent = putExtra("android.provider.extra.SHOW_ADVANCED", true).putExtra("android.content.extra.SHOW_ADVANCED", true)
@@ -36,27 +43,38 @@ internal fun freeFile(
     dir: File,
     name: String,
 ): File {
-    if (!File(dir, name).exists()) return File(dir, name)
+    fun taken(file: File) = Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS)
+    if (!taken(File(dir, name))) return File(dir, name)
     val stem = name.substringBeforeLast('.').takeIf { '.' in name && !name.startsWith('.') } ?: name
     val ext = if (stem == name) "" else "." + name.substringAfterLast('.')
-    return generateSequence(2) { it + 1 }.map { File(dir, "$stem ($it)$ext") }.first { !it.exists() }
+    return generateSequence(2) { it + 1 }.map { File(dir, "$stem ($it)$ext") }.first { !taken(it) }
 }
 
 internal fun saveWhole(
     dir: File,
     name: String,
-    write: (File) -> Unit,
+    write: (OutputStream) -> Unit,
 ): File {
-    val temp = File.createTempFile(".copy-", ".part", dir)
+    val temp = File(dir, ".copy-${UUID.randomUUID()}.part")
     try {
-        write(temp)
+        FileChannel.open(temp.toPath(), setOf(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)).use {
+            write(Channels.newOutputStream(it))
+        }
         val dest = freeFile(dir, name)
-        if (!temp.renameTo(dest)) throw IOException("cannot save $name")
+        Files.move(temp.toPath(), dest.toPath())
         return dest
     } catch (e: Throwable) {
-        temp.delete()
+        deleteWithoutFollowing(temp)
         throw e
     }
+}
+
+internal fun stampWithoutFollowing(
+    file: File,
+    modified: Long,
+) {
+    val time = FileTime.fromMillis(modified)
+    Files.getFileAttributeView(file.toPath(), BasicFileAttributeView::class.java, LinkOption.NOFOLLOW_LINKS).setTimes(time, null, null)
 }
 
 internal fun clearForCopy(dest: File) {
@@ -214,7 +232,7 @@ class PhoneFolders(
             (resolver.openInputStream(doc.uri) ?: throw FileNotFoundException(doc.path)).use { input ->
                 Files.newOutputStream(dest.toPath(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS).use { input.copyTo(it) }
             }
-            if (doc.modified > 0) dest.setLastModified(doc.modified)
+            if (doc.modified > 0) stampWithoutFollowing(dest, doc.modified)
         }
     }
 
@@ -246,16 +264,14 @@ class PhoneFolders(
         stopped: () -> Boolean = { false },
     ): File {
         val name = nameOf(uri)
-        return saveWhole(dir, name) { temp ->
+        return saveWhole(dir, name) { out ->
             (resolver.openInputStream(uri) ?: throw FileNotFoundException(name)).use { input ->
-                temp.outputStream().use { output ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                    while (true) {
-                        if (stopped()) throw CancellationException("copying $name stopped")
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                    }
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    if (stopped()) throw CancellationException("copying $name stopped")
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    out.write(buffer, 0, read)
                 }
             }
         }
@@ -266,7 +282,7 @@ class PhoneFolders(
         dir: File,
     ): File {
         val moment = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-        return saveWhole(dir, "shared-$moment.txt") { it.writeText(text.toString()) }
+        return saveWhole(dir, "shared-$moment.txt") { it.write(text.toString().toByteArray()) }
     }
 
     private fun nameOf(uri: Uri): String =

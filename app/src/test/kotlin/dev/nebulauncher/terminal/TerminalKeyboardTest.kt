@@ -125,6 +125,23 @@ class TerminalKeyboardTest {
         assertEquals("\u0016", chord(Keys.KEY_LEFTCTRL, 47))
     }
 
+    @Test fun numpadAndIsoKeys() {
+        assertEquals("1", chord(79))
+        assertEquals("0", chord(82))
+        assertEquals("9", chord(73))
+        assertEquals(".", chord(83))
+        assertEquals("/", chord(98))
+        assertEquals("*", chord(55))
+        assertEquals("+", chord(78))
+        assertEquals("-", chord(74))
+        assertEquals("=", chord(117))
+        assertEquals("\r", chord(96))
+        assertEquals("<", chord(86))
+        assertEquals(">", chord(Keys.KEY_LEFTSHIFT, 86))
+        assertEquals("7", chord(Keys.evdev(android.view.KeyEvent.KEYCODE_NUMPAD_7)!!))
+        assertEquals("/", chord(Keys.evdev(android.view.KeyEvent.KEYCODE_NUMPAD_DIVIDE)!!))
+    }
+
     @Test fun releasesSendNothing() {
         assertEquals(null, keys.key(vt, 30, false))
         assertEquals(0, keys.mods)

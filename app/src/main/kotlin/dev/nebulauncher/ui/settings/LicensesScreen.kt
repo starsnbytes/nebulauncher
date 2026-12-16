@@ -133,6 +133,8 @@ private val COMPONENTS =
             "https://github.com/jacobsandlund/uucode",
         ),
         Component("Unicode data", R.string.licenses_use_ghostty_part, "unicode-3.0", "Copyright © 1991-2025 Unicode, Inc.", "https://www.unicode.org/license.txt"),
+        Component("sherpa-onnx", R.string.licenses_use_sherpa, APACHE, "Copyright (c) Xiaomi Corporation and the sherpa-onnx contributors", "https://github.com/k2-fsa/sherpa-onnx"),
+        Component("ONNX Runtime", R.string.licenses_use_onnxruntime, "mit", "Copyright (c) Microsoft Corporation", "https://github.com/microsoft/onnxruntime"),
         Component("Nerd Fonts", R.string.licenses_use_nerd_fonts, "mit", "Copyright (c) 2014 Ryan L McIntyre", "https://www.nerdfonts.com"),
         Component(
             "Weather Icons",

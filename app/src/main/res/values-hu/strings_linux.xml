@@ -174,4 +174,6 @@
     <string name="licenses_use_bouncycastle">ellenőrzi a Linux-letöltés aláírását</string>
     <string name="licenses_use_ghostty">a beépített terminál motorja</string>
     <string name="licenses_use_ghostty_part">a beépített terminál motorjának része</string>
+    <string name="licenses_use_sherpa">eszközön futó beszédfelismerés a hangbevitelhez</string>
+    <string name="licenses_use_onnxruntime">a beszédfelismerést futtató motor</string>
 </resources>

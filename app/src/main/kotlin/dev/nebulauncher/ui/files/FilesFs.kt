@@ -3,6 +3,7 @@ package dev.nebulauncher.ui.files
 import android.net.Uri
 import dev.nebulauncher.storage.PhoneFolders
 import dev.nebulauncher.storage.PhoneStorage
+import dev.nebulauncher.storage.copiesOut
 import dev.nebulauncher.linux.GuestEntry
 import dev.nebulauncher.linux.GuestFs
 import dev.nebulauncher.linux.copyName
@@ -90,6 +91,7 @@ internal class FilesFs(
                     phone.copyIn(src, File(guest.host(dir), guest.freeName(guest.resolve(dir), src.name)))
                 }
                 else -> {
+                    if (move && !copiesWhole(guest.host(path))) throw IOException("${path.substringAfterLast('/')} holds links or special files a phone folder can't keep, so it wasn't moved")
                     val target = writable(dir)
                     phone.copyOut(guest.host(path), target, freeName(phone.list(target).map { it.name }, path.substringAfterLast('/')))
                 }
@@ -151,3 +153,5 @@ internal class FilesFs(
         ): String = copyName(name) { it in taken }
     }
 }
+
+internal fun copiesWhole(file: File): Boolean = copiesOut(file) && (!file.isDirectory || file.listFiles().orEmpty().all(::copiesWhole))

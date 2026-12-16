@@ -82,7 +82,7 @@ class Speech(
 
     private val onDeviceAvailable get() = onDeviceAvailable(context)
 
-    val available get() = available(context)
+    val available get() = available(context, wanted())
 
     fun start(
         hold: Boolean,
@@ -478,7 +478,10 @@ class Speech(
     companion object {
         private const val TAG = "speech"
 
-        fun available(context: Context) = ParakeetModel.used(context, Locale.getDefault()) || onDeviceAvailable(context) || regularService(context) != null || canSpeakNow(context)
+        fun available(
+            context: Context,
+            locale: Locale = Locale.getDefault(),
+        ) = ParakeetModel.used(context, locale) || onDeviceAvailable(context) || regularService(context) != null || canSpeakNow(context)
 
         private fun regularService(context: Context): ComponentName? {
             val real =

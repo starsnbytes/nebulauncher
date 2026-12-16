@@ -196,4 +196,6 @@
     <string name="licenses_use_bouncycastle">проверяет подпись загрузки Linux</string>
     <string name="licenses_use_ghostty">движок встроенного терминала</string>
     <string name="licenses_use_ghostty_part">часть движка встроенного терминала</string>
+    <string name="licenses_use_sherpa">распознавание речи на устройстве для голосового ввода</string>
+    <string name="licenses_use_onnxruntime">движок, на котором работает распознавание речи на устройстве</string>
 </resources>

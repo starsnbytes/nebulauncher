@@ -243,4 +243,6 @@
     <string name="licenses_use_bouncycastle">checks the Linux download\'s signature</string>
     <string name="licenses_use_ghostty">the built-in terminal’s engine</string>
     <string name="licenses_use_ghostty_part">part of the built-in terminal’s engine</string>
+    <string name="licenses_use_sherpa">on-device speech recognition for voice input</string>
+    <string name="licenses_use_onnxruntime">the engine on-device speech recognition runs on</string>
 </resources>

@@ -190,7 +190,7 @@ class Lexer(
                 val m = Regex("""[eE]([+-]?\d+)""").matchAt(src, unitStart)
                 val exp = m?.groupValues?.get(1)?.toIntOrNull()
                 if (exp != null && exp in -12..15) {
-                    val spelled = java.math.BigDecimal(src.substring(start, unitStart)).scaleByPowerOfTen(exp).stripTrailingZeros().toPlainString()
+                    val spelled = java.math.BigDecimal(src.substring(start, unitStart).replace("_", "")).scaleByPowerOfTen(exp).stripTrailingZeros().toPlainString()
                     throw CompileError("unknown unit '$unit': numbers have no exponents, so write ${src.substring(start, m.range.last + 1)} as $spelled", unitStart)
                 }
                 throw CompileError("unknown unit '$unit'", unitStart)

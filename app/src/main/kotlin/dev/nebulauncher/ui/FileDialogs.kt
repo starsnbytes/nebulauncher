@@ -138,10 +138,12 @@ internal fun ConfirmDialog(
 internal fun ImageViewer(
     file: File,
     onClose: () -> Unit,
+    onUndecodable: () -> Unit = onClose,
 ) {
     val context = LocalContext.current
     val bitmap by produceState<ImageBitmap?>(null, file) {
         value = withContext(Dispatchers.IO) { runCatching { decodeForScreen(file, context)?.asImageBitmap() }.getOrNull() }
+        if (value == null) onUndecodable()
     }
     ImageViewer(bitmap, file.name, onClose)
 }

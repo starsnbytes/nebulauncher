@@ -193,4 +193,6 @@
     <string name="licenses_use_bouncycastle">comprueba la firma de la descarga de Linux</string>
     <string name="licenses_use_ghostty">motor de la terminal integrada</string>
     <string name="licenses_use_ghostty_part">parte del motor de la terminal integrada</string>
+    <string name="licenses_use_sherpa">reconocimiento de voz en el dispositivo para la entrada de voz</string>
+    <string name="licenses_use_onnxruntime">el motor sobre el que funciona el reconocimiento de voz en el dispositivo</string>
 </resources>

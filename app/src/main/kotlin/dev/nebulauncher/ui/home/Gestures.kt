@@ -111,7 +111,7 @@ internal fun Runtime.doubleTapAction(
     }
 }
 
-internal fun Runtime.gestureProblems(): List<Pair<String, List<String>>> {
+internal fun Runtime.gestureProblems(linux: LinuxPhase): List<Pair<String, List<String>>> {
     val context = gestures.context
     val drawer =
         widgets.drawerPanel()?.let { if (it == WidgetEngine.STOCK_DRAWER) context.getString(R.string.gestures_stock_drawer) else gestureLabel(it) }
@@ -132,9 +132,11 @@ internal fun Runtime.gestureProblems(): List<Pair<String, List<String>>> {
     val strip =
         widgets.specs.firstOrNull { it.file.name == LauncherStyle.style[Style.STRIP_FILE] && it.error != null && LauncherStyle.recentApps }
             ?.let { it.file.name to listOf(context.getString(R.string.gestures_strip_until_fixed, it.error!!.lineSequence().first())) }
-    val bar = LauncherStyle.style[Style.BAR_FILE]?.takeIf { widgets.loaded }?.let { name -> context.barProblem(widgets.barFile())?.let { name to listOf(it) } }
+    val bar = LauncherStyle.style[Style.BAR_FILE]?.takeIf { widgets.loaded }?.let { name -> widgets.barFile().takeIf { it.first.reportedWith(linux) }?.let(context::barProblem)?.let { name to listOf(it) } }
     return panels + listOfNotNull(keys, strip, bar)
 }
+
+internal fun BarFile.reportedWith(linux: LinuxPhase) = this != BarFile.NeedsLinux || linux == LinuxPhase.Absent
 
 internal fun Context.barProblem(file: Pair<BarFile, WidgetSpec?>): String? =
     when (file.first) {

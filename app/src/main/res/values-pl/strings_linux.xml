@@ -243,4 +243,6 @@
     <string name="licenses_use_bouncycastle">sprawdza podpis pobranego Linuksa</string>
     <string name="licenses_use_ghostty">silnik wbudowanego terminala</string>
     <string name="licenses_use_ghostty_part">część silnika wbudowanego terminala</string>
+    <string name="licenses_use_sherpa">rozpoznawanie mowy na urządzeniu do wprowadzania głosowego</string>
+    <string name="licenses_use_onnxruntime">silnik, na którym działa rozpoznawanie mowy na urządzeniu</string>
 </resources>

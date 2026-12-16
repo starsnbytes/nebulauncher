@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import dev.nebulauncher.system.AppLanguage
 import dev.nebulauncher.BuildConfig
 import dev.nebulauncher.R
@@ -27,6 +28,7 @@ import dev.nebulauncher.linux.killTree
 import dev.nebulauncher.wayland.GuestImages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -90,9 +92,15 @@ class VoiceSession(
 
     fun install(to: Agent) {
         installing = to
-        if (agents.states[to.bin] is JobState.Working) return
         scope.launch {
-            if (!agents.install(to) || installing != to) return@launch
+            val ok =
+                if (agents.states[to.bin] is JobState.Working) {
+                    snapshotFlow { agents.states[to.bin] }.first { it !is JobState.Working }
+                    agents.isInstalled(to)
+                } else {
+                    agents.install(to)
+                }
+            if (!ok || installing != to) return@launch
             installing = null
             if (agent == null) {
                 wanted = to
@@ -105,9 +113,9 @@ class VoiceSession(
         }
     }
 
-    fun opensFor(agent: Agent?) = talksTo(agent) && Speech.available(context)
+    fun opensFor(agent: Agent?) = talksTo(agent) && Speech.available(context, speaker.locale)
 
-    val canTalk get() = voiceAgents.isNotEmpty() && Speech.available(context)
+    val canTalk get() = voiceAgents.isNotEmpty() && Speech.available(context, speaker.locale)
 
     private var wanted: Agent? = null
 
@@ -426,7 +434,7 @@ class VoiceSession(
 
     fun stop() {
         speaker.stop()
-        for (a in approvals.toList()) if (a.choices != null) reply(a.id, null) else answer(a.id, false)
+        for (a in approvals.toList()) if (a.choices != null) settleReply(a.id, null) else settleAnswer(a.id, false)
         if (turns > 0) link?.cancel()
         turns = 0
         endReply()
@@ -435,6 +443,16 @@ class VoiceSession(
     }
 
     fun answer(
+        id: String,
+        allow: Boolean,
+        always: Boolean = false,
+        instead: String? = null,
+    ) {
+        settleAnswer(id, allow, always, instead)
+        approvals.firstOrNull()?.let(::announce)
+    }
+
+    private fun settleAnswer(
         id: String,
         allow: Boolean,
         always: Boolean = false,
@@ -452,12 +470,19 @@ class VoiceSession(
             lastEvent = System.currentTimeMillis()
             link?.prompt(withNote(instead))
         }
-        for (other in approvals.toList()) if (other.choices == null && (approveAll || Steps.covered(other.key, this.always))) answer(other.id, true)
+        for (other in approvals.toList()) if (other.choices == null && (approveAll || Steps.covered(other.key, this.always))) settleAnswer(other.id, true)
         settle()
-        approvals.firstOrNull()?.let(::announce)
     }
 
     fun reply(
+        id: String,
+        answer: String?,
+    ) {
+        settleReply(id, answer)
+        approvals.firstOrNull()?.let(::announce)
+    }
+
+    private fun settleReply(
         id: String,
         answer: String?,
     ) {
@@ -469,7 +494,6 @@ class VoiceSession(
         }
         link?.answerQuestion(id, answer)
         settle()
-        approvals.firstOrNull()?.let(::announce)
     }
 
     fun approveEverything(on: Boolean) {

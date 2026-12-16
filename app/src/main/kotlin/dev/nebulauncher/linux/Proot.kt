@@ -105,24 +105,26 @@ class Proot(
         runtimeDir.mkdirs()
         // proot skips a bind whose host directory is missing, and the guest would then write into the rootfs.
         // The empty mount points make the bound directories show up in listings of their parents.
-        for ((guest, host) in dataBinds) {
-            host.mkdirs()
-            if (rootfs.isDirectory) File(rootfs, guest.removePrefix("/")).mkdirs()
-        }
-        if (rootfs.isDirectory) storageMount.let { if (PhoneStorage.supported()) it.mkdirs() else it.delete() }
+        for ((_, host) in dataBinds) host.mkdirs()
         releasePacman()
-        if (rootfs.isDirectory) {
-            val stub = File(rootfs, GUEST_CJK_FONT.removePrefix("/"))
-            if (cjkFont.isFile) {
-                stub.parentFile?.mkdirs()
-                stub.createNewFile()
-            } else {
-                stub.delete()
-            }
-        }
         for (sub in listOf("devices/system/cpu", "class", "block", "bus", "dev", "fs", "kernel")) File(sysDir, sub).mkdirs()
-        File(rootfs, "usr/bin/bwrap").takeIf { it.isFile && it.length() == 0L }?.delete()
         File(filesDir, "bwrap-shim").delete()
+        prepareRootfs()
+    }
+
+    fun prepareRootfs(): Boolean {
+        if (!rootfs.isDirectory) return false
+        for ((guest, _) in dataBinds) File(rootfs, guest.removePrefix("/")).mkdirs()
+        storageMount.let { if (PhoneStorage.supported()) it.mkdirs() else it.delete() }
+        val stub = File(rootfs, GUEST_CJK_FONT.removePrefix("/"))
+        if (cjkFont.isFile) {
+            stub.parentFile?.mkdirs()
+            stub.createNewFile()
+        } else {
+            stub.delete()
+        }
+        File(rootfs, "usr/bin/bwrap").takeIf { it.isFile && it.length() == 0L }?.delete()
+        return true
     }
 
     private fun releasePacman() {

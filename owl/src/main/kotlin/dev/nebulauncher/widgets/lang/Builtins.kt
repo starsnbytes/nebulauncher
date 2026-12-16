@@ -560,7 +560,7 @@ object Builtins {
                     val s = a.str(0)
                     val from = a.str(1)
                     val to = a.str(2)
-                    if (to.length > from.length && from.isNotEmpty()) checkText(s.length / from.length * to.length + s.length)
+                    if (to.length > from.length && from.isNotEmpty()) checkText((s.length / from.length.toLong() * to.length + s.length).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
                     Str(s.replace(from, to))
                 },
             "sh" to Builtin(1, 1) { a -> Str(shQuote(a[0].let { if (it == Null) "" else it.text() })) },

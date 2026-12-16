@@ -249,4 +249,6 @@
     <string name="licenses_use_bouncycastle">يتحقق من توقيع تنزيل Linux</string>
     <string name="licenses_use_ghostty">محرك الطرفية المدمجة</string>
     <string name="licenses_use_ghostty_part">جزء من محرك الطرفية المدمجة</string>
+    <string name="licenses_use_sherpa">التعرّف على الكلام على الجهاز للإدخال الصوتي</string>
+    <string name="licenses_use_onnxruntime">المحرّك الذي يعمل عليه التعرّف على الكلام على الجهاز</string>
 </resources>

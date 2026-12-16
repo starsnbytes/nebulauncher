@@ -130,7 +130,7 @@ class WidgetEngine(
             layout.onSave = home::changed
             shortcuts.onSave = home::changed
         }
-    private val scope =
+    internal val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e("widgets", "a widget's job failed", e) })
     private val services = WidgetServices(context, proot, runtime, scope)
 
@@ -279,6 +279,12 @@ class WidgetEngine(
 
     fun keybarShown(shown: Boolean) {
         keybarShown += if (shown) 1 else -1
+    }
+
+    private var barShown by mutableIntStateOf(0)
+
+    fun barShown(shown: Boolean) {
+        barShown += if (shown) 1 else -1
     }
 
     fun stripSpec(): WidgetSpec? =
@@ -985,7 +991,7 @@ class WidgetEngine(
         if (spec.kind == OwlKind.Keybar) return keybarShown > 0
         if (!visible) return false
         if (spec.kind == OwlKind.Strip) return LauncherStyle.recentApps && stripSpec()?.file?.name == spec.file.name
-        if (spec.kind == OwlKind.Bar) return barSpec()?.file?.name == spec.file.name
+        if (spec.kind == OwlKind.Bar) return barShown > 0 && barSpec()?.file?.name == spec.file.name
         if (spec.file.name == openScreen) return true
         if (spec.kind == OwlKind.Panel) return spec.file.name in shownPanels || spec.file.name in gesturePanels()
         if (!onHome(spec)) return false
@@ -1280,8 +1286,7 @@ class WidgetEngine(
             "make default" makes its setup the default (default's old one goes to default/.old/<date-time>/) and the
             preset follows it from then on. Both leave each preset's pictures with it: background, and lock-wallpaper
             when it names a picture, belong to the preset, and a style.toml holding only those still counts as default's. A new preset can also be a folder made here with a colors.toml (an Omarchy
-            theme folder works as it is). The old ~/.local/bin/theme script did this before: remove it and its
-            `// theme sync` lines in strip.owl.
+            theme folder works as it is).
 
             Linux follows the preset as it followed an Omarchy theme: ~/.local/state/omarchy/current/theme/ holds its
             colors and Omarchy files, theme.name its name, background links its picture. Then the launcher runs Omarchy's

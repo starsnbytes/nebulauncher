@@ -227,8 +227,9 @@ private fun DesktopScreen(
     val bottomShown = !railShown && (!runtime.terminals.typing || runtime.terminals.keyboardLeaving)
     val barShown = bottomShown && (LauncherStyle.promptShown || panelShown)
     val barHidden = bottomShown && !barShown
-    LaunchedEffect(state.promptRequest, barHidden) {
-        if (!barHidden || state.promptRequest == null) return@LaunchedEffect
+    val noBar = railShown || barHidden
+    LaunchedEffect(state.promptRequest, noBar) {
+        if (!noBar || state.promptRequest == null) return@LaunchedEffect
         if (state.promptRequest == PromptRequest.Type) state.open() else state.promptRequest = null
     }
     val shifted = Modifier.graphicsLayer { if (!panelShown) translationX = state.barShift() * size.width }
@@ -301,7 +302,7 @@ private fun DesktopScreen(
     HomeMenu(runtime, state)
     PulledPanel(runtime, state)
     Overlays(runtime, state)
-    FileErrors(listOf(StyleStore.FILE to runtime.style.errors, HomeStore.FILE to runtime.widgets.home.errors) + runtime.gestureProblems())
+    FileErrors(listOf(StyleStore.FILE to runtime.style.errors, HomeStore.FILE to runtime.widgets.home.errors) + runtime.gestureProblems(linuxPhase(runtime)))
 }
 
 @Composable

@@ -237,4 +237,6 @@
     <string name="licenses_use_bouncycastle">امضای دانلود Linux را بررسی می‌کند</string>
     <string name="licenses_use_ghostty">موتور ترمینال داخلی</string>
     <string name="licenses_use_ghostty_part">بخشی از موتور ترمینال داخلی</string>
+    <string name="licenses_use_sherpa">تشخیص گفتار روی دستگاه برای ورودی صوتی</string>
+    <string name="licenses_use_onnxruntime">موتوری که تشخیص گفتار روی دستگاه روی آن اجرا می‌شود</string>
 </resources>

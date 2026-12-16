@@ -36,6 +36,14 @@ object Keys {
             put(KeyEvent.KEYCODE_RIGHT_BRACKET, 27)
             put(KeyEvent.KEYCODE_ENTER, 28)
             put(KeyEvent.KEYCODE_NUMPAD_ENTER, 96)
+            listOf(82, 79, 80, 81, 75, 76, 77, 71, 72, 73).forEachIndexed { d, code -> put(KeyEvent.KEYCODE_NUMPAD_0 + d, code) }
+            put(KeyEvent.KEYCODE_NUMPAD_DIVIDE, 98)
+            put(KeyEvent.KEYCODE_NUMPAD_MULTIPLY, 55)
+            put(KeyEvent.KEYCODE_NUMPAD_SUBTRACT, 74)
+            put(KeyEvent.KEYCODE_NUMPAD_ADD, 78)
+            put(KeyEvent.KEYCODE_NUMPAD_DOT, 83)
+            put(KeyEvent.KEYCODE_NUMPAD_COMMA, 121)
+            put(KeyEvent.KEYCODE_NUMPAD_EQUALS, 117)
             put(KeyEvent.KEYCODE_CTRL_LEFT, 29)
             put(KeyEvent.KEYCODE_SEMICOLON, 39)
             put(KeyEvent.KEYCODE_APOSTROPHE, 40)
@@ -68,7 +76,9 @@ object Keys {
             put(KeyEvent.KEYCODE_META_RIGHT, 126)
         }
 
-    fun evdev(event: KeyEvent): Int? = byKeyCode[event.keyCode]
+    fun evdev(event: KeyEvent): Int? = evdev(event.keyCode)
+
+    fun evdev(keyCode: Int): Int? = byKeyCode[keyCode]
 
     fun isModifier(code: Int) = modifierBit(code) != 0
 

@@ -666,6 +666,7 @@ class Compiler private constructor(
         pos: Int,
     ): Int {
         if (name in Builtins.theme || name in Builtins.constants || name == "time") fail("'$name' is a built-in name", pos)
+        if (name in slots) fail("'$name' is already declared", pos)
         slots[name] = globals.size
         globals += null
         return globals.size - 1
@@ -1234,6 +1235,7 @@ class Compiler private constructor(
         if (n.type == "Popup" && "onDismiss" !in handlers) fail("a Popup needs onDismiss, run when a tap outside it or Back closes it: onDismiss: open = false", n.pos)
         if (n.type == "Terminal") {
             terminal = true
+            if (repeated > 0) fail("a Terminal can't go inside a for or a component: its session is the node's, so each copy would close the others'; write it out", n.pos)
             val command = props["command"]
             if (command == null) {
                 commands += "a terminal running the login shell"

@@ -69,6 +69,12 @@ class PresetDirsTest {
         assertEquals(listOf("btop.theme", "colors.toml", "neovim.lua"), dirs.load("nord")!!.guestFiles().keys.sorted())
     }
 
+    @Test fun shortOrFunctionColorsKeepThePreset() {
+        write("default/colors.toml", "background = \"#fff\"\nforeground = \"rgb(0, 0, 0)\"\norange = \"0xff8800\"\n")
+        write("nord/colors.toml", colors("#2e3440"))
+        assertEquals(listOf("default", "nord"), dirs.scan().map { it.name })
+    }
+
     @Test fun symlinksAreSkipped() {
         val secret = File(tmp.root, "secret.txt").apply { writeText("secret") }
         write("mine/colors.toml", colors("#000000"))

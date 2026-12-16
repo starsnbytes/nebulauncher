@@ -171,4 +171,6 @@
     <string name="licenses_use_bouncycastle">ตรวจสอบลายเซ็นของไฟล์ Linux ที่ดาวน์โหลด</string>
     <string name="licenses_use_ghostty">เอนจินของเทอร์มินัลในตัว</string>
     <string name="licenses_use_ghostty_part">ส่วนหนึ่งของเอนจินของเทอร์มินัลในตัว</string>
+    <string name="licenses_use_sherpa">การรู้จำเสียงพูดบนอุปกรณ์สำหรับการป้อนด้วยเสียง</string>
+    <string name="licenses_use_onnxruntime">เอนจินที่ใช้รันการรู้จำเสียงพูดบนอุปกรณ์</string>
 </resources>

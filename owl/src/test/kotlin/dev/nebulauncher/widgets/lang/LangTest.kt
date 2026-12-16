@@ -967,6 +967,36 @@ class LangTest {
         assertEquals("1048576", text("len(reduce(range(n), (s, i) => s + s, \"a\"))", "meta { owl: 9 }\nstate n = 20"))
     }
 
+    @Test fun replaceRefusesAResultPastTheCapEvenWhenTheSizeOverflowsAnInt() {
+        try {
+            text("len(replace(reduce(range(n), (s, i) => s + s, \"a\"), \"a\", reduce(range(n), (s, i) => s + s, \"b\")))", "meta { owl: 9 }\nstate n = 16")
+            fail("expected replace to stop at the cap")
+        } catch (e: WidgetError) {
+            assertTrue(e.message, e.message!!.contains("over 4M characters"))
+        }
+    }
+
+    @Test fun duplicateGlobalNamesAreCompileErrors() {
+        assertTrue(compileError("widget \"t\" {\nlet n = 1\nstate n = 0\nText { text: n }\n}").contains("'n' is already declared"))
+        assertTrue(compileError("widget \"t\" {\nlet n = 1\nsource n = clock\nText { text: n }\n}").contains("'n' is already declared"))
+        assertTrue(compileError("widget \"t\" {\nlet n = 1\nlet n = 2\nText { text: n }\n}").contains("'n' is already declared"))
+    }
+
+    @Test fun anUnderscoredExponentIsSpelledOut() {
+        assertTrue(compileError("widget \"t\" {\nText { text: 1_000e3 }\n}").contains("as 1000000"))
+    }
+
+    @Test fun aTerminalCantBeRepeated() {
+        assertTrue(compileError("widget \"t\" {\nmeta { owl: 9 }\nfor c in [\"htop\", \"btop\"] { Terminal { command: c } }\n}").contains("a Terminal can't go inside a for"))
+    }
+
+    @Test fun aFileSourceKeepsPersistedHistory() {
+        val p = Compiler.compile("widget \"t\" {\nmeta { owl: 9 }\nsource f = file(\"~/x\")\nsource x = clock every 10s\nlet h = history(x, 5) persist\nText { text: f }\n}")
+        val hist = Lst((1..5).map { Num(it.toDouble()) })
+        val slot = PersistedValues.slots(p).single()
+        assertEquals(mapOf(slot to hist), PersistedValues.decode(p, PersistedValues.encode(p, listOf(hist), 1000), 1010.0))
+    }
+
     @Test fun aRunawayRegexGivesUp() {
         val started = System.nanoTime()
         try {

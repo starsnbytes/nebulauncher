@@ -70,13 +70,13 @@ class PhoneFoldersTest {
     @Test fun aSavedFileShowsOnlyWhenItsWhole() {
         val dir = tmp.newFolder("d")
         val saved =
-            saveWhole(dir, "a.txt") { temp ->
-                temp.writeText("x")
+            saveWhole(dir, "a.txt") { out ->
+                out.write("x".toByteArray())
                 assertEquals("nothing under its name yet", false, File(dir, "a.txt").exists())
             }
         assertEquals(File(dir, "a.txt"), saved)
         assertEquals("x", saved.readText())
-        assertEquals("a second one beside it", File(dir, "a (2).txt"), saveWhole(dir, "a.txt") { it.writeText("y") })
+        assertEquals("a second one beside it", File(dir, "a (2).txt"), saveWhole(dir, "a.txt") { it.write("y".toByteArray()) })
         assertEquals("x", saved.readText())
         assertEquals("no temp files stay", setOf("a.txt", "a (2).txt"), dir.list()!!.toSet())
     }
@@ -85,13 +85,37 @@ class PhoneFoldersTest {
         val dir = tmp.newFolder("d")
         val cut =
             runCatching {
-                saveWhole(dir, "a.txt") { temp ->
-                    temp.writeText("half")
+                saveWhole(dir, "a.txt") { out ->
+                    out.write("half".toByteArray())
                     throw java.io.IOException("gone")
                 }
             }
         assertTrue(cut.isFailure)
         assertEquals(0, dir.list()!!.size)
+    }
+
+    @Test fun aSavedFileGoesBesideALinkUnderItsName() {
+        val dir = tmp.newFolder("d")
+        val launcherOwn = File(tmp.newFolder("own"), "prefs.xml").apply { writeText("secret") }
+        val planted = link(File(dir, "a.txt"), launcherOwn.path)
+        val dangling = link(File(dir, "b.txt"), File(tmp.root, "nothing-yet").path)
+        assertEquals(File(dir, "a (2).txt"), saveWhole(dir, "a.txt") { it.write("x".toByteArray()) })
+        assertEquals(File(dir, "b (2).txt"), saveWhole(dir, "b.txt") { it.write("y".toByteArray()) })
+        assertEquals("secret", launcherOwn.readText())
+        assertTrue(Files.isSymbolicLink(planted.toPath()) && Files.isSymbolicLink(dangling.toPath()))
+        assertFalse(File(tmp.root, "nothing-yet").exists())
+    }
+
+    @Test fun stampingALinkLeavesItsTargetsTime() {
+        val dir = tmp.newFolder("d")
+        val target = File(dir, "t").apply { writeText("x") }
+        target.setLastModified(1_000_000_000_000)
+        val planted = link(File(dir, "l"), target.path)
+        stampWithoutFollowing(planted, 1_500_000_000_000)
+        assertEquals(1_000_000_000_000, target.lastModified())
+        val real = File(dir, "f").apply { writeText("x") }
+        stampWithoutFollowing(real, 1_500_000_000_000)
+        assertEquals(1_500_000_000_000, real.lastModified())
     }
 
     @Test fun aGrantedFolderOpensAsTheGrant() {

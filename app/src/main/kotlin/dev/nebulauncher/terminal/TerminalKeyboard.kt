@@ -89,7 +89,6 @@ class TerminalKeyboard {
                 put(26, Key(VtKey.BRACKET_LEFT, '[', '{'))
                 put(27, Key(VtKey.BRACKET_RIGHT, ']', '}'))
                 put(28, Key(VtKey.ENTER))
-                put(96, Key(VtKey.ENTER))
                 put(39, Key(VtKey.SEMICOLON, ';', ':'))
                 put(40, Key(VtKey.QUOTE, '\'', '"'))
                 put(41, Key(VtKey.BACKQUOTE, '`', '~'))
@@ -112,6 +111,16 @@ class TerminalKeyboard {
                 put(109, Key(VtKey.PAGE_DOWN))
                 put(110, Key(VtKey.INSERT))
                 put(111, Key(VtKey.DELETE))
+                put(86, Key(VtKey.INTL_BACKSLASH, '<', '>'))
+                val pad = listOf(82, 79, 80, 81, 75, 76, 77, 71, 72, 73)
+                pad.forEachIndexed { i, code -> put(code, Key(VtKey.valueOf("NUMPAD_$i"), '0' + i)) }
+                put(83, Key(VtKey.NUMPAD_DECIMAL, '.'))
+                put(78, Key(VtKey.NUMPAD_ADD, '+'))
+                put(74, Key(VtKey.NUMPAD_SUBTRACT, '-'))
+                put(55, Key(VtKey.NUMPAD_MULTIPLY, '*'))
+                put(98, Key(VtKey.NUMPAD_DIVIDE, '/'))
+                put(96, Key(VtKey.NUMPAD_ENTER))
+                put(117, Key(VtKey.NUMPAD_EQUAL, '='))
             }
     }
 }

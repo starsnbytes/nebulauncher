@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.Writer
+import java.util.UUID
 
 data class ShellResult(
     val out: String,
@@ -24,6 +25,7 @@ class GuestShell(
     private var stdin: Writer? = null
     private var stdout: BufferedReader? = null
     private var counter = 0
+    private val nonce = UUID.randomUUID().toString().replace("-", "")
 
     suspend fun run(
         command: String,
@@ -45,7 +47,7 @@ class GuestShell(
         timeoutSeconds: Int,
     ): ShellResult {
         ensureStarted()
-        val marker = "__omarchy_done_${counter++}__"
+        val marker = "__omarchy_done_${nonce}_${counter++}__"
         val quoted = shellQuote(command)
         stdin!!.apply {
             write(

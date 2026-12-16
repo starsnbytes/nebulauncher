@@ -180,4 +180,6 @@
     <string name="licenses_use_bouncycastle">kontroluje podpis staženého Linuxu</string>
     <string name="licenses_use_ghostty">jádro vestavěného terminálu</string>
     <string name="licenses_use_ghostty_part">součást jádra vestavěného terminálu</string>
+    <string name="licenses_use_sherpa">rozpoznávání řeči v zařízení pro hlasový vstup</string>
+    <string name="licenses_use_onnxruntime">engine, na kterém běží rozpoznávání řeči v zařízení</string>
 </resources>
