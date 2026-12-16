@@ -22,7 +22,8 @@ object ShellWords {
                 comment -> if (c == '\n') comment = false
                 quote == '\'' -> if (c == '\'') quote = null
                 // bash: in " and `, and $'...', a backslash escapes the next character.
-                quote != null -> if (c == '\\') i++ else if (c == quote || quote == '$' && c == '\'') quote = null
+                quote == '$' -> if (c == '\\') i++ else if (c == '\'') quote = null
+                quote != null -> if (c == '\\') i++ else if (c == quote) quote = null
                 c == '\\' -> i++
                 c == '$' && shape.getOrNull(i + 1) == '\'' -> {
                     quote = '$'

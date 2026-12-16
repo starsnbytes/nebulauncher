@@ -297,6 +297,7 @@ class HomeStore(
             }
         }
 
+        val claimedFolders = HashSet<String>()
         file.pages.forEachIndexed { i, entry ->
             val page = numbers[i]
             val where = "page ${i + 1}"
@@ -320,7 +321,7 @@ class HomeStore(
                             }
                             is FolderTile -> {
                                 val first = tile.apps.firstNotNullOfOrNull(::shortcutKey)
-                                val folder = first?.let { known[it] }?.folder ?: ("folder:" + System.currentTimeMillis().toString(36) + "-$i-$j")
+                                val folder = claimFolder(first?.let { known[it] }?.folder, claimedFolders) { "folder:" + System.currentTimeMillis().toString(36) + "-$i-$j" }
                                 val members = tile.apps.mapNotNull { app(it, page, folder, at) }
                                 if (members.isEmpty()) return@forEachIndexed
                                 folders += FolderEntry(folder, page, tile.name)
@@ -404,6 +405,12 @@ class HomeStore(
         }
 
     companion object {
+        internal fun claimFolder(
+            current: String?,
+            claimed: MutableSet<String>,
+            fresh: () -> String,
+        ): String = (current?.takeIf { it !in claimed } ?: fresh()).also { claimed += it }
+
         const val FILE = "layout.toml"
         const val ERRORS = "errors.txt"
 

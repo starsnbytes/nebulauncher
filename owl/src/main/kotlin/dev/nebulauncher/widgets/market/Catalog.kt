@@ -1,6 +1,11 @@
 package dev.nebulauncher.widgets.market
 
+import dev.nebulauncher.widgets.lang.AIRPODS_COMMAND
+import dev.nebulauncher.widgets.lang.CALLS_COMMAND
 import dev.nebulauncher.widgets.lang.Compiler
+import dev.nebulauncher.widgets.lang.POST_METHODS
+import dev.nebulauncher.widgets.lang.SMS_COMMAND
+import dev.nebulauncher.widgets.lang.SMS_SEND_COMMAND
 import dev.nebulauncher.widgets.lang.Json
 import dev.nebulauncher.widgets.lang.Lst
 import dev.nebulauncher.widgets.lang.Num
@@ -45,9 +50,9 @@ data class CatalogEntry(
 
     fun screensFor(theme: String?) = screens[theme] ?: screens[Catalog.DEFAULT_THEME].orEmpty()
 
-    val supported get() = owl <= Compiler.LEVEL
+    val supported get() = owl <= Compiler.STORE_LEVEL
 
-    val needsLinux get() = requires.isNotEmpty() || commands.any { c -> NO_LINUX.none { c.startsWith(it) } && !c.startsWith(Compiler.IF_LINUX) }
+    val needsLinux get() = requires.isNotEmpty() || commands.any { c -> ANDROID_COMMANDS.none { c.startsWith(it) } && !c.startsWith(Compiler.IF_LINUX) }
 }
 
 data class FacePage(
@@ -55,7 +60,16 @@ data class FacePage(
     val sha256: String,
 )
 
-private val NO_LINUX = listOf("http GET ", "http POST ", "browser GET ", "image GET ", "sound GET ", "font GET ", "read Android ", "read installed Android apps", "read the recently opened apps")
+private val ANDROID_COMMANDS =
+    POST_METHODS.map { "http $it " } +
+        listOf(
+            "http GET ", "websocket ", "browser GET ", "image GET ", "sound GET ", "font GET ",
+            "read Android notifications", "read installed Android apps", "read the recently opened apps", "read the launcher's apps",
+            "listen through the microphone", "read the phone's approximate location", "read events in the phone's calendars",
+            "read how the phone is tilted", CALLS_COMMAND, SMS_COMMAND, SMS_SEND_COMMAND, AIRPODS_COMMAND,
+            "read an app's shortcuts", "read the clipboard", "show photos you pick on Android", "reply to notifications as you",
+            "press the buttons on notifications", "place phone calls", "delete calls from the call log", "act on an app from the drawer's menu",
+        )
 
 object Catalog {
     /**

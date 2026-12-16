@@ -376,6 +376,7 @@ internal fun PresetStrip(
     presets: PresetStore,
     gutter: Dp = Gutter,
 ) {
+    LaunchedEffect(presets, presets.loaded) { if (presets.loaded) presets.rescan() }
     val list = presets.presets
     if (list.isEmpty()) return
     val picked = presets.picked

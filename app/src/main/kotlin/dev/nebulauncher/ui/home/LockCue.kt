@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.nebulauncher.ui.BracketAction
 import dev.nebulauncher.ui.EdgeGap
@@ -46,6 +47,7 @@ fun LockCue(
     onUnlock: () -> Unit,
     modifier: Modifier = Modifier,
     face: Boolean = false,
+    barRoom: Dp = 0.dp,
 ) {
     Box(modifier.fillMaxSize()) {
         Box(
@@ -57,7 +59,7 @@ fun LockCue(
             Modifier
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
-                .padding(top = EdgeGap)
+                .padding(top = EdgeGap + barRoom)
                 .tile()
                 .padding(start = 10.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

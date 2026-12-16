@@ -72,4 +72,19 @@ class ShaderCostTest {
         val deep = "half4 main(float2 p) { for (int i = 0; i < ${"(".repeat(100_000)}1${")".repeat(100_000)}; i++) {} return half4(1.0); }"
         assertTrue(ShaderCost.problem(deep)!!.contains("can't be counted"))
     }
+
+    @Test fun aCheapOverloadDoesNotHideAHeavyOne() {
+        val code =
+            """
+            float f(float x) {
+              float a = 0.0;
+              for (int i = 0; i < 100; i++) { for (int j = 0; j < 100; j++) a += x; }
+              return a;
+            }
+            float f(int x) { return 0.0; }
+            half4 main(float2 p) { return half4(f(p.x)); }
+            """.trimIndent()
+        assertEquals(10000L, ShaderCost.turns(code))
+        assertTrue(ShaderCost.problem(code) != null)
+    }
 }

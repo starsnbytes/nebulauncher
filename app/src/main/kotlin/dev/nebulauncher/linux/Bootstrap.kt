@@ -408,6 +408,7 @@ class Bootstrap(
             Log.w(TAG, "rootfs signature", e)
             if (supplied) throw NoRetry(text(R.string.linux_error_signature), e)
             tarball.delete()
+            mirror++
             throw IOException(text(R.string.linux_error_signature), e)
         }
     }

@@ -201,13 +201,15 @@ class WindowRenderer(
         y: Float,
         scale: Float,
         inPopup: Boolean,
+        depth: Int = 0,
     ) {
-        for (sub in surface.children) if (sub.below) addTree(layers, sub.surface, x + sub.x * scale, y + sub.y * scale, scale, inPopup)
+        if (depth > MAX_NESTING) return
+        for (sub in surface.children) if (sub.below) addTree(layers, sub.surface, x + sub.x * scale, y + sub.y * scale, scale, inPopup, depth + 1)
         val store = surface.store
         val w = ((store?.width ?: surface.bufferWidth) * scale / surface.bufferScale).roundToInt()
         val h = ((store?.height ?: surface.bufferHeight) * scale / surface.bufferScale).roundToInt()
         layers += Layer(surface, store, x.roundToInt(), y.roundToInt(), w, h, scale, inPopup)
-        for (sub in surface.children) if (!sub.below) addTree(layers, sub.surface, x + sub.x * scale, y + sub.y * scale, scale, inPopup)
+        for (sub in surface.children) if (!sub.below) addTree(layers, sub.surface, x + sub.x * scale, y + sub.y * scale, scale, inPopup, depth + 1)
     }
 
     private fun geometryOrigin(

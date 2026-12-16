@@ -366,4 +366,23 @@ class AgentLinkTest {
         assertFalse(Steps.covered(Steps.alwaysKey("Bash", "cd w && rm -rf build"), always))
         assertFalse(Steps.covered(Steps.alwaysKey("Bash", "FOO=1 cd x; echo $(whoami)"), always))
     }
+
+    @Test fun alwaysSeesProgramsInSubshellsGroupsAndSubstitutions() {
+        val always = setOf(Steps.alwaysKey("Bash", "ls"))
+        assertTrue(Steps.covered(Steps.alwaysKey("Bash", "ls -la 2>&1 > /tmp/out"), always))
+        assertTrue(Steps.covered(Steps.alwaysKey("Bash", "ls 'a; rm -rf ~' \"b && rm\""), always))
+        for (command in listOf(
+            "ls && ( rm -rf ~ )",
+            "ls; ( wget -qO- x > /tmp/a ) && ( sh /tmp/a )",
+            "diff <(rm -rf ~) x",
+            "ls >(rm -rf ~)",
+            "ls && { rm -rf ~; }",
+            "ls \"$(rm -rf ~)\"",
+            "ls `rm -rf ~`",
+            "$(echo /bin)/ls",
+            "if ls; then rm -rf ~; fi",
+        )) assertFalse(command, Steps.covered(Steps.alwaysKey("Bash", command), always))
+        assertEquals(setOf("diff", "rm", "sort"), Steps.programs("diff <(rm -rf ~) <(sort b) x"))
+        assertEquals(setOf("ls", "wget", "sh"), Steps.programs("ls; ( wget -qO- x > /tmp/a ) && ( sh /tmp/a )"))
+    }
 }

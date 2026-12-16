@@ -691,7 +691,7 @@ class Runtime(
             return
         }
         if (builtIn) {
-            terminalWindows.window(name)?.let { if (bringToFront(it)) return }
+            if (command == null) terminalWindows.window(name)?.let { if (bringToFront(it)) return }
             val runs = agent ?: AGENTS.firstOrNull { it.name == name }
             val window = terminalWindows.add(command, name, runs, terminalFont.sizeOf(command))
             openWindowTask(name, runs, terminalUri(window))
@@ -699,7 +699,7 @@ class Runtime(
         }
         val slug = if (agent == null || agent.name == name) name else "${agent.bin} $name"
         val appId = "omarchy." + slug.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
-        wm.appWindows.firstOrNull { it.appId == appId }?.let { if (bringToFront(it)) return }
+        if (command == null) wm.appWindows.firstOrNull { it.appId == appId }?.let { if (bringToFront(it)) return }
         launchedNames[appId] = name
         if (agent != null) launchedAgents[appId] = agent
         val args = command?.let { " -e bash -c " + shellQuote(it) } ?: " --working-directory=${Proot.GUEST_CONFIG}"

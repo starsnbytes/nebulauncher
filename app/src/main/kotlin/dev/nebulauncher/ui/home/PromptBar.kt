@@ -772,7 +772,7 @@ internal fun BarPreview(inst: WidgetInstance) {
                 ) {}
             }
         }
-    if (inst.bar !== host) inst.bar = host
+    if (inst.bar == null) inst.bar = host
     DisposableEffect(inst, host) { onDispose { if (inst.bar === host) inst.bar = null } }
     Box(
         Modifier.fillMaxSize().background(Palette.background).safeDrawingPadding().padding(start = EdgeGap, end = EdgeGap, bottom = EdgeGap),

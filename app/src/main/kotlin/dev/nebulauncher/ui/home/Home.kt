@@ -510,6 +510,7 @@ fun HomeScreen(
     if (terminals.locked) {
         LockCue(
             face = faceShowing,
+            barRoom = with(density) { barTop.toDp() },
             onUnlock = terminals::unlock,
         )
     }

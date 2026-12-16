@@ -28,7 +28,7 @@ object ShaderCost {
     fun turns(code: String): Long {
         val t = tokens(code)
         val consts = HashMap<String, Double>()
-        val functions = HashMap<String, IntRange>()
+        val functions = HashMap<String, MutableList<IntRange>>()
         for (k in t.indices) {
             if (t[k] != "const" || t.getOrNull(k + 3) != "=") continue
             val end = t.subList(k, t.size).indexOf(";")
@@ -43,20 +43,20 @@ object ShaderCost {
                 depth == 0 && isName(t[i]) && i + 2 < t.size && isName(t.getOrNull(i + 1)) && t[i + 2] == "(" -> {
                     val close = match(t, i + 2)
                     if (t.getOrNull(close + 1) == "{") {
-                        functions[t[i + 1]] = close + 1..match(t, close + 1)
+                        functions.getOrPut(t[i + 1]) { ArrayList() } += close + 1..match(t, close + 1)
                         i = match(t, close + 1)
                     }
                 }
             }
             i++
         }
-        val main = functions["main"] ?: return 0
+        if ("main" !in functions) return 0
         val memo = HashMap<String, Long>()
         fun cost(name: String, stack: Set<String>): Long =
             memo.getOrPut(name) {
                 if (name in stack) throw Unclear("$name calls itself")
-                val body = functions.getValue(name)
-                Count(t, consts, functions) { cost(it, stack + name) }.block(body.first + 1, body.last)
+                val count = Count(t, consts, functions) { cost(it, stack + name) }
+                functions.getValue(name).maxOf { body -> count.block(body.first + 1, body.last) }
             }
         return cost("main", emptySet())
     }
@@ -66,7 +66,7 @@ object ShaderCost {
     private class Count(
         val t: List<String>,
         val consts: Map<String, Double>,
-        val functions: Map<String, IntRange>,
+        val functions: Map<String, List<IntRange>>,
         val call: (String) -> Long,
     ) {
         fun block(

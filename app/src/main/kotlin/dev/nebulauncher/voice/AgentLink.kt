@@ -865,13 +865,7 @@ object Steps {
         }
     }
 
-    fun programs(command: String): Set<String> =
-        command
-            .split(Regex("&&|\\|\\||[;|&\\n]|\\$\\(|`"))
-            .mapNotNull { part -> part.trim().split(Regex("\\s+")).firstOrNull { it.isNotEmpty() && !Regex("^\\w+=").containsMatchIn(it) } }
-            .map { it.trimStart('(', '{').substringAfterLast('/') }
-            .filter { it.isNotEmpty() }
-            .toSet()
+    fun programs(command: String): Set<String> = ShellPrograms(command).scan()
 
     fun commandKey(command: String) = "Bash:" + programs(command).sorted().joinToString(" ")
 
@@ -887,7 +881,149 @@ object Steps {
         if (!key.startsWith("Bash:")) return key in always
         val allowed = always.filter { it.startsWith("Bash:") }.flatMap { it.removePrefix("Bash:").split(' ') }.toSet()
         val progs = key.removePrefix("Bash:").split(' ').filter { it.isNotEmpty() }.toSet()
-        return progs.isNotEmpty() && allowed.containsAll(progs)
+        return progs.isNotEmpty() && progs.none(ShellPrograms::isDynamic) && allowed.containsAll(progs)
+    }
+}
+
+private class ShellPrograms(
+    private val text: String,
+) {
+    private class Frame(
+        val closer: Char,
+        val quoted: Boolean,
+        val atStart: Boolean,
+        val word: String,
+        val inWord: Boolean,
+    )
+
+    private val found = LinkedHashSet<String>()
+    private val frames = ArrayDeque<Frame>()
+    private val word = StringBuilder()
+    private var inWord = false
+    private var quoted = false
+    private var atStart = true
+    private var redirectTarget = false
+    private var i = 0
+
+    fun scan(): Set<String> {
+        while (i < text.length) {
+            if (quoted) quotedChar(text[i]) else plainChar(text[i])
+            i++
+        }
+        endWord()
+        return found
+    }
+
+    private fun next() = text.getOrNull(i + 1)
+
+    private fun append(s: CharSequence) {
+        word.append(s)
+        inWord = true
+    }
+
+    private fun quotedChar(c: Char) {
+        when {
+            c == '"' -> quoted = false
+            c == '\\' && next() != null -> append(text[++i].toString())
+            c == '$' && next() == '(' -> open(')', "$(")
+            c == '`' -> backtick()
+            else -> append(c.toString())
+        }
+    }
+
+    private fun plainChar(c: Char) {
+        when {
+            c == ' ' || c == '\t' -> endWord()
+            c == '\n' || c == ';' || c == '&' || c == '|' -> commandBoundary()
+            c == '#' && !inWord -> while (next() != null && next() != '\n') i++
+            c == '\\' && next() != null -> append(text[++i].toString())
+            c == '\'' -> {
+                val end = text.indexOf('\'', i + 1).let { if (it < 0) text.length else it }
+                append(text.substring(i + 1, end))
+                i = end
+            }
+            c == '"' -> {
+                quoted = true
+                inWord = true
+            }
+            c == '`' -> backtick()
+            (c == '$' || c == '<' || c == '>') && next() == '(' -> open(')', "$c(")
+            c == '<' || c == '>' -> redirect()
+            c == '(' -> {
+                endWord()
+                open(')', "")
+            }
+            c == ')' -> close(')')
+            else -> append(c.toString())
+        }
+    }
+
+    private fun commandBoundary() {
+        endWord()
+        atStart = true
+    }
+
+    private fun redirect() {
+        if (inWord && word.all(Char::isDigit)) clearWord() else endWord()
+        while (next() == '<' || next() == '>' || next() == '&' || next() == '|') i++
+        redirectTarget = true
+    }
+
+    private fun backtick() {
+        if (frames.lastOrNull()?.closer == '`') close('`') else open('`', "`")
+    }
+
+    private fun open(
+        closer: Char,
+        marker: String,
+    ) {
+        if (marker.length > 1) i++
+        word.append(marker)
+        frames.addLast(Frame(closer, quoted, atStart, word.toString(), inWord || marker.isNotEmpty()))
+        clearWord()
+        quoted = false
+        atStart = true
+    }
+
+    private fun close(closer: Char) {
+        endWord()
+        val frame = frames.lastOrNull()?.takeIf { it.closer == closer }
+        if (frame == null) {
+            atStart = true
+            return
+        }
+        frames.removeLast()
+        quoted = frame.quoted
+        atStart = frame.atStart
+        if (frame.inWord) word.append(frame.word).append(closer)
+        inWord = frame.inWord
+    }
+
+    private fun clearWord() {
+        word.setLength(0)
+        inWord = false
+    }
+
+    private fun endWord() {
+        if (!inWord) return
+        val w = word.toString()
+        clearWord()
+        when {
+            redirectTarget -> redirectTarget = false
+            !atStart -> Unit
+            assignment.containsMatchIn(w) || w in reserved -> Unit
+            else -> {
+                found += if (isDynamic(w)) w else w.substringAfterLast('/').ifEmpty { w }
+                atStart = false
+            }
+        }
+    }
+
+    companion object {
+        private val assignment = Regex("^[A-Za-z_]\\w*=")
+        private val reserved = setOf("!", "{", "}", "if", "then", "elif", "else", "fi", "while", "until", "do", "done", "time", "case", "esac", "for", "select", "function", "coproc")
+
+        fun isDynamic(program: String) = program.any { it in "$`*?[(" }
     }
 }
 

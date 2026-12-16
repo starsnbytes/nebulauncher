@@ -250,7 +250,8 @@ class MarketTest {
         assertEquals(4.5, e.stars)
         assertEquals(1, e.owl)
         assertTrue(e.supported)
-        assertFalse(Catalog.parse(catalog(entry(""", "owl": ${Compiler.LEVEL + 1}"""))).single().supported)
+        assertTrue(Catalog.parse(catalog(entry(""", "owl": 32"""))).single().supported)
+        assertFalse(Catalog.parse(catalog(entry(""", "owl": 33"""))).single().supported)
     }
 
     @Test fun eachListParsesUnderItsOwnKey() {
@@ -280,5 +281,19 @@ class MarketTest {
     @Test fun aNewerCatalogFormatAsksForAnUpdate() {
         val e = assertThrows(WidgetError::class.java) { Catalog.parse("{\"format\": ${Catalog.FORMAT + 1}, \"widgets\": []}") }
         assertTrue(e.message!!.contains("newer launcher"))
+    }
+
+    @Test fun needsLinuxAgreesWithTheCompiledWidget() {
+        fun needs(body: String): Boolean {
+            val p = Compiler.compile("widget {\n meta { owl: ${Compiler.STORE_LEVEL} }\n$body\n}")
+            val e = CatalogEntry("simon/x", "X", "simon", "1", "", "", "x.owl", "ab", null, p.requires, p.commands, null)
+            assertEquals(p.commands.toString(), p.needsLinux, e.needsLinux)
+            return e.needsLinux
+        }
+        assertFalse(needs("source here = android.location\n Text { text: here.available ? here.lat : \"?\" }"))
+        assertFalse(needs("source t = ws(\"wss://x.test/s\") json\n Text { text: t.a }"))
+        assertFalse(needs("state r = null\n Text { text: 1; onTap: r = post(\"https://x.test/a\", {a: 1}, method: \"PUT\") }"))
+        assertFalse(needs("source m = android.motion\n source c = android.calendar\n Text { text: m.roll }"))
+        assertTrue(needs("source r = cmd(\"date\")\n Text { text: r }"))
     }
 }

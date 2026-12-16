@@ -9,6 +9,7 @@ import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.R
 import dev.nebulauncher.upgrade.Managed
 import dev.nebulauncher.upgrade.Policy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -135,7 +136,13 @@ class Pacman(
         @StringRes action: Int,
         script: String,
     ): Boolean {
-        val (ok, _) = proot.trackedJob(action, script, lock) { if (it == JobState.Idle) states.remove(name) else states[name] = it }
+        val (ok, _) =
+            try {
+                proot.trackedJob(action, script, lock) { if (it == JobState.Idle) states.remove(name) else states[name] = it }
+            } catch (e: CancellationException) {
+                if (states[name] == JobState.Working(R.string.linux_job_waiting, emptyList())) states.remove(name)
+                throw e
+            }
         Log.i(TAG, "${context.getString(action)} $name: ${if (ok) "ok" else "failed"}")
         revision.intValue++
         return ok

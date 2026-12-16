@@ -326,6 +326,7 @@ private enum class PresetNaming { Duplicate, Rename }
 
 @Composable
 private fun PresetSection(store: PresetStore) {
+    LaunchedEffect(store, store.loaded) { if (store.loaded) store.rescan() }
     val current = store.current
     var naming by remember { mutableStateOf<PresetNaming?>(null) }
     var removing by remember { mutableStateOf(false) }
