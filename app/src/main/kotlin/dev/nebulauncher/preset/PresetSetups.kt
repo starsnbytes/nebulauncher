@@ -30,10 +30,48 @@ class PresetChange(
     val style get() = setup?.style
 }
 
-class PresetSetups(
-    private val style: StyleStore,
-    presetsDir: File,
+interface SetupLook {
+    val style: Style
+    val styleReadAtStart: Boolean
+    val widgetDir: File
+
+    fun updateStyle(change: (Style) -> Style)
+
+    suspend fun awaitWidgets()
+
+    suspend fun flushHome()
+
+    suspend fun applyLayout(text: String)
+
+    suspend fun swapWidgets(change: suspend (File) -> Unit)
+}
+
+private class LauncherLook(
+    private val store: StyleStore,
     private val widgets: WidgetEngine,
+) : SetupLook {
+    override val style get() = store.style
+    override val styleReadAtStart get() = store.readAtStart
+    override val widgetDir get() = widgets.dir
+
+    override fun updateStyle(change: (Style) -> Style) = store.update(change)
+
+    override suspend fun awaitWidgets() {
+        snapshotFlow { widgets.allLoaded }.first { it }
+    }
+
+    override suspend fun flushHome() = widgets.home.flush()
+
+    override suspend fun applyLayout(text: String) {
+        widgets.home.applyText(text)
+    }
+
+    override suspend fun swapWidgets(change: suspend (File) -> Unit) = widgets.swap(change)
+}
+
+class PresetSetups(
+    private val look: SetupLook,
+    presetsDir: File,
     private val layoutFile: File,
     private val guestHome: File,
     private val linuxInstalled: () -> Boolean,
@@ -43,6 +81,20 @@ class PresetSetups(
     private val recordGuest: (File, ByteArray) -> Unit,
     recordFile: File,
 ) {
+    constructor(
+        style: StyleStore,
+        presetsDir: File,
+        widgets: WidgetEngine,
+        layoutFile: File,
+        guestHome: File,
+        linuxInstalled: () -> Boolean,
+        stock: (String) -> ByteArray?,
+        guestDefaults: () -> List<Managed>,
+        recordStock: (File, ByteArray) -> Unit,
+        recordGuest: (File, ByteArray) -> Unit,
+        recordFile: File,
+    ) : this(LauncherLook(style, widgets), presetsDir, layoutFile, guestHome, linuxInstalled, stock, guestDefaults, recordStock, recordGuest, recordFile)
+
     private val folders = SetupFolders(presetsDir, stock)
     private val record = SetupRecord(recordFile)
 
@@ -59,18 +111,28 @@ class PresetSetups(
 
     suspend fun start(picked: String) {
         val live = withContext(Dispatchers.IO) { runCatching { record.live() }.getOrNull() ?: picked }
+        if (!look.styleReadAtStart) {
+            val keys = load(live).getOrNull()?.style
+            if (keys != null || live != picked) look.updateStyle { it.withPreset(live, keys) }
+        }
         shown = live
         status = statusOf(live)
     }
 
-    suspend fun awaitLoaded() {
-        snapshotFlow { widgets.allLoaded }.first { it }
-    }
+    suspend fun awaitLoaded() = look.awaitWidgets()
 
     suspend fun seed() {
-        widgets.home.flush()
+        look.flushHome()
         withContext(Dispatchers.IO) {
-            runCatching { folders.seed(live(style.style), defaults()) }.onFailure { Log.e(TAG, "the setup wasn't saved into ${PresetDirs.DEFAULT}", it) }
+            runCatching { folders.seed(live(look.style), defaults()) }.onFailure { Log.e(TAG, "the setup wasn't saved into ${PresetDirs.DEFAULT}", it) }
+        }
+    }
+
+    suspend fun linuxReady() {
+        val preset = shown ?: return
+        val setup = load(preset).getOrNull() ?: return
+        withContext(Dispatchers.IO) {
+            runCatching { putMissingExtras(setup) }.onFailure { Log.e(TAG, "the Linux files of $preset weren't all written", it) }
         }
     }
 
@@ -87,7 +149,7 @@ class PresetSetups(
         known: (String) -> Boolean,
     ): PresetChange? {
         val leaving = shown ?: return null
-        val outgoing = leftStyle ?: style.style
+        val outgoing = leftStyle ?: look.style
         leftStyle = null
         if (name == leaving || !known(name)) return null
         if (known(leaving) && !leave(leaving, outgoing)) return null
@@ -100,10 +162,10 @@ class PresetSetups(
         change: PresetChange?,
     ) {
         if (change == null) return
-        if (change.setup != null && !apply(name, change.setup)) return
         shown = name
         withContext(Dispatchers.IO) { runCatching { record.setLive(name) }.onFailure { Log.e(TAG, "which preset is up wasn't saved", it) } }
         status = statusOf(name)
+        change.setup?.let { apply(name, it) }
     }
 
     suspend fun reset(picked: String) = changeShown(picked) { preset -> if (moveAside(preset, "reset", folders::reset)) reshow(preset) }
@@ -112,7 +174,7 @@ class PresetSetups(
 
     suspend fun saveShown(picked: String): Boolean {
         val preset = shown ?: return false
-        return preset == picked && leave(preset, style.style)
+        return preset == picked && leave(preset, look.style)
     }
 
     suspend fun renamed(
@@ -136,7 +198,7 @@ class PresetSetups(
 
     private suspend fun reshow(preset: String) {
         val setup = load(preset).getOrNull() ?: return
-        setup.style?.let { keys -> style.update { it.withSetupKeys(keys) } }
+        setup.style?.let { keys -> look.updateStyle { it.withSetupKeys(keys) } }
         apply(preset, setup)
     }
 
@@ -146,7 +208,7 @@ class PresetSetups(
         preset: String,
         style: Style,
     ): Boolean {
-        widgets.home.flush()
+        look.flushHome()
         return withContext(Dispatchers.IO) {
             runCatching { folders.save(preset, live(style), defaults()) }.onFailure { Log.e(TAG, "the setup of $preset wasn't saved", it) }.isSuccess
         }
@@ -160,24 +222,22 @@ class PresetSetups(
         what: String,
         move: (String, Setup, (String) -> ByteArray?, String) -> File?,
     ): Boolean {
-        widgets.home.flush()
+        look.flushHome()
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())
         return withContext(Dispatchers.IO) {
-            runCatching { move(preset, live(style.style), defaults(), stamp) }.onFailure { Log.e(TAG, "the setup of $preset wasn't $what", it) }.getOrNull() != null
+            runCatching { move(preset, live(look.style), defaults(), stamp) }.onFailure { Log.e(TAG, "the setup of $preset wasn't $what", it) }.getOrNull() != null
         }
     }
 
     private suspend fun apply(
         preset: String,
         setup: Setup,
-    ): Boolean {
-        val swapped = runCatching { widgets.swap { dir -> putWidgets(dir, setup) } }.onFailure { Log.e(TAG, "the widgets of $preset weren't all put up", it) }.isSuccess
-        setup.layout?.let { widgets.home.applyText(it) }
-        val extras =
-            withContext(Dispatchers.IO) {
-                runCatching { if (linuxInstalled()) putExtras(setup) }.onFailure { Log.e(TAG, "the Linux files of $preset weren't all written", it) }.isSuccess
-            }
-        return swapped && extras
+    ) {
+        runCatching { look.swapWidgets { dir -> putWidgets(dir, setup) } }.onFailure { Log.e(TAG, "the widgets of $preset weren't all put up", it) }
+        setup.layout?.let { look.applyLayout(it) }
+        withContext(Dispatchers.IO) {
+            runCatching { if (linuxInstalled()) putExtras(setup) }.onFailure { Log.e(TAG, "the Linux files of $preset weren't all written", it) }
+        }
     }
 
     @WorkerThread
@@ -207,11 +267,20 @@ class PresetSetups(
     }
 
     @WorkerThread
+    private fun putMissingExtras(setup: Setup) {
+        for ((name, path) in SetupFiles.EXTRAS) {
+            val bytes = setup.extras[name] ?: continue
+            val file = File(guestHome, path)
+            if (!file.exists()) writeAtomically(file, bytes)
+        }
+    }
+
+    @WorkerThread
     private fun live(style: Style) =
         Setup(
             StyleFile.encodePerPreset(style),
             layoutFile.textOrNull(),
-            SetupFiles.widgetsIn(widgets.dir),
+            SetupFiles.widgetsIn(look.widgetDir),
             if (linuxInstalled()) SetupFiles.EXTRAS.mapNotNull { (name, path) -> File(guestHome, path).bytesOrNull()?.let { name to it } }.toMap() else emptyMap(),
         )
 

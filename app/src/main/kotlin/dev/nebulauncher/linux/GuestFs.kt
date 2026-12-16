@@ -1,7 +1,9 @@
 package dev.nebulauncher.linux
 
+import dev.nebulauncher.upgrade.writeAtomically
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -126,6 +128,26 @@ class GuestFs(
         return path
     }
 
+    fun makeDirs(path: String) {
+        val resolved = resolve(path)
+        if (host(resolved).isDirectory) return
+        parent(resolved)?.let(::makeDirs)
+        Files.createDirectory(host(resolved, followLast = false).toPath())
+    }
+
+    fun write(
+        path: String,
+        content: (OutputStream) -> Unit,
+    ) {
+        makeDirs(parent(path) ?: throw IOException("not a file: $path"))
+        writeAtomically(host(path, followLast = false), content = content)
+    }
+
+    fun write(
+        path: String,
+        bytes: ByteArray,
+    ) = write(path) { it.write(bytes) }
+
     fun createFile(
         dir: String,
         name: String,
@@ -152,13 +174,7 @@ class GuestFs(
         return target
     }
 
-    fun delete(path: String) = deleteHost(host(path, followLast = false))
-
-    private fun deleteHost(file: File) {
-        val p = file.toPath()
-        if (Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS)) file.listFiles()?.forEach(::deleteHost)
-        Files.deleteIfExists(p)
-    }
+    fun delete(path: String) = deleteWithoutFollowing(host(path, followLast = false))
 
     fun paste(
         paths: List<String>,
@@ -176,7 +192,7 @@ class GuestFs(
                 if (parent(srcResolved) == destDir) continue
                 runCatching { Files.move(src.toPath(), dest.toPath()) }.getOrElse {
                     copyHost(src, dest)
-                    deleteHost(src)
+                    deleteWithoutFollowing(src)
                 }
             } else {
                 copyHost(src, dest)
@@ -207,6 +223,12 @@ class GuestFs(
     private fun checkName(name: String) {
         if (name.isBlank() || '/' in name || name == "." || name == "..") throw IOException("invalid name")
     }
+}
+
+fun deleteWithoutFollowing(file: File) {
+    val p = file.toPath()
+    if (Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS)) file.listFiles()?.forEach(::deleteWithoutFollowing)
+    Files.deleteIfExists(p)
 }
 
 fun copyName(

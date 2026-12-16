@@ -8,6 +8,8 @@ import dev.nebulauncher.system.openUrl
 import dev.nebulauncher.upgrade.Managed
 import dev.nebulauncher.upgrade.Policy
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.LinkOption
 import kotlin.concurrent.thread
 
 private const val TAG = "open"
@@ -39,8 +41,8 @@ class OpenBridge(
             while (true) {
                 // Each writer closes the FIFO after one URL; reopen for the next.
                 try {
-                    if (!fifo.exists()) Os.mkfifo(fifo.path, "600".toInt(8))
-                    fifo.bufferedReader().useLines { lines -> lines.forEach(::open) }
+                    if (!Files.exists(fifo.toPath(), LinkOption.NOFOLLOW_LINKS)) Os.mkfifo(fifo.path, "600".toInt(8))
+                    openFifoOrRemove(fifo)?.bufferedReader()?.useLines { lines -> lines.forEach(::open) }
                 } catch (e: Exception) {
                     Log.w(TAG, "bridge failed; retrying", e)
                     Thread.sleep(1000)

@@ -344,6 +344,7 @@ class PresetStore(
         }
 
     suspend fun renderGuest() {
+        switching.withLock { setups.linuxReady() }
         val preset = current ?: return
         onGuest {
             guest.render(preset)

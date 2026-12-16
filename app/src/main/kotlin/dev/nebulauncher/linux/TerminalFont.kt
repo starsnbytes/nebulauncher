@@ -122,10 +122,7 @@ class TerminalFont(
         val file = File(proot.home, PATH.removePrefix("~/"))
         if (content == written && file.isFile) return
         written = content
-        runCatching {
-            file.parentFile?.mkdirs()
-            file.writeText(content)
-        }.onFailure {
+        runCatching { proot.guestFs.write(PATH.replaceFirst("~", Proot.GUEST_HOME), content.toByteArray()) }.onFailure {
             written = null
             Log.w(TAG, "can't write the terminal font", it)
         }

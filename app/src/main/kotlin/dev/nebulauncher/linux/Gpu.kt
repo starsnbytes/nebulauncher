@@ -120,14 +120,12 @@ class Gpu(
     }
 
     private fun stageMesaBundle() {
-        val dest = proot.hostFile(GpuDrivers.MESA_ZINK_BUNDLE)
         val input = try {
             context.assets.open("mesa-zink/mesa-zink.tar.xz")
         } catch (_: FileNotFoundException) {
             return
         }
-        dest.parentFile?.mkdirs()
-        input.use { src -> dest.outputStream().use { src.copyTo(it) } }
+        input.use { src -> proot.guestFs.write(GpuDrivers.MESA_ZINK_BUNDLE) { src.copyTo(it) } }
     }
 
     private suspend fun run(

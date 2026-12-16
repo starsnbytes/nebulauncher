@@ -72,7 +72,7 @@ class AudioBridge(
         }
         if (started) return
         started = true
-        proot.hostFile("/tmp/pulse.pa").writeText(config)
+        proot.guestFs.write("/tmp/pulse.pa", config.toByteArray())
         File(proot.runtimeDir, "pulse").mkdirs()
         thread(name = "pulseaudio", isDaemon = true) { superviseDaemon() }
         thread(name = "audio-bridge", isDaemon = true) { pump() }
@@ -110,7 +110,8 @@ class AudioBridge(
             }
             try {
                 // Opening a FIFO for reading blocks until PulseAudio opens it for writing.
-                fifo.inputStream().use { input ->
+                val stream = openFifoOrRemove(fifo) ?: continue
+                stream.use { input ->
                     while (true) {
                         val n = input.read(buf)
                         if (n < 0) break

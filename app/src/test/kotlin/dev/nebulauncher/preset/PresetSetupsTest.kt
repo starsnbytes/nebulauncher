@@ -103,6 +103,24 @@ class PresetSetupsTest {
         assertEquals(setOf("clock.owl") + SetupFiles.ALWAYS, setup.widgets.keys)
     }
 
+    @Test fun aPresetWithoutWidgetsOfItsOwnTakesTheDefaultsWidgetsAsAWhole() {
+        write("default/widgets/clock.owl", "widget \"default clock\" { }\n")
+        SetupFiles.writeReferences(File(presets, "default"), setOf("10-clock.owl"))
+        write("nord/style.toml", "version = 1\nwidgets.gaps-in = 3\n")
+        val setup = folders.load("nord")!!
+        assertEquals(setOf("clock.owl", "10-clock.owl") + SetupFiles.ALWAYS, setup.widgets.keys)
+        assertEquals("widget \"default clock\" { }\n", String(setup.widgets.getValue("clock.owl")))
+        assertTrue("10-clock.owl" in setup.stock)
+
+        assertTrue(folders.save("nord", Setup(style("widgets.gaps-in" to 4.0), null, setup.widgets), noDefaults))
+        assertEquals(4.0, Toml.parse(read("nord/style.toml")!!)["widgets.gaps-in"])
+        assertFalse(SetupFiles.hasWidgets(File(presets, "nord")))
+        assertEquals(setup.widgets.keys, folders.load("nord")!!.widgets.keys)
+
+        write("nord/widgets/own.owl", "widget \"own\" { }\n")
+        assertEquals(setOf("own.owl") + SetupFiles.ALWAYS, folders.load("nord")!!.widgets.keys)
+    }
+
     @Test fun onlyWidgetsFacesPanelsStripsAndKeyBarsBelongToAPreset() {
         val dir = File(tmp.root, "widgets").apply { mkdirs() }
         File(dir, "a.owl").writeText("widget \"a\" { }\n")

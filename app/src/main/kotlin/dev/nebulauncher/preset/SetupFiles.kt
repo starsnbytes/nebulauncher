@@ -52,6 +52,14 @@ object SetupFiles {
     fun hasSetup(dir: File) = entriesIn(dir).isNotEmpty()
 
     @WorkerThread
+    fun hasWidgets(dir: File) = File(dir, WIDGETS).exists() || File(dir, REFERENCES).exists()
+
+    fun sameWidgets(
+        a: Map<String, ByteArray>,
+        b: Map<String, ByteArray>,
+    ) = a.keys == b.keys && a.all { (name, bytes) -> b[name]?.contentEquals(bytes) == true }
+
+    @WorkerThread
     fun hasOwnSetup(dir: File) = entriesIn(dir).any { it.name != STYLE || !picturesOnly(styleIn(dir)) }
 
     fun isPicture(
@@ -155,8 +163,7 @@ object SetupFiles {
     ): Boolean =
         (saved.style == null || live.style != null && sameStyle(live.style, saved.style, ignoringPictures)) &&
             (saved.layout == null || live.layout != null && sameToml(live.layout, saved.layout)) &&
-            live.widgets.keys == saved.widgets.keys &&
-            live.widgets.all { (name, bytes) -> saved.widgets[name]?.contentEquals(bytes) == true } &&
+            sameWidgets(live.widgets, saved.widgets) &&
             live.extras.all { (name, bytes) -> (saved.extras[name] ?: fallbackExtra(name))?.let { sameExtra(name, bytes, it) } ?: true }
 }
 
@@ -207,7 +214,8 @@ class SetupFolders(
     @WorkerThread
     fun load(preset: String): Setup? {
         val folders = folders(preset)
-        val source = folders.firstOrNull() ?: return null
+        if (folders.isEmpty()) return null
+        val widgetSource = folders.firstOrNull(SetupFiles::hasWidgets)
         val widgets = LinkedHashMap<String, ByteArray>()
         val fromStock = HashSet<String>()
         fun stocked(name: String) =
@@ -215,10 +223,12 @@ class SetupFolders(
                 widgets[name] = it
                 fromStock += name
             }
-        SetupFiles.references(source).forEach(::stocked)
-        for ((name, bytes) in SetupFiles.widgetsIn(File(source, SetupFiles.WIDGETS))) {
-            widgets[name] = bytes
-            fromStock -= name
+        if (widgetSource != null) {
+            SetupFiles.references(widgetSource).forEach(::stocked)
+            for ((name, bytes) in SetupFiles.widgetsIn(File(widgetSource, SetupFiles.WIDGETS))) {
+                widgets[name] = bytes
+                fromStock -= name
+            }
         }
         SetupFiles.ALWAYS.filter { it !in widgets }.forEach(::stocked)
         return Setup(
@@ -327,6 +337,7 @@ class SetupFolders(
             val against = File(dir, name).bytesOrNull() ?: fallbackExtra(name)
             if (against == null || !SetupFiles.sameExtra(name, bytes, against)) put(File(dir, name), bytes)
         }
+        if (saved != null && !SetupFiles.hasWidgets(dir) && SetupFiles.sameWidgets(live.widgets, saved.widgets)) return wrote
         val widgetDir = File(dir, SetupFiles.WIDGETS)
         val stocked = live.widgets.filter { (name, bytes) -> stock(name)?.contentEquals(bytes) == true }.keys
         for ((name, bytes) in live.widgets) {

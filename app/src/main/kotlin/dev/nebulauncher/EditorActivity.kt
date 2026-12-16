@@ -61,9 +61,9 @@ class EditorActivity : InstantActivity() {
     private fun answer(reply: String) {
         for (fifo in waiting) {
             try {
-                val fd = Os.open(fifo, OsConstants.O_WRONLY or OsConstants.O_NONBLOCK, 0)
+                val fd = Os.open(fifo, OsConstants.O_WRONLY or OsConstants.O_NONBLOCK or OsConstants.O_NOFOLLOW, 0)
                 try {
-                    Os.write(fd, "$reply\n".toByteArray(), 0, reply.length + 1)
+                    if (OsConstants.S_ISFIFO(Os.fstat(fd).st_mode)) Os.write(fd, "$reply\n".toByteArray(), 0, reply.length + 1)
                 } finally {
                     Os.close(fd)
                 }

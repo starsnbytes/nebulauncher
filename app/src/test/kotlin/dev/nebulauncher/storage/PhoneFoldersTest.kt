@@ -48,6 +48,15 @@ class PhoneFoldersTest {
         assertEquals(0, dir.list()!!.size)
     }
 
+    @Test fun aFolderSwappedForALinkIsCaughtBeforeWritingIntoIt() {
+        val sub = File(tmp.newFolder("d"), "sub").apply { mkdir() }
+        val real = sub.canonicalFile
+        requireUnmoved(sub, real)
+        sub.delete()
+        link(sub, tmp.newFolder("private").path)
+        assertTrue(runCatching { requireUnmoved(sub, real) }.exceptionOrNull() is java.io.IOException)
+    }
+
     @Test fun realFilesAndFoldersAtTheDestinationStay() {
         val dir = tmp.newFolder("d")
         val file = File(dir, "f").apply { writeText("x") }

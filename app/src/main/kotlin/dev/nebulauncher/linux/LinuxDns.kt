@@ -5,8 +5,6 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
 import android.util.Log
-import dev.nebulauncher.upgrade.writeAtomically
-import java.io.File
 import java.net.Inet6Address
 import java.net.InetAddress
 
@@ -18,7 +16,7 @@ import java.net.InetAddress
  */
 class LinuxDns(
     context: Context,
-    private val rootfs: File,
+    private val guest: GuestFs,
 ) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private var started = false
@@ -43,18 +41,18 @@ class LinuxDns(
         servers: List<InetAddress>,
         domains: String?,
     ) {
-        val file = File(rootfs, "etc/resolv.conf")
-        if (!file.parentFile.isDirectory) return
-        val current = runCatching { file.readText() }.getOrNull()
+        if (!runCatching { guest.isDir("/etc") }.getOrDefault(false)) return
+        val current = runCatching { guest.host(PATH).takeIf { it.isFile }?.readText() }.getOrNull()
         if (!managed(current)) return
         val text = resolvConf(servers, domains)
         if (text == current) return
-        runCatching { writeAtomically(file, text.toByteArray()) }
-            .onFailure { Log.w(TAG, "can't write ${file.path}", it) }
+        runCatching { guest.write(PATH, text.toByteArray()) }
+            .onFailure { Log.w(TAG, "can't write $PATH", it) }
     }
 
     companion object {
         private const val TAG = "dns"
+        private const val PATH = "/etc/resolv.conf"
         const val MARKER = "# Written by nebulauncher from the phone's DNS servers; remove this line to keep your own."
         private val FALLBACK = listOf("8.8.8.8", "1.1.1.1")
 

@@ -48,7 +48,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.DataInputStream
 import java.io.File
+import java.io.FileInputStream
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
+import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.BasicFileAttributes
 
 private const val TAG = "phone"
 
@@ -64,6 +72,28 @@ internal fun allowedCall(
     if (last != null && now - last < minMs) return false
     calls[key] = now
     return true
+}
+
+internal fun takeRequest(
+    request: File,
+    held: File,
+    maxBytes: Int,
+): ByteArray? {
+    try {
+        Files.move(request.toPath(), held.toPath(), StandardCopyOption.ATOMIC_MOVE)
+    } catch (e: NoSuchFileException) {
+        return null
+    }
+    try {
+        val attributes = Files.readAttributes(held.toPath(), BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+        if (!attributes.isRegularFile) throw IOException("not a file")
+        if (attributes.size() > maxBytes) throw IOException("over $maxBytes bytes")
+        val bytes = ByteArray(attributes.size().toInt())
+        DataInputStream(FileInputStream(held)).use { it.readFully(bytes) }
+        return bytes
+    } finally {
+        deleteWithoutFollowing(held)
+    }
 }
 
 internal fun cappedCallMap(): LinkedHashMap<String, Long> =
@@ -89,6 +119,7 @@ class PhoneBridge(
     private val scope: CoroutineScope,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
+    private val held = File(proot.filesDir, "phone-requests")
     private var observer: FileObserver? = null
     private var lastCalendarAt = 0L
 
@@ -121,6 +152,8 @@ class PhoneBridge(
         if (observer != null) return
         inbox.mkdirs()
         inbox.listFiles()?.forEach { it.delete() }
+        held.mkdirs()
+        held.listFiles()?.forEach(::deleteWithoutFollowing)
         observer =
             object : FileObserver(inbox, CLOSE_WRITE or MOVED_TO) {
                 override fun onEvent(
@@ -136,8 +169,9 @@ class PhoneBridge(
     }
 
     private suspend fun receive(id: String) {
-        val request = File(inbox, "$id.req")
-        val args = withContext(Dispatchers.IO) { runCatching { request.readText() }.getOrNull().also { request.delete() } }?.removeSuffix("\u0000")?.split('\u0000') ?: return
+        val request = withContext(Dispatchers.IO) { runCatching { takeRequest(File(inbox, "$id.req"), File(held, "$id.req"), MAX_REQUEST_BYTES) } }
+        val bytes = request.getOrElse { return send(id, Answer.Usage("the request can't be read: ${it.message}")) } ?: return
+        val args = String(bytes).removeSuffix("\u0000").split('\u0000')
         val reply =
             try {
                 when (args[0]) {
@@ -160,10 +194,14 @@ class PhoneBridge(
                 Answer.Error("${args[0]} failed: ${e.message}")
             }
         record(args[0], reply)
-        val text = reply.text
-        withContext(Dispatchers.IO) {
-            if (File(inbox, "$id.ack").exists()) runCatching { writeAtomically(File(inbox, "$id.done"), (text + "\n").toByteArray()) }
-        }
+        send(id, reply)
+    }
+
+    private suspend fun send(
+        id: String,
+        reply: Answer,
+    ) = withContext(Dispatchers.IO) {
+        if (File(inbox, "$id.ack").exists()) runCatching { writeAtomically(File(inbox, "$id.done"), (reply.text + "\n").toByteArray()) }
     }
 
     private fun allow(
@@ -390,6 +428,7 @@ class PhoneBridge(
         const val OLD_COMMAND = "phone"
         const val UPSTREAM_COMMAND = "omalauncher"
         const val SCRIPT = "$COMMAND.sh"
+        const val MAX_REQUEST_BYTES = 256 * 1024
         val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"

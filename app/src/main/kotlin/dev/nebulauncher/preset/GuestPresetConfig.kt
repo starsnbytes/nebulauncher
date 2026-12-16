@@ -142,7 +142,7 @@ class GuestPresetConfig(
                 emit("19", "selection_foreground")
                 for (i in 0..15) c["color$i"]?.let { append("\u001b]4;$i;$it\u0007") }
             }
-        proot.hostFile("/tmp/omarchy-osc").writeText(osc)
+        proot.guestFs.write("/tmp/omarchy-osc", osc.toByteArray())
         val script =
             "for p in \$(pgrep -x foot); do for c in \$(pgrep -P \$p); do " +
                 "t=\$(readlink /proc/\$c/fd/1); case \$t in /dev/pts/*) cat /tmp/omarchy-osc > \$t;; esac; done; done; " +

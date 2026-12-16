@@ -15,6 +15,8 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardOpenOption
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -71,6 +73,13 @@ internal fun saveWhole(
  */
 internal fun clearForCopy(dest: File) {
     if (Files.isSymbolicLink(dest.toPath()) || (dest.exists() && !dest.isFile && !dest.isDirectory)) dest.delete()
+}
+
+internal fun requireUnmoved(
+    dir: File,
+    real: File,
+) {
+    if (dir.canonicalFile != real) throw IOException("${dir.name} was swapped for a link")
 }
 
 /**
@@ -199,14 +208,26 @@ class PhoneFolders(
         doc: Doc,
         dest: File,
     ) {
+        val dir = dest.absoluteFile.parentFile ?: throw IOException("cannot copy over /")
+        copyIn(doc, dir, dest.name, dir.canonicalFile)
+    }
+
+    private fun copyIn(
+        doc: Doc,
+        dir: File,
+        name: String,
+        realDir: File,
+    ) {
+        requireUnmoved(dir, realDir)
+        val dest = File(dir, name)
         clearForCopy(dest)
         if (doc.isDir) {
-            if (!dest.isDirectory && !dest.mkdirs()) throw IOException("cannot create ${dest.name}")
+            if (!dest.isDirectory && !dest.mkdir()) throw IOException("cannot create $name")
             // A name no folder can hold would put the copy somewhere else in Linux.
-            for (c in list(doc)) if (c.name.isNotBlank() && '/' !in c.name && c.name != "." && c.name != "..") copyIn(c, File(dest, c.name))
+            for (c in list(doc)) if (c.name.isNotBlank() && '/' !in c.name && c.name != "." && c.name != "..") copyIn(c, dest, c.name, File(realDir, name))
         } else {
             (resolver.openInputStream(doc.uri) ?: throw FileNotFoundException(doc.path)).use { input ->
-                dest.outputStream().use { input.copyTo(it) }
+                Files.newOutputStream(dest.toPath(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS).use { input.copyTo(it) }
             }
             if (doc.modified > 0) dest.setLastModified(doc.modified)
         }

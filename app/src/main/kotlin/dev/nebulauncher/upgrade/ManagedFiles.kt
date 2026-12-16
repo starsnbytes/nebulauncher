@@ -5,6 +5,13 @@ import android.util.Log
 import dev.nebulauncher.widgets.lang.sha256Hex
 import org.json.JSONObject
 import java.io.File
+import java.io.OutputStream
+import java.nio.channels.Channels
+import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.PosixFilePermissions
 
 enum class Policy {
     /** Launcher plumbing (shims, scripts): always rewritten to the current version. */
@@ -54,6 +61,13 @@ class ManagedFiles(
     private val base: File,
     private val manifest: File,
 ) {
+    private val realBase by lazy { base.canonicalFile }
+
+    private fun reachedWithoutLinks(file: File): Boolean {
+        val dir = file.absoluteFile.parentFile ?: return false
+        return dir.canonicalFile == File(realBase, dir.relativeTo(base.absoluteFile).path).normalize()
+    }
+
     fun sync(desired: List<Managed>) {
         val recorded = load()
         val next = HashMap<String, String>()
@@ -61,6 +75,11 @@ class ManagedFiles(
         for (m in desired) {
             val key = m.file.relativeTo(base).path
             val before = recorded[key]
+            if (!reachedWithoutLinks(m.file)) {
+                Log.w("managed", "left ${m.file} alone: a folder on its way is a link")
+                before?.let { next[key] = it }
+                continue
+            }
             val current = hash(m.file)
             val write =
                 when (m.policy) {
@@ -88,7 +107,7 @@ class ManagedFiles(
         if (failed) return save(recorded + next)
         for ((key, sha) in recorded - next.keys) {
             val file = File(base, key)
-            if (hash(file) == sha) file.delete()
+            if (reachedWithoutLinks(file) && hash(file) == sha) file.delete()
         }
         if (next != recorded) save(next)
     }
@@ -116,7 +135,14 @@ class ManagedFiles(
     private companion object {
         const val VERSION = 1
 
-        fun hash(file: File): String? = if (file.isFile) sha256Hex(file.readBytes()) else null
+        const val NOT_A_FILE = "not a file"
+
+        fun hash(file: File): String? {
+            val path = file.toPath()
+            if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) return null
+            if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) return NOT_A_FILE
+            return Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS).use { sha256Hex(it.readBytes()) }
+        }
     }
 }
 
@@ -128,15 +154,22 @@ fun writeAtomically(
     file: File,
     bytes: ByteArray,
     executable: Boolean = false,
+) = writeAtomically(file, executable) { it.write(bytes) }
+
+fun writeAtomically(
+    file: File,
+    executable: Boolean = false,
+    content: (OutputStream) -> Unit,
 ) {
     file.parentFile?.mkdirs()
     val tmp = File(file.parentFile, ".${file.name}.tmp")
+    Files.deleteIfExists(tmp.toPath())
+    val mode = PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(if (executable) "rwxrwxrwx" else "rw-rw-rw-"))
     // Synced before the rename: after a power cut the file is the old one or the new one, never empty.
-    tmp.outputStream().use {
-        it.write(bytes)
-        it.fd.sync()
+    FileChannel.open(tmp.toPath(), setOf(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS), mode).use {
+        content(Channels.newOutputStream(it))
+        it.force(true)
     }
-    if (executable) tmp.setExecutable(true, false)
     if (!tmp.renameTo(file)) {
         tmp.delete()
         error("can't replace $file")

@@ -168,7 +168,7 @@ class Runtime(
 
     val gpu = Gpu(context, proot, pacman)
 
-    private val dns = LinuxDns(context, proot.rootfs)
+    private val dns = LinuxDns(context, proot.guestFs)
 
     private val launcherFiles = Provisioner(proot.filesDir, LauncherData.LAUNCHER_MANIFEST, listOf(widgets::managed, style::managed))
 

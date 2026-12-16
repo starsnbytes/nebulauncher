@@ -39,6 +39,8 @@ private const val NETWORK_TRIES = 3
 
 private const val FORK_CHECK_SECONDS = 30L
 
+private const val ROOTFS_STEP = "rootfs"
+
 private const val TARBALL_SPACE = 900_000_000L
 
 private const val SYSTEM_SPACE = 2_100_000_000L
@@ -69,6 +71,13 @@ private val PACKAGES =
 private const val NO_EXTRACT = "NoExtract = usr/lib/firmware/* usr/lib/modules/*"
 
 val CORE_PACKAGES = PACKAGES.toSet()
+
+internal fun hasPackages(rootfs: File) = File(rootfs, "var/lib/pacman/local").listFiles()?.any { it.isDirectory } == true
+
+internal fun openJournal(
+    file: File,
+    rootfs: File,
+): StepJournal = StepJournal(file).also { if (!it.loaded && hasPackages(rootfs)) it.adoptSetUp(ROOTFS_STEP) }
 
 enum class Stage(
     @StringRes val label: Int,
@@ -131,7 +140,7 @@ class Bootstrap(
     val updates = _updates.asStateFlow()
 
     private val log = OutputTail(200)
-    private val journal = StepJournal(File(proot.filesDir, "rootfs-steps.json"))
+    private val journal = openJournal(File(proot.filesDir, "rootfs-steps.json"), proot.rootfs)
 
     private val choiceFile get() = File(proot.filesDir, "setup-agents")
 
@@ -148,7 +157,7 @@ class Bootstrap(
 
     private val steps =
         listOf(
-            Step("rootfs", Stage.Download, R.string.linux_step_download, network = true) { installRootfs() },
+            Step(ROOTFS_STEP, Stage.Download, R.string.linux_step_download, network = true) { installRootfs() },
             Step("etc-2", Stage.Configure, R.string.linux_step_configure, network = false) { configure() },
             Step("forks-1", Stage.Configure, R.string.linux_step_forks, network = false, isDone = { journal.setupComplete }) {
                 checkForks()

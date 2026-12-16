@@ -29,15 +29,19 @@ class StyleStore(
 
     var onExternalChange: (old: Style, new: Style) -> Unit = { _, _ -> }
 
+    val readAtStart: Boolean
+
     init {
         val text = synced.open()
-        if (text == null) {
-            style = Style()
-            table = StyleFile.encode(table, style)
-            synced.create()
-        } else {
-            read(text)
-        }
+        readAtStart =
+            if (text == null) {
+                style = Style()
+                table = StyleFile.encode(table, style)
+                synced.create()
+                false
+            } else {
+                read(text)
+            }
         running = true
     }
 
@@ -67,14 +71,14 @@ class StyleStore(
     }
 
     /** A file that doesn't parse changes nothing but errors.txt, and isn't saved over. */
-    private fun read(text: String) {
+    private fun read(text: String): Boolean {
         val parsed =
             try {
                 Toml.parse(text)
             } catch (e: Toml.Error) {
                 synced.readable = false
                 synced.setProblems(listOf("style.toml ${e.message}; nothing in it was applied, and the Style menu won't save until it's fixed"))
-                return
+                return false
             }
         synced.readable = true
         val old = StyleFile.versionOf(parsed)
@@ -87,6 +91,7 @@ class StyleStore(
             table = StyleFile.encode(table, style)
             synced.save()
         }
+        return true
     }
 
     companion object {

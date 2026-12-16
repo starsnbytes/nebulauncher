@@ -46,6 +46,22 @@ class GuestFsTest {
 
     private fun read(path: String) = runCatching { fs.host(path).readText() }.getOrNull()
 
+    @Test fun aWriteReplacesALinkAtTheFileRatherThanFollowingIt() {
+        link("/root/foot-font.ini", File(own, "x.owl.json").path)
+        fs.write("/root/foot-font.ini", "font".toByteArray())
+        assertEquals("{\"token\":\"t\"}", File(own, "x.owl.json").readText())
+        val written = File(root, "root/foot-font.ini").toPath()
+        assertTrue(Files.isRegularFile(written, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+        assertEquals("font", written.toFile().readText())
+    }
+
+    @Test fun aWriteUnderALinkedFolderStaysInLinux() {
+        link("/root/.local", own.path)
+        fs.write("/root/.local/state/nebulauncher/foot-font.ini", "font".toByteArray())
+        assertEquals(listOf("x.owl.json"), own.list()!!.toList())
+        assertEquals("font", read("/root/.local/state/nebulauncher/foot-font.ini"))
+    }
+
     @Test fun readsWhatTheGuestSees() {
         file("/usr/share/backgrounds/a.png", "png")
         file("/root/notes.txt", "notes")

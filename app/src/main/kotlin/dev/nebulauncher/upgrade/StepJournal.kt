@@ -17,8 +17,12 @@ class StepJournal(
     var setupComplete = false
         private set
 
+    val loaded: Boolean
+
     init {
-        Versioned.readFile(file, VERSION)?.let { data ->
+        val data = Versioned.readFile(file, VERSION)
+        loaded = data != null
+        if (data != null) {
             setupComplete = data.optBoolean("setup")
             data.optJSONArray("done")?.let { done += it.strings() }
         }
@@ -35,6 +39,11 @@ class StepJournal(
     fun completeSetup() {
         setupComplete = true
         save()
+    }
+
+    fun adoptSetUp(id: String) {
+        done += id
+        completeSetup()
     }
 
     fun reset() {
