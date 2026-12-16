@@ -32,9 +32,6 @@ nebulauncher ls Camera         # what's in one
 nebulauncher get Camera/IMG_1.jpg .          # copy from one into Linux
 nebulauncher put report.pdf Documents        # and back
 nebulauncher pick              # Android's file picker; what you pick is copied to ~/Downloads
-nebulauncher devices           # the other phones and Omarchy computers that sync with this one
-nebulauncher devices sync Laptop theme off   # what syncs with one; also connect, disconnect
-nebulauncher-sync call widgets # a request to a device this phone follows
 nebulauncher version           # the launcher's version and the commands it has
 ```
 

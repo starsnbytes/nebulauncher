@@ -815,12 +815,6 @@ class LangTest {
         assertEquals(mapOf("n" to Num(7.0)), PersistedValues.savedValues(PersistedValues.encode(p, listOf(Num(7.0)), 1000, "not json")))
     }
 
-    @Test fun syncedValuesKeepNamesTheyDontCarry() {
-        val saved = Obj(mapOf("note" to Str("milk"), "dock" to Lst(listOf(Str("a")))))
-        assertEquals(Obj(mapOf("note" to Str("eggs"), "dock" to Lst(listOf(Str("a"))))), PersistedValues.merged(saved, Obj(mapOf("note" to Str("eggs")))))
-        assertEquals(Obj(mapOf("note" to Str("eggs"))), PersistedValues.merged(null, Obj(mapOf("note" to Str("eggs")))))
-    }
-
     @Test fun jsonWritesWhatItReads() {
         val v = Json.parse("""{"a": [1, 2.5, null, true], "s": "q\"\\\n\u0001", "o": {}}""")
         assertEquals(v, Json.parse(Json.write(v)!!))

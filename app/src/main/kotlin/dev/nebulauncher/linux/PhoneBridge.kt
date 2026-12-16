@@ -86,8 +86,6 @@ class PhoneBridge(
     private val calendar: PhoneCalendar,
     private val airpods: () -> AirPods,
     private val folders: PhoneFolders,
-    private val link: () -> ComputerLink,
-    private val deviceSync: () -> DeviceSync,
     private val scope: CoroutineScope,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
@@ -155,8 +153,6 @@ class PhoneBridge(
                     "get" -> withContext(Dispatchers.IO) { get(args.drop(1)) }
                     "put" -> withContext(Dispatchers.IO) { put(args.drop(1)) }
                     "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
-                    "link" -> if (allow("link:${args.getOrNull(2).orEmpty()}", LINK_RATE_MS)) link().handle(args.drop(1), deviceSync()) else rateLimited("link")
-                    "devices" -> link().devices(args.drop(1), deviceSync())
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -394,7 +390,7 @@ class PhoneBridge(
         const val OLD_COMMAND = "phone"
         const val UPSTREAM_COMMAND = "omalauncher"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val TOO_SOON = "the %s was just read; wait at least %d seconds and ask again"
@@ -411,7 +407,6 @@ class PhoneBridge(
         const val MAX_EVENTS = 1000
         const val LOCATION_RATE_MS = 2_000L
         const val CALENDAR_RATE_MS = 2_000L
-        const val LINK_RATE_MS = 500L
         const val MAX_ACTIVITY = 50
         val CONTROLS = Aap.MODES + listOf("next", "conversation", "oneBud", "earDetection", "adaptiveLevel")
 

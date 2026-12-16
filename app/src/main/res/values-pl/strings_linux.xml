@@ -231,53 +231,6 @@
     <string name="licenses_use_ghostty">silnik omaterminal</string>
     <string name="licenses_use_ghostty_part">część silnika omaterminal</string>
 
-    <!-- Linking a computer (ui/settings/LinkComputer.kt, linux/ComputerLink.kt). -->
-    <string name="link_title">połącz urządzenie</string>
-    <string name="link_ask">%1$s chce połączyć się z tym urządzeniem</string>
-    <string name="link_what">po połączeniu może wyświetlać, dodawać, zmieniać i usuwać twoje widżety oraz synchronizować je, ich wartości, preset i tło przez sieć, gdy działa linux. nic więcej na tym urządzeniu.</string>
-    <string name="link_compare">połącz tylko wtedy, gdy %1$s pokazuje ten kod:</string>
-    <string name="link_confirm">połącz</string>
-    <string name="link_done">połączono. %1$s znajdzie to urządzenie w ciągu kilku sekund, gdy oba są w tej samej sieci.</string>
-    <string name="link_close">zamknij</string>
-    <string name="link_unreadable">nie można odczytać tego kodu. pokaż nowy: w omarchy nebulauncher na pasku, urządzenia, połącz urządzenie.</string>
-    <string name="link_needs_linux">połączenie urządzenia wymaga linuksa: zainstaluj go w ustawieniach, a potem zeskanuj kod ponownie.</string>
-    <string name="link_computers_title">połączone urządzenia</string>
-    <string name="link_computers_none">brak · połącz jedno z omarchy</string>
-    <string name="link_computers_listening">dostępne w sieci · port %1$d</string>
-    <string name="link_computers_waiting">jeszcze niedostępne · uruchamia je linux</string>
-    <string name="link_unlink">rozłącz</string>
-    <string name="link_computers_about">miej te same widżety, ich wartości, preset i tło na swoich urządzeniach. połączone urządzenie może zmieniać widżety, preset i tło tego urządzenia, gdy działa linux. nic więcej.</string>
-    <string name="link_computers_how">połącz urządzenie</string>
-    <string name="link_computers_how_body">inny telefon: pokaż tu kod i zeskanuj go aparatem tamtego telefonu. omarchy: kliknij nebulauncher na pasku, potem urządzenia, potem połącz urządzenie, i zeskanuj ten kod aparatem tego urządzenia. oba w tej samej sieci.</string>
-    <plurals name="link_computers_count">
-        <item quantity="one">połączone: %1$d</item>
-        <item quantity="few">połączone: %1$d</item>
-        <item quantity="many">połączone: %1$d</item>
-        <item quantity="other">połączone: %1$d</item>
-    </plurals>
-    <string name="link_sync_preset">preset</string>
-    <string name="link_sync_background">tło</string>
-    <string name="link_sync_on">synchronizuj</string>
-    <string name="link_sync_off">wył.</string>
-    <string name="link_sync_widgets">widżety</string>
-    <plurals name="link_sync_widgets_count">
-        <item quantity="one">zsynchronizowane: %1$d</item>
-        <item quantity="few">zsynchronizowane: %1$d</item>
-        <item quantity="many">zsynchronizowane: %1$d</item>
-        <item quantity="other">zsynchronizowane: %1$d</item>
-    </plurals>
-    <string name="link_show_code">pokaż kod</string>
-    <string name="link_code_making">tworzenie kodu…</string>
-    <string name="link_code_scan">zeskanuj go aparatem drugiego urządzenia; tam pojawi się pytanie. połącz tylko, jeśli pokazuje:</string>
-    <string name="link_code_waiting">oczekiwanie na urządzenie…</string>
-    <string name="link_code_done">połączono: %1$s.</string>
-    <string name="link_code_failed">nie połączono żadnego urządzenia. spróbuj ponownie: oba potrzebują linuksa i tej samej sieci.</string>
-    <string name="link_device_asking">pytanie, co synchronizować…</string>
-    <string name="link_pause">wstrzymaj</string>
-    <string name="link_resume">wznów</string>
-    <string name="link_paused">wstrzymano. żadne urządzenie nie łączy się z tym, a to nie śledzi żadnego, dopóki nie wznowisz.</string>
-    <string name="link_activity">aktywność</string>
-    <string name="link_activity_none">jeszcze nic</string>
     <string name="linux_app_removes_package">Usuwa pakiet %1$s i to, co było potrzebne tylko jemu.</string>
     <string name="linux_app_deletes_file">Usuwa %1$s.</string>
     <string name="linux_app_uninstall_failed">nie udało się odinstalować %1$s</string>

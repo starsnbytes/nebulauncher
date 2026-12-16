@@ -324,13 +324,8 @@ class WidgetInstance(
         }.onFailure { report("couldn't keep the secrets: ${it.message}") }
     }
 
-    @MainThread
-    fun reloadPersisted() = restore(savedText(program, savedFile))
-
     private fun restore(text: String?) {
         if (text == null) {
-            // Nothing saved yet: the starting values aren't written until one changes. Written at once, with the time,
-            // they'd be the newest save of a widget a linked computer had just sent with its values, and win over them.
             if (persisted.isNotEmpty()) lastSaved = persisted.map { read(it) }
             return
         }

@@ -11,8 +11,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.lang.reflect.Proxy
 
-/** ComputerLink syncs persisted values by the newest save winning. */
-class PersistedSyncTest {
+class PersistedValuesTest {
     @get:Rule val dir = TemporaryFolder()
 
     private val program = Compiler.compile("widget \"notes\" {\n meta { owl: 18 }\n state note = \"\" persist\n Text { text: note } }")
@@ -61,17 +60,5 @@ class PersistedSyncTest {
         val back = WidgetInstance(other, services, { }, saved, File(dir.root, "notes.owl.secret"))
         assertEquals(Str("firefox"), back.read(other.globals.indexOfFirst { it.name == "pinned" }))
         assertEquals(Str("milk"), instance().note())
-    }
-
-    @Test fun aRunningWidgetTakesInValuesWrittenElsewhere() {
-        val a = instance()
-        a.setState("note", Str("milk"))
-        a.stop()
-        val running = instance()
-        saved.writeText("{\"v\":1,\"savedAt\":2000000000,\"values\":{\"note\":\"eggs\"}}")
-        running.reloadPersisted()
-        assertEquals(Str("eggs"), running.note())
-        running.stop()
-        assertTrue(saved.readText().contains("2000000000"))
     }
 }

@@ -225,49 +225,6 @@
     <string name="licenses_use_ghostty">موتور omaterminal</string>
     <string name="licenses_use_ghostty_part">بخشی از موتور omaterminal</string>
 
-    <!-- Linking a computer (ui/settings/LinkComputer.kt, linux/ComputerLink.kt). -->
-    <string name="link_title">اتصال دستگاه</string>
-    <string name="link_ask">⁨%1$s⁩ می‌خواهد به این دستگاه وصل شود</string>
-    <string name="link_what">پس از اتصال می‌تواند ابزارک‌های شما را فهرست، اضافه، تغییر و حذف کند و آن‌ها، مقدارهایشان، پیش‌تنظیم و پس‌زمینه را از راه شبکه همگام نگه دارد، تا وقتی linux در حال اجراست. به هیچ چیز دیگری در این دستگاه دست نمی‌زند.</string>
-    <string name="link_compare">فقط اگر ⁨%1$s⁩ همین کد را نشان می‌دهد وصلش کنید:</string>
-    <string name="link_confirm">اتصال</string>
-    <string name="link_done">وصل شد. تا وقتی هر دو در یک شبکه باشند، ⁨%1$s⁩ این دستگاه را در چند ثانیه پیدا می‌کند.</string>
-    <string name="link_close">بستن</string>
-    <string name="link_unreadable">این کد خوانده نمی‌شود. یک کد تازه نشان دهید: در omarchy، nebulauncher در نوار، بعد devices، بعد connect a device.</string>
-    <string name="link_needs_linux">اتصال دستگاه به linux نیاز دارد: آن را در تنظیمات نصب کنید و بعد کد را دوباره اسکن کنید.</string>
-    <string name="link_computers_title">دستگاه‌های متصل</string>
-    <string name="link_computers_none">هیچ‌کدام · از omarchy یکی وصل کنید</string>
-    <string name="link_computers_listening">در شبکه در دسترس است · پورت %1$d</string>
-    <string name="link_computers_waiting">هنوز در دسترس نیست · linux آن را راه می‌اندازد</string>
-    <string name="link_unlink">قطع اتصال</string>
-    <string name="link_computers_about">ابزارک‌ها، مقدارهایشان، پیش‌تنظیم و پس‌زمینه را در دستگاه‌هایتان یکسان نگه دارید. دستگاه متصل می‌تواند ابزارک‌ها، پیش‌تنظیم و پس‌زمینه این دستگاه را تغییر دهد، تا وقتی linux در حال اجراست. فقط همین.</string>
-    <string name="link_computers_how">اتصال دستگاه</string>
-    <string name="link_computers_how_body">تلفن دیگر: اینجا یک کد نشان دهید و با دوربین آن تلفن اسکنش کنید. omarchy: در نوار روی nebulauncher کلیک کنید، بعد devices، بعد connect a device، و آن کد را با دوربین این دستگاه اسکن کنید. هر دو باید در یک شبکه باشند.</string>
-    <plurals name="link_computers_count">
-        <item quantity="one">%1$d دستگاه متصل</item>
-        <item quantity="other">%1$d دستگاه متصل</item>
-    </plurals>
-    <string name="link_sync_preset">پیش‌تنظیم</string>
-    <string name="link_sync_background">پس‌زمینه</string>
-    <string name="link_sync_on">همگام</string>
-    <string name="link_sync_off">خاموش</string>
-    <string name="link_sync_widgets">ابزارک‌ها</string>
-    <plurals name="link_sync_widgets_count">
-        <item quantity="one">%1$d مورد همگام</item>
-        <item quantity="other">%1$d مورد همگام</item>
-    </plurals>
-    <string name="link_show_code">نمایش کد</string>
-    <string name="link_code_making">در حال ساخت کد…</string>
-    <string name="link_code_scan">آن را با دوربین دستگاه دیگر اسکن کنید؛ همان‌جا از شما می‌پرسد. فقط اگر این را نشان داد وصل کنید:</string>
-    <string name="link_code_waiting">در انتظار دستگاه…</string>
-    <string name="link_code_done">⁨%1$s⁩ وصل شد.</string>
-    <string name="link_code_failed">هیچ دستگاهی وصل نشد. دوباره تلاش کنید: هر دو به linux و یک شبکه مشترک نیاز دارند.</string>
-    <string name="link_device_asking">در حال پرسیدن اینکه چه چیزهایی همگام می‌شود…</string>
-    <string name="link_pause">مکث</string>
-    <string name="link_resume">ادامه</string>
-    <string name="link_paused">مکث شده. تا ادامه ندهید، هیچ دستگاهی به این دستگاه نمی‌رسد و این دستگاه هم از هیچ‌کدام پیروی نمی‌کند.</string>
-    <string name="link_activity">فعالیت</string>
-    <string name="link_activity_none">هنوز چیزی نیست</string>
     <string name="linux_app_removes_package">بستهٔ ⁨%1$s⁩ و هر چه فقط برای آن لازم بود حذف می‌شود.</string>
     <string name="linux_app_deletes_file">⁨%1$s⁩ حذف می‌شود.</string>
     <string name="linux_app_uninstall_failed">نصب ⁨%1$s⁩ حذف نشد</string>

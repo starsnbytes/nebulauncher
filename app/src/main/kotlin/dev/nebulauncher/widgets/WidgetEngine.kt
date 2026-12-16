@@ -226,11 +226,6 @@ class WidgetEngine(
 
     private fun secretFile(name: String) = File(stateDir, "$name.secret")
 
-    @MainThread
-    fun reloadPersisted(name: String) {
-        instances[name]?.reloadPersisted()
-    }
-
     fun isApp(name: String) = instances[name]?.program?.kind == OwlKind.App
 
     fun appInstance(name: String): Pair<WidgetSpec, WidgetInstance>? {
@@ -1308,18 +1303,6 @@ class WidgetEngine(
             `nebulauncher notify <title> [text]` puts a notification on the phone, to tell the user something they should
             know while away, such as a long task being done; `nebulauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `nebulauncher version` prints the launcher's version and the commands it has.
-
-            ## Other devices
-
-            Connected devices (the user's other phones and Omarchy computers with the Omarchy plugin) keep widgets,
-            their `persist` values, the preset (one of the same name there) and the background the same as this phone, over SSH on the local network.
-            `nebulauncher devices` lists them both ways, with what syncs with each;
-            `nebulauncher devices sync <device> theme|background on|off` and `… widget <name> on|off` change that,
-            `nebulauncher devices disconnect <device>` forgets one, and `nebulauncher devices connect` puts a code on the
-            screen for the user to scan with the other device. Only the user can accept a device, by confirming on the
-            one that scans. `nebulauncher-sync call <request>…` sends one request to a device this phone follows and
-            prints its JSON answer (`nebulauncher-sync --help` lists them: its widgets, a widget's file or values, its
-            theme…); `--device=<name>` picks one when there are several.
             """.trimIndent() + "\n"
 
         private fun agentGuideCopy() =

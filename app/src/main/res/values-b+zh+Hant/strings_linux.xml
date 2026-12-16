@@ -174,46 +174,6 @@
     <string name="licenses_use_ghostty">omaterminal 的引擎</string>
     <string name="licenses_use_ghostty_part">omaterminal 引擎的一部分</string>
 
-    <string name="link_title">連線裝置</string>
-    <string name="link_ask">%1$s 想連線到此裝置</string>
-    <string name="link_what">連線後，在 linux 執行期間，它可以透過網路列出、新增、修改和刪除你的小工具，並同步小工具及其數值、預設組和背景。不會碰此裝置上的其他東西。</string>
-    <string name="link_compare">只有 %1$s 顯示這個代碼時才連線：</string>
-    <string name="link_confirm">連線</string>
-    <string name="link_done">已連線。兩者在同一網路時，%1$s 幾秒內就能找到此裝置。</string>
-    <string name="link_close">關閉</string>
-    <string name="link_unreadable">無法讀取這個代碼。顯示一個新的：在 omarchy 中，列上的 nebulauncher、devices、connect a device。</string>
-    <string name="link_needs_linux">連線裝置需要 linux：先在設定中安裝，再重新掃描代碼。</string>
-    <string name="link_computers_title">已連線的裝置</string>
-    <string name="link_computers_none">無 · 從 omarchy 連線</string>
-    <string name="link_computers_listening">可透過網路存取 · 連接埠 %1$d</string>
-    <string name="link_computers_waiting">暫不可存取 · 由 linux 啟動</string>
-    <string name="link_unlink">中斷連線</string>
-    <string name="link_computers_about">讓你的裝置上的小工具及其數值、預設組和背景保持一致。已連線的裝置可以在 linux 執行時變更此裝置的小工具、預設組和背景。僅此而已。</string>
-    <string name="link_computers_how">連線裝置</string>
-    <string name="link_computers_how_body">另一部手機：在這裡顯示代碼，並用那部手機的相機掃描。omarchy：輕觸列上的 nebulauncher，再輕觸 devices，然後 connect a device，用此裝置的相機掃描那個代碼。兩者需在同一網路。</string>
-    <plurals name="link_computers_count">
-        <item quantity="other">已連線 %1$d 部</item>
-    </plurals>
-    <string name="link_sync_preset">預設組</string>
-    <string name="link_sync_background">背景</string>
-    <string name="link_sync_on">同步</string>
-    <string name="link_sync_off">關</string>
-    <string name="link_sync_widgets">小工具</string>
-    <plurals name="link_sync_widgets_count">
-        <item quantity="other">同步 %1$d 個</item>
-    </plurals>
-    <string name="link_show_code">顯示代碼</string>
-    <string name="link_code_making">正在產生代碼…</string>
-    <string name="link_code_scan">用另一部裝置的相機掃描；對方會詢問。只有顯示以下代碼時才連線：</string>
-    <string name="link_code_waiting">正在等待裝置…</string>
-    <string name="link_code_done">已連線 %1$s。</string>
-    <string name="link_code_failed">沒有裝置連線。請重試：兩者都需要 linux 並在同一網路。</string>
-    <string name="link_device_asking">正在詢問同步內容…</string>
-    <string name="link_pause">暫停</string>
-    <string name="link_resume">恢復</string>
-    <string name="link_paused">已暫停。恢復之前，任何裝置都無法存取此裝置，它也不跟隨任何裝置。</string>
-    <string name="link_activity">活動</string>
-    <string name="link_activity_none">暫無</string>
     <string name="linux_app_removes_package">會移除套件 %1$s 以及只有它需要的內容。</string>
     <string name="linux_app_deletes_file">會刪除 %1$s。</string>
     <string name="linux_app_uninstall_failed">無法解除安裝 %1$s</string>

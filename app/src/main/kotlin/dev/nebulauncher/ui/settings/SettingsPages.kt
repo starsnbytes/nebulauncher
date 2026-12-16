@@ -47,8 +47,6 @@ enum class SettingsPage {
 
     Permissions,
 
-    Computers,
-
     PanelStore,
 }
 
@@ -115,7 +113,6 @@ private fun SettingsPage(
                 onLicenses = { stack.push(SettingsPage.Licenses) },
                 onGestures = { stack.push(SettingsPage.Gestures) },
                 onPermissions = { stack.push(SettingsPage.Permissions) },
-                onComputers = { stack.push(SettingsPage.Computers) },
             )
         SettingsPage.Style -> StyleScreen(runtime, onDismiss = close, onAgent = ::agent)
         SettingsPage.Pages -> {
@@ -149,7 +146,6 @@ private fun SettingsPage(
             sharing?.let { spec -> ShareOwl(runtime, spec, ::agent) { sharing = null } }
         }
         SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = close)
-        SettingsPage.Computers -> LinkedComputersScreen(runtime, onDismiss = close, onLinux = { stack.push(SettingsPage.Linux) })
     }
 }
 

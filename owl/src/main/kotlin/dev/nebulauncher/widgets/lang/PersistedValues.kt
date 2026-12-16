@@ -28,11 +28,6 @@ object PersistedValues {
         return (saved.fields["values"] as? Obj)?.fields.orEmpty()
     }
 
-    fun merged(
-        saved: Value?,
-        incoming: Obj,
-    ): Obj = Obj((saved as? Obj)?.fields.orEmpty() + incoming.fields)
-
     fun decode(
         program: Program,
         text: String,

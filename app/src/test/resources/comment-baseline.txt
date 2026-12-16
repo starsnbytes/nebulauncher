@@ -1,9 +1,7 @@
 6 app/build.gradle.kts
 4 app/src/main/assets/aur/install.sh
 2 app/src/main/assets/bwrap-shim.sh
-7 app/src/main/assets/nebulauncher-link.sh
-93 app/src/main/assets/nebulauncher-sync.sh
-14 app/src/main/assets/nebulauncher.sh
+13 app/src/main/assets/nebulauncher.sh
 5 app/src/main/assets/owl-check.sh
 3 app/src/main/assets/owl-send.sh
 12 app/src/main/cpp/mesh3d.c
@@ -21,7 +19,7 @@
 4 app/src/main/kotlin/dev/nebulauncher/LogText.kt
 4 app/src/main/kotlin/dev/nebulauncher/MainActivity.kt
 1 app/src/main/kotlin/dev/nebulauncher/PinShortcutActivity.kt
-9 app/src/main/kotlin/dev/nebulauncher/Runtime.kt
+8 app/src/main/kotlin/dev/nebulauncher/Runtime.kt
 3 app/src/main/kotlin/dev/nebulauncher/ShareInActivity.kt
 1 app/src/main/kotlin/dev/nebulauncher/SpeakNowActivity.kt
 33 app/src/main/kotlin/dev/nebulauncher/apps/AndroidApps.kt
@@ -30,9 +28,7 @@
 8 app/src/main/kotlin/dev/nebulauncher/linux/AudioBridge.kt
 2 app/src/main/kotlin/dev/nebulauncher/linux/Aur.kt
 20 app/src/main/kotlin/dev/nebulauncher/linux/Bootstrap.kt
-29 app/src/main/kotlin/dev/nebulauncher/linux/ComputerLink.kt
 1 app/src/main/kotlin/dev/nebulauncher/linux/DefaultApps.kt
-10 app/src/main/kotlin/dev/nebulauncher/linux/DeviceSync.kt
 6 app/src/main/kotlin/dev/nebulauncher/linux/Gpu.kt
 40 app/src/main/kotlin/dev/nebulauncher/linux/GpuDrivers.kt
 10 app/src/main/kotlin/dev/nebulauncher/linux/GuestFs.kt
@@ -105,7 +101,6 @@
 9 app/src/main/kotlin/dev/nebulauncher/ui/home/SideRail.kt
 13 app/src/main/kotlin/dev/nebulauncher/ui/home/TerminalTiles.kt
 5 app/src/main/kotlin/dev/nebulauncher/ui/settings/LicensesScreen.kt
-4 app/src/main/kotlin/dev/nebulauncher/ui/settings/LinkComputer.kt
 1 app/src/main/kotlin/dev/nebulauncher/ui/settings/LinuxScreen.kt
 2 app/src/main/kotlin/dev/nebulauncher/ui/settings/PermissionsScreen.kt
 2 app/src/main/kotlin/dev/nebulauncher/ui/settings/SettingsScreen.kt
@@ -179,13 +174,11 @@
 4 app/src/main/kotlin/dev/nebulauncher/widgets/runtime/WidgetFonts.kt
 1 app/src/main/kotlin/dev/nebulauncher/widgets/runtime/WidgetImage.kt
 8 app/src/main/kotlin/dev/nebulauncher/widgets/runtime/WidgetImages.kt
-28 app/src/main/kotlin/dev/nebulauncher/widgets/runtime/WidgetInstance.kt
+26 app/src/main/kotlin/dev/nebulauncher/widgets/runtime/WidgetInstance.kt
 1 app/src/main/kotlin/dev/nebulauncher/widgets/runtime/WsInbox.kt
 2 app/src/test/kotlin/dev/nebulauncher/apps/IconPackTest.kt
 4 app/src/test/kotlin/dev/nebulauncher/linux/AgentsTest.kt
-8 app/src/test/kotlin/dev/nebulauncher/linux/ComputerLinkTest.kt
 1 app/src/test/kotlin/dev/nebulauncher/linux/GpuTest.kt
-2 app/src/test/kotlin/dev/nebulauncher/linux/LinkScriptTest.kt
 2 app/src/test/kotlin/dev/nebulauncher/linux/NebulauncherScriptTest.kt
 2 app/src/test/kotlin/dev/nebulauncher/linux/OutputTailTest.kt
 1 app/src/test/kotlin/dev/nebulauncher/linux/ProcStatNativeTest.kt
@@ -206,7 +199,6 @@
 1 app/src/test/kotlin/dev/nebulauncher/voice/SupertonicModelTest.kt
 1 app/src/test/kotlin/dev/nebulauncher/widgets/RedirectTest.kt
 4 app/src/test/kotlin/dev/nebulauncher/widgets/runtime/AapTest.kt
-1 app/src/test/kotlin/dev/nebulauncher/widgets/runtime/PersistedSyncTest.kt
 1 app/src/test/kotlin/dev/nebulauncher/widgets/runtime/WidgetFontsTest.kt
 1 app/src/test/kotlin/dev/nebulauncher/widgets/runtime/WidgetInstanceHttpTest.kt
 3 owl/src/main/kotlin/dev/nebulauncher/widgets/lang/AppSearch.kt

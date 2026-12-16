@@ -222,47 +222,6 @@
     <string name="licenses_use_ghostty">omaterminal의 엔진</string>
     <string name="licenses_use_ghostty_part">omaterminal 엔진의 일부</string>
 
-    <!-- Linking a computer (ui/settings/LinkComputer.kt, linux/ComputerLink.kt). -->
-    <string name="link_title">기기 연결</string>
-    <string name="link_ask">%1$s에서 이 기기에 연결하려고 합니다</string>
-    <string name="link_what">연결되면 Linux가 실행되는 동안 네트워크를 통해 위젯을 나열, 추가, 변경, 삭제할 수 있고 위젯과 그 값, 프리셋, 배경을 동기화할 수 있습니다. 이 기기의 다른 항목에는 접근할 수 없습니다.</string>
-    <string name="link_compare">%1$s에 이 코드가 표시될 때만 연결하세요.</string>
-    <string name="link_confirm">연결</string>
-    <string name="link_done">연결되었습니다. 두 기기가 같은 네트워크에 있으면 %1$s에서 몇 초 안에 이 기기를 찾습니다.</string>
-    <string name="link_close">닫기</string>
-    <string name="link_unreadable">이 코드를 읽을 수 없습니다. 새 코드를 표시하세요. Omarchy에서 바의 Nebulauncher, 기기, 기기 연결을 차례로 선택하세요.</string>
-    <string name="link_needs_linux">기기를 연결하려면 Linux가 필요합니다. 설정에서 설치한 후 코드를 다시 스캔하세요.</string>
-    <string name="link_computers_title">연결된 기기</string>
-    <string name="link_computers_none">없음 · Omarchy에서 연결하세요</string>
-    <string name="link_computers_listening">네트워크에서 연결 가능 · 포트 %1$d</string>
-    <string name="link_computers_waiting">아직 연결할 수 없음 · Linux가 시작하면 가능</string>
-    <string name="link_unlink">연결 해제</string>
-    <string name="link_computers_about">위젯과 그 값, 프리셋, 배경을 여러 기기에서 똑같이 유지합니다. 연결된 기기는 Linux가 실행되는 동안 이 기기의 위젯, 프리셋, 배경을 변경할 수 있습니다. 그 외에는 접근할 수 없습니다.</string>
-    <string name="link_computers_how">기기 연결</string>
-    <string name="link_computers_how_body">다른 휴대전화: 여기에서 코드를 표시하고 그 휴대전화의 카메라로 스캔하세요. Omarchy: 바에서 Nebulauncher를 클릭한 다음 기기, 기기 연결을 선택하고 이 기기의 카메라로 그 코드를 스캔하세요. 두 기기가 같은 네트워크에 있어야 합니다.</string>
-    <plurals name="link_computers_count">
-        <item quantity="other">%1$d개 연결됨</item>
-    </plurals>
-    <string name="link_sync_preset">프리셋</string>
-    <string name="link_sync_background">배경</string>
-    <string name="link_sync_on">동기화</string>
-    <string name="link_sync_off">사용 안함</string>
-    <string name="link_sync_widgets">위젯</string>
-    <plurals name="link_sync_widgets_count">
-        <item quantity="other">%1$d개 동기화됨</item>
-    </plurals>
-    <string name="link_show_code">코드 표시</string>
-    <string name="link_code_making">코드를 만드는 중…</string>
-    <string name="link_code_scan">다른 기기의 카메라로 스캔하세요. 그 기기에서 확인을 요청합니다. 다음이 표시될 때만 연결하세요.</string>
-    <string name="link_code_waiting">기기를 기다리는 중…</string>
-    <string name="link_code_done">%1$s 연결됨</string>
-    <string name="link_code_failed">연결된 기기가 없습니다. 다시 시도하세요. 두 기기 모두 Linux가 필요하며 같은 네트워크에 있어야 합니다.</string>
-    <string name="link_device_asking">동기화 항목을 확인하는 중…</string>
-    <string name="link_pause">일시중지</string>
-    <string name="link_resume">재개</string>
-    <string name="link_paused">일시중지됨. 재개할 때까지 어떤 기기도 이 기기에 접근하지 않으며, 이 기기도 다른 기기를 따르지 않습니다.</string>
-    <string name="link_activity">활동</string>
-    <string name="link_activity_none">아직 없음</string>
     <string name="linux_app_removes_package">%1$s 패키지와 이 패키지에만 필요했던 항목을 삭제합니다.</string>
     <string name="linux_app_deletes_file">%1$s 파일을 삭제합니다.</string>
     <string name="linux_app_uninstall_failed">%1$s을(를) 제거하지 못했습니다</string>

@@ -1,7 +1,6 @@
 package dev.nebulauncher
 
 import dev.nebulauncher.linux.CORE_PACKAGES
-import dev.nebulauncher.linux.ComputerLink
 import dev.nebulauncher.system.AppLanguage
 import dev.nebulauncher.widgets.lang.MAX_SCENE_TRIANGLES
 import org.junit.Assert.assertEquals
@@ -30,13 +29,6 @@ class SharedValuesTest {
     private fun wordSet(name: String): Set<String> {
         val line = text("owl/src/main/kotlin/dev/nebulauncher/widgets/lang/Schema.kt").lines().first { it.contains("val $name = setOf(") }
         return Regex(""""([a-z]+)"""").findAll(line).map { it.groupValues[1] }.toSet()
-    }
-
-    @Test
-    fun linkScriptsTakeTheLauncherLimits() {
-        assertEquals("nebulauncher-sync.sh's INVITE_SECONDS", ComputerLink.INVITE_SECONDS.toString(), shellValue("app/src/main/assets/nebulauncher-sync.sh", "INVITE_SECONDS"))
-        assertEquals("nebulauncher-link.sh's max", ComputerLink.MAX_BYTES.toString(), shellValue("app/src/main/assets/nebulauncher-link.sh", "max"))
-        assertEquals("nebulauncher-link.sh's bgmax", ComputerLink.MAX_IMAGE_BYTES.toString(), shellValue("app/src/main/assets/nebulauncher-link.sh", "bgmax"))
     }
 
     @Test
@@ -102,15 +94,6 @@ class SharedValuesTest {
             assertEquals("CMakeLists.txt builds $target without fused multiply-adds", true, Regex("""target_compile_options\($target [^)]*-ffp-contract=off""").containsMatchIn(cmake))
         }
         assertEquals("HostNative builds without fused multiply-adds, as CMakeLists.txt does", true, hostNative.contains("\"-ffp-contract=off\""))
-    }
-
-    @Test
-    fun syncScriptsUsagePrintsItsUsageLines() {
-        val lines = text("app/src/main/assets/nebulauncher-sync.sh").lines()
-        val (from, to) = Regex("""usage\(\) \{ sed -n '(\d+),(\d+)p'""").find(lines.joinToString("\n"))!!.destructured
-        val start = lines.indexOfFirst { it.startsWith("#   nebulauncher-sync connect") } + 1
-        val end = (start until lines.size).first { !lines[it].startsWith("#") }
-        assertEquals("nebulauncher-sync.sh's usage() prints lines $from-$to: set them to where its usage block is", start to end, from.toInt() to to.toInt())
     }
 
     private companion object {

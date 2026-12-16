@@ -45,22 +45,6 @@ usage: nebulauncher location      {lat, lon, accuracy (metres), time}, approxima
                                   files from anywhere on the phone (Download
                                   too); copies them into dir (~/Downloads) and
                                   prints their paths
-       nebulauncher devices       the connected devices (other phones, Omarchy
-                                  computers), both ways: [{id, name, follows,
-                                  theme, background, widgets}]; follows is "this
-                                  phone" or "it". widgets: the synced ones
-       nebulauncher devices sync <device> theme|background on|off
-       nebulauncher devices sync <device> widget <name> on|off
-                                  what syncs with one (by name or id); prints
-                                  the list again
-       nebulauncher devices disconnect <device>
-       nebulauncher devices connect
-                                  shows a code on the phone's screen for the
-                                  user to scan with the other device, which asks
-                                  them; the user confirms there, not you
-       nebulauncher-sync call <request>...
-                                  a request to a device this phone follows, as
-                                  JSON (nebulauncher-sync --help lists them)
        nebulauncher version       {version, versionCode, commands}
 
 Words that start with - are kept for options; put -- before one meant as
@@ -150,9 +134,6 @@ case $1 in
     [ $# -le 2 ] || usage
     [ $# -eq 1 ] || set -- pick "$(absolute "$2")"
     ;;
-  devices) [ $# -le 5 ] || usage ;;
-  # A linked computer's request, from nebulauncher-link (ComputerLink.kt); not for agents, so not in the usage.
-  link) [ $# -ge 3 ] || usage ;;
   *) usage ;;
 esac
 if [ ! -d "$inbox" ]; then

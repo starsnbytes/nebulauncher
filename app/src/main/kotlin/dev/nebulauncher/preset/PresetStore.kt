@@ -353,11 +353,6 @@ class PresetStore(
         hookRuns.trySend(preset)
     }
 
-    suspend fun setBackground(file: File?) {
-        style.update { it.with(Style.BACKGROUND, file?.name) }
-        showBackground(file)
-    }
-
     private suspend fun showBackground(file: File?) {
         background = file
         val decoded = if (liveWallpaperActive) null else decodeWallpaper(file)

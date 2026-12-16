@@ -24,7 +24,6 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import kotlin.concurrent.thread
@@ -170,7 +169,6 @@ class Bootstrap(
                     throw e
                 }
             },
-            Step("opencode-npm-options-1", Stage.Configure, R.string.linux_step_configure, network = false) { dropOpenCodeNpmOptions() },
             Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
         )
 
@@ -528,14 +526,6 @@ class Bootstrap(
     private fun writeMachineId() {
         val file = File(proot.rootfs, "etc/machine-id")
         if (runCatching { file.readText() }.getOrDefault("").isBlank()) file.writeText(java.util.UUID.randomUUID().toString().replace("-", "") + "\n")
-    }
-
-    private fun dropOpenCodeNpmOptions() {
-        val config = File(proot.home, MISE_GLOBAL_CONFIG)
-        if (!config.isFile || Files.isSymbolicLink(config.toPath())) return
-        val text = config.readText()
-        val fixed = withoutOpenCodeNpmOptions(text)
-        if (fixed != text) writeAtomically(config, fixed.toByteArray())
     }
 
     private fun compileKeymap() {

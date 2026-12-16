@@ -37,8 +37,6 @@ import dev.nebulauncher.linux.LinuxDns
 import dev.nebulauncher.linux.LinuxState
 import dev.nebulauncher.linux.OpenBridge
 import dev.nebulauncher.linux.PhoneBridge
-import dev.nebulauncher.linux.ComputerLink
-import dev.nebulauncher.linux.DeviceSync
 import dev.nebulauncher.linux.Pacman
 import dev.nebulauncher.linux.Proot
 import dev.nebulauncher.linux.SessionBus
@@ -157,12 +155,7 @@ class Runtime(
     val phoneFolders = PhoneFolders(context)
 
     /** `nebulauncher` in the guest; `phone` is its old name. */
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, { widgets.visible }, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, scope) }
-
-    /** Computers linked through the Omarchy plugin, over SSH to the guest. */
-    val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, presets, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
-
-    val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
+    private val phoneBridge by lazy { PhoneBridge(context, proot, location, { widgets.visible }, calendar, { widgets.airpods }, phoneFolders, scope) }
 
     val speaker = Speaker(context)
 
@@ -191,8 +184,6 @@ class Runtime(
                 { guestSymbolFont(context, proot.rootfs) },
                 openBridge::managed,
                 { phoneBridge.managed() },
-                { computerLink.managed() },
-                { deviceSync.managed() },
                 proot::managed,
                 pacman::managed,
                 agents::managed,
@@ -413,8 +404,6 @@ class Runtime(
                 widgets.linuxChanged(false)
                 audio.stop()
                 sessionBus.stop()
-                computerLink.linuxChanged(false)
-                deviceSync.linuxChanged(false)
                 withContext(Dispatchers.IO) { proot.stop() }
                 setService(false)
             }
@@ -441,8 +430,6 @@ class Runtime(
                 widgets.linuxChanged(false)
                 audio.stop()
                 sessionBus.stop()
-                computerLink.linuxChanged(false)
-                deviceSync.linuxChanged(false)
                 withContext(Dispatchers.IO) { proot.killAll() }
                 bootstrap.remove()
                 withContext(Dispatchers.IO) {
@@ -505,8 +492,6 @@ class Runtime(
             agents.load()
         }
         widgets.linuxChanged(true)
-        computerLink.linuxChanged(true)
-        deviceSync.linuxChanged(true)
         refreshApps()
         withContext(Dispatchers.IO) { updates.load() }
         scope.launch {

@@ -56,8 +56,6 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import dev.nebulauncher.linux.ComputerLink
-import dev.nebulauncher.ui.settings.LinkComputerScreen
 import dev.nebulauncher.Runtime
 import dev.nebulauncher.preset.Style
 import dev.nebulauncher.preset.StyleStore
@@ -338,10 +336,6 @@ private fun Overlays(
         }
     }
     state.shared?.let { link ->
-        if (ComputerLink.Invite.isInvite(link)) {
-            LinkComputerScreen(runtime, link, onDismiss = { state.shared = null })
-            return@let
-        }
         SharedWidgetScreen(
             runtime.widgets,
             link,
