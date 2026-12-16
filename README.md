@@ -38,6 +38,8 @@ JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh   # speech recognition, needs unzip
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
+🔑 Without a key of your own the release APK is signed with the debug key. To sign with yours, set `release.storeFile`, `release.storePassword`, `release.keyAlias` and `release.keyPassword` in `local.properties`, or `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` in the environment. Android only installs an update signed with the same key as the installed app.
+
 🧪 Tests: `./gradlew :owl:test :app:testDebugUnitTest`
 
 ## 📚 Docs

@@ -197,4 +197,7 @@
     <string name="licenses_use_ghostty_part">частина рушія вбудованого термінала</string>
     <string name="licenses_use_sherpa">розпізнавання мовлення на пристрої для голосового введення</string>
     <string name="licenses_use_onnxruntime">рушій, на якому працює розпізнавання мовлення на пристрої</string>
+    <string name="linux_fast_lane_title">швидкий доступ до файлів</string>
+    <string name="linux_fast_lane_on">увімк · програми в Linux можуть дістатися до файлів самого лаунчера · для програм, запущених відтепер</string>
+    <string name="linux_fast_lane_off">вимк · якщо ввімкнути, доступ до файлів швидший, але програми в Linux зможуть дістатися до файлів самого лаунчера</string>
 </resources>

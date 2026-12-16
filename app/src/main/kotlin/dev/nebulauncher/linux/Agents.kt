@@ -108,6 +108,13 @@ val AGENTS =
 
 const val MISE_SELF_UPDATE = "{ mise self-update -y || true; }"
 
+private const val MISE_VERSION = "v2026.12.10"
+private const val MISE_SHA256 = "c24055395affb92b0382529f5761fe3bb825094b03a5aaca37b91f47d2ba2de5"
+const val MISE_INSTALL =
+    "( mkdir -p ~/.local/bin && cd ~/.local/bin && " +
+        "curl -fsSL https://github.com/jdx/mise/releases/download/$MISE_VERSION/mise-$MISE_VERSION-linux-arm64 -o mise.part && " +
+        "echo '$MISE_SHA256  mise.part' | sha256sum -c --quiet && chmod +x mise.part && mv mise.part mise )"
+
 /**
  * `mise prune -y`, but deleting the unused versions itself first: under proot, mise can't delete a version
  * with a hard link in it (OpenCode's npm postinstall makes one), stops at "Directory not empty", and leaves
@@ -204,7 +211,7 @@ class AgentStore(
     fun installScript(agent: Agent) =
         agent.own?.install
             ?: buildString {
-                append(if (mise.exists()) "$MISE_SELF_UPDATE && " else "curl -fsSL https://mise.run | sh && ")
+                append(if (mise.exists()) "$MISE_SELF_UPDATE && " else "$MISE_INSTALL && ")
                 if (agent.node) append("mise use -g node@lts && ")
                 append("mise use -g ${shellQuote(agent.pkg)} && $MISE_CLEANUP")
             }

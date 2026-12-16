@@ -25,6 +25,10 @@ import dev.nebulauncher.linux.AgentStore
 import dev.nebulauncher.linux.JobState
 import dev.nebulauncher.linux.Proot
 import dev.nebulauncher.linux.killTree
+import dev.nebulauncher.upgrade.isLink
+import dev.nebulauncher.upgrade.reachedWithoutLinks
+import dev.nebulauncher.upgrade.readWithoutFollowing
+import dev.nebulauncher.upgrade.writeAtomically
 import dev.nebulauncher.wayland.GuestImages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -35,6 +39,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.lang.ref.Reference
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardOpenOption
 import java.util.concurrent.Executors
 
 @MainThread
@@ -153,7 +160,7 @@ class VoiceSession(
         scope.launch {
             val file =
                 withContext(Dispatchers.IO) {
-                    pictures.dir.listFiles()?.sortedBy { it.lastModified() }?.dropLast(MAX_PICTURES - 1)?.forEach { it.delete() }
+                    pictures.keepNewest(MAX_PICTURES - 1)
                     pictures.save(uri, mime).also { Reference.reachabilityFence(keep) }
                 }
             attaching--
@@ -255,9 +262,20 @@ class VoiceSession(
         line: String,
     ) = files.execute {
         runCatching {
-            val log = File(proot.home, ".cache/nebulauncher/voice-agent.log").apply { parentFile?.mkdirs() }
-            if (log.length() > 1_000_000) log.writeText(log.readText().takeLast(500_000))
-            log.appendText("${System.currentTimeMillis() % 100_000_000} $way ${line.take(4000)}\n")
+            val log = File(proot.home, ".cache/nebulauncher/voice-agent.log")
+            check(!log.isLink() && log.reachedWithoutLinks(proot.rootfs)) { "$log is a link or behind one" }
+            log.parentFile?.mkdirs()
+            if (log.length() > 1_000_000) {
+                val kept = runCatching { readWithoutFollowing(log, MAX_TRACE_READ_BYTES) }.getOrNull()?.let { String(it).takeLast(500_000) }
+                writeAtomically(log, kept.orEmpty().toByteArray())
+            }
+            Files.write(
+                log.toPath(),
+                "${System.currentTimeMillis() % 100_000_000} $way ${line.take(4000)}\n".toByteArray(),
+                StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND,
+                LinkOption.NOFOLLOW_LINKS,
+            )
         }
     }
     private val settingsFile get() = File(dir, "settings.json")
@@ -1043,6 +1061,7 @@ class VoiceSession(
         internal fun said(lines: List<Entry>) = lines.any { it.who == "you" || it.who == "you-image" }
 
         private const val MAX_PICTURES = 30
+        private const val MAX_TRACE_READ_BYTES = 4 shl 20
 
         const val DEFAULT_RATE = 1.25f
 

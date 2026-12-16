@@ -448,6 +448,18 @@ class VtTest {
         assertEquals(0, vt.write("x".encodeToByteArray()))
     }
 
+    @Test fun screensTooBigToIndexAreRefused() {
+        assertEquals(0L, VtNative.create(65535, 32770, 0, 0))
+        assertEquals(0L, VtNative.create(4096, 1025, 0, 0))
+        vt.resize(65535, 32770)
+        vt.resize(4096, 1025)
+        val s = screen()
+        assertEquals(20, s.cols)
+        assertEquals(6, s.rows)
+        vt.resize(2048, 2)
+        assertEquals(2048, screen().cols)
+    }
+
     companion object {
         @BeforeClass
         @JvmStatic

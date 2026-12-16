@@ -194,4 +194,7 @@
     <string name="licenses_use_ghostty_part">partie du moteur du terminal intégré</string>
     <string name="licenses_use_sherpa">reconnaissance vocale sur l’appareil pour la saisie vocale</string>
     <string name="licenses_use_onnxruntime">le moteur de la reconnaissance vocale sur l’appareil</string>
+    <string name="linux_fast_lane_title">accès rapide aux fichiers</string>
+    <string name="linux_fast_lane_on">activé · les programmes de Linux peuvent atteindre les fichiers du lanceur · pour les programmes lancés à partir de maintenant</string>
+    <string name="linux_fast_lane_off">désactivé · l\'activer accélère l\'accès aux fichiers, mais laisse les programmes de Linux atteindre les fichiers du lanceur</string>
 </resources>

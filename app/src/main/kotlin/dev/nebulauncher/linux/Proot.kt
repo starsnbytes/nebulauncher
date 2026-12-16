@@ -45,6 +45,14 @@ class Proot(
         prefs.edit { putBoolean(CPU_PINNING, on) }
     }
 
+    var fastLaneEnabled by mutableStateOf(prefs.getBoolean(FAST_LANE_ENABLED, false))
+        private set
+
+    fun changeFastLane(on: Boolean) {
+        fastLaneEnabled = on
+        prefs.edit { putBoolean(FAST_LANE_ENABLED, on) }
+    }
+
     @Volatile var stopped = false
 
     private val fastLaneSource = File(nativeDir, "libfastpath.so")
@@ -193,7 +201,7 @@ class Proot(
                 "MOZ_ENABLE_WAYLAND=1",
                 "SDL_VIDEODRIVER=wayland",
             ) + graphicsEnv +
-            (if (cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +
+            (if (fastLaneEnabled && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +
             listOf("/bin/sh", "-c", script)
     }
 
@@ -220,10 +228,8 @@ class Proot(
                 put("PROOT_TMP_DIR", tmpDir.path)
                 put("LD_LIBRARY_PATH", nativeDir.path)
                 if (rootfs.isDirectory && (linkStore.isDirectory || linkStore.mkdirs())) put("PROOT_L2S_DIR", linkStore.canonicalPath)
-                if (!cpuPinning) {
-                    put("PROOT_HOME_CPU", "off")
-                    put("PROOT_FASTPATH", "off")
-                }
+                if (!cpuPinning) put("PROOT_HOME_CPU", "off")
+                if (!fastLaneEnabled) put("PROOT_FASTPATH", "off")
             }
             redirectErrorStream(true)
         }
@@ -236,6 +242,7 @@ class Proot(
 
     companion object {
         private const val CPU_PINNING = "proot_cpu_pinning"
+        private const val FAST_LANE_ENABLED = "proot_fast_lane"
 
         const val GUEST_HOME = "/root"
 

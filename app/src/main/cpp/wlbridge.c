@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <setjmp.h>
 #include <signal.h>
+#include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -151,10 +152,24 @@ typedef struct {
     uint32_t px[];
 } Store;
 
+#define MAX_STORE_PIXELS ((int64_t) 1 << 25)
+#define MAX_LIVE_PIXELS ((int64_t) 1 << 27)
+
+static _Atomic int64_t live_pixels;
+
 JNIEXPORT jlong JNICALL FN(storeAlloc)(JNIEnv *env, jclass cls, jint width, jint height) {
     if (width <= 0 || height <= 0 || width > 16384 || height > 16384) return 0;
-    Store *s = calloc(1, sizeof(Store) + (size_t) width * height * 4);
-    if (!s) return 0;
+    int64_t n = (int64_t) width * height;
+    if (n > MAX_STORE_PIXELS) return 0;
+    if (atomic_fetch_add(&live_pixels, n) + n > MAX_LIVE_PIXELS) {
+        atomic_fetch_sub(&live_pixels, n);
+        return 0;
+    }
+    Store *s = calloc(1, sizeof(Store) + (size_t) n * 4);
+    if (!s) {
+        atomic_fetch_sub(&live_pixels, n);
+        return 0;
+    }
     s->width = width;
     s->height = height;
     s->translucent = 1;
@@ -162,7 +177,10 @@ JNIEXPORT jlong JNICALL FN(storeAlloc)(JNIEnv *env, jclass cls, jint width, jint
 }
 
 JNIEXPORT void JNICALL FN(storeFree)(JNIEnv *env, jclass cls, jlong ptr) {
-    free((void *) (intptr_t) ptr);
+    Store *s = (Store *) (intptr_t) ptr;
+    if (!s) return;
+    atomic_fetch_sub(&live_pixels, (int64_t) s->width * s->height);
+    free(s);
 }
 
 static inline uint32_t swizzle_row(uint32_t *restrict d, const uint32_t *restrict s, int n, uint32_t alpha) {

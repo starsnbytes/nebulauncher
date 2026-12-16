@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import dev.nebulauncher.upgrade.Managed
+import dev.nebulauncher.upgrade.reachedWithoutLinks
 import dev.nebulauncher.upgrade.writeAtomically
 import dev.nebulauncher.widgets.WidgetEngine
 import kotlinx.coroutines.Dispatchers
@@ -260,7 +261,7 @@ class PresetSetups(
         for ((name, path) in SetupFiles.EXTRAS) {
             val own = setup.extras[name]
             val bytes = own ?: defaults(name) ?: continue
-            val file = File(guestHome, path)
+            val file = guestExtra(path) ?: continue
             if (file.bytesOrNull()?.contentEquals(bytes) != true) writeAtomically(file, bytes)
             if (own == null) recordGuest(file, bytes)
         }
@@ -270,10 +271,12 @@ class PresetSetups(
     private fun putMissingExtras(setup: Setup) {
         for ((name, path) in SetupFiles.EXTRAS) {
             val bytes = setup.extras[name] ?: continue
-            val file = File(guestHome, path)
+            val file = guestExtra(path) ?: continue
             if (!file.exists()) writeAtomically(file, bytes)
         }
     }
+
+    private fun guestExtra(path: String) = File(guestHome, path).takeIf { it.reachedWithoutLinks(guestHome.absoluteFile.parentFile) }
 
     @WorkerThread
     private fun live(style: Style) =
@@ -281,7 +284,7 @@ class PresetSetups(
             StyleFile.encodePerPreset(style),
             layoutFile.textOrNull(),
             SetupFiles.widgetsIn(look.widgetDir),
-            if (linuxInstalled()) SetupFiles.EXTRAS.mapNotNull { (name, path) -> File(guestHome, path).bytesOrNull()?.let { name to it } }.toMap() else emptyMap(),
+            if (linuxInstalled()) SetupFiles.EXTRAS.mapNotNull { (name, path) -> guestExtra(path)?.bytesOrNull()?.let { name to it } }.toMap() else emptyMap(),
         )
 
     @WorkerThread

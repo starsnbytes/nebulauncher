@@ -2,6 +2,10 @@ package dev.nebulauncher.preset
 
 import androidx.annotation.WorkerThread
 import dev.nebulauncher.storage.LauncherData
+import dev.nebulauncher.upgrade.copyWithoutLinks
+import dev.nebulauncher.upgrade.isLink
+import dev.nebulauncher.upgrade.reachedWithoutLinks
+import dev.nebulauncher.upgrade.writeAtomically
 import java.io.File
 import java.nio.file.Files
 
@@ -12,8 +16,6 @@ private val NUMBERED = Regex("^[0-9]+-")
 private val PRESET_NAME = Regex("^[a-z0-9_][a-z0-9._+-]*$")
 
 internal fun titleOf(name: String) = name.split('-').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
-
-internal fun File.isLink() = Files.isSymbolicLink(toPath())
 
 class Preset(
     val name: String,
@@ -100,10 +102,10 @@ class PresetDirs(
         to: String,
     ) {
         val source = dir(from)
-        require(source.isDirectory && canCreate(to)) { "can't copy $from to $to" }
+        require(source.isDirectory && !source.isLink() && canCreate(to)) { "can't copy $from to $to" }
         val staging = File(root, ".copy-$to")
         LauncherData.deleteTree(staging)
-        copyTree(source, staging)
+        copyWithoutLinks(source, staging)
         Files.move(staging.toPath(), dir(to).toPath())
     }
 
@@ -131,9 +133,9 @@ class PresetDirs(
         val hasPictures = pictures.listFiles { f -> f.extension.lowercase() in IMAGE_EXTENSIONS }.orEmpty().isNotEmpty()
         for (path in files) {
             val target = File(default, path)
-            if (target.exists() || hasPictures && target.parentFile == pictures) continue
-            target.parentFile?.mkdirs()
-            target.writeBytes(open(path))
+            if (target.exists() || target.isLink() || hasPictures && target.parentFile == pictures) continue
+            check(target.reachedWithoutLinks(root.absoluteFile.parentFile)) { "a folder on the way to $target is a link" }
+            writeAtomically(target, open(path))
         }
     }
 
@@ -152,23 +154,6 @@ class PresetDirs(
             val alacritty = File(dir, "alacritty.toml")
             if (alacritty.isFile && !alacritty.isLink()) return PresetColors.fromAlacritty(alacritty.readText())?.let(PresetColors::resolve)
             return null
-        }
-
-        @WorkerThread
-        private fun copyTree(
-            from: File,
-            to: File,
-        ) {
-            to.mkdirs()
-            for (f in from.listFiles().orEmpty()) {
-                if (f.isLink()) continue
-                val target = File(to, f.name)
-                if (f.isDirectory) {
-                    copyTree(f, target)
-                } else if (f.isFile && !target.exists()) {
-                    f.copyTo(target)
-                }
-            }
         }
     }
 }

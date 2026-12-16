@@ -138,6 +138,8 @@ private fun Installed(runtime: Runtime) {
     }
     Spacer(Modifier.height(8.dp))
     CpuPinningRow(runtime)
+    Spacer(Modifier.height(8.dp))
+    FastLaneRow(runtime)
     Spacer(Modifier.height(16.dp))
     val ask = remember { FocusRequester() }
     val cancel = remember { FocusRequester() }
@@ -258,6 +260,27 @@ private fun CpuPinningRow(runtime: Runtime) {
             BracketAction(stringResource(R.string.linux_gpu_turn_off), Palette.red, passed) { proot.changeCpuPinning(false) }
         } else {
             BracketAction(stringResource(R.string.linux_gpu_turn_on), Palette.accent, passed) { proot.changeCpuPinning(true) }
+        }
+    }
+}
+
+@Composable
+private fun FastLaneRow(runtime: Runtime) {
+    val proot = runtime.proot
+    val on = proot.fastLaneEnabled
+    Row(Modifier.card(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            BasicText(stringResource(R.string.linux_fast_lane_title), style = Mono.copy(fontSize = TextSize.Item))
+            BasicText(
+                stringResource(if (on) R.string.linux_fast_lane_on else R.string.linux_fast_lane_off),
+                style = Mono.copy(color = if (on) Palette.red else Palette.muted, fontSize = TextSize.Small),
+            )
+        }
+        val passed = Modifier.takesPassedKeys().passesKeys()
+        if (on) {
+            BracketAction(stringResource(R.string.linux_gpu_turn_off), Palette.accent, passed) { proot.changeFastLane(false) }
+        } else {
+            BracketAction(stringResource(R.string.linux_gpu_turn_on), Palette.red, passed) { proot.changeFastLane(true) }
         }
     }
 }

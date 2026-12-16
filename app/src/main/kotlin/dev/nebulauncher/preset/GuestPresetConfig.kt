@@ -9,6 +9,8 @@ import dev.nebulauncher.linux.run
 import dev.nebulauncher.linux.shellQuote
 import dev.nebulauncher.upgrade.Managed
 import dev.nebulauncher.upgrade.Policy
+import dev.nebulauncher.upgrade.readWithoutFollowing
+import dev.nebulauncher.upgrade.reachedWithoutLinks
 import dev.nebulauncher.upgrade.writeAtomically
 import java.io.File
 import java.nio.file.Files
@@ -26,13 +28,14 @@ class GuestPresetConfig(
         val themeDir = File(currentDir, "theme")
         val next = File(currentDir, "next-theme")
         val previous = File(currentDir, "previous-theme")
+        check(next.reachedWithoutLinks(proot.rootfs)) { "a folder on the way to $next is a link" }
         LauncherData.deleteTree(next)
         next.mkdirs()
-        preset.guestFiles().forEach { (name, file) -> file.copyTo(File(next, name)) }
+        preset.guestFiles().forEach { (name, file) -> Files.copy(file.toPath(), File(next, name).toPath(), LinkOption.NOFOLLOW_LINKS) }
         templatesDir.listFiles { f -> f.extension == "tpl" }.orEmpty().forEach { tpl ->
             val out = File(next, tpl.nameWithoutExtension)
             val colors = if (tpl.name == "foot.ini.tpl") footColors(preset.colors) else preset.colors
-            if (!out.exists()) out.writeText(Templates.render(tpl.readText(), colors))
+            if (!out.exists()) writeAtomically(out, Templates.render(String(omarchyBytes(tpl) ?: return@forEach), colors).toByteArray())
         }
         LauncherData.deleteTree(previous)
         if (Files.exists(themeDir.toPath(), LinkOption.NOFOLLOW_LINKS)) Files.move(themeDir.toPath(), previous.toPath())
@@ -54,8 +57,12 @@ class GuestPresetConfig(
         src: File,
         to: String,
     ) {
-        if (src.isFile) writeAtomically(File(home, to), src.readBytes())
+        val out = File(home, to)
+        if (!out.reachedWithoutLinks(proot.rootfs)) return
+        readWithoutFollowing(src, MAX_BYTES)?.let { writeAtomically(out, it) }
     }
+
+    private fun omarchyBytes(src: File): ByteArray? = if (src.reachedWithoutLinks(omarchyDir.parentFile)) readWithoutFollowing(src, MAX_BYTES) else null
 
     fun linkBackground(file: File) {
         proot.guestPath(file)?.let { symlink(it, File(currentDir, "background")) }
@@ -65,6 +72,7 @@ class GuestPresetConfig(
         target: String,
         link: File,
     ) {
+        if (!link.reachedWithoutLinks(proot.rootfs)) return
         link.parentFile?.mkdirs()
         link.delete()
         runCatching { Os.symlink(target, link.path) }
@@ -82,13 +90,13 @@ class GuestPresetConfig(
             to: String,
         ) {
             val src = File(omarchyDir, from)
-            if (src.isFile) files.add(Managed(File(home, to), Policy.Seeded) { src.readBytes() })
+            if (src.isFile) files.add(Managed(File(home, to), Policy.Seeded) { omarchyBytes(src) ?: error("$src is a link") })
         }
 
         seed(".config/foot/foot.ini") { FOOT_INI }
         seed(".bashrc") { BASHRC }
         File(omarchyDir, "etc/fastfetch/config.jsonc").takeIf { it.isFile }?.let { src ->
-            seed(".config/fastfetch/config.jsonc") { guestFastfetch(src.readText()) }
+            seed(".config/fastfetch/config.jsonc") { guestFastfetch(String(omarchyBytes(src) ?: error("$src is a link"))) }
         }
         copy("config/btop/btop.conf", ".config/btop/btop.conf")
         files.add(Managed.text(File(proot.rootfs, "usr/local/bin/btop"), Policy.Owned, executable = true) { BTOP })
@@ -138,6 +146,8 @@ class GuestPresetConfig(
     }
 
     private companion object {
+        const val MAX_BYTES = 1 shl 20
+
         fun footColors(c: Map<String, String>): Map<String, String> {
             val accent = c["accent"] ?: c["blue"] ?: return c
             val background = c["background"] ?: return c

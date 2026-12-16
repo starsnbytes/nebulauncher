@@ -14,6 +14,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.LinkOption
 
 private const val MAX_FILE_BYTES = 1 shl 20
 
@@ -70,6 +72,7 @@ fun watchFile(locate: () -> File?): Flow<String> =
 
 private fun read(file: File): String =
     runCatching {
-        if (!file.isFile) return ""
-        String(file.inputStream().use { it.readUpTo(MAX_FILE_BYTES) }, Charsets.UTF_8).trimEnd()
+        val path = file.toPath()
+        if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) return ""
+        String(Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS).use { it.readUpTo(MAX_FILE_BYTES) }, Charsets.UTF_8).trimEnd()
     }.getOrDefault("")

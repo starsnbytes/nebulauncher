@@ -13,6 +13,7 @@ import dev.nebulauncher.net.openHttp
 import dev.nebulauncher.system.readUpTo
 import dev.nebulauncher.upgrade.Provisioner
 import dev.nebulauncher.upgrade.StepJournal
+import dev.nebulauncher.upgrade.readWithoutFollowing
 import dev.nebulauncher.upgrade.writeAtomically
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,8 @@ private val ROOTFS_MIRRORS = listOf("de3", "fl.us", "mi.us", "ca.us").map { "htt
 private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
 private const val ROOTFS_KEY = "security/archlinuxarm.asc"
 private const val SIGNATURE_BYTES = 16 * 1024
+private const val KEYMAP_BYTES = 1 shl 20
+private const val MACHINE_ID_BYTES = 256
 
 private const val NETWORK_TRIES = 3
 
@@ -564,7 +567,8 @@ class Bootstrap(
 
     private fun writeMachineId() {
         val file = File(proot.rootfs, "etc/machine-id")
-        if (runCatching { file.readText() }.getOrDefault("").isBlank()) file.writeText(java.util.UUID.randomUUID().toString().replace("-", "") + "\n")
+        val id = runCatching { readWithoutFollowing(file, MACHINE_ID_BYTES)?.let { String(it) } }.getOrNull()
+        if (id.isNullOrBlank()) writeAtomically(file, (java.util.UUID.randomUUID().toString().replace("-", "") + "\n").toByteArray())
     }
 
     private fun compileKeymap() {
@@ -572,7 +576,8 @@ class Bootstrap(
             "xkbcli compile-keymap --layout us > /tmp/keymap.xkb || " +
                 "/usr/lib/xkbcommon/xkbcli-compile-keymap --layout us > /tmp/keymap.xkb",
         )
-        writeAtomically(proot.keymap, proot.hostFile("/tmp/keymap.xkb").readBytes() + 0)
+        val keymap = readWithoutFollowing(proot.hostFile("/tmp/keymap.xkb"), KEYMAP_BYTES) ?: error("/tmp/keymap.xkb isn't a file")
+        writeAtomically(proot.keymap, keymap + 0)
     }
 
     /**

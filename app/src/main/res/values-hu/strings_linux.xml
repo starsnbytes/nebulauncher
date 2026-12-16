@@ -176,4 +176,7 @@
     <string name="licenses_use_ghostty_part">a beépített terminál motorjának része</string>
     <string name="licenses_use_sherpa">eszközön futó beszédfelismerés a hangbevitelhez</string>
     <string name="licenses_use_onnxruntime">a beszédfelismerést futtató motor</string>
+    <string name="linux_fast_lane_title">gyors fájlkeresés</string>
+    <string name="linux_fast_lane_on">be · a Linux programjai elérik az indító saját fájljait · a mostantól indított programoknál</string>
+    <string name="linux_fast_lane_off">ki · bekapcsolva gyorsabb a fájlkeresés, de a Linux programjai elérik az indító saját fájljait</string>
 </resources>

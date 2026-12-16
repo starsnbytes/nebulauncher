@@ -3,6 +3,7 @@ package dev.nebulauncher.preset
 import androidx.annotation.WorkerThread
 import dev.nebulauncher.net.httpGet
 import dev.nebulauncher.storage.LauncherData
+import dev.nebulauncher.upgrade.readWithoutFollowing
 import dev.nebulauncher.upgrade.writeAtomically
 import java.io.File
 import java.io.IOException
@@ -38,7 +39,7 @@ class OmarchyRelease(
 ) {
     private val marker = File(dir, ".nebulauncher-ref")
 
-    fun isCurrent() = runCatching { marker.readText().trim() }.getOrNull() == RELEASE
+    fun isCurrent() = runCatching { readWithoutFollowing(marker, MARKER_BYTES)?.let { String(it).trim() } }.getOrNull() == RELEASE
 
     @WorkerThread
     fun download(
@@ -97,6 +98,7 @@ class OmarchyRelease(
         const val RELEASE = "1b37ae97a9c2f52ed8ad156182f6b6505175d10e"
 
         private const val PARALLEL = 4
+        private const val MARKER_BYTES = 256
     }
 }
 

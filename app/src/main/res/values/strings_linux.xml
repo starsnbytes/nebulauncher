@@ -245,4 +245,7 @@
     <string name="licenses_use_ghostty_part">part of the built-in terminal’s engine</string>
     <string name="licenses_use_sherpa">on-device speech recognition for voice input</string>
     <string name="licenses_use_onnxruntime">the engine on-device speech recognition runs on</string>
+    <string name="linux_fast_lane_title">fast file lookups</string>
+    <string name="linux_fast_lane_on">on · programs in Linux can reach the launcher\'s own files · for programs started from now on</string>
+    <string name="linux_fast_lane_off">off · on makes file lookups faster, but lets programs in Linux reach the launcher\'s own files</string>
 </resources>

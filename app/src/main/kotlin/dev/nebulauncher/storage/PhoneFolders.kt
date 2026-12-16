@@ -15,6 +15,7 @@ import dev.nebulauncher.ui.files.mimeOf
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
 import java.nio.channels.Channels
 import java.nio.channels.FileChannel
@@ -66,6 +67,30 @@ internal fun saveWhole(
     } catch (e: Throwable) {
         deleteWithoutFollowing(temp)
         throw e
+    }
+}
+
+internal const val KEEP_FREE_BYTES = 256L shl 20
+private const val SPACE_CHECK_BYTES = 8L shl 20
+
+internal fun copyLeavingRoom(
+    input: InputStream,
+    out: OutputStream,
+    free: () -> Long,
+    stopped: () -> Boolean,
+) {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var unchecked = SPACE_CHECK_BYTES
+    while (true) {
+        if (stopped()) throw CancellationException("copying stopped")
+        if (unchecked >= SPACE_CHECK_BYTES) {
+            if (free() < KEEP_FREE_BYTES) throw IOException("the phone is almost full")
+            unchecked = 0
+        }
+        val read = input.read(buffer)
+        if (read < 0) break
+        out.write(buffer, 0, read)
+        unchecked += read
     }
 }
 
@@ -230,7 +255,9 @@ class PhoneFolders(
             for (c in list(doc)) if (c.name.isNotBlank() && '/' !in c.name && c.name != "." && c.name != "..") copyIn(c, dest, c.name, File(realDir, name))
         } else {
             (resolver.openInputStream(doc.uri) ?: throw FileNotFoundException(doc.path)).use { input ->
-                Files.newOutputStream(dest.toPath(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS).use { input.copyTo(it) }
+                Files.newOutputStream(dest.toPath(), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS).use {
+                    copyLeavingRoom(input, it, dir::getUsableSpace) { false }
+                }
             }
             if (doc.modified > 0) stampWithoutFollowing(dest, doc.modified)
         }
@@ -266,13 +293,7 @@ class PhoneFolders(
         val name = nameOf(uri)
         return saveWhole(dir, name) { out ->
             (resolver.openInputStream(uri) ?: throw FileNotFoundException(name)).use { input ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                while (true) {
-                    if (stopped()) throw CancellationException("copying $name stopped")
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    out.write(buffer, 0, read)
-                }
+                copyLeavingRoom(input, out, dir::getUsableSpace, stopped)
             }
         }
     }

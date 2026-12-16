@@ -2,6 +2,11 @@ package dev.nebulauncher.preset
 
 import androidx.annotation.WorkerThread
 import dev.nebulauncher.upgrade.Versioned
+import dev.nebulauncher.upgrade.copyWithoutLinks
+import dev.nebulauncher.upgrade.folderWithoutLink
+import dev.nebulauncher.upgrade.isLink
+import dev.nebulauncher.upgrade.reachedWithoutLinks
+import dev.nebulauncher.upgrade.readWithoutFollowing
 import dev.nebulauncher.upgrade.strings
 import dev.nebulauncher.upgrade.writeAtomically
 import dev.nebulauncher.widgets.lang.OwlKind
@@ -9,6 +14,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.LinkOption
 
 class Setup(
     val style: Map<String, Any>?,
@@ -46,7 +52,9 @@ object SetupFiles {
     fun isWidgetName(name: String) = name.endsWith(".owl") && !name.startsWith('.') && '/' !in name && '\\' !in name
 
     @WorkerThread
-    fun entriesIn(dir: File): List<File> = ENTRIES.map { File(dir, it) }.filter { it.exists() }
+    fun entriesIn(dir: File): List<File> = ENTRIES.map { File(dir, it) }.filter { it.exists() && !it.isLink() }
+
+    private fun present(file: File) = Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS)
 
     @WorkerThread
     fun hasSetup(dir: File) = entriesIn(dir).isNotEmpty()
@@ -78,10 +86,10 @@ object SetupFiles {
         dir: File,
         stamp: String,
     ): File? {
-        val entries = entriesIn(dir)
+        val entries = ENTRIES.map { File(dir, it) }.filter(::present)
         if (entries.isEmpty()) return null
-        val oldRoot = File(dir, PresetDirs.OLD)
-        val old = generateSequence(0) { it + 1 }.map { File(oldRoot, if (it == 0) stamp else "$stamp-$it") }.first { !it.exists() }
+        val oldRoot = folderWithoutLink(File(dir, PresetDirs.OLD))
+        val old = generateSequence(0) { it + 1 }.map { File(oldRoot, if (it == 0) stamp else "$stamp-$it") }.first { !present(it) }
         old.mkdirs()
         for (entry in entries) Files.move(entry.toPath(), File(old, entry.name).toPath())
         return old
@@ -102,7 +110,12 @@ object SetupFiles {
             .mapNotNull { f -> f.bytesOrNull()?.takeIf { owned(f.name, it) }?.let { f.name to it } }
             .toMap()
 
-    fun widgetFiles(dir: File): List<File> = dir.listFiles { f -> f.isFile && isWidgetName(f.name) }.orEmpty().sortedBy { it.name }
+    fun widgetFiles(dir: File): List<File> =
+        if (dir.isLink()) {
+            emptyList()
+        } else {
+            dir.listFiles { f -> f.isFile && !f.isLink() && isWidgetName(f.name) }.orEmpty().sortedBy { it.name }
+        }
 
     @WorkerThread
     fun styleIn(dir: File): Map<String, Any>? {
@@ -175,15 +188,17 @@ class SetupFolders(
 
     private val default get() = own(PresetDirs.DEFAULT)
 
+    private fun File.unlinked() = !isLink() && reachedWithoutLinks(presets.absoluteFile.parentFile)
+
     fun source(preset: String): File? = folders(preset).firstOrNull()
 
-    fun hasOwn(preset: String) = preset != PresetDirs.DEFAULT && SetupFiles.hasOwnSetup(own(preset))
+    fun hasOwn(preset: String) = preset != PresetDirs.DEFAULT && own(preset).let { it.unlinked() && SetupFiles.hasOwnSetup(it) }
 
     private fun folders(preset: String) =
         if (preset == PresetDirs.DEFAULT) {
-            listOf(default).filter(SetupFiles::hasSetup)
+            listOf(default).filter { it.unlinked() && SetupFiles.hasSetup(it) }
         } else {
-            listOfNotNull(own(preset).takeIf(SetupFiles::hasOwnSetup), default.takeIf(SetupFiles::hasSetup))
+            listOfNotNull(own(preset).takeIf { it.unlinked() && SetupFiles.hasOwnSetup(it) }, default.takeIf { it.unlinked() && SetupFiles.hasSetup(it) })
         }
 
     private fun styleOf(
@@ -192,7 +207,7 @@ class SetupFolders(
     ): Map<String, Any>? {
         val base = folders.firstNotNullOfOrNull(SetupFiles::styleIn)
         if (preset == PresetDirs.DEFAULT) return base
-        val pictures = SetupFiles.pictures(SetupFiles.styleIn(own(preset)))
+        val pictures = SetupFiles.pictures(own(preset).takeIf { it.unlinked() }?.let(SetupFiles::styleIn))
         if (base == null && pictures.isEmpty()) return null
         return (base?.let(SetupFiles::withoutPictures) ?: versionOnly()) + pictures
     }
@@ -203,6 +218,7 @@ class SetupFolders(
         dir: File,
         pictures: Map<String, Any>,
     ): Boolean {
+        check(dir.unlinked()) { "$dir is a link or behind one" }
         val file = File(dir, SetupFiles.STYLE)
         if (pictures.isEmpty()) return file.delete()
         val wanted = versionOnly() + pictures
@@ -292,13 +308,14 @@ class SetupFolders(
         val dir = own(preset)
         val ownPictures = SetupFiles.pictures(SetupFiles.styleIn(dir))
         val defaultPictures = SetupFiles.pictures(SetupFiles.styleIn(default))
+        check(default.unlinked()) { "$default is a link or behind one" }
         val before = SetupFiles.moveToOld(default, stamp)
         default.mkdirs()
-        for (entry in SetupFiles.entriesIn(dir)) entry.copyRecursively(File(default, entry.name))
+        for (entry in SetupFiles.entriesIn(dir)) copyWithoutLinks(entry, File(default, entry.name))
         if (before != null) {
             for (name in listOf(SetupFiles.STYLE, SetupFiles.LAYOUT) + SetupFiles.EXTRAS.keys) {
                 val kept = File(before, name)
-                if (kept.isFile && !File(default, name).exists()) kept.copyTo(File(default, name))
+                if (!File(default, name).exists()) kept.bytesOrNull()?.let { writeAtomically(File(default, name), it) }
             }
         }
         SetupFiles.styleIn(default)?.let { style ->
@@ -315,6 +332,7 @@ class SetupFolders(
         saved: Setup?,
         fallbackExtra: (String) -> ByteArray?,
     ): Boolean {
+        check(dir.unlinked()) { "$dir is a link or behind one" }
         var wrote = false
         fun put(
             file: File,
@@ -339,6 +357,7 @@ class SetupFolders(
         }
         if (saved != null && !SetupFiles.hasWidgets(dir) && SetupFiles.sameWidgets(live.widgets, saved.widgets)) return wrote
         val widgetDir = File(dir, SetupFiles.WIDGETS)
+        if (widgetDir.isLink()) Files.delete(widgetDir.toPath())
         val stocked = live.widgets.filter { (name, bytes) -> stock(name)?.contentEquals(bytes) == true }.keys
         for ((name, bytes) in live.widgets) {
             val file = File(widgetDir, name)
@@ -416,7 +435,9 @@ private fun Style.withValue(
 ) = this.with(setting as Setting<Any?>, value)
 
 @WorkerThread
-internal fun File.bytesOrNull(): ByteArray? = if (isFile) runCatching { readBytes() }.getOrNull() else null
+internal fun File.bytesOrNull(): ByteArray? = runCatching { readWithoutFollowing(this, MAX_SETUP_FILE_BYTES) }.getOrNull()
+
+private const val MAX_SETUP_FILE_BYTES = 1 shl 20
 
 @WorkerThread
 internal fun File.textOrNull(): String? = bytesOrNull()?.let { String(it) }

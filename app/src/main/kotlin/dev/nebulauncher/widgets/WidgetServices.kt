@@ -706,12 +706,8 @@ class WidgetServices(
         pin: String?,
     ): ShellResult =
         withContext(Dispatchers.IO) {
-            if (!url.startsWith("https://") && !url.startsWith("http://")) return@withContext ShellResult("", "not an http(s) URL: $url", -1)
-            val pinned =
-                pin?.let {
-                    if (!url.startsWith("https://")) return@withContext ShellResult("", "pin: needs an https:// URL: $url", -1)
-                    Pins.normalize(it) ?: return@withContext ShellResult("", "pin: isn't a SHA-256 (64 hex digits): $it", -1)
-                }
+            if (!url.startsWith("https://")) return@withContext ShellResult("", "not an https URL: $url", -1)
+            val pinned = pin?.let { Pins.normalize(it) ?: return@withContext ShellResult("", "pin: isn't a SHA-256 (64 hex digits): $it", -1) }
             try {
                 var target = URL(url)
                 var sendMethod = if (body != null) method else "GET"
@@ -765,6 +761,7 @@ class WidgetServices(
         onText: (String) -> Unit,
         onBinary: () -> Unit,
     ) {
+        if (!url.startsWith("wss://")) throw IOException("not a wss URL: $url")
         val pinned = pin?.let { Pins.normalize(it) ?: throw IOException("pin: isn't a SHA-256 (64 hex digits): $it") }
         if (webSockets.incrementAndGet() > MAX_WEBSOCKETS) {
             webSockets.decrementAndGet()
@@ -1023,8 +1020,7 @@ internal fun redirect(
     method: String,
     body: ByteArray?,
 ): Redirect {
-    if (to.protocol != "https" && to.protocol != "http") throw IOException("redirected to a URL that isn't http(s), not followed")
-    if (from.protocol == "https" && to.protocol == "http") throw IOException("redirected from https to http (${to.host}), not followed")
+    if (to.protocol != "https") throw IOException("redirected to a URL that isn't https (${to.protocol}://${to.host}), not followed")
     if (code == 303 || (code == 301 || code == 302) && method == "POST") return Redirect(to, "GET", null)
     if (body != null && body.isNotEmpty() && origin(to) != origin(from)) throw IOException("redirected to another server (${to.host}), which would get the request's body: not followed")
     return Redirect(to, method, body)

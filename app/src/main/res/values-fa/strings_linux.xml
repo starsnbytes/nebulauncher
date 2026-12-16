@@ -239,4 +239,7 @@
     <string name="licenses_use_ghostty_part">بخشی از موتور ترمینال داخلی</string>
     <string name="licenses_use_sherpa">تشخیص گفتار روی دستگاه برای ورودی صوتی</string>
     <string name="licenses_use_onnxruntime">موتوری که تشخیص گفتار روی دستگاه روی آن اجرا می‌شود</string>
+    <string name="linux_fast_lane_title">جست‌وجوی سریع فایل‌ها</string>
+    <string name="linux_fast_lane_on">روشن · برنامه‌های Linux به فایل‌های خود لانچر دسترسی دارند · برای برنامه‌هایی که از این پس اجرا می‌شوند</string>
+    <string name="linux_fast_lane_off">خاموش · روشن کردنش جست‌وجوی فایل‌ها را سریع‌تر می‌کند، اما به برنامه‌های Linux اجازه می‌دهد به فایل‌های خود لانچر دسترسی داشته باشند</string>
 </resources>

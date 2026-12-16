@@ -19,6 +19,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.LinkOption
 
 @MainThread
 class SyncedFile(
@@ -51,8 +53,8 @@ class SyncedFile(
     private var watching: Job? = null
 
     fun open(): String? {
-        errors = runCatching { errorsFile.takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() } }.getOrNull().orEmpty()
-        val text = runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull() ?: return null
+        errors = runCatching { errorsFile.text()?.lines()?.filter { it.isNotBlank() } }.getOrNull().orEmpty()
+        val text = runCatching { file.text() }.getOrNull() ?: return null
         synchronized(ours) { ours += text }
         onDisk = text.trimEnd()
         return text
@@ -94,11 +96,13 @@ class SyncedFile(
     suspend fun settle() {
         if (watching == null) return
         withTimeoutOrNull(SETTLE_MS) {
-            while (withContext(Dispatchers.IO) { runCatching { file.readText().trimEnd() }.getOrNull() } != onDisk) delay(SETTLE_POLL_MS)
+            while (withContext(Dispatchers.IO) { runCatching { file.text()?.trimEnd() }.getOrNull() } != onDisk) delay(SETTLE_POLL_MS)
         }
     }
 
-    val exists get() = file.isFile
+    val exists get() = Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS)
+
+    private fun File.text() = readWithoutFollowing(this, MAX_BYTES)?.let { String(it) }
 
     private var pendingSince = 0
 
@@ -124,7 +128,7 @@ class SyncedFile(
         val text = render()
         withContext(Dispatchers.IO + NonCancellable) {
             writing.withLock {
-                val there = runCatching { file.takeIf { it.isFile }?.readText() ?: "" }.getOrNull()
+                val there = runCatching { file.text() ?: "" }.getOrNull()
                 when (saveStep(text, there, onDisk, since != external)) {
                     SaveStep.LEAVE -> Unit
                     SaveStep.SAME -> {
@@ -141,7 +145,7 @@ class SyncedFile(
         saving?.cancel()
         withContext(Dispatchers.IO + NonCancellable) {
             writing.withLock {
-                val there = runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull()
+                val there = runCatching { file.text() }.getOrNull()
                 if (there != null && there.trimEnd() == text.trimEnd()) {
                     onDisk = there.trimEnd()
                     onWritten(there)
@@ -220,5 +224,6 @@ class SyncedFile(
         private const val SETTLE_POLL_MS = 50L
 
         private const val MAX_OURS = 8
+        private const val MAX_BYTES = 1 shl 20
     }
 }

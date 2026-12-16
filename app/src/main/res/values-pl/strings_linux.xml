@@ -245,4 +245,7 @@
     <string name="licenses_use_ghostty_part">część silnika wbudowanego terminala</string>
     <string name="licenses_use_sherpa">rozpoznawanie mowy na urządzeniu do wprowadzania głosowego</string>
     <string name="licenses_use_onnxruntime">silnik, na którym działa rozpoznawanie mowy na urządzeniu</string>
+    <string name="linux_fast_lane_title">szybkie wyszukiwanie plików</string>
+    <string name="linux_fast_lane_on">wł. · programy w Linuksie mają dostęp do plików samego launchera · dla programów uruchamianych od teraz</string>
+    <string name="linux_fast_lane_off">wył. · włączenie przyspiesza wyszukiwanie plików, ale daje programom w Linuksie dostęp do plików samego launchera</string>
 </resources>

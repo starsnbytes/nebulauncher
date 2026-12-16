@@ -277,15 +277,9 @@ class WebSocket private constructor(
                 } catch (e: Exception) {
                     throw IOException("not a URL: $url", e)
                 }
-            val secure =
-                when (uri.scheme?.lowercase()) {
-                    "ws" -> false
-                    "wss" -> true
-                    else -> throw IOException("not a ws:// or wss:// URL: $url")
-                }
-            if (pin != null && !secure) throw IOException("pin: needs a wss:// URL: $url")
+            if (uri.scheme?.lowercase() != "wss") throw IOException("not a wss:// URL: $url")
             val host = uri.host?.removeSurrounding("[", "]") ?: throw IOException("no host in $url")
-            val port = if (uri.port != -1) uri.port else if (secure) 443 else 80
+            val port = if (uri.port != -1) uri.port else 443
             if (port !in 1..65535) throw IOException("no port $port in $url")
             for ((k, v) in headers) {
                 if (k.isEmpty() || k.any { it <= ' ' || it == ':' || it.code > 126 } || v.any { it == '\r' || it == '\n' }) {
@@ -297,17 +291,13 @@ class WebSocket private constructor(
             try {
                 tcp.soTimeout = connectTimeout
                 tcp.tcpNoDelay = true
+                val factory = if (pin != null) pinnedSocketFactory(pin) else SSLSocketFactory.getDefault() as SSLSocketFactory
                 val socket =
-                    if (!secure) {
-                        tcp
-                    } else {
-                        val factory = if (pin != null) pinnedSocketFactory(pin) else SSLSocketFactory.getDefault() as SSLSocketFactory
-                        (factory.createSocket(tcp, host, port, true) as SSLSocket).apply {
-                            if (!host.isIpLiteral()) sslParameters = sslParameters.apply { serverNames = listOf(SNIHostName(host)) }
-                            startHandshake()
-                            if (pin == null && !hostnameVerifier.verify(host, session)) {
-                                throw SSLPeerUnverifiedException("the server's certificate isn't for $host")
-                            }
+                    (factory.createSocket(tcp, host, port, true) as SSLSocket).apply {
+                        if (!host.isIpLiteral()) sslParameters = sslParameters.apply { serverNames = listOf(SNIHostName(host)) }
+                        startHandshake()
+                        if (pin == null && !hostnameVerifier.verify(host, session)) {
+                            throw SSLPeerUnverifiedException("the server's certificate isn't for $host")
                         }
                     }
                 val input = BufferedInputStream(socket.inputStream, 16 * 1024)

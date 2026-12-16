@@ -2,11 +2,14 @@ package dev.nebulauncher.upgrade
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 
@@ -158,5 +161,56 @@ class ManagedFilesTest {
         files.sync(listOf(seeded("a.conf", "v2")))
         assertEquals("v2", read("a.conf"))
         assertFalse(File(base, "b.conf").exists())
+    }
+
+    @Test fun readsNothingThroughALinkOrALinkedFolder() {
+        val private = tmp.newFolder("private").apply { File(this, "launcher.xml").writeText("mine") }
+        val guest = tmp.newFolder("guest").apply { File(this, "a.owl").writeText("ok") }
+        Files.createSymbolicLink(File(guest, "b.owl").toPath(), File(private, "launcher.xml").toPath())
+        Files.createSymbolicLink(File(guest, ".errors").toPath(), private.toPath())
+        assertEquals("ok", String(readWithoutFollowing(File(guest, "a.owl"), 2)!!))
+        assertNull(readWithoutFollowing(File(guest, "b.owl"), 100))
+        assertNull(readWithoutFollowing(File(guest, ".errors/launcher.xml"), 100))
+        assertNull(readWithoutFollowing(File(guest, "gone.owl"), 100))
+        assertThrows(IOException::class.java) { readWithoutFollowing(File(guest, "a.owl"), 1) }
+    }
+
+    @Test fun aLinkedFolderOnTheWayIsSeen() {
+        val private = tmp.newFolder("private")
+        File(base, "arch/root").mkdirs()
+        Files.createSymbolicLink(File(base, "arch/root/.config").toPath(), private.toPath())
+        assertTrue(File(base, "arch/root/.bashrc").reachedWithoutLinks(base))
+        assertFalse(File(base, "arch/root/.config/nebulauncher/style/style.toml").reachedWithoutLinks(base))
+        assertFalse(File(private, "launcher.xml").reachedWithoutLinks(File(base, "arch")))
+    }
+
+    @Test fun neverWritesIntoALinkedFolder() {
+        val private = tmp.newFolder("private")
+        val guest = tmp.newFolder("guest")
+        Files.createSymbolicLink(File(guest, "widgets").toPath(), private.toPath())
+        assertThrows(IllegalStateException::class.java) { writeAtomically(File(guest, "widgets/a.owl"), "x".toByteArray()) }
+        assertEquals(0, private.list()!!.size)
+    }
+
+    @Test fun aLinkedFolderIsSwappedForARealOne() {
+        val private = tmp.newFolder("private").apply { File(this, "launcher.xml").writeText("mine") }
+        val link = File(tmp.newFolder("guest"), ".errors")
+        Files.createSymbolicLink(link.toPath(), private.toPath())
+        val folder = folderWithoutLink(link)
+        assertTrue(Files.isDirectory(folder.toPath(), LinkOption.NOFOLLOW_LINKS))
+        assertEquals(0, folder.list()!!.size)
+        assertEquals("mine", File(private, "launcher.xml").readText())
+    }
+
+    @Test fun copiesLeaveLinksBehind() {
+        val private = tmp.newFolder("private").apply { File(this, "launcher.xml").writeText("mine") }
+        val from = tmp.newFolder("from").apply { File(this, "style/style.toml").apply { parentFile!!.mkdirs() }.writeText("a") }
+        Files.createSymbolicLink(File(from, "style/colors.toml").toPath(), File(private, "launcher.xml").toPath())
+        Files.createSymbolicLink(File(from, "widgets").toPath(), private.toPath())
+        val to = File(base, "to")
+        copyWithoutLinks(from, to)
+        assertEquals("a", File(to, "style/style.toml").readText())
+        assertEquals(listOf("style"), to.list()!!.toList())
+        assertEquals(listOf("style.toml"), File(to, "style").list()!!.toList())
     }
 }

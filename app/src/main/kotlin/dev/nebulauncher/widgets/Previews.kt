@@ -36,6 +36,8 @@ import dev.nebulauncher.ui.home.LocalOffscreen
 import dev.nebulauncher.ui.home.OwlAppWindow
 import dev.nebulauncher.ui.home.PanelPreview
 import dev.nebulauncher.ui.home.WidgetScreenPanel
+import dev.nebulauncher.upgrade.folderWithoutLink
+import dev.nebulauncher.upgrade.writeAtomically
 import dev.nebulauncher.widgets.lang.OwlKind
 import dev.nebulauncher.widgets.render.WallpaperContent
 import dev.nebulauncher.ui.home.WidgetTile
@@ -164,11 +166,12 @@ internal class Previews(
         bitmap: Bitmap,
         out: File,
     ) = withContext(Dispatchers.IO) {
-        out.parentFile?.mkdirs()
-        val tmp = File(out.path + ".tmp")
-        tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        bitmap.recycle()
-        tmp.renameTo(out)
+        try {
+            writeAtomically(File(folderWithoutLink(checkNotNull(out.parentFile)), out.name)) { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        } finally {
+            bitmap.recycle()
+        }
+        true
     }
 
     /**

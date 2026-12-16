@@ -212,6 +212,12 @@ static int walk(Scene *s, const float *planes, const int32_t *nodes, int count, 
     return k == triangles ? 1 : -1;
 }
 
+static int indicesFit(const int32_t *tris, int triangles, int points) {
+    for (size_t i = 0, n = 3 * (size_t)triangles; i < n; i++)
+        if ((uint32_t)tris[i] >= (uint32_t)points) return 0;
+    return 1;
+}
+
 static int add(Scene *s, const float *v, int32_t color, int flags, int32_t texIndex, int triangles, int points, const float *pts,
                const int32_t *tris, const float *fn, const float *cn, const float *uvs, const int32_t *ci, const int32_t *palette,
                int paletteSize, const int32_t *order) {
@@ -424,9 +430,9 @@ JNIEXPORT jint JNICALL FN(add)(JNIEnv *env, jclass cls, jlong ptr, jfloatArray j
     Scene *s = (Scene *)(intptr_t)ptr;
     jsize points = (*env)->GetArrayLength(env, jpoints) / 3;
     jsize paletteSize = jpalette ? (*env)->GetArrayLength(env, jpalette) : 0;
-    if (triangles < 0 || (*env)->GetArrayLength(env, jv) < V_COUNT || (*env)->GetArrayLength(env, jtris) < 3 * triangles ||
-        (*env)->GetArrayLength(env, jfn) < 3 * triangles || (jcn && (*env)->GetArrayLength(env, jcn) < 9 * triangles) ||
-        (juvs && (*env)->GetArrayLength(env, juvs) < 6 * triangles) || (jci && (*env)->GetArrayLength(env, jci) < triangles) ||
+    if (triangles < 0 || (*env)->GetArrayLength(env, jv) < V_COUNT || (*env)->GetArrayLength(env, jtris) < 3 * (jlong)triangles ||
+        (*env)->GetArrayLength(env, jfn) < 3 * (jlong)triangles || (jcn && (*env)->GetArrayLength(env, jcn) < 9 * (jlong)triangles) ||
+        (juvs && (*env)->GetArrayLength(env, juvs) < 6 * (jlong)triangles) || (jci && (*env)->GetArrayLength(env, jci) < triangles) ||
         (!jplanes != !jnodes) || (jnodes && (*env)->GetArrayLength(env, jplanes) < (*env)->GetArrayLength(env, jnodes)))
         return -2;
     float *v = (*env)->GetPrimitiveArrayCritical(env, jv, NULL);
@@ -440,7 +446,7 @@ JNIEXPORT jint JNICALL FN(add)(JNIEnv *env, jclass cls, jlong ptr, jfloatArray j
     jsize count = jnodes ? (*env)->GetArrayLength(env, jnodes) / 4 : 0;
     float *planes = jplanes ? (*env)->GetPrimitiveArrayCritical(env, jplanes, NULL) : NULL;
     int32_t *nodes = jnodes ? (*env)->GetPrimitiveArrayCritical(env, jnodes, NULL) : NULL;
-    int walked = nodes && planes ? walk(s, planes, nodes, count, triangles, ex, ey, ez) : 1;
+    int walked = tris && !indicesFit(tris, triangles, points) ? -1 : nodes && planes ? walk(s, planes, nodes, count, triangles, ex, ey, ez) : 1;
     int ok = walked > 0 && v && pts && tris && fn && (!jcn || cn) && (!juvs || uvs) && (!jci || ci) && (!jpalette || palette) &&
              (!jnodes || (planes && nodes)) &&
              add(s, v, color, flags, texIndex, triangles, points, pts, tris, fn, cn, uvs, ci, palette, paletteSize, jnodes ? s->order : NULL);

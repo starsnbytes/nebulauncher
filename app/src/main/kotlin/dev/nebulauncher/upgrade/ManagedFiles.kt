@@ -2,9 +2,11 @@ package dev.nebulauncher.upgrade
 
 import android.content.Context
 import android.util.Log
+import dev.nebulauncher.system.readUpTo
 import dev.nebulauncher.widgets.lang.sha256Hex
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.io.OutputStream
 import java.nio.channels.Channels
 import java.nio.channels.FileChannel
@@ -47,12 +49,7 @@ class ManagedFiles(
     private val base: File,
     private val manifest: File,
 ) {
-    private val realBase by lazy { base.canonicalFile }
-
-    private fun reachedWithoutLinks(file: File): Boolean {
-        val dir = file.absoluteFile.parentFile ?: return false
-        return dir.canonicalFile == File(realBase, dir.relativeTo(base.absoluteFile).path).normalize()
-    }
+    private fun reachedWithoutLinks(file: File) = file.reachedWithoutLinks(base)
 
     fun sync(desired: List<Managed>) {
         val recorded = load()
@@ -129,6 +126,48 @@ class ManagedFiles(
     }
 }
 
+fun File.isLink() = Files.isSymbolicLink(toPath())
+
+fun File.reachedWithoutLinks(base: File): Boolean {
+    val top = base.absoluteFile
+    var dir = absoluteFile.parentFile
+    while (dir != null && dir != top) {
+        if (dir.isLink()) return false
+        dir = dir.parentFile
+    }
+    return dir != null
+}
+
+fun folderWithoutLink(folder: File): File {
+    if (folder.isLink()) Files.delete(folder.toPath())
+    folder.mkdirs()
+    return folder
+}
+
+fun copyWithoutLinks(
+    from: File,
+    to: File,
+) {
+    if (from.isLink()) return
+    if (from.isDirectory) {
+        to.mkdirs()
+        from.listFiles().orEmpty().forEach { copyWithoutLinks(it, File(to, it.name)) }
+    } else if (from.isFile && !Files.exists(to.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+        Files.copy(from.toPath(), to.toPath(), LinkOption.NOFOLLOW_LINKS)
+    }
+}
+
+fun readWithoutFollowing(
+    file: File,
+    limit: Int,
+): ByteArray? {
+    val path = file.toPath()
+    if (file.parentFile?.isLink() == true || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) return null
+    val bytes = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS).use { it.readUpTo(limit + 1) }
+    if (bytes.size > limit) throw IOException("${file.name} is over $limit bytes")
+    return bytes
+}
+
 fun writeAtomically(
     file: File,
     bytes: ByteArray,
@@ -140,6 +179,7 @@ fun writeAtomically(
     executable: Boolean = false,
     content: (OutputStream) -> Unit,
 ) {
+    check(file.parentFile?.isLink() != true) { "${file.parentFile} is a link" }
     file.parentFile?.mkdirs()
     val tmp = File(file.parentFile, ".${file.name}.tmp")
     Files.deleteIfExists(tmp.toPath())

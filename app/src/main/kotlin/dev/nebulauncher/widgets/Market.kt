@@ -21,7 +21,9 @@ import dev.nebulauncher.ui.decodeImageIcon
 import dev.nebulauncher.ui.decodeSvgIcon
 import dev.nebulauncher.upgrade.Versioned
 import dev.nebulauncher.upgrade.mapEntries
+import dev.nebulauncher.upgrade.readWithoutFollowing
 import dev.nebulauncher.upgrade.strings
+import dev.nebulauncher.upgrade.writeAtomically
 import dev.nebulauncher.widgets.lang.OwlKind
 import dev.nebulauncher.widgets.market.Catalog
 import dev.nebulauncher.widgets.market.CatalogEntry
@@ -167,7 +169,7 @@ class Market(
         val file = File(engine.dir, page.file)
         val stamp = file.length() to file.lastModified()
         editedFiles[page.file]?.takeIf { it.first == stamp }?.let { return it.second }
-        val edited = runCatching { sha256Hex(file.readBytes()) != sha }.getOrDefault(true)
+        val edited = runCatching { readWithoutFollowing(file, WidgetEngine.MAX_OWL_BYTES)?.let { sha256Hex(it) != sha } }.getOrNull() ?: true
         editedFiles[page.file] = stamp to edited
         return edited
     }
@@ -219,7 +221,7 @@ class Market(
                 withContext(Dispatchers.IO) {
                     for (n in picked) {
                         engine.installDependenciesWhenLoaded(names[n])
-                        File(engine.dir, names[n]).writeBytes(bytes.getValue(n))
+                        writeAtomically(File(engine.dir, names[n]), bytes.getValue(n))
                         written += n
                     }
                 }

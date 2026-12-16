@@ -57,10 +57,17 @@ class XdgPositioner(
         when (opcode) {
             0 -> destroy()
             1 -> {
-                width = args.int()
-                height = args.int()
+                val w = args.int()
+                val h = args.int()
+                if (w <= 0 || h <= 0) return client.postError(id, INVALID_INPUT, "invalid positioner size ${w}x$h")
+                width = w
+                height = h
             }
-            2 -> anchorRect = Geometry(args.int(), args.int(), args.int(), args.int())
+            2 -> {
+                val rect = Geometry(args.int(), args.int(), args.int(), args.int())
+                if (rect.width <= 0 || rect.height <= 0) return client.postError(id, INVALID_INPUT, "invalid anchor rect ${rect.width}x${rect.height}")
+                anchorRect = rect
+            }
             3 -> anchor = args.uint()
             4 -> gravity = args.uint()
             5 -> Unit
@@ -71,35 +78,50 @@ class XdgPositioner(
         }
     }
 
-    fun position(): Geometry {
-        val r = anchorRect
-        val ax =
-            when (anchor) {
-                3, 5, 6 -> r.x
-                4, 7, 8 -> r.x + r.width
-                else -> r.x + r.width / 2
-            }
-        val ay =
-            when (anchor) {
-                1, 5, 7 -> r.y
-                2, 6, 8 -> r.y + r.height
-                else -> r.y + r.height / 2
-            }
-        val x =
-            when (gravity) {
-                3, 5, 6 -> ax - width
-                4, 7, 8 -> ax
-                else -> ax - width / 2
-            }
-        val y =
-            when (gravity) {
-                1, 5, 7 -> ay - height
-                2, 6, 8 -> ay
-                else -> ay - height / 2
-            }
-        return Geometry(x + offsetX, y + offsetY, width, height)
+    fun position() = place(anchorRect, anchor, gravity, width, height, offsetX, offsetY)
+
+    companion object {
+        const val INVALID_INPUT = 0
     }
 }
+
+fun place(
+    r: Geometry,
+    anchor: Int,
+    gravity: Int,
+    width: Int,
+    height: Int,
+    offsetX: Int,
+    offsetY: Int,
+): Geometry {
+    val ax =
+        when (anchor) {
+            3, 5, 6 -> r.x.toLong()
+            4, 7, 8 -> r.x.toLong() + r.width
+            else -> r.x.toLong() + r.width / 2
+        }
+    val ay =
+        when (anchor) {
+            1, 5, 7 -> r.y.toLong()
+            2, 6, 8 -> r.y.toLong() + r.height
+            else -> r.y.toLong() + r.height / 2
+        }
+    val x =
+        when (gravity) {
+            3, 5, 6 -> ax - width
+            4, 7, 8 -> ax
+            else -> ax - width / 2
+        }
+    val y =
+        when (gravity) {
+            1, 5, 7 -> ay - height
+            2, 6, 8 -> ay
+            else -> ay - height / 2
+        }
+    return Geometry(clampToInt(x + offsetX), clampToInt(y + offsetY), width, height)
+}
+
+private fun clampToInt(v: Long) = v.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
 
 class XdgSurface(
     client: Client,

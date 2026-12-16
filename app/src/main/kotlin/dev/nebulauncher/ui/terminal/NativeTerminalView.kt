@@ -706,7 +706,7 @@ class NativeTerminalView(
     private fun event(e: VtEvent) {
         when (e) {
             VtEvent.Bell -> performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            is VtEvent.Copy -> clipboard()?.setPrimaryClip(ClipData.newPlainText(null, e.text))
+            is VtEvent.Copy -> if (hasWindowFocus() && isShown && e.text.length <= MAX_COPY_CHARS) clipboard()?.setPrimaryClip(ClipData.newPlainText(null, e.text))
             is VtEvent.Notify -> if (!hasWindowFocus() && e.title.isNotBlank()) context.postLinuxNotification(e.title, e.body.takeIf { it.isNotBlank() })
         }
     }
@@ -970,6 +970,7 @@ class NativeTerminalView(
         const val HOLD_MAX_MS = 1000L
         const val MIN_EM_PX = 6f
         const val MAX_EM_PX = 200f
+        const val MAX_COPY_CHARS = 128 * 1024
 
         val URL = Regex("""(?:https?|file)://[^\s<>"'`]+""")
     }

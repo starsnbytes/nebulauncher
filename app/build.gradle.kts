@@ -1,4 +1,5 @@
 import java.security.MessageDigest
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -8,6 +9,15 @@ plugins {
 val prootNdk = rootProject.file("scripts/fetch-proot.sh").readLines().first { it.startsWith("NDK_VERSION=") }.substringAfter('=')
 
 val sherpaAar = file("libs/sherpa-onnx.aar")
+
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.isFile }?.reader()?.use(::load)
+}
+
+fun releaseSigning(property: String, env: String): String? =
+    providers.environmentVariable(env).orNull ?: localProperties.getProperty("release.$property")
+
+val releaseStore = releaseSigning("storeFile", "RELEASE_STORE_FILE")
 
 android {
     namespace = "dev.nebulauncher"
@@ -41,12 +51,23 @@ android {
 
     testOptions { unitTests.isReturnDefaultValues = true }
 
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStore)
+                storePassword = releaseSigning("storePassword", "RELEASE_STORE_PASSWORD")
+                keyAlias = releaseSigning("keyAlias", "RELEASE_KEY_ALIAS")
+                keyPassword = releaseSigning("keyPassword", "RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug { isPseudoLocalesEnabled = true }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-sherpa.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

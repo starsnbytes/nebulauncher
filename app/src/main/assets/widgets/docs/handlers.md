@@ -50,7 +50,7 @@ after it in its block (and blocks inside them), and needs a name not used for a 
 | `copy(text)` | copies text to the Android clipboard |
 | `x = paste()` | puts the Android clipboard's text into the state `x` at once, so the statements after it see it; `""` when it holds none. Only in `onTap` or `onLongPress`, never another handler or a trigger, so a widget reads what you copied only when you ask; the store's reviewer sees that it does. Empty the state again once used, so what was copied isn't kept: a keypad's number line, `onLongPress: { clip = paste(); let copied = clip; clip = ""; digits = join(matchAll(copied, "[0-9+*#]"), "") }` (see `examples/phone.owl`) (owl 29) |
 | `notify("title", "text")` | posts an Android notification (if the launcher may post them) |
-| `post("https://...", body, headers)` | sends an HTTP POST from Android: a map or list `body` goes as JSON, text as it is; `headers` is a map like `http(...)`'s. `x = post(...)` puts the answer into the state `x` when it arrives (of two sent into the same state, the last one's, even if the first answers later): `{code, ok, out, err}`, with `out` parsed when it's JSON and `err` why it failed (code -1 when no answer came: offline, a timeout, a redirect it didn't follow). `method: "PUT"`, `"PATCH"` or `"DELETE"` sends that instead (owl 12), and `pin:` trusts one certificate of a server of your own (owl 17). Never retried; a null URL sends nothing. When it succeeds, the widget's sources run again. See Sending (owl 8) |
+| `post("https://...", body, headers)` | sends an HTTP POST from Android, to an `https://` URL only: a map or list `body` goes as JSON, text as it is; `headers` is a map like `http(...)`'s. `x = post(...)` puts the answer into the state `x` when it arrives (of two sent into the same state, the last one's, even if the first answers later): `{code, ok, out, err}`, with `out` parsed when it's JSON and `err` why it failed (code -1 when no answer came: offline, a timeout, a redirect it didn't follow). `method: "PUT"`, `"PATCH"` or `"DELETE"` sends that instead (owl 12), and `pin:` trusts one certificate of a server of your own (owl 17). Never retried; a null URL sends nothing. When it succeeds, the widget's sources run again. See Sending (owl 8) |
 | `send(x, message)` | sends a message on the `ws(...)` source `x`'s connection: a map or list as JSON, anything else as its text. Dropped, with an error, while it isn't connected. See WebSockets (owl 17) |
 | `web("back")` | steers the file's `Browser`: `back`, `forward`, `reload` or `stop`. A file without a Browser doesn't compile with it. See docs/browser.md (owl 18) |
 | `url("https://...")` | opens in the Android browser. Other links open in the app that takes them: `tel:` the dialer, `geo:` maps, `mailto:` email |
@@ -135,6 +135,10 @@ back, and base64url too, padded or not, so `parseJson(fromBase64(split(jwt, ".")
 says about itself (when it expires, `exp`); it's null when the text isn't base64. Both work on text,
 not on binary data.
 
+Every request is encrypted: `http(...)` and `post(...)` take only `https://` URLs, and `ws(...)` only
+`wss://`, so nothing on the way can read or change them. A plain `http://` or `ws://` URL is a compile
+error, and a redirect to one isn't followed.
+
 A server on your network with a certificate of its own (self-signed, as a NAS, a router or a desktop app
 makes one) isn't trusted by Android. `pin:` on `http(...)` or `post(...)` trusts that one certificate,
 by its SHA-256, and nothing else, at whatever address it answers (owl 17):
@@ -166,7 +170,7 @@ and into `token == null`, `token != null` or `token != ""` to see whether it's s
 command or a notification, copying it, a trigger on it or assigning it to another state is a compile
 error. A handler may set it: `token = value` from the Input, `token = null` to sign out; `owl-send`
 can't, so owl-check's preview shows the widget signed out, and the user types the token in on the phone. The server a secret goes to is written out in the URL (`"https://api.example.com/${enc(id)}"`),
-not taken from a value, and it's an `https://` one (or `wss://`: a secret sent on a WebSocket goes to the server its `ws(...)` connects to). Prefer a header when the API takes one: servers often log the URLs they're asked
+not taken from a value (a secret sent on a WebSocket goes to the server its `ws(...)` connects to). Prefer a header when the API takes one: servers often log the URLs they're asked
 for.
 
 ```owl
@@ -197,7 +201,7 @@ A server that pushes what changes, like a home's lights, a price or a terminal, 
 back on the same connection. It connects from Android while the widget's page shows (or the app is
 open), closes when it doesn't, connects again when its URL, headers or pin change, and after it drops
 waits a second, then longer each time it fails, up to a minute. At most 8 are open at once, all
-widgets together. The URL is listed for review as `websocket wss://…`, under the same rule as `http`'s,
+widgets together. The URL is a `wss://` one, and listed for review as `websocket wss://…`, under the same rule as `http`'s,
 and a `pin:` trusts a server's own certificate as it does there. Messages are text; a server's binary
 ones are skipped, and the widget says so. A server that speaks a subprotocol gets it as a header,
 `ws(url, {"Sec-WebSocket-Protocol": "graphql-transport-ws"})`. `examples/75-live-price` is a whole one.
@@ -231,8 +235,7 @@ widget "home" {
 `when x.open { send(x, …) }` greets each new connection instead, for a server that waits to be spoken
 to first. With `status`, the source is `{out, open, err}`: `out` the last message, kept while it
 reconnects, `open` whether it's connected now, and `err` why it last failed (a refusal, a certificate,
-the server closing it with a code of its own). A secret goes into its headers or `send`'s message,
-and only to a `wss://` server.
+the server closing it with a code of its own). A secret goes into its headers or `send`'s message.
 
 ## Sounds
 

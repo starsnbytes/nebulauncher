@@ -41,9 +41,12 @@ class RedirectTest {
         assertTrue(e.message, e.message!!.contains("evil.test"))
     }
 
-    @Test fun neverFromHttpsDownToHttp() {
-        assertThrows(IOException::class.java) { redirect(302, api, URL("http://api.test/v1/items"), "GET", null) }
-        assertEquals("http", redirect(302, URL("http://a.test/"), URL("http://b.test/"), "GET", null).url.protocol)
-        assertEquals("https", redirect(302, URL("http://a.test/"), URL("https://a.test/"), "GET", null).url.protocol)
+    @Test fun neverToAnythingButHttps() {
+        for (to in listOf("http://api.test/v1/items", "ftp://api.test/v1/items")) {
+            for (code in listOf(301, 302, 303, 307, 308)) {
+                val e = assertThrows(to, IOException::class.java) { redirect(code, api, URL(to), "GET", null) }
+                assertTrue(e.message, e.message!!.contains("isn't https"))
+            }
+        }
     }
 }

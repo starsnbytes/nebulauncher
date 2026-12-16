@@ -8,8 +8,13 @@ import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.webkit.MimeTypeMap
 import dev.nebulauncher.system.readUpTo
+import dev.nebulauncher.upgrade.isLink
+import dev.nebulauncher.upgrade.reachedWithoutLinks
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardOpenOption
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.concurrent.thread
@@ -279,13 +284,22 @@ class GuestImages(
         uri: Uri,
         mime: String? = null,
     ): File? {
+        if (!unlinked()) {
+            Log.w(TAG, "not saving the image: $dir is a link or behind one")
+            return null
+        }
         val type = mime ?: runCatching { context.contentResolver.getType(uri) }.getOrNull()
         val ext = type?.let(MimeTypeMap.getSingleton()::getExtensionFromMimeType) ?: "img"
         val name = "$prefix-${LocalDateTime.now().format(NAME_TIME)}"
-        val file = generateSequence(1) { it + 1 }.map { File(dir, if (it == 1) "$name.$ext" else "$name-$it.$ext") }.first { !it.exists() }
+        val file =
+            generateSequence(1) { it + 1 }
+                .map { File(dir, if (it == 1) "$name.$ext" else "$name-$it.$ext") }
+                .first { !Files.exists(it.toPath(), LinkOption.NOFOLLOW_LINKS) }
         try {
             dir.mkdirs()
-            context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } } ?: return null
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                Files.newOutputStream(file.toPath(), StandardOpenOption.CREATE_NEW, LinkOption.NOFOLLOW_LINKS).use { input.copyTo(it) }
+            } ?: return null
         } catch (e: Exception) {
             Log.w(TAG, "saving the image failed", e)
             file.delete()
@@ -294,7 +308,14 @@ class GuestImages(
         return file
     }
 
+    fun keepNewest(count: Int) {
+        if (!unlinked()) return
+        dir.listFiles()?.sortedBy { it.lastModified() }?.dropLast(count)?.forEach { it.delete() }
+    }
+
     fun guestPath(file: File) = guestPath.invoke(file)
+
+    private fun unlinked() = !dir.isLink() && dir.reachedWithoutLinks(context.filesDir)
 
     private companion object {
         val NAME_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")

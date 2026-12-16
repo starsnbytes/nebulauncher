@@ -85,8 +85,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/Theme.Nebulauncher"
-        android:usesCleartextTraffic="true">
+        android:theme="@style/Theme.Nebulauncher">
 
         <activity
             android:name=".MainActivity"

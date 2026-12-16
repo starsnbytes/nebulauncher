@@ -33,6 +33,9 @@ import dev.nebulauncher.preset.wallpaperState
 import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.upgrade.Managed
 import dev.nebulauncher.upgrade.Policy
+import dev.nebulauncher.upgrade.folderWithoutLink
+import dev.nebulauncher.upgrade.isLink
+import dev.nebulauncher.upgrade.readWithoutFollowing
 import dev.nebulauncher.upgrade.writeAtomically
 import dev.nebulauncher.widgets.lang.CompileError
 import dev.nebulauncher.widgets.lang.Compiler
@@ -438,17 +441,18 @@ class WidgetEngine(
     ) = withContext(Dispatchers.IO) {
         val name = agentWidgetFile(agent)
         setPage(name, page)
-        File(dir, name).writeText(agentWidget(agent))
+        writeAtomically(File(dir, name), agentWidget(agent).toByteArray())
     }
 
     suspend fun addTerminalWidget(page: Int) =
         withContext(Dispatchers.IO) {
             val name = TERMINAL_PREFIX + System.currentTimeMillis().toString(36) + ".owl"
             setPage(name, page)
-            File(dir, name).writeBytes(context.assets.open("widgets/$TERMINAL_ASSET").use { it.readBytes() })
+            writeAtomically(File(dir, name), context.assets.open("widgets/$TERMINAL_ASSET").use { it.readBytes() })
         }
 
-    fun sharedWidgetIsSame(shared: Shared): Boolean? = File(dir, shared.fileName).takeIf { it.exists() }?.let { it.readText() == shared.text }
+    fun sharedWidgetIsSame(shared: Shared): Boolean? =
+        runCatching { readWithoutFollowing(File(dir, shared.fileName), MAX_OWL_BYTES)?.let { String(it) == shared.text } }.getOrDefault(false)
 
     suspend fun addSharedWidget(
         shared: Shared,
@@ -457,12 +461,12 @@ class WidgetEngine(
         val name = shared.fileName
         if (!File(dir, name).exists()) setPage(name, if (OwlKind.of(shared.text) == OwlKind.Face) newFacePage() else page)
         installDependenciesWhenLoaded(name)
-        File(dir, name).writeText(shared.text)
+        writeAtomically(File(dir, name), shared.text.toByteArray())
     }
 
     suspend fun saveForReview(shared: Shared): String =
         withContext(Dispatchers.IO) {
-            File(dir, ".review").apply { mkdirs() }.resolve(shared.fileName).writeText(shared.forReview)
+            writeAtomically(File(folderWithoutLink(File(dir, ".review")), shared.fileName), shared.forReview.toByteArray())
             ".review/${shared.fileName}"
         }
 
@@ -471,8 +475,8 @@ class WidgetEngine(
     }
 
     fun removeWidget(spec: WidgetSpec) {
-        val trash = File(dir, ".removed").apply { mkdirs() }
-        spec.file.renameTo(File(trash, spec.file.name))
+        runCatching { spec.file.renameTo(File(folderWithoutLink(File(dir, ".removed")), spec.file.name)) }
+            .onFailure { Log.w("widgets", "can't move ${spec.file.name} to .removed", it) }
         instances.remove(spec.file.name)?.halt()
         if (spec.kind == OwlKind.App) dropAppTasks(setOf(spec.file.name))
         if (openScreen == spec.file.name) openScreen = null
@@ -560,9 +564,11 @@ class WidgetEngine(
         hashes.remove(name)
         writeError(File(dir, name), null)
         scope.launch(errorWriter) {
-            File(checkDir, "$name.txt").delete()
-            File(previewDir, "$name.png").delete()
-            File(previewDir, "$name.screen.png").delete()
+            runCatching {
+                File(folderWithoutLink(checkDir), "$name.txt").delete()
+                File(folderWithoutLink(previewDir), "$name.png").delete()
+                File(previewDir, "$name.screen.png").delete()
+            }
         }
     }
 
@@ -630,7 +636,7 @@ class WidgetEngine(
         val stamp = withContext(Dispatchers.IO) { file.lastModified() }
         if (current != null && current.file == file.name && current.stamp == stamp) return null
         val program =
-            withContext(Dispatchers.IO) { runCatching { Compiler.compile(file.readText()) } }
+            withContext(Dispatchers.IO) { runCatching { Compiler.compile(String(readWithoutFollowing(file, MAX_OWL_BYTES) ?: error("${file.name} isn't a file"))) } }
                 .onFailure { Log.w("widgets", "can't show the wallpaper ${file.name}", it) }
                 .getOrNull()
         if (program?.kind != OwlKind.Wallpaper) return null
@@ -661,7 +667,7 @@ class WidgetEngine(
         scope.launch {
             withContext(Dispatchers.IO) {
                 dir.mkdirs()
-                checkDir.mkdirs()
+                folderWithoutLink(checkDir)
                 runCatching { LauncherData.deleteTree(inboxDir) }
                 inboxDir.mkdirs()
                 markets.forEach { it.load() }
@@ -675,7 +681,7 @@ class WidgetEngine(
                     ) {
                         if (path == null || !path.endsWith(".want")) return
                         val want = File(checkDir, path)
-                        val hash = runCatching { want.readText().trim() }.getOrNull()
+                        val hash = runCatching { readWithoutFollowing(File(folderWithoutLink(checkDir), path), MAX_WANT_BYTES)?.let { String(it).trim() } }.getOrNull()
                         val name = path.removeSuffix(".want")
                         scope.launch {
                             home.settle()
@@ -751,10 +757,11 @@ class WidgetEngine(
         reload(files)
     }
 
-    private fun widgetFiles() = dir.listFiles { f -> (!f.name.startsWith(".") || f.name == STOCK_DRAWER || f.name == STOCK_KEYBAR || f.name == STOCK_STRIP) && f.extension == "owl" }.orEmpty().sortedBy { it.name }
+    private fun widgetFiles() =
+        dir.listFiles { f -> (!f.name.startsWith(".") || f.name == STOCK_DRAWER || f.name == STOCK_KEYBAR || f.name == STOCK_STRIP) && f.extension == "owl" && !f.isLink() }.orEmpty().sortedBy { it.name }
 
     @WorkerThread
-    private fun isApp(file: File) = runCatching { OwlKind.of(file.readText()) == OwlKind.App }.getOrDefault(false)
+    private fun isApp(file: File) = runCatching { readWithoutFollowing(file, MAX_OWL_BYTES)?.let { OwlKind.of(String(it)) == OwlKind.App } }.getOrNull() ?: false
 
     private val unsized = HashSet<String>()
 
@@ -851,8 +858,17 @@ class WidgetEngine(
     }
 
     private suspend fun receive(id: String) {
-        val request = File(inboxDir, "$id.req")
-        val text = withContext(Dispatchers.IO) { runCatching { request.readText() }.getOrNull().also { request.delete() } } ?: return
+        val text =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val request = File(folderWithoutLink(inboxDir), "$id.req")
+                    try {
+                        readWithoutFollowing(request, MAX_OWL_BYTES)?.let { String(it) }
+                    } finally {
+                        request.delete()
+                    }
+                }.getOrNull()
+            } ?: return
         val parts = text.split("\n", limit = 4)
         val name = parts[0]
         val spec = specs.firstOrNull { it.file.name == name }
@@ -1006,7 +1022,9 @@ class WidgetEngine(
         previous: WidgetSpec?,
     ): WidgetSpec {
         val stamp = file.lastModified()
-        val bytes = runCatching { file.readBytes() }.getOrElse { return broken(file, previous, stamp, it.message ?: "can't read", "") }
+        val bytes =
+            runCatching { readWithoutFollowing(file, MAX_OWL_BYTES) ?: error("it's a link or a folder, not a file") }
+                .getOrElse { return broken(file, previous, stamp, it.message ?: "can't read", "") }
         val text = String(bytes)
         val hash = sha256Hex(bytes)
         hashes[file.name] = hash
@@ -1043,20 +1061,17 @@ class WidgetEngine(
         error: String?,
         append: Boolean = false,
     ) {
-        val target = File(errorDir, file.name + ".txt")
         scope.launch(errorWriter) {
             runCatching {
+                val target = File(folderWithoutLink(errorDir), file.name + ".txt")
                 when {
                     error == null -> target.delete()
                     append -> {
-                        errorDir.mkdirs()
+                        val old = readWithoutFollowing(target, MAX_ERRORS_BYTES) ?: ByteArray(0)
                         val line = "runtime: $error"
-                        if (target.length() < 64 shl 10 && (!target.exists() || line !in target.readLines())) target.appendText("$line\n")
+                        if (line !in String(old).reader().readLines()) writeAtomically(target, old + "$line\n".toByteArray())
                     }
-                    else -> {
-                        errorDir.mkdirs()
-                        target.writeText(error + "\n")
-                    }
+                    else -> writeAtomically(target, (error + "\n").toByteArray())
                 }
             }
         }
@@ -1066,16 +1081,15 @@ class WidgetEngine(
         file: File,
         error: String,
     ) {
-        val target = File(errorDir, file.name + ".txt")
         scope.launch(errorWriter) {
             runCatching {
-                if (!target.exists()) return@runCatching
-                val lines = target.readLines()
+                val target = File(folderWithoutLink(errorDir), file.name + ".txt")
+                val lines = String(readWithoutFollowing(target, MAX_ERRORS_BYTES) ?: return@runCatching).reader().readLines()
                 val kept = lines - "runtime: $error"
                 when {
                     kept.size == lines.size -> Unit
                     kept.isEmpty() -> target.delete()
-                    else -> target.writeText(kept.joinToString("\n", postfix = "\n"))
+                    else -> writeAtomically(target, kept.joinToString("\n", postfix = "\n").toByteArray())
                 }
             }
         }
@@ -1089,7 +1103,7 @@ class WidgetEngine(
     ): Job {
         val text = "sha256 $hash\nresult $result\n" + (preview?.let { "$it\n" } ?: "")
         return scope.launch(errorWriter) {
-            runCatching { writeAtomically(File(checkDir, "${file.name}.txt"), text.toByteArray()) }
+            runCatching { writeAtomically(File(folderWithoutLink(checkDir), "${file.name}.txt"), text.toByteArray()) }
         }
     }
 
@@ -1165,6 +1179,9 @@ class WidgetEngine(
         private const val STILL_AFTER_MS = 1_000L
 
         private const val TERMINAL_ASSET = "45-terminal.owl"
+        const val MAX_OWL_BYTES = 1 shl 20
+        private const val MAX_ERRORS_BYTES = 64 shl 10
+        private const val MAX_WANT_BYTES = 256
 
         const val DRAWER = "drawer.owl"
 

@@ -189,4 +189,7 @@
     <string name="licenses_use_ghostty_part">内置终端引擎的一部分</string>
     <string name="licenses_use_sherpa">用于语音输入的设备端语音识别</string>
     <string name="licenses_use_onnxruntime">设备端语音识别所运行的引擎</string>
+    <string name="linux_fast_lane_title">快速文件查找</string>
+    <string name="linux_fast_lane_on">已开启 · Linux 中的程序可以访问启动器自己的文件 · 对之后启动的程序生效</string>
+    <string name="linux_fast_lane_off">已关闭 · 开启后文件查找更快，但 Linux 中的程序可以访问启动器自己的文件</string>
 </resources>

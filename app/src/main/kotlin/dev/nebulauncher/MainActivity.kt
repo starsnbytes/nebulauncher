@@ -115,12 +115,9 @@ class MainActivity : ComponentActivity() {
 
     private fun handleSharedWidget(intent: Intent) {
         if (intent.action != Intent.ACTION_VIEW) return
-        val data = intent.data
-        val link =
-            intent.getStringExtra("widget")
-                ?: data?.takeIf { it.host == Share.HOST && it.path.orEmpty().startsWith(Share.PATH) }?.toString()
-                ?: return
-        state.shared = link
+        val data = intent.data ?: return
+        if (data.scheme != "https" || data.host != Share.HOST || !data.path.orEmpty().startsWith(Share.PATH)) return
+        state.shared = data.toString()
     }
 
     override fun onResume() {

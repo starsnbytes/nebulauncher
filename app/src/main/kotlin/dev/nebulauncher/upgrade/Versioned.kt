@@ -34,13 +34,15 @@ object Versioned {
     fun readFile(
         file: File,
         current: Int,
-    ): JSONObject? = read(file.takeIf { it.exists() }?.readText(), current) as? JSONObject
+    ): JSONObject? = read(readWithoutFollowing(file, MAX_FILE_BYTES)?.let { String(it) }, current) as? JSONObject
 
     fun writeFile(
         file: File,
         version: Int,
         data: Any,
     ) = writeAtomically(file, write(version, data).toByteArray())
+
+    private const val MAX_FILE_BYTES = 16 shl 20
 }
 
 fun <T : Any> JSONArray.mapObjects(parse: (JSONObject) -> T?): List<T> =

@@ -188,4 +188,7 @@
     <string name="licenses_use_ghostty_part">內建終端機引擎的一部分</string>
     <string name="licenses_use_sherpa">語音輸入的裝置端語音辨識</string>
     <string name="licenses_use_onnxruntime">裝置端語音辨識所使用的引擎</string>
+    <string name="linux_fast_lane_title">快速檔案查找</string>
+    <string name="linux_fast_lane_on">已開啟 · Linux 中的程式可以存取啟動器自己的檔案 · 對之後啟動的程式生效</string>
+    <string name="linux_fast_lane_off">已關閉 · 開啟後檔案查找更快，但 Linux 中的程式可以存取啟動器自己的檔案</string>
 </resources>

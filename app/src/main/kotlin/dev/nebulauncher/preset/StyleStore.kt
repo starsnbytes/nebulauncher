@@ -7,6 +7,7 @@ import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.upgrade.Managed
 import dev.nebulauncher.upgrade.Policy
 import dev.nebulauncher.upgrade.SyncedFile
+import dev.nebulauncher.upgrade.readWithoutFollowing
 import java.io.File
 
 @MainThread
@@ -101,10 +102,11 @@ class StyleStore(
         const val GUEST_DIR = ".config/nebulauncher/style"
 
         @Volatile private var running = false
+        private const val MAX_BYTES = 1 shl 20
 
         fun read(context: Context): Style {
             if (running) return LauncherStyle.style
-            val text = runCatching { File(LauncherData.styleDir(context), FILE).readText() }.getOrNull() ?: return Style()
+            val text = runCatching { readWithoutFollowing(File(LauncherData.styleDir(context), FILE), MAX_BYTES)?.let { String(it) } }.getOrNull() ?: return Style()
             return runCatching { StyleFile.decode(Toml.parse(text).also(StyleFile::migrate)).style }.getOrDefault(Style())
         }
     }

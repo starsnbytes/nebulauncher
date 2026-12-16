@@ -197,6 +197,20 @@ class SceneNativeTest {
         }
     }
 
+    @Test fun indicesOutsideThePointsAreRefused() {
+        val scene = SceneNative.create()
+        try {
+            val points = FloatArray(9) { it.toFloat() }
+            fun add(vararg tris: Int) = SceneNative.add(scene, FloatArray(64), -1, 0, -1, 1, points, tris, FloatArray(3), null, null, null, null, null, null, 0f, 0f, 0f)
+            assertTrue(add(0, 1, 2) >= 0)
+            assertEquals(-2, add(0, 1, 3))
+            assertEquals(-2, add(0, -1, 2))
+            assertEquals(-2, add(Int.MIN_VALUE, 1, 2))
+        } finally {
+            SceneNative.destroy(scene)
+        }
+    }
+
     companion object {
         @BeforeClass
         @JvmStatic

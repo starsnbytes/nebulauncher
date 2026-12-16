@@ -173,4 +173,7 @@
     <string name="licenses_use_ghostty_part">ส่วนหนึ่งของเอนจินของเทอร์มินัลในตัว</string>
     <string name="licenses_use_sherpa">การรู้จำเสียงพูดบนอุปกรณ์สำหรับการป้อนด้วยเสียง</string>
     <string name="licenses_use_onnxruntime">เอนจินที่ใช้รันการรู้จำเสียงพูดบนอุปกรณ์</string>
+    <string name="linux_fast_lane_title">ค้นหาไฟล์แบบเร็ว</string>
+    <string name="linux_fast_lane_on">เปิด · โปรแกรมใน Linux เข้าถึงไฟล์ของลอนเชอร์เองได้ · มีผลกับโปรแกรมที่เริ่มตั้งแต่นี้ไป</string>
+    <string name="linux_fast_lane_off">ปิด · ถ้าเปิด การค้นหาไฟล์จะเร็วขึ้น แต่โปรแกรมใน Linux จะเข้าถึงไฟล์ของลอนเชอร์เองได้</string>
 </resources>

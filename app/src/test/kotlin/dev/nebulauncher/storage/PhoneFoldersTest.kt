@@ -94,6 +94,25 @@ class PhoneFoldersTest {
         assertEquals(0, dir.list()!!.size)
     }
 
+    @Test fun anEndlessShareStopsBeforeThePhoneIsFull() {
+        val dir = tmp.newFolder("d")
+        var written = 0L
+        val endless =
+            object : java.io.InputStream() {
+                override fun read() = 0
+
+                override fun read(
+                    b: ByteArray,
+                    off: Int,
+                    len: Int,
+                ) = len.also { written += it }
+            }
+        val cut = runCatching { saveWhole(dir, "a.bin") { copyLeavingRoom(endless, it, { KEEP_FREE_BYTES + (16L shl 20) - written }, { false }) } }
+        assertTrue(cut.exceptionOrNull() is java.io.IOException)
+        assertTrue(written < 32L shl 20)
+        assertEquals(0, dir.list()!!.size)
+    }
+
     @Test fun aSavedFileGoesBesideALinkUnderItsName() {
         val dir = tmp.newFolder("d")
         val launcherOwn = File(tmp.newFolder("own"), "prefs.xml").apply { writeText("secret") }

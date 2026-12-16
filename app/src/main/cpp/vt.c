@@ -5,6 +5,7 @@
 #include <ghostty/vt.h>
 
 #define FN(name) Java_dev_nebulauncher_terminal_VtNative_##name
+#define MAX_CELLS (1 << 22)
 
 typedef struct {
     pthread_mutex_t lock;
@@ -114,10 +115,14 @@ static void destroy(Vt *v) {
     free(v);
 }
 
+static bool fits(jint cols, jint rows) {
+    return cols >= 1 && rows >= 1 && cols <= 65535 && rows <= 65535 && (jlong)cols * rows <= MAX_CELLS;
+}
+
 JNIEXPORT jlong JNICALL FN(create)(JNIEnv *env, jclass cls, jint cols, jint rows, jint cellWidth, jint cellHeight) {
     (void)env;
     (void)cls;
-    if (cols < 1 || rows < 1 || cols > 65535 || rows > 65535) return 0;
+    if (!fits(cols, rows)) return 0;
     Vt *v = calloc(1, sizeof *v);
     if (!v) return 0;
     pthread_mutex_init(&v->lock, NULL);
@@ -189,7 +194,7 @@ JNIEXPORT jbyteArray JNICALL FN(replies)(JNIEnv *env, jclass cls, jlong h) {
 JNIEXPORT void JNICALL FN(resize)(JNIEnv *env, jclass cls, jlong h, jint cols, jint rows, jint cellWidth, jint cellHeight) {
     (void)env;
     (void)cls;
-    if (cols < 1 || rows < 1 || cols > 65535 || rows > 65535) return;
+    if (!fits(cols, rows)) return;
     Vt *v = vt(h);
     pthread_mutex_lock(&v->lock);
     ghostty_terminal_resize(v->term, (uint16_t)cols, (uint16_t)rows, (uint32_t)cellWidth, (uint32_t)cellHeight);
@@ -301,14 +306,14 @@ typedef struct {
     jint more_len, more_need;
 } Out;
 
-static bool read_row(Vt *v, Out *o, int at, int cols, const GhosttyRenderStateColors *colors) {
+static bool read_row(Vt *v, Out *o, size_t at, int cols, const GhosttyRenderStateColors *colors) {
     bool changed = false;
     jint default_fg = argb(colors->foreground), default_bg = argb(colors->background);
     GhosttyRenderStateRowSelection sel = GHOSTTY_INIT_SIZED(GhosttyRenderStateRowSelection);
     bool selected = ghostty_render_state_row_get(v->rows, GHOSTTY_RENDER_STATE_ROW_DATA_SELECTION, &sel) == GHOSTTY_SUCCESS;
     ghostty_render_state_row_get(v->rows, GHOSTTY_RENDER_STATE_ROW_DATA_CELLS, &v->cells);
     for (int x = 0; x < cols; x++) {
-        int i = at + x;
+        size_t i = at + (size_t)x;
         jint cp = 0, fg = default_fg, bg = default_bg, f = 0;
         if (ghostty_render_state_row_cells_next(v->cells)) {
             uint32_t glen = 0, cluster[16];
@@ -319,8 +324,8 @@ static bool read_row(Vt *v, Out *o, int at, int cols, const GhosttyRenderStateCo
                 cp = (jint)cluster[0];
                 if (glen > 1) {
                     jint n = glen < 16 ? (jint)glen : 16;
-                    if (o->more_len + 2 + n <= o->more_cap) {
-                        o->more[o->more_len++] = i;
+                    if (2 + n <= o->more_cap - o->more_len) {
+                        o->more[o->more_len++] = (jint)i;
                         o->more[o->more_len++] = n;
                         for (jint k = 0; k < n; k++) o->more[o->more_len++] = (jint)cluster[k];
                     }
@@ -441,7 +446,7 @@ JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray
         info[INFO_CURSOR_WIDE_TAIL] = cursor.wide_tail ? 1 : 0;
         info[INFO_FG] = argb(colors.foreground);
         info[INFO_BG] = argb(colors.background);
-        jsize need = (jsize)cols * rows;
+        jlong need = (jlong)cols * rows;
         if (cols != v->read_cols || rows != v->read_rows) all = JNI_TRUE;
         if ((*env)->GetArrayLength(env, jcp) < need || (*env)->GetArrayLength(env, jfg) < need ||
             (*env)->GetArrayLength(env, jbg) < need || (*env)->GetArrayLength(env, jflags) < need || rows_cap < rows) {
@@ -473,7 +478,7 @@ JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray
                         break;
                     }
                     bool came = moved > 0 ? y >= rows - moved : y < -moved;
-                    changed[y] = read_row(v, &o, y * cols, cols, &colors) || all || came;
+                    changed[y] = read_row(v, &o, (size_t)y * cols, cols, &colors) || all || came;
                 }
             }
             if (o.more) (*env)->ReleasePrimitiveArrayCritical(env, jmore, o.more, 0);

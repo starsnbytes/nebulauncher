@@ -53,7 +53,7 @@ class Compiler private constructor(
 
         fun shaderImages(code: String): Set<String> = SHADER_IMAGE_RE.findAll(code).map { it.groupValues[1] }.toSet()
 
-        private val FIXED_HOST = Regex("""^(https?|wss?)://[A-Za-z0-9.-]+(:[0-9]+)?(?=[/?#]|$)""")
+        private val FIXED_HOST = Regex("""^(https|wss)://[A-Za-z0-9.-]+(:[0-9]+)?(?=[/?#]|$)""")
     }
 
     private class Scope(
@@ -143,10 +143,7 @@ class Compiler private constructor(
     ): List<String> {
         if (e is Expr.Cond) return servers(e.a, s, name) + servers(e.b, s, name)
         if (reviewed(e, s) == Null) return emptyList()
-        val host = server(e, s) ?: fail("$name is a secret, so the server it goes to is written out: \"https://api.example.com/…\", not a value", e.pos)
-        if (host.startsWith("http://")) fail("$name is a secret, so it goes only to an https:// server, where nothing on the way can read it", e.pos)
-        if (host.startsWith("ws://")) fail("$name is a secret, so it goes only to a wss:// server, where nothing on the way can read it", e.pos)
-        return listOf(host)
+        return listOf(server(e, s) ?: fail("$name is a secret, so the server it goes to is written out: \"https://api.example.com/…\", not a value", e.pos))
     }
 
     private fun server(
@@ -166,11 +163,25 @@ class Compiler private constructor(
     ): Ev =
         inRequestUrl {
             val url = whole { ex(e, scope) }
-            val schemes = if (name == "ws") listOf("ws://", "wss://") else listOf("http://", "https://")
-            (url.const as? Str)?.v?.let { v -> if (schemes.none { v.startsWith(it) }) fail("$name takes a ${schemes.joinToString(" or ")} URL", e.pos) }
+            requestScheme(name, e, scope)
             listUrl(what, e, url, scope)
             url
         }
+
+    private fun requestScheme(
+        name: String,
+        e: Expr,
+        s: Scope,
+    ) {
+        if (e is Expr.Cond) return listOf(e.a, e.b).forEach { requestScheme(name, it, s) }
+        val scheme = if (name == "ws") "wss://" else "https://"
+        val whole = constText(e, s)
+        val start = whole ?: constantStart(e, s)
+        if (if (whole != null) whole.startsWith(scheme) else start.startsWith(scheme) || scheme.startsWith(start)) return
+        val plain = scheme.replace("s://", "://")
+        val unencrypted = if (start.startsWith(plain)) ": $plain is unencrypted, so anything on the way could read or change it" else ""
+        fail("$name takes ${if (name == "ws") "a" else "an"} $scheme URL$unencrypted", e.pos)
+    }
 
     private val sources = HashSet<String>()
     private val components = HashMap<String, Component>()
@@ -878,7 +889,7 @@ class Compiler private constructor(
                 request(e.args[0], root) {
                     val url = requestUrl("http GET", "http", e.args[0], root)
                     val headers = e.args.getOrNull(1)?.let { withSecrets { ex(it, root) } }
-                    Global.Source(d.name, "http", url, (every ?: 60.0).coerceAtLeast(5.0), d.json, timeout.coerceIn(1, 300), d.status, headers, pin = pin(e, url, root))
+                    Global.Source(d.name, "http", url, (every ?: 60.0).coerceAtLeast(5.0), d.json, timeout.coerceIn(1, 300), d.status, headers, pin = pin(e, root))
                 }
             }
             e is Expr.Call && e.name == "ws" -> {
@@ -889,7 +900,7 @@ class Compiler private constructor(
                 request(e.args[0], root) {
                     val url = requestUrl("websocket", "ws", e.args[0], root)
                     val headers = e.args.getOrNull(1)?.let { withSecrets { ex(it, root) } }
-                    Global.Source(d.name, "ws", url, 0.0, d.json, 0, d.status, headers, pin = pin(e, url, root))
+                    Global.Source(d.name, "ws", url, 0.0, d.json, 0, d.status, headers, pin = pin(e, root))
                 }
             }
             e is Expr.Call && e.name in setOf("cmd", "stream") -> {
@@ -1569,7 +1580,7 @@ class Compiler private constructor(
                     call.args.getOrNull(2)?.let { withSecrets { ex(it, scope) } },
                 )
             }
-        val pin = pin(call, url, scope)
+        val pin = pin(call, scope)
         return { env ->
             val target = url(env)
             if (target != Null) {
@@ -1613,12 +1624,10 @@ class Compiler private constructor(
 
     private fun pin(
         call: Expr.Call,
-        url: Ev,
         scope: Scope,
     ): Ev? {
         val e = call.named.firstOrNull { it.first == "pin" }?.second ?: return null
         since(HTTP_PIN, e.pos)
-        (url.const as? Str)?.v?.let { if (!it.startsWith("https://") && !it.startsWith("wss://")) fail("pin: needs an https:// or wss:// URL", call.args[0].pos) }
         val pin = ex(e, scope)
         (pin.const as? Str)?.v?.let { if (Pins.normalize(it) == null) fail("pin: is a certificate's SHA-256 as 64 hex digits, like openssl x509 -noout -fingerprint -sha256 prints it", e.pos) }
         return pin

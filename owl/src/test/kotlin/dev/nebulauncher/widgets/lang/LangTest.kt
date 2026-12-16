@@ -423,7 +423,23 @@ class LangTest {
         assertEquals(5.0, s.every, 0.0)
         assertTrue(s.headers != null && s.status)
         assertEquals(listOf("http GET https://x.test/a"), p.commands)
-        assertTrue(compileError("widget {\nsource w = http(\"file:///etc/passwd\")\nText { text: w }\n}").contains("http:// or https://"))
+        assertTrue(compileError("widget {\nsource w = http(\"file:///etc/passwd\")\nText { text: w }\n}").contains("http takes an https:// URL"))
+    }
+
+    @Test fun onlyEncryptedRequestsCompile() {
+        val w = "widget {\n meta { owl: 17 }\n state v = \"x\"\n state n = 1\n"
+        for (url in listOf("\"http://x.test/a\"", "\"http://x.test/${'$'}{enc(v)}\"", "\"http://\" + v", "n > 1 ? \"https://x.test/\" : \"http://x.test/\"")) {
+            compileError(w + " source s = http($url)\n Text { text: 1 } }").let { assertTrue(it, it.contains("http takes an https:// URL: http:// is unencrypted")) }
+            compileError(w + " Text { text: 1; onTap: post($url) } }").let { assertTrue(it, it.contains("post takes an https:// URL: http:// is unencrypted")) }
+        }
+        for (url in listOf("\"ws://x.test/a\"", "\"ws://x.test/${'$'}{enc(v)}\"", "n > 1 ? null : \"ws://x.test/\"")) {
+            compileError(w + " source s = ws($url)\n Text { text: s } }").let { assertTrue(it, it.contains("ws takes a wss:// URL: ws:// is unencrypted")) }
+        }
+        compileError(w + " source s = ws(\"https://x.test/\")\n Text { text: s } }").let { assertTrue(it, it.contains("ws takes a wss:// URL")) }
+        compileError(w + " source s = http(\"wss://x.test/\")\n Text { text: s } }").let { assertTrue(it, it.contains("http takes an https:// URL")) }
+        for (url in listOf("\"https\" + v", "v", "\"htt${'$'}{v}\"")) {
+            assertEquals(url, listOf("http GET (a URL built from widget values)"), Compiler.compile(w + " source s = http($url)\n Text { text: 1 } }").commands)
+        }
     }
 
     @Test fun postSendsFromHandlers() {
@@ -442,7 +458,7 @@ class LangTest {
         assertEquals(setOf("http POST https://x.test/token", "http POST https://x.test/s/${Compiler.VALUE}", "http POST https://x.test/poll"), p.commands.toSet())
         assertFalse(p.needsLinux)
         assertTrue(compileError("widget {\n meta { owl: 7 }\n onTap: post(\"https://x.test/\")\n Text { text: 1 } }").contains("post needs owl 8"))
-        assertTrue(compileError("app \"t\" {\n meta { owl: 8 }\n back: true\n onBack: post(\"file:///x\")\n Text { text: 1 } }").contains("http:// or https://"))
+        assertTrue(compileError("app \"t\" {\n meta { owl: 8 }\n back: true\n onBack: post(\"file:///x\")\n Text { text: 1 } }").contains("post takes an https:// URL"))
         assertEquals(listOf("http POST (a URL built from widget values)"), Compiler.compile("app \"t\" {\n meta { owl: 8 }\n state u = \"\"\n back: true\n onBack: post(u)\n Text { text: 1 } }").commands)
     }
 
@@ -481,7 +497,7 @@ class LangTest {
         val app = "app \"t\" {\n meta { owl: 17 }\n back: true\n onBack: post(\"https://x.test/\", null, {}, "
         assertTrue(compileError("widget {\n meta { owl: 16 }\n source h = http(\"https://x.test/\", {}, pin: \"$pin\")\n Text { text: h } }").contains("needs owl 17"))
         assertTrue(compileError(app + "pin: \"abcd\")\n Text { text: 1 } }").contains("64 hex digits"))
-        assertTrue(compileError("widget {\n meta { owl: 17 }\n source h = http(\"http://x.test/\", {}, pin: \"$pin\")\n Text { text: h } }").contains("pin: needs an https://"))
+        assertTrue(compileError("widget {\n meta { owl: 17 }\n source h = http(\"http://x.test/\", {}, pin: \"$pin\")\n Text { text: h } }").contains("http takes an https:// URL"))
         assertTrue(compileError("widget {\n meta { owl: 17 }\n source h = http(\"https://x.test/\", {}, retries: 3)\n Text { text: h } }").contains("http takes pin:, and no other"))
     }
 
@@ -491,14 +507,14 @@ class LangTest {
             Compiler.compile(
                 "app \"t\" {\n meta { owl: 17 }\n state token = null secret\n state cols = 80\n" +
                     " source t = ws(token == null ? null : \"wss://pc.lan:8759/stream?viewport=1\", {Authorization: \"Bearer ${'$'}{token}\"}, pin: \"$pin\") json status\n" +
-                    " source h = ws(\"ws://192.168.1.2/harnesses\")\n" +
+                    " source h = ws(\"wss://192.168.1.2/harnesses\")\n" +
                     " when t.open { send(t, {type: \"viewport\", columns: cols, auth: token}) }\n" +
                     " every 10s { send(h, \"ping\") }\n Text { text: t.out } }",
             )
         val t = p.globals[2] as Global.Source
         assertEquals("ws", t.kind)
         assertTrue(t.json && t.status && t.headers != null && t.pin != null)
-        assertEquals(setOf("websocket wss://pc.lan:8759/stream?viewport=1", "websocket ws://192.168.1.2/harnesses"), p.commands.toSet())
+        assertEquals(setOf("websocket wss://pc.lan:8759/stream?viewport=1", "websocket wss://192.168.1.2/harnesses"), p.commands.toSet())
         assertFalse(p.needsLinux)
         assertEquals(mapOf("token" to listOf("wss://pc.lan:8759")), p.secretHosts)
         val host = TestHost(p)
@@ -507,14 +523,10 @@ class LangTest {
         assertEquals(listOf("send 2 {type: viewport, columns: 80, auth: tk}", "send 3 ping"), host.actions)
 
         val w = "widget {\n meta { owl: 17 }\n"
-        compileError(w + " source s = ws(\"https://x.test/\")\n Text { text: s } }").let { assertTrue(it, it.contains("ws:// or wss://")) }
         compileError(w + " source s = ws(\"wss://x.test/\") every 5s\n Text { text: s } }").let { assertTrue(it, it.contains("no every or timeout")) }
         compileError(w + " source s = http(\"https://x.test/\")\n Text { text: 1; onTap: send(s, 1) } }").let { assertTrue(it, it.contains("send's first value is a ws(...) source")) }
         compileError(w + " source s = ws(\"wss://x.test/\")\n Text { text: 1; onTap: send(s) } }").let { assertTrue(it, it.contains("takes a ws(...) source and a message")) }
-        compileError(w + " source s = ws(\"ws://x.test/\", {}, pin: \"$pin\")\n Text { text: s } }").let { assertTrue(it, it.contains("pin: needs an https:// or wss:// URL")) }
         compileError(w + " source s = ws(\"wss://x.test/\")\n Text { text: send(s, 1) } }").let { assertTrue(it, it.contains("is an action")) }
-        compileError(w + " state k = null secret\n source s = ws(\"ws://x.test/\")\n Text { text: 1; onTap: send(s, {k: k}) } }").let { assertTrue(it, it.contains("only to a wss:// server")) }
-        compileError(w + " state k = null secret\n source s = ws(\"ws://x.test/\", {A: k})\n Text { text: s } }").let { assertTrue(it, it.contains("only to a wss:// server")) }
         compileError("widget {\n meta { owl: 16 }\n source s = ws(\"wss://x.test/\")\n Text { text: s } }").let { assertTrue(it, it.contains("ws needs owl 17")) }
     }
 
@@ -570,7 +582,7 @@ class LangTest {
         compileError(w + " state h = \"x.test\"\n source s = http(\"https://${'$'}{h}/a\", {A: token})\n Text { text: 1 } }").let { assertTrue(it, it.contains("server it goes to is written out")) }
         compileError(w + " state u = \"https://x.test\"\n onTap: post(u, {t: token})\n Text { text: 1 } }").let { assertTrue(it, it.contains("server it goes to is written out")) }
         assertEquals(listOf("https://x.test:8443"), Compiler.compile(w + " onTap: post(\"https://X.test:8443\", {t: token})\n Text { text: 1 } }").secretHosts["token"])
-        compileError(w + " onTap: post(\"http://x.test/a\", {t: token})\n Text { text: 1 } }").let { assertTrue(it, it.contains("only to an https:// server")) }
+        compileError(w + " onTap: post(\"http://x.test/a\", {t: token})\n Text { text: 1 } }").let { assertTrue(it, it.contains("post takes an https:// URL")) }
         compileError(w + " onTap: post(\"https://x.test@evil.test/a\", {t: token})\n Text { text: 1 } }").let { assertTrue(it, it.contains("server it goes to is written out")) }
         val many = "${'$'}{out == null ? \"a\" : \"b\"}".repeat(4)
         for (url in listOf("\"https://x.test/${'$'}{out}\"", "\"https://x.test/$many\"", "\"https://x.test?k=${'$'}{enc(token)}\"")) {
@@ -2160,7 +2172,7 @@ class LangTest {
         val v = Compiler.VALUE
         assertEquals(listOf("http GET https://a.b/c/$v?d=${Compiler.NUMBER}"), commands("\"https://a.b/c/${'$'}{enc(v)}?d=${'$'}{int(n)}\""))
         assertEquals(listOf("http GET https://a.b/q?x=$v"), commands("n > 1 ? \"https://a.b/q?x=\" + enc(v) : null"))
-        assertEquals(listOf("http GET https://a.b/1", "http GET http://c.d:8080/2"), commands("n > 1 ? \"https://a.b/1\" : \"http://c.d:8080/2\""))
+        assertEquals(listOf("http GET https://a.b/1", "http GET https://c.d:8080/2"), commands("n > 1 ? \"https://a.b/1\" : \"https://c.d:8080/2\""))
         for (bad in listOf("\"https://${'$'}{enc(v)}/x\"", "\"https://a.b${'$'}{enc(v)}/x\"", "\"https://a.b/${'$'}{v}\"", "\"https://a.b/${'$'}{sh(v)}\"", "\"${'$'}{enc(v)}\"", "n > 1 ? null : null")) {
             assertEquals(bad, listOf("http GET (a URL built from widget values)"), commands(bad))
         }

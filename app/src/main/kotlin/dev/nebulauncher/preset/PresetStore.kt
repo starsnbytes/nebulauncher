@@ -20,6 +20,8 @@ import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.system.assetText
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.decodeForScreen
+import dev.nebulauncher.upgrade.reachedWithoutLinks
+import dev.nebulauncher.upgrade.writeAtomically
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -372,13 +374,13 @@ class PresetStore(
                 }
             val out = File(dir, "image-${System.currentTimeMillis()}.$ext")
             runCatching {
-                dir.mkdirs()
+                check(out.reachedWithoutLinks(context.filesDir)) { "a folder on the way to $out is a link" }
                 val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
                 if (type in listOf("image/png", "image/webp", "image/jpeg")) {
-                    input.use { i -> out.outputStream().use { i.copyTo(it) } }
+                    input.use { i -> writeAtomically(out) { i.copyTo(it) } }
                 } else {
                     val bmp = input.use(BitmapFactory::decodeStream) ?: error("can't decode $type")
-                    out.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+                    writeAtomically(out) { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
                 }
                 out
             }.onFailure {
