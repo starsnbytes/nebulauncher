@@ -14,6 +14,14 @@ private const val FRAME_BYTES = 4
 
 private const val MAX_BACKOFF_MS = 60_000L
 
+internal fun silent(
+    buf: ByteArray,
+    n: Int,
+): Boolean {
+    for (i in 0 until n) if (buf[i] != 0.toByte()) return false
+    return true
+}
+
 class AudioBridge(
     private val proot: Proot,
 ) {
@@ -108,15 +116,18 @@ class AudioBridge(
                         val n = input.read(buf)
                         if (n < 0) break
                         if (n == 0) continue
-                        lastData = SystemClock.uptimeMillis()
-                        synchronized(lock) {
-                            if (!playing) {
-                                track.play()
-                                playing = true
-                                lock.notify()
+                        val quiet = silent(buf, n)
+                        if (!quiet) lastData = SystemClock.uptimeMillis()
+                        val write =
+                            synchronized(lock) {
+                                if (!playing && !quiet) {
+                                    track.play()
+                                    playing = true
+                                    lock.notify()
+                                }
+                                playing
                             }
-                        }
-                        track.write(buf, 0, n - n % FRAME_BYTES)
+                        if (write) track.write(buf, 0, n - n % FRAME_BYTES)
                     }
                 }
             } catch (e: Exception) {

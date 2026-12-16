@@ -97,15 +97,22 @@ fun LauncherRoot(
     state.bindScope()
     val ready = runtime.launcherReady
     val showOwnBackground = !ready || !runtime.presets.liveWallpaperActive && runtime.presets.wallpaper == null
-    Box(
-        Modifier
-            .fillMaxSize()
-            .then(if (showOwnBackground) Modifier.background(Palette.background) else Modifier)
-            .keysRoot(),
-    ) {
-        if (ready) DesktopScreen(runtime, state) else SetupScreen(runtime)
+    ProvideRotation {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(if (showOwnBackground) Modifier.background(Palette.background) else Modifier)
+                .keysRoot(),
+        ) {
+            if (ready) DesktopScreen(runtime, state) else SetupScreen(runtime)
+        }
     }
 }
+
+internal fun showsSystemWallpaper(
+    ready: Boolean,
+    liveWallpaperActive: Boolean,
+) = ready && liveWallpaperActive
 
 @Composable
 private fun DesktopScreen(

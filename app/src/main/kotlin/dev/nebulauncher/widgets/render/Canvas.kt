@@ -81,6 +81,7 @@ import dev.nebulauncher.widgets.runtime.drawAnimated
 import dev.nebulauncher.widgets.runtime.drawPicture
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.asAndroidBitmap
+import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.WeakHashMap
 
@@ -96,8 +97,17 @@ private class Kept {
     val solids = HashMap<Int, SolidColor>()
     val paths = IdentityHashMap<Value, Path>()
     val closedPaths = IdentityHashMap<Value, Path>()
+    val pathsSeen = Recurring<Value> { Collections.newSetFromMap(IdentityHashMap()) }
+    val scratch = Path()
+    val gradients = HashMap<Gradient, Brush>()
+    val gradientsSeen = Recurring<Gradient> { HashSet() }
     val palettes = IdentityHashMap<Obj, HashMap<Char, Brush?>>()
     var palette: Any? = null
+
+    fun nextFrame() {
+        pathsSeen.nextFrame()
+        gradientsSeen.nextFrame()
+    }
 
     val meshPalettes = IdentityHashMap<Mesh, MeshPalette>()
 
@@ -112,6 +122,26 @@ private class Kept {
 
     val layerPaint by lazy { Paint() }
     val vertexPaint by lazy { android.graphics.Paint().apply { isFilterBitmap = true } }
+}
+
+internal class Recurring<K>(
+    make: () -> MutableSet<K>,
+) {
+    private var current = make()
+    private var previous = make()
+
+    fun nextFrame() {
+        val spare = previous
+        spare.clear()
+        previous = current
+        current = spare
+    }
+
+    fun recurs(key: K): Boolean {
+        if (key in previous) return true
+        current += key
+        return false
+    }
 }
 
 private class MeshPalette(
@@ -271,6 +301,7 @@ internal fun CanvasNode(
         val d = density
         val env = p.env.child(Num((size.width / d).toDouble()), Num((size.height / d).toDouble()))
         runs.begin(p, size, d)
+        kept.nextFrame()
         val keeping = runs.animating
         val painter = Painter(inst, measurer, this, d, kept, if (keeping) runs else null, size.width / d, size.height / d)
         val reads = inst.timeReads
@@ -479,14 +510,32 @@ private class Painter(
     ): Path? {
         val paths = if (closed) kept.closedPaths else kept.paths
         paths[points]?.let { return it }
-        val offsets = Builtins.iterable(points).mapNotNull(::point)
-        if (offsets.size < 2) return null
-        val path = Path()
-        offsets.forEachIndexed { i, o -> if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
+        val keep = kept.pathsSeen.recurs(points)
+        val path = if (keep) Path() else kept.scratch.apply { rewind() }
+        var count = 0
+        for (p in Builtins.iterable(points)) {
+            val o = point(p) ?: continue
+            if (count++ == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y)
+        }
+        if (count < 2) return null
         if (closed) path.close()
-        if (paths.size >= MAX_KEPT) paths.clear()
-        paths[points] = path
+        if (keep) {
+            if (paths.size >= MAX_KEPT) paths.clear()
+            paths[points] = path
+        }
         return path
+    }
+
+    private fun gradient(g: Gradient): Brush {
+        followPalette()
+        val gradients = kept.gradients
+        gradients[g]?.let { return it }
+        val brush = backgroundBrush(g, Size(1f, 1f), inst)
+        if (kept.gradientsSeen.recurs(g)) {
+            if (gradients.size >= MAX_KEPT) gradients.clear()
+            gradients[g] = brush
+        }
+        return brush
     }
 
     private fun palette(palette: Obj): HashMap<Char, Brush?> {
@@ -502,6 +551,7 @@ private class Painter(
         if (kept.palette !== palette) {
             kept.palettes.clear()
             kept.meshPalettes.clear()
+            kept.gradients.clear()
             kept.palette = palette
         }
     }
@@ -534,7 +584,7 @@ private class Painter(
     private fun brush(v: Value?): Brush? =
         when (v) {
             null -> null
-            is Gradient -> backgroundBrush(v, Size(1f, 1f), inst)
+            is Gradient -> gradient(v)
             else -> Builtins.argb(v, inst)?.let(::solid)
         }
 

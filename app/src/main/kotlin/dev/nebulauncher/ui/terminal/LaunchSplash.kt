@@ -184,7 +184,10 @@ private fun clock(running: Boolean = true): State<Float> =
         if (!running) return@produceState
         val from = value
         val start = withFrameNanos { it }
-        while (true) withFrameNanos { value = from + (it - start) / 1e9f }
+        while (true) {
+            withFrameNanos { value = from + (it - start) / 1e9f }
+            delay(FRAME_GAP_MS)
+        }
     }
 
 @Composable
@@ -208,6 +211,7 @@ private fun Status(
 }
 
 private const val FADE_OUT_MS = 160
+private const val FRAME_GAP_MS = 25L
 private const val GIVE_UP_MS = 30_000L
 private val STATUS_ROOM = 48.dp
 private val THUMB_CELL = 3.dp

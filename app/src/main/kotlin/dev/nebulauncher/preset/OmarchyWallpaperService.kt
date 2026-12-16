@@ -39,6 +39,7 @@ import dev.nebulauncher.App
 import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.ui.decodeForScreen
 import dev.nebulauncher.ui.drawWallpaper
+import dev.nebulauncher.ui.wallpaperCropLeft
 import dev.nebulauncher.ui.wallpaperCrop
 import dev.nebulauncher.widgets.OffscreenOwner
 import dev.nebulauncher.widgets.WidgetEngine
@@ -156,8 +157,12 @@ class OmarchyWallpaperService : WallpaperService() {
             yPixelOffset: Int,
         ) {
             if (xOffset == offset) return
+            val from = offset
             offset = xOffset
-            if (isVisible && window == null) show()
+            if (!isVisible || window != null) return
+            val (width, height) = size ?: return
+            val image = pictures[place]?.image ?: return
+            if (cropMoves(image.width, image.height, width, height, from, xOffset)) show()
         }
 
         override fun onVisibilityChanged(visible: Boolean) {
@@ -280,6 +285,15 @@ class OmarchyWallpaperService : WallpaperService() {
                 .stateIn(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), SharingStarted.Eagerly, emptySet())
     }
 }
+
+internal fun cropMoves(
+    bmpW: Int,
+    bmpH: Int,
+    w: Int,
+    h: Int,
+    from: Float,
+    to: Float,
+) = wallpaperCropLeft(bmpW, bmpH, w, h, from) != wallpaperCropLeft(bmpW, bmpH, w, h, to)
 
 private fun releasableCopyOf(surface: Surface): Surface {
     val parcel = Parcel.obtain()

@@ -14,6 +14,13 @@ class ProcShimTest {
     fun theFirstUpdateScans() = assertTrue(scanDue(now = 5_000, lastRead = 0, lastScan = 0))
 
     @Test
+    fun updatesEverySecondOnlyWhileRead() {
+        assertEquals(ProcShim.UPDATE_MS, ProcShim.waitMs(now = 20_000, lastRead = 15_000))
+        assertEquals(IDLE_SCAN_MS, ProcShim.waitMs(now = 20_000, lastRead = 20_000 - READING_MS))
+        assertEquals(IDLE_SCAN_MS, ProcShim.waitMs(now = 20_000, lastRead = 0))
+    }
+
+    @Test
     fun nothingReadScansOnceAMinute() {
         assertFalse(scanDue(now = 30_000, lastRead = 0, lastScan = 5_000))
         assertTrue(scanDue(now = 5_000 + IDLE_SCAN_MS, lastRead = 0, lastScan = 5_000))

@@ -7,9 +7,11 @@ import android.content.IntentFilter
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.LocationRequest
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,13 +25,20 @@ import dev.nebulauncher.widgets.lang.bool
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import dev.nebulauncher.system.hasPermission
+
+fun firstFixDelay(
+    ageMs: Long?,
+    everyMs: Long,
+): Long = if (ageMs == null || ageMs < 0) 0 else (everyMs - ageMs).coerceAtLeast(0)
 
 class PhoneLocation(
     private val context: Context,
@@ -84,9 +93,21 @@ class PhoneLocation(
                     ) = Unit
                 }
             val provider = provider()
-            send(lastKnown())
+            val known = lastKnown()
+            send(known)
             if (provider != null) {
-                runCatching { manager.requestLocationUpdates(provider, EVERY_MS, 0f, listener, Looper.getMainLooper()) }
+                val age = known?.let { SystemClock.elapsedRealtime() - it.elapsedRealtimeNanos / 1_000_000 }
+                launch {
+                    delay(firstFixDelay(age, EVERY_MS))
+                    runCatching {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            val request = LocationRequest.Builder(EVERY_MS).setQuality(LocationRequest.QUALITY_LOW_POWER).build()
+                            manager.requestLocationUpdates(provider, request, context.mainExecutor, listener)
+                        } else {
+                            manager.requestLocationUpdates(provider, EVERY_MS, 0f, listener, Looper.getMainLooper())
+                        }
+                    }
+                }
             }
             val receiver = context.registerNotExported(IntentFilter(LocationManager.MODE_CHANGED_ACTION)) { send(lastKnown()) }
             awaitClose {

@@ -403,10 +403,10 @@ widget "fetch" {
 
   // The phone, from Android: works without Linux.
   source dev = android.device
-  source sys = android.system every 5s
+  source sys = android.system every 30s
   source bat = android.battery
   // The Arch side, once Linux is installed. Base tools only, so it doesn't make the widget need Linux.
-  source net = android.network every 5s
+  source net = android.network every 30s
   // Where the launcher is itself Linux, android.system already has these facts, and this never runs.
   source lxCmd = cmd("""
     . /etc/os-release
@@ -414,7 +414,7 @@ widget "fetch" {
       "$PRETTY_NAME" "$(pacman -Qq | wc -l)" "$(pacman -Qqe | wc -l)" \
       "$(basename "$SHELL") $(bash --version | head -1 | awk '{print $4}' | cut -d'(' -f1)" \
       "$(grep -a 'starting full system upgrade' /var/log/pacman.log 2>/dev/null | tail -1 | cut -c2-11)"
-  """) every 5m json optional
+  """) every 1h json optional
 
   let lx = sys.linux ?? lxCmd
   // A desktop host knows who and where you are; the phone's guest is root.

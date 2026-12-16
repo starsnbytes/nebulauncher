@@ -24,7 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleStartEffect
 import dev.nebulauncher.system.AppLanguage
 import dev.nebulauncher.R
 import dev.nebulauncher.Runtime
@@ -65,7 +67,7 @@ internal fun windowSize(): IntSize {
 }
 
 @Composable
-internal fun homeTurned(): Boolean = homeTurned(windowSize(), rememberRotation())
+internal fun homeTurned(): Boolean = homeTurned(windowSize(), displayRotation())
 
 @Composable
 private fun homeTurned(
@@ -77,7 +79,7 @@ private fun homeTurned(
 }
 
 @Composable
-internal fun coverScreen(): Boolean = coverScreen(windowSize(), rememberRotation())
+internal fun coverScreen(): Boolean = coverScreen(windowSize(), displayRotation())
 
 @Composable
 private fun coverScreen(
@@ -103,11 +105,13 @@ internal fun isCoverScreen(
 
 internal val PHONE_MAX_SHORT_SIDE = 600.dp
 
+private val LocalRotation = compositionLocalOf { Surface.ROTATION_0 }
+
 @Composable
-private fun rememberRotation(): Int {
+internal fun ProvideRotation(content: @Composable () -> Unit) {
     val view = LocalView.current
     var rotation by remember(view) { mutableIntStateOf(view.display?.rotation ?: Surface.ROTATION_0) }
-    DisposableEffect(view) {
+    LifecycleStartEffect(view) {
         val displays = view.context.getSystemService(DisplayManager::class.java)
         val listener =
             object : DisplayManager.DisplayListener {
@@ -119,16 +123,22 @@ private fun rememberRotation(): Int {
 
                 override fun onDisplayRemoved(displayId: Int) {}
             }
+        view.display?.let { rotation = it.rotation }
         displays.registerDisplayListener(listener, Handler(Looper.getMainLooper()))
-        onDispose { displays.unregisterDisplayListener(listener) }
+        onStopOrDispose { displays.unregisterDisplayListener(listener) }
     }
-    val heard = rotation
-    return view.display?.rotation ?: heard
+    CompositionLocalProvider(LocalRotation provides rotation, content = content)
+}
+
+@Composable
+private fun displayRotation(): Int {
+    val heard = LocalRotation.current
+    return LocalView.current.display?.rotation ?: heard
 }
 
 @Composable
 internal fun homeSide(): HomeSide? {
-    val rotation = rememberRotation()
+    val rotation = displayRotation()
     val window = windowSize()
     val tablet = with(LocalDensity.current) { minOf(window.width, window.height).toDp() } >= PHONE_MAX_SHORT_SIDE
     return when {
@@ -256,7 +266,7 @@ private fun PromptRail(
     val linux = linuxPhase(runtime) == LinuxPhase.Installed
     val agent = runtime.agents.default
     val asks = LauncherStyle.promptAgent
-    val opensVoice = rememberOpensVoice(runtime, agent, linux) && asks
+    val opensVoice = rememberOpensVoice(runtime, agent, offered = linux && asks && LauncherStyle.promptVoice)
     val height = LauncherStyle.promptHeight
     val hints =
         listOfNotNull(

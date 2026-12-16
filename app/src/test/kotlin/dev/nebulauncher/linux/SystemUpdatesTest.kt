@@ -1,12 +1,31 @@
 package dev.nebulauncher.linux
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
 
 class SystemUpdatesTest {
+    private val day = 24 * 60 * 60 * 1000L
+
+    @Test fun aDayOldCheckRunsAgainOnAnUnmeteredNetwork() {
+        assertTrue(SystemUpdates.checkDue(now = 2 * day, checkedAt = day, lastAttempt = day, metered = false, saver = false))
+        assertFalse(SystemUpdates.checkDue(now = 2 * day - 1, checkedAt = day, lastAttempt = day, metered = false, saver = false))
+    }
+
+    @Test fun meteredNetworkOrBatterySaverSkipsTheCheck() {
+        assertFalse(SystemUpdates.checkDue(now = 3 * day, checkedAt = 0, lastAttempt = 0, metered = true, saver = false))
+        assertFalse(SystemUpdates.checkDue(now = 3 * day, checkedAt = 0, lastAttempt = 0, metered = false, saver = true))
+    }
+
+    @Test fun aFailedCheckRetriesAfterFifteenMinutes() {
+        val now = 3 * day
+        assertFalse(SystemUpdates.checkDue(now, checkedAt = 0, lastAttempt = now - 14 * 60_000, metered = false, saver = false))
+        assertTrue(SystemUpdates.checkDue(now, checkedAt = 0, lastAttempt = now - 15 * 60_000, metered = false, saver = false))
+    }
+
     /** A check killed mid-sync leaves its lock; the next one clears it rather than failing on it until Linux restarts (#322). */
     @Test fun checkClearsALockNoPacmanHolds() {
         val dir = createTempDirectory("updates").toFile()
@@ -27,7 +46,7 @@ class SystemUpdatesTest {
         }
         val pgrep = File(bin, "pgrep").apply { writeText(""); setExecutable(true) }
         fun check(): String {
-            val script = SystemUpdates.CHECK_SCRIPT.replace("/tmp/nebulauncher-updates", t.path)
+            val script = SystemUpdates.CHECK_SCRIPT.replace("/var/cache/nebulauncher-updates", t.path)
             val process = ProcessBuilder("sh", "-c", script).redirectErrorStream(true)
             process.environment()["PATH"] = "${bin.path}:${System.getenv("PATH")}"
             return process.start().inputStream.bufferedReader().use { it.readText() }

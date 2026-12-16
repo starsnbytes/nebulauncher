@@ -123,10 +123,22 @@ fun wallpaperCrop(
     val scale = maxOf(w.toFloat() / bmpW, h.toFloat() / bmpH)
     val srcW = (w / scale).toInt()
     val srcH = (h / scale).toInt()
-    val travel = minOf(bmpW - srcW, srcW / 2)
-    val left = (bmpW - srcW - travel) / 2 + (travel * offset.coerceIn(0f, 1f)).roundToInt()
+    val left = wallpaperCropLeft(bmpW, bmpH, w, h, offset)
     val top = (bmpH - srcH) / 2
     return Rect(left, top, left + srcW, top + srcH)
+}
+
+fun wallpaperCropLeft(
+    bmpW: Int,
+    bmpH: Int,
+    w: Int,
+    h: Int,
+    offset: Float,
+): Int {
+    val scale = maxOf(w.toFloat() / bmpW, h.toFloat() / bmpH)
+    val srcW = (w / scale).toInt()
+    val travel = minOf(bmpW - srcW, srcW / 2)
+    return (bmpW - srcW - travel) / 2 + (travel * offset.coerceIn(0f, 1f)).roundToInt()
 }
 
 fun DrawScope.drawWallpaper(

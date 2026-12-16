@@ -44,6 +44,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.nebulauncher.system.registerNotExported
@@ -116,6 +117,22 @@ class AppLabels(
                 pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
             }.getOrDefault(pkg)
         }
+}
+
+class PackageEvents {
+    private val evicted = HashSet<String>()
+    private var dirty = false
+
+    fun changed(packageName: String?) {
+        dirty = true
+        if (packageName != null) evicted += packageName
+    }
+
+    fun take(): Set<String>? {
+        if (!dirty) return null
+        dirty = false
+        return evicted.toSet().also { evicted.clear() }
+    }
 }
 
 fun shortcutLabel(info: ShortcutInfo) = (info.shortLabel ?: info.longLabel)?.toString()?.takeIf { it.isNotBlank() } ?: info.id
@@ -222,18 +239,18 @@ class AndroidAppCatalog(
         started = true
         launcherApps.registerCallback(
             object : LauncherApps.Callback() {
-                override fun onPackageAdded(packageName: String, user: UserHandle) = reload(evict = packageName)
+                override fun onPackageAdded(packageName: String, user: UserHandle) = changed(packageName)
 
                 override fun onPackageRemoved(packageName: String, user: UserHandle) {
-                    reload(evict = packageName)
+                    changed(packageName)
                     if (!archived(packageName)) onUninstalled(packageName, serialOf(user))
                 }
 
-                override fun onPackageChanged(packageName: String, user: UserHandle) = reload(evict = packageName)
+                override fun onPackageChanged(packageName: String, user: UserHandle) = changed(packageName)
 
-                override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = reload()
+                override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = changed(null)
 
-                override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = reload()
+                override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = changed(null)
 
                 override fun onShortcutsChanged(
                     packageName: String,
@@ -244,7 +261,7 @@ class AndroidAppCatalog(
                 }
             },
         )
-        val changed =
+        val broadcasts =
             IntentFilter().apply {
                 addAction(Intent.ACTION_LOCALE_CHANGED)
                 addAction(Intent.ACTION_MANAGED_PROFILE_ADDED)
@@ -258,8 +275,35 @@ class AndroidAppCatalog(
                     addAction(Intent.ACTION_PROFILE_UNAVAILABLE)
                 }
             }
-        context.registerNotExported(changed) { reload() }
+        context.registerNotExported(broadcasts) { changed(null) }
         reload()
+    }
+
+    private val pending = PackageEvents()
+    private var settling: Job? = null
+    private var homeVisible = false
+
+    private fun changed(packageName: String?) {
+        pending.changed(packageName)
+        if (homeVisible) settle()
+    }
+
+    private fun settle() {
+        settling?.cancel()
+        settling =
+            scope.launch {
+                delay(SETTLE_MS)
+                pending.take()?.let(::reload)
+            }
+    }
+
+    fun homeVisible(visible: Boolean) {
+        homeVisible = visible
+        if (!visible) {
+            settling?.cancel()
+            return
+        }
+        pending.take()?.let(::reload)
     }
 
     fun open(app: AndroidApp) = open(app.component, app.user)
@@ -441,16 +485,16 @@ class AndroidAppCatalog(
         }.onFailure { Log.w(TAG, "cannot uninstall ${app.component}", it) }
     }
 
-    private fun reload(evict: String? = null) {
+    private fun reload(evict: Set<String> = emptySet()) {
         loading?.cancel()
         loading =
             scope.launch {
-                if (evict != null) {
-                    icons.keys.removeAll { it.startsWith("$evict/") }
-                    masks.keys.removeAll { it.startsWith("$evict/") }
+                if (evict.isNotEmpty()) {
+                    icons.keys.removeAll { it.substringBefore('/') in evict }
+                    masks.keys.removeAll { it.substringBefore('/') in evict }
                 }
                 val wanted = iconPack
-                if (wanted != packRead || (wanted != null && evict == wanted)) {
+                if (wanted != packRead || (wanted != null && wanted in evict)) {
                     pack = wanted?.let { withContext(Dispatchers.IO) { IconPack.load(context, it) } }
                     packRead = wanted
                     drawnWith.clear()
@@ -620,6 +664,8 @@ class AndroidAppCatalog(
 
     companion object {
         private const val TAG = "apps"
+
+        private const val SETTLE_MS = 1000L
 
         private val shortcutOrder = compareBy<AndroidShortcut>({ it.label.lowercase() }, { it.profile != null })
 

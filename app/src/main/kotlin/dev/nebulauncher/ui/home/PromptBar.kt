@@ -143,7 +143,7 @@ internal fun PromptBar(
     val linux = linuxPhase(runtime) == LinuxPhase.Installed
     val asks = LauncherStyle.promptAgent
     val voice = LauncherStyle.promptVoice
-    val opensVoice = rememberOpensVoice(runtime, agent, linux) && asks
+    val opensVoice = rememberOpensVoice(runtime, agent, offered = linux && voice && asks)
     val height = LauncherStyle.promptHeight
     val inset = promptInset(height)
     val textSize = LauncherStyle.promptTextSize
@@ -789,12 +789,12 @@ internal fun BarPreview(inst: WidgetInstance) {
 internal fun rememberOpensVoice(
     runtime: Runtime,
     agent: Agent?,
-    linux: Boolean,
+    offered: Boolean,
 ): Boolean {
     var resumes by remember { mutableIntStateOf(0) }
-    LifecycleResumeEffect(Unit) {
-        resumes++
+    LifecycleResumeEffect(offered) {
+        if (offered) resumes++
         onPauseOrDispose {}
     }
-    return remember(agent, linux, resumes) { linux && runtime.voice.opensFor(agent) }
+    return remember(agent, offered, resumes) { offered && runtime.voice.opensFor(agent) }
 }

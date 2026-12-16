@@ -61,7 +61,7 @@ class ProcShim(
                     event: Int,
                     path: String?,
                 ) {
-                    if (path != "stat") return
+                    if (path == null) return
                     val now = SystemClock.uptimeMillis()
                     val idle = !reading(now, lastRead)
                     lastRead = now
@@ -72,7 +72,7 @@ class ProcShim(
             while (true) {
                 synchronized(lock) { while (!active) lock.wait() }
                 runCatching { update() }
-                synchronized(lock) { lock.wait(UPDATE_MS) }
+                synchronized(lock) { lock.wait(waitMs(SystemClock.uptimeMillis(), lastRead)) }
             }
         }
     }
@@ -94,6 +94,11 @@ class ProcShim(
             now: Long,
             lastRead: Long,
         ) = lastRead > 0 && now - lastRead < READING_MS
+
+        fun waitMs(
+            now: Long,
+            lastRead: Long,
+        ) = if (reading(now, lastRead)) UPDATE_MS else IDLE_SCAN_MS
 
         fun scanDue(
             now: Long,

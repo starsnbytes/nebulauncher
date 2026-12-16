@@ -22,7 +22,7 @@ import dev.nebulauncher.system.hasPermission
 class Dictation(
     private val context: Context,
 ) {
-    private val speech = Speech(context)
+    private val speech by lazy { Speech(context) }
 
     private var owner by mutableStateOf<Any?>(null)
 
@@ -33,7 +33,7 @@ class Dictation(
     fun heard(owner: Any) = final.takeIf { this.owner === owner && it.isNotEmpty() }
 
     fun updates(owner: Any): Flow<Value> {
-        val available = speech.available
+        val available = Speech.available(context)
         return snapshotFlow { value(owner, available) }.onCompletion {
             if (this@Dictation.owner !== owner) return@onCompletion
             speech.cancel()
@@ -44,16 +44,16 @@ class Dictation(
 
     fun value(
         owner: Any,
-        available: Boolean = speech.available,
+        available: Boolean = Speech.available(context),
     ): Value {
-        val mine = this.owner === owner
+        val mine = if (this.owner === owner) speech else null
         return Obj(
             mapOf(
                 "available" to bool(available),
-                "listening" to bool(mine && speech.listening),
-                "text" to Str(if (mine) speech.text else ""),
-                "final" to Str(if (mine) final else ""),
-                "error" to (speech.error?.takeIf { mine }?.let(::Str) ?: Null),
+                "listening" to bool(mine?.listening == true),
+                "text" to Str(mine?.text.orEmpty()),
+                "final" to Str(if (mine != null) final else ""),
+                "error" to (mine?.error?.let(::Str) ?: Null),
             ),
         )
     }

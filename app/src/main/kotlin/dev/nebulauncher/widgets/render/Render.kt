@@ -182,6 +182,10 @@ val LocalHomeCovered = staticCompositionLocalOf<() -> Boolean> { { false } }
 
 private val LocalScreenHidden = staticCompositionLocalOf<() -> Boolean> { { false } }
 
+private const val WAKE_AHEAD_NANOS = 12_000_000L
+
+private const val MIN_SLEEP_NANOS = 4_000_000L
+
 val LocalInputFocus = staticCompositionLocalOf { false }
 
 val LocalMenuOpened = staticCompositionLocalOf<() -> Unit> { {} }
@@ -370,9 +374,9 @@ private fun FrameClock(
     LaunchedEffect(inst, covered) {
         var start = withFrameNanos { it }
         inst.startClock(start)
+        val pacer = FramePacer()
         var frame = 0L
         var unread = 0
-        var due = start
         var last = start
         while (true) {
             if (covered()) snapshotFlow { covered() }.first { !it }
@@ -380,20 +384,25 @@ private fun FrameClock(
                 inst.awaitTimeRead()
                 unread = 0
             }
-            if (inst.standsStill) {
+            val rate = inst.frameRate()
+            if (rate == 0.0) {
                 inst.holdClock()
                 snapshotFlow { inst.standsStill }.first { !it }
                 val now = withFrameNanos { it }
                 start += now - last
-                due = now
                 last = now
+                pacer.restart()
                 inst.startClock(start)
+                continue
             }
-            val tick = (1e9 / inst.frameRate()).toLong()
+            val tick = (1e9 / rate).toLong()
+            val idle = pacer.idleNanos(System.nanoTime(), tick) - WAKE_AHEAD_NANOS
+            if (idle >= MIN_SLEEP_NANOS) {
+                withTimeoutOrNull(idle / 1_000_000) { snapshotFlow { inst.frameRate() != rate || covered() }.first { it } }
+                continue
+            }
             withFrameNanos { now ->
-                if (due - now > tick) due = now
-                if (now < due - tick / 4) return@withFrameNanos
-                due = if (now - due > tick) now + tick else due + tick
+                if (!pacer.fires(now, tick)) return@withFrameNanos
                 if (inst.slow && frame++ % 2 != 0L) return@withFrameNanos
                 unread = if (inst.timeRead) 0 else unread + 1
                 inst.timeRead = false

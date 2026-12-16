@@ -35,7 +35,7 @@ class LauncherState {
     var homeMenuOpen by mutableStateOf(false)
 
     val homeCovered: Boolean
-        get() = drawer.value > 0.99f || shared != null || sharing != null
+        get() = drawer.value > 0.99f || pulled != null && pull.value > 0.99f || shared != null || sharing != null
 
     fun closeScreens() {
         homeMenuOpen = false

@@ -134,6 +134,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import javax.net.ssl.HttpsURLConnection
@@ -161,6 +162,34 @@ private const val MAX_FILE_BYTES = 8 shl 20
 private const val FILE_FRESH_MS = 24 * 3600_000L
 private const val FILE_RETRY_MS = 60_000L
 private const val FILE_CACHE_BYTES = 64L shl 20
+
+fun refreshRemoteFile(
+    file: File,
+    validators: File,
+    connection: HttpURLConnection,
+    maxBytes: Int,
+): Boolean {
+    try {
+        connection.setRequestProperty("User-Agent", "nebulauncher-widgets")
+        if (file.isFile && validators.isFile) {
+            val lines = validators.readLines()
+            lines.getOrNull(0)?.takeIf { it.isNotEmpty() }?.let { connection.setRequestProperty("If-None-Match", it) }
+            lines.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { connection.setRequestProperty("If-Modified-Since", it) }
+        }
+        val code = connection.responseCode
+        if (code == HttpURLConnection.HTTP_NOT_MODIFIED && file.isFile) return file.setLastModified(System.currentTimeMillis())
+        if (code !in 200..299) return false
+        val bytes = connection.inputStream.use { it.readUpTo(maxBytes + 1) }.takeIf { it.size <= maxBytes } ?: return false
+        writeAtomically(file, bytes)
+        val etag = connection.getHeaderField("ETag").orEmpty()
+        val modified = connection.getHeaderField("Last-Modified").orEmpty()
+        if (etag.isEmpty() && modified.isEmpty()) validators.delete() else writeAtomically(validators, "$etag\n$modified".toByteArray())
+        return true
+    } finally {
+        connection.disconnect()
+    }
+}
+
 private const val NOTIFY_CHANNEL = "widgets"
 
 fun agentValue(
@@ -804,29 +833,15 @@ class WidgetServices(
                 if (kept != null && System.currentTimeMillis() - kept.lastModified() < FILE_FRESH_MS) return@withContext kept
                 val failed = fileFailed[url]
                 if (failed != null && SystemClock.elapsedRealtime() - failed < FILE_RETRY_MS) return@withContext kept
-                val bytes = runCatching { download(url) }.getOrNull()
-                if (bytes == null) {
+                val fetched = runCatching { refreshRemoteFile(file, File(fileCache, file.name + ".v"), openHttp(url, readTimeout = 20_000), MAX_FILE_BYTES) }.getOrDefault(false)
+                if (!fetched) {
                     fileFailed[url] = SystemClock.elapsedRealtime()
                     return@withContext kept
                 }
                 fileFailed.remove(url)
-                runCatching {
-                    writeAtomically(file, bytes)
-                    pruneFiles()
-                    file
-                }.getOrNull()
+                runCatching { pruneFiles() }
+                file.takeIf { it.isFile }
             }
-        }
-    }
-
-    private fun download(url: String): ByteArray? {
-        val connection = openHttp(url, readTimeout = 20_000)
-        try {
-            connection.setRequestProperty("User-Agent", "nebulauncher-widgets")
-            if (connection.responseCode !in 200..299) return null
-            return connection.inputStream.use { it.readUpTo(MAX_FILE_BYTES + 1) }.takeIf { it.size <= MAX_FILE_BYTES }
-        } finally {
-            connection.disconnect()
         }
     }
 

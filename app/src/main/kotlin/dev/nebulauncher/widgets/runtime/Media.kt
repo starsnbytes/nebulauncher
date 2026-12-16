@@ -67,7 +67,7 @@ class MediaListener : NotificationListenerService() {
     ) {
         if (sbn != null && rankingMap != null) NotificationDots.posted(this, sbn, rankingMap)
         if (sbn != null) VoipCalls.posted(this, sbn)
-        changes.update { it + 1 }
+        if (sbn == null || Notifications.matters(sbn)) changes.update { it + 1 }
     }
 
     override fun onNotificationRemoved(
@@ -76,7 +76,7 @@ class MediaListener : NotificationListenerService() {
     ) {
         if (sbn != null) NotificationDots.removed(sbn.key)
         if (sbn != null) VoipCalls.removed(this, sbn)
-        changes.update { it + 1 }
+        if (sbn == null || Notifications.matters(sbn)) changes.update { it + 1 }
     }
 
     override fun onNotificationRankingUpdate(rankingMap: RankingMap?) {
@@ -101,6 +101,19 @@ class MediaListener : NotificationListenerService() {
 
         val changes = MutableStateFlow(0)
     }
+}
+
+fun mediaPosition(
+    positionMs: Long,
+    updatedAt: Long,
+    speed: Float,
+    playing: Boolean,
+    now: Long,
+    durationMs: Long?,
+): Double {
+    val drift = if (playing && updatedAt > 0) (now - updatedAt) * speed.toDouble() else 0.0
+    val ms = (positionMs + drift).coerceAtLeast(0.0)
+    return Math.floor((durationMs?.let { ms.coerceAtMost(it.toDouble()) } ?: ms) / 1000.0)
 }
 
 class Media(
@@ -141,19 +154,43 @@ class Media(
             ?: all.firstOrNull()
     }
 
+    private class Shown(
+        val fields: Map<String, Value>,
+        val state: PlaybackState?,
+        val durationMs: Long?,
+    ) {
+        val playing get() = state?.state == PlaybackState.STATE_PLAYING
+
+        fun value(): Value {
+            if ("position" !in fields) return Obj(fields)
+            val s = state ?: return Obj(fields)
+            val at = mediaPosition(s.position, s.lastPositionUpdateTime, s.playbackSpeed, playing, SystemClock.elapsedRealtime(), durationMs)
+            return Obj(fields + ("position" to Num(at)))
+        }
+    }
+
+    @Volatile
+    private var last: Shown? = null
+
+    @Volatile
+    private var stale = true
+
     fun value(): Value {
+        stale = false
+        return read().also { last = it }.value()
+    }
+
+    private fun current(): Value = last?.takeUnless { stale }?.value() ?: value()
+
+    private fun read(): Shown {
         val c = controller()
         shown = c?.sessionToken
-        if (c == null) return Obj(mapOf("available" to bool(granted), "playing" to bool(false)))
+        if (c == null) return Shown(mapOf("available" to bool(granted), "playing" to bool(false)), null, null)
         val m = c.metadata
         val s = c.playbackState
         val playing = s?.state == PlaybackState.STATE_PLAYING
-        val position =
-            s?.let {
-                val drift = if (playing && it.lastPositionUpdateTime > 0) (SystemClock.elapsedRealtime() - it.lastPositionUpdateTime) * it.playbackSpeed else 0f
-                ((it.position + drift) / 1000.0).coerceAtLeast(0.0)
-            }
-        val duration = m?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 }?.let { it / 1000.0 }
+        val durationMs = m?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 }
+        val duration = durationMs?.let { it / 1000.0 }
         val bitmap =
             m?.let {
                 it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
@@ -173,7 +210,7 @@ class Media(
         }
         val artSrc = art?.first
         val app = labels[c.packageName]
-        return Obj(
+        return Shown(
             mapOf(
                 "available" to bool(true),
                 "playing" to bool(playing),
@@ -182,7 +219,7 @@ class Media(
                 "album" to text(MediaMetadata.METADATA_KEY_ALBUM),
                 "app" to Str(app),
                 "package" to Str(c.packageName),
-                "position" to (position?.let { Num(Math.floor(it)) } ?: Null),
+                "position" to Null,
                 "duration" to (duration?.let { Num(Math.floor(it)) } ?: Null),
                 "art" to (artSrc?.let(::Str) ?: Null),
                 // Android's media notification shows a seek bar only for a session that can seek.
@@ -190,25 +227,26 @@ class Media(
                 "speed" to (s?.playbackSpeed?.takeIf { it > 0f }?.let { Num(it.toDouble()) } ?: Null),
                 "actions" to Lst(s?.customActions.orEmpty().map { Obj(mapOf("id" to Str(it.action), "title" to Str(it.name.toString()))) }),
             ),
+            s,
+            durationMs,
         )
     }
 
     fun updates(): Flow<Value> =
         callbackFlow {
             var current: MediaController? = null
+
+            fun refresh() {
+                stale = true
+                trySend(Unit)
+            }
             val callback =
                 object : MediaController.Callback() {
-                    override fun onPlaybackStateChanged(state: PlaybackState?) {
-                        trySend(Unit)
-                    }
+                    override fun onPlaybackStateChanged(state: PlaybackState?) = refresh()
 
-                    override fun onMetadataChanged(metadata: MediaMetadata?) {
-                        trySend(Unit)
-                    }
+                    override fun onMetadataChanged(metadata: MediaMetadata?) = refresh()
 
-                    override fun onSessionDestroyed() {
-                        trySend(Unit)
-                    }
+                    override fun onSessionDestroyed() = refresh()
                 }
 
             fun rebind(next: MediaController?) {
@@ -221,7 +259,7 @@ class Media(
                 MediaSessionManager.OnActiveSessionsChangedListener {
                     launch {
                         rebind(controller())
-                        trySend(Unit)
+                        refresh()
                     }
                 }
             var listening = false
@@ -232,20 +270,30 @@ class Media(
                 rebind(controller())
             }
             listen()
-            trySend(Unit)
+            refresh()
             val ticker =
                 launch {
                     var wasGranted = granted
+                    var ticks = 0
                     while (true) {
-                        delay(if (current?.playbackState?.state == PlaybackState.STATE_PLAYING) 1000 else 5000)
-                        val now = granted
-                        if (now != wasGranted) {
-                            wasGranted = now
-                            listen()
-                            trySend(Unit)
+                        val playing = last?.playing == true
+                        delay(if (playing) 1000 else 5000)
+                        if (!playing || ++ticks % 5 == 0) {
+                            val now = granted
+                            if (now != wasGranted) {
+                                wasGranted = now
+                                listen()
+                                refresh()
+                            }
                         }
-                        if (listening) rebind(controller())
-                        if (current?.playbackState?.state == PlaybackState.STATE_PLAYING) trySend(Unit)
+                        if (!playing && listening) {
+                            val next = controller()
+                            if (next?.sessionToken != current?.sessionToken) {
+                                rebind(next)
+                                refresh()
+                            }
+                        }
+                        if (last?.playing == true) trySend(Unit)
                     }
                 }
             awaitClose {
@@ -256,7 +304,7 @@ class Media(
         }
             .flowOn(worker)
             .conflate()
-            .map { withContext(worker) { value() } }
+            .map { withContext(worker) { current() } }
             .distinctUntilChanged()
 
     fun control(

@@ -6,6 +6,7 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.util.Log
 import android.view.KeyEvent
@@ -40,6 +41,7 @@ import dev.nebulauncher.linux.Pacman
 import dev.nebulauncher.linux.Proot
 import dev.nebulauncher.linux.SessionBus
 import dev.nebulauncher.linux.SystemUpdates
+import dev.nebulauncher.system.PowerSaver
 import dev.nebulauncher.linux.LauncherFont
 import dev.nebulauncher.linux.guestSymbolFont
 import dev.nebulauncher.linux.TerminalFont
@@ -163,7 +165,14 @@ class Runtime(
     init {
         agents.release = { agent -> voiceSession.isInitialized() && voice.release(agent.bin) }
     }
-    val updates = SystemUpdates(proot, pacman, agents)
+    val updates =
+        SystemUpdates(
+            proot,
+            pacman,
+            agents,
+            metered = { context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered != false },
+            saver = { PowerSaver.on },
+        )
 
     val gpu = Gpu(context, proot, pacman)
 
@@ -402,6 +411,7 @@ class Runtime(
                 widgets.linuxChanged(false)
                 audio.stop()
                 sessionBus.stop()
+                proot.procShim.setActive(false)
                 withContext(Dispatchers.IO) { proot.stop() }
                 setService(false)
             }
@@ -428,6 +438,7 @@ class Runtime(
                 widgets.linuxChanged(false)
                 audio.stop()
                 sessionBus.stop()
+                proot.procShim.setActive(false)
                 withContext(Dispatchers.IO) { proot.killAll() }
                 bootstrap.remove()
                 rootfsPrepared = false
@@ -491,6 +502,7 @@ class Runtime(
             agents.load()
         }
         widgets.linuxChanged(true)
+        proot.procShim.setActive(screens > 0)
         refreshApps()
         withContext(Dispatchers.IO) { updates.load() }
         scope.launch {
@@ -544,7 +556,7 @@ class Runtime(
     private var screens = 0
 
     fun screenStarted() {
-        if (screens++ == 0) proot.procShim.setActive(true)
+        if (screens++ == 0 && linux) proot.procShim.setActive(true)
         if (linux) scope.launch { updates.check() }
     }
 

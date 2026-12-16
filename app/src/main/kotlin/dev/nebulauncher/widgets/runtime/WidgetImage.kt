@@ -2,6 +2,7 @@ package dev.nebulauncher.widgets.runtime
 
 import android.graphics.Canvas
 import android.graphics.ImageDecoder
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Picture
 import android.graphics.RenderNode
@@ -23,6 +24,7 @@ import com.caverock.androidsvg.SVG
 import java.io.File
 import java.nio.ByteBuffer
 import kotlin.math.ceil
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -45,6 +47,42 @@ sealed interface WidgetImage {
                         }
                     }
                 }
+
+        private val sized =
+            object : LinkedHashMap<Long, RenderNode?>(MAX_LAYERS + 1, 0.75f, true) {
+                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, RenderNode?>): Boolean {
+                    if (size <= MAX_LAYERS) return false
+                    eldest.value?.discardDisplayList()
+                    return true
+                }
+            }
+
+        fun layer(
+            width: Int,
+            height: Int,
+        ): RenderNode? {
+            if (width < 1 || height < 1 || maxOf(width, height) > MAX_LAYER_SIDE) return null
+            val key = (width.toLong() shl 32) or height.toLong()
+            if (!sized.containsKey(key)) {
+                sized[key] = null
+                return null
+            }
+            sized[key]?.takeIf { it.hasDisplayList() }?.let { return it }
+            val layer =
+                sized[key] ?: RenderNode("svg layer").apply {
+                    setPosition(0, 0, width, height)
+                    setUseCompositingLayer(true, null)
+                }
+            val canvas = layer.beginRecording(width, height)
+            try {
+                canvas.scale(width.toFloat() / picture.width, height.toFloat() / picture.height)
+                canvas.drawPicture(picture)
+            } finally {
+                layer.endRecording()
+            }
+            sized[key] = layer
+            return layer
+        }
     }
 
     class Animated(
@@ -224,9 +262,33 @@ fun drawPicture(
             canvas.save()
         }
     canvas.translate(x, y)
-    canvas.scale(w / picture.width, h / picture.height)
-    if (canvas.isHardwareAccelerated) canvas.drawRenderNode(image.node) else canvas.drawPicture(picture)
+    val layer = if (canvas.isHardwareAccelerated) layerFor(canvas, image, w, h) else null
+    if (layer != null) {
+        canvas.scale(w / layer.width, h / layer.height)
+        canvas.drawRenderNode(layer)
+    } else {
+        canvas.scale(w / picture.width, h / picture.height)
+        if (canvas.isHardwareAccelerated) canvas.drawRenderNode(image.node) else canvas.drawPicture(picture)
+    }
     canvas.restoreToCount(save)
+}
+
+private val drawMatrix = Matrix()
+
+private val drawValues = FloatArray(9)
+
+private fun layerFor(
+    canvas: Canvas,
+    image: WidgetImage.Vector,
+    w: Float,
+    h: Float,
+): RenderNode? {
+    @Suppress("DEPRECATION")
+    canvas.getMatrix(drawMatrix)
+    drawMatrix.getValues(drawValues)
+    val sx = hypot(drawValues[Matrix.MSCALE_X], drawValues[Matrix.MSKEW_Y])
+    val sy = hypot(drawValues[Matrix.MSKEW_X], drawValues[Matrix.MSCALE_Y])
+    return image.layer((w * sx).roundToInt(), (h * sy).roundToInt())
 }
 
 class PicturePainter(private val image: WidgetImage.Vector) : Painter() {
@@ -253,3 +315,7 @@ class PicturePainter(private val image: WidgetImage.Vector) : Painter() {
 }
 
 private const val SVG_SIDE = 1000f
+
+private const val MAX_LAYERS = 4
+
+private const val MAX_LAYER_SIDE = 4096

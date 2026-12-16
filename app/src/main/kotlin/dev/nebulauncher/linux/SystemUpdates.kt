@@ -18,7 +18,7 @@ import java.io.File
 
 private const val TAG = "updates"
 
-private const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
+private const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
 private const val RETRY_MS = 15 * 60 * 1000L
 
@@ -41,6 +41,8 @@ class SystemUpdates(
     private val proot: Proot,
     private val pacman: Pacman,
     private val agents: AgentStore,
+    private val metered: () -> Boolean,
+    private val saver: () -> Boolean,
 ) {
     private val file = File(proot.filesDir, "updates.json")
 
@@ -76,7 +78,7 @@ class SystemUpdates(
     suspend fun check(force: Boolean = false) {
         val now = System.currentTimeMillis()
         if (checking || job is JobState.Working) return
-        if (!force && (now - (pending?.checkedAt ?: 0L) < CHECK_INTERVAL_MS || now - lastAttempt < RETRY_MS)) return
+        if (!force && !checkDue(now, pending?.checkedAt ?: 0L, lastAttempt, metered(), saver())) return
         lastAttempt = now
         checking = true
         try {
@@ -139,16 +141,25 @@ class SystemUpdates(
     internal companion object {
         private const val VERSION = 1
 
+        fun checkDue(
+            now: Long,
+            checkedAt: Long,
+            lastAttempt: Long,
+            metered: Boolean,
+            saver: Boolean,
+        ) = !metered && !saver && now - checkedAt >= CHECK_INTERVAL_MS && now - lastAttempt >= RETRY_MS
+
         /**
-         * pacman against a private copy of the sync databases in /tmp (what checkupdates does,
+         * pacman against a private copy of the sync databases kept in /var/cache, so its conditional
+         * downloads carry over between launches (what checkupdates does,
          * without fakeroot): the real ones stay as they are, so this can't cause a partial
          * upgrade and never waits on pacman's lock. Then mise, if it's installed. A check Android killed
-         * leaves its own lock behind in /tmp, which outlives it until Linux restarts; [check] never runs
+         * leaves its own lock behind; [check] never runs
          * two at once, so a lock no pacman holds is that leftover and goes (#322).
          */
         val CHECK_SCRIPT =
             """
-            t=/tmp/nebulauncher-updates
+            t=/var/cache/nebulauncher-updates
             mkdir -p "${'$'}t"
             ln -sfn /var/lib/pacman/local "${'$'}t/local"
             pgrep -x pacman >/dev/null || rm -f "${'$'}t/db.lck"

@@ -12,6 +12,7 @@ import androidx.compose.runtime.derivedStateOf
 import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -43,6 +44,7 @@ import dev.nebulauncher.ui.showStatusBar
 import dev.nebulauncher.ui.home.LauncherRoot
 import dev.nebulauncher.ui.home.LauncherState
 import dev.nebulauncher.ui.home.PromptRequest
+import dev.nebulauncher.ui.home.showsSystemWallpaper
 import dev.nebulauncher.widgets.market.Share
 import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.system.AppLanguage
@@ -73,6 +75,14 @@ class MainActivity : ComponentActivity() {
             val fullScreen by remember { derivedStateOf { state.fullScreen && runtime.widgets.openScreen == null } }
             val statusBar = LauncherStyle.style[Style.STATUS_BAR_SHOWN] && !fullScreen
             LaunchedEffect(statusBar) { showStatusBar(this@MainActivity, statusBar) }
+            val wallpaper = showsSystemWallpaper(runtime.launcherReady, runtime.presets.liveWallpaperActive)
+            LaunchedEffect(wallpaper) {
+                if (wallpaper) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+                }
+            }
         }
         handleDebugExec(intent)
         handleSharedWidget(intent)
@@ -185,6 +195,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         runtime.widgets.homeStarted()
+        runtime.androidApps.homeVisible(true)
         runtime.screenStarted()
         BrowserPages.started(true)
     }
@@ -203,6 +214,7 @@ class MainActivity : ComponentActivity() {
         state.closeNow()
         runtime.usage.settle()
         runtime.widgets.homeStopped()
+        runtime.androidApps.homeVisible(false)
         runtime.screenStopped()
         BrowserPages.started(false)
     }

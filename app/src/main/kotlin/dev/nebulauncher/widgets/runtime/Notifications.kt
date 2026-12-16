@@ -38,22 +38,13 @@ class Notifications(
     private fun shown(): List<StatusBarNotification> {
         val listener = MediaListener.connected ?: return emptyList()
         val all = runCatching { listener.activeNotifications }.getOrNull().orEmpty()
-        val hidden = Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_GROUP_SUMMARY
-        return all.filter { it.notification.flags and hidden == 0 && (title(it) != null || text(it) != null) }.sortedByDescending { it.postTime }
+        return all.filter(::listed).sortedByDescending { it.postTime }
     }
-
-    private fun title(sbn: StatusBarNotification) = extra(sbn, Notification.EXTRA_TITLE)
-
-    private fun text(sbn: StatusBarNotification) = extra(sbn, Notification.EXTRA_TEXT)
-
-    private fun extra(
-        sbn: StatusBarNotification,
-        name: String,
-    ) = runCatching { sbn.notification.extras.getCharSequence(name) }.getOrNull()?.toString()?.takeIf { it.isNotBlank() }
 
     fun value(): Value {
         val available = media.granted && MediaListener.connected != null
         val shown = if (available) shown() else emptyList()
+        lastShown = shown.mapTo(HashSet()) { it.key }
         val items =
             shown.take(MAX_ITEMS).map { sbn ->
                 val kind = profile(sbn.user)
@@ -152,5 +143,35 @@ class Notifications(
 
     companion object {
         private const val MAX_ITEMS = 50
+
+        private const val HIDDEN = Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_GROUP_SUMMARY
+
+        @Volatile
+        private var lastShown: Set<String> = emptySet()
+
+        fun listable(
+            flags: Int,
+            titled: Boolean,
+        ) = flags and HIDDEN == 0 && titled
+
+        fun matters(
+            flags: Int,
+            titled: Boolean,
+            key: String,
+            shown: Set<String>,
+        ) = listable(flags, titled) || key in shown
+
+        fun matters(sbn: StatusBarNotification) = matters(sbn.notification.flags, title(sbn) != null || text(sbn) != null, sbn.key, lastShown)
+
+        private fun listed(sbn: StatusBarNotification) = listable(sbn.notification.flags, title(sbn) != null || text(sbn) != null)
+
+        private fun title(sbn: StatusBarNotification) = extra(sbn, Notification.EXTRA_TITLE)
+
+        private fun text(sbn: StatusBarNotification) = extra(sbn, Notification.EXTRA_TEXT)
+
+        private fun extra(
+            sbn: StatusBarNotification,
+            name: String,
+        ) = runCatching { sbn.notification.extras.getCharSequence(name) }.getOrNull()?.toString()?.takeIf { it.isNotBlank() }
     }
 }
