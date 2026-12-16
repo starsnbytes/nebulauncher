@@ -108,7 +108,6 @@ object Builtins {
     ): Int {
         val x = a.num()
         val y = b.num()
-        // Double.compareTo orders -0.0 below 0.0.
         return if (x != null && y != null) (x + 0.0).compareTo(y + 0.0) else a.toString().compareTo(b.toString())
     }
 
@@ -270,10 +269,8 @@ object Builtins {
 
     private val isoTime = Regex("(\\d{4})-(\\d{2})-(\\d{2})(?:[T ](\\d{2}):(\\d{2})(?::(\\d{2})(?:[.,](\\d{1,9}))?)?)? ?(Z|[+-]\\d{2}(?::?\\d{2})?)?", RegexOption.IGNORE_CASE)
 
-    /** iCalendar's basic form: 20261017, 20261017T1004, 20261017T100405Z. */
     private val basicTime = Regex("(\\d{4})(\\d{2})(\\d{2})(?:T(\\d{2})(\\d{2})(\\d{2})?)?(Z)?", RegexOption.IGNORE_CASE)
 
-    /** java.time's RFC_1123_DATE_TIME only reads GMT and offsets, not these zone names RFC 822 dates (RSS feeds) use. */
     private val rfc822Zones = mapOf("UT" to "+0000", "UTC" to "+0000", "Z" to "+0000", "EST" to "-0500", "EDT" to "-0400", "CST" to "-0600", "CDT" to "-0500", "MST" to "-0700", "MDT" to "-0600", "PST" to "-0800", "PDT" to "-0700")
 
     private fun parseTime(
@@ -283,7 +280,6 @@ object Builtins {
     ): Value {
         val s = text.trim()
         if (pattern != "") {
-            // Dates come from APIs and feeds, which name months and days in English whatever the phone's language.
             val f = runCatching { timeFormat(pattern, "en") }.getOrElse { throw WidgetError("bad time pattern '$pattern'") }
             val t = runCatching { f.parse(s) }.getOrNull() ?: return Null
             val today = LocalDate.now(zone)
@@ -305,7 +301,6 @@ object Builtins {
             val nanos = if (iso != null && g[7] != "") g[7].padEnd(9, '0').toInt() else 0
             val offset = g.last().uppercase()
             val at = runCatching { LocalDateTime.of(part(1), part(2), part(3), part(4), part(5), part(6), nanos) }.getOrNull() ?: return Null
-            // ZoneOffset reads Z, +02, +0200 and +02:00.
             return epoch(at.atZone(if (offset == "") zone else runCatching { ZoneOffset.of(offset) }.getOrNull() ?: return Null))
         }
         val named = s.substringAfterLast(' ')
@@ -356,14 +351,12 @@ object Builtins {
         if (kotlin.math.abs(v) < 0.5 / Math.pow(10.0, d.toDouble())) v = 0.0
         var s = String.format(locale, if (compact) "%.${d}f" else "%,.${d}f", v)
         if (compact && digits == null && d > 0) {
-            // Arabic writes ١٫٠.
             val symbols = DecimalFormatSymbols.getInstance(locale)
             s = s.trimEnd(symbols.zeroDigit).trimEnd(symbols.decimalSeparator)
         }
         return (if (sign && v > 0) "+" else "") + s + compactUnits[unit]
     }
 
-    /** FNV-1a, finished with murmur3's mix. */
     private fun hash(values: List<Value>): Double {
         var h = 0x811c9dc5.toInt()
         values.forEachIndexed { i, v ->
@@ -416,7 +409,6 @@ object Builtins {
         return out
     }
 
-    /** mulberry32: the same seed shuffles the same way here and in the Quickshell runtime. */
     private fun seeded(seed: Value): () -> Double {
         var state = (hash(listOf(seed)) * 4294967296.0).toLong().toInt()
         return {
@@ -428,7 +420,6 @@ object Builtins {
         }
     }
 
-    /** Same table as omarchy's weather panel Model.js: wttr.in weatherCode to Nerd Font nf-weather glyph. */
     private fun weatherIcon(
         code: Int,
         night: Boolean,
@@ -451,7 +442,6 @@ object Builtins {
         digits: Int,
     ) = String.format(Locale.ROOT, "%.${digits.coerceIn(0, 10)}f", x)
 
-    // From 2^52 up a double has no fraction left to round, and roundToLong stops at Long.MAX_VALUE.
     private fun roundTo(
         x: Double,
         digits: Int,
@@ -480,7 +470,6 @@ object Builtins {
         ): Double
     }
 
-    /* For number arguments each gives exactly what its entry in [all] gives, or NaN, and NaN in always gives NaN out (see Ev.fast). */
     val numeric1: Map<String, Num1> =
         mapOf(
             "floor" to Num1 { floor(it) },
@@ -500,7 +489,6 @@ object Builtins {
 
     val numeric2: Map<String, Num2> =
         mapOf(
-            // Math.pow(NaN, 0) is 1.
             "pow" to Num2 { x, y -> if (x.isNaN() || y.isNaN()) Double.NaN else Math.pow(x, y) },
             "atan2" to Num2 { x, y -> Math.atan2(x, y) },
             "round" to
@@ -897,7 +885,6 @@ object Builtins {
     private inline fun comparison(crossinline f: (Int) -> Boolean): (Value, Value) -> Value =
         { a, b ->
             when {
-                // Double.compareTo puts NaN above everything.
                 a is Num && b is Num -> if (a.v.isNaN() || b.v.isNaN()) FALSE else bool(f((a.v + 0.0).compareTo(b.v + 0.0)))
                 a == Null || b == Null -> FALSE
                 a.num()?.isNaN() == true || b.num()?.isNaN() == true -> FALSE
@@ -924,12 +911,10 @@ private fun rankName(v: Value) = (if (v is Obj) rankField(v, "name") else v).tex
 
 private fun rankAlias(v: Value) = rankField(v, "alias").textOrNull()
 
-/** bash reads it back as one word, exactly [s]. */
 fun shQuote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 
 fun urlEncode(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
-/** Java's older code for Indonesian, in, is id here. */
 fun phoneLanguage(): String = Locale.getDefault().toLanguageTag().substringBefore('-').lowercase()
 
 internal const val TRADITIONAL_CHINESE = "zht"

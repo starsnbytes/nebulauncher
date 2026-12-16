@@ -113,7 +113,6 @@ class Space3dTest {
         assertEquals(3, m.triangles)
         assertEquals(listOf(0, 1, 2, 0, 2, 3, 0, 1, 2), m.tris.toList())
         assertTrue(m.smooth)
-        // OBJ's v 0 is the image's bottom.
         assertEquals(listOf(0f, 1f, 1f, 1f, 1f, 0f), m.uvs!!.copyOfRange(0, 6).toList())
         assertEquals(listOf(0, 0, -1), m.colorIndex!!.toList())
         assertEquals(0, Meshes.parseObj("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3", Null).uvs?.size ?: 0)

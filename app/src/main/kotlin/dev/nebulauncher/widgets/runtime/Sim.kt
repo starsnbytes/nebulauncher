@@ -45,7 +45,6 @@ class Sim(
             mapOf(
                 "available" to bool(t != null),
                 "present" to bool(present),
-                // Another network's name while roaming.
                 "carrier" to (carrier?.let(::Str) ?: Null),
                 "signal" to (level?.let { Num(it.toDouble()) } ?: Null),
                 "data" to (data?.let(::bool) ?: Null),
@@ -104,7 +103,6 @@ class Sim(
     }
 
     private companion object {
-        /** Settings.Global.MOBILE_DATA, which Android keeps hidden; with several SIMs, the default one's. */
         const val MOBILE_DATA = "mobile_data"
     }
 }

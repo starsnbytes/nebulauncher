@@ -28,7 +28,6 @@ object Share {
     const val HOST = "simonschubert.github.io"
     const val PATH = "/omarchy-widgets/w"
 
-    /** What a version 40 QR code holds in byte mode at error correction L. */
     const val MAX_LINK = 2953
 
     fun link(text: String) = LINK + encode(text)
@@ -185,7 +184,6 @@ object Share {
             }
         val inf = Inflater(true)
         try {
-            // A raw inflater wants one byte past the end of the stream.
             inf.setInput(bytes + 0)
             val out = ByteArrayOutputStream()
             val buf = ByteArray(8192)
@@ -242,7 +240,6 @@ class Shared(
     val commands get() = program?.commands.orEmpty()
     val requires get() = program?.requires.orEmpty()
 
-    /** Without comments: they're the sender talking to whoever reads the file, the reviewing agent included. */
     val forReview get() = Share.format(Share.minify(text))
 
     val risks get() = Review.risks(commands)

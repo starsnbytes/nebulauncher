@@ -30,7 +30,7 @@ class XdgWmBase(
                 val surface = client.get<Surface>(args.obj()) ?: return
                 client.register(XdgSurface(client, newId, version, surface))
             }
-            3 -> Unit // pong
+            3 -> Unit
         }
     }
 }
@@ -63,7 +63,7 @@ class XdgPositioner(
             2 -> anchorRect = Geometry(args.int(), args.int(), args.int(), args.int())
             3 -> anchor = args.uint()
             4 -> gravity = args.uint()
-            5 -> Unit // constraint adjustment
+            5 -> Unit
             6 -> {
                 offsetX = args.int()
                 offsetY = args.int()
@@ -141,7 +141,7 @@ class XdgSurface(
                 popup = client.register(XdgPopup(client, newId, version, this, parent, positioner.position()))
             }
             3 -> pendingGeometry = Geometry(args.int(), args.int(), args.int(), args.int())
-            4 -> Unit // ack_configure
+            4 -> Unit
         }
     }
 
@@ -162,7 +162,6 @@ class XdgSurface(
         } else if (!hasContent && mapped) {
             mapped = false
             initialCommitDone = false
-            // xdg-shell: a client unmapped by a null buffer waits for a configure before mapping again.
             toplevel?.forgetConfigure()
             toplevel?.let { client.server.windowManager.toplevelDestroyed(it) }
             popup?.let { client.server.popups -= it }
@@ -204,7 +203,7 @@ class XdgToplevel(
             0 -> destroy()
             2 -> title = args.string().orEmpty()
             3 -> appId = args.string().orEmpty()
-            else -> Unit // move/resize/maximize/etc.: every window fills its Android task
+            else -> Unit
         }
     }
 
@@ -220,9 +219,9 @@ class XdgToplevel(
         configuredActive = active
         val states =
             buildList {
-                if (active) add(4) // activated
-                if (version >= 2) addAll(listOf(5, 6, 7, 8)) // tiled on all edges
-                else add(1) // maximized: best "don't draw shadows" hint for v1 clients
+                if (active) add(4)
+                if (version >= 2) addAll(listOf(5, 6, 7, 8))
+                else add(1)
             }
         send(event(0).int(width).int(height).ints(states.toIntArray()))
         xdg.sendConfigure()
@@ -261,7 +260,7 @@ class XdgPopup(
     ) {
         when (opcode) {
             0 -> destroy()
-            1 -> Unit // grab
+            1 -> Unit
             2 -> {
                 val positioner = client.get<XdgPositioner>(args.obj()) ?: return
                 val token = args.uint()
@@ -328,7 +327,6 @@ class ToplevelDecoration(
     }
 }
 
-/** KDE's server decoration protocol, the only one GTK3 (so wxWidgets too) asks for. */
 class ServerDecorationManager(
     client: Client,
     id: Int,
@@ -337,14 +335,14 @@ class ServerDecorationManager(
     override val iface = "org_kde_kwin_server_decoration_manager"
 
     init {
-        send(event(0).uint(SERVER_MODE)) // default_mode
+        send(event(0).uint(SERVER_MODE))
     }
 
     override fun request(
         opcode: Int,
         args: Args,
     ) {
-        if (opcode == 0) client.register(ServerDecoration(client, args.newId())).sendMode() // create; the surface doesn't matter
+        if (opcode == 0) client.register(ServerDecoration(client, args.newId())).sendMode()
     }
 
     companion object {
@@ -365,9 +363,7 @@ class ServerDecoration(
         args: Args,
     ) {
         when (opcode) {
-            0 -> destroy() // release
-            // request_mode: granted, as wlroots does. A header-bar window asks for client-side and, answered
-            // server-side, asks again at once, forever.
+            0 -> destroy()
             1 -> sendMode(args.uint())
         }
     }

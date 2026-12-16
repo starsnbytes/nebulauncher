@@ -9,7 +9,6 @@ import org.junit.Test
 class SupertonicModelTest {
     @Test
     fun speaksEveryLauncherLanguageButChinese() {
-        // "in" is how Android still names Indonesian.
         for (language in listOf("en", "de", "es", "fr", "in", "id", "it", "ja", "pt", "ru", "tr", "uk", "vi")) assertTrue(language, SupertonicModel.speaks(language))
         assertFalse(SupertonicModel.speaks("zh"))
         assertEquals("id", SupertonicModel.code("in"))

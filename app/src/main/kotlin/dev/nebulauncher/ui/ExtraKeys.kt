@@ -55,17 +55,14 @@ val ExtraKeysHeight: Dp
         KeyRowHeight * 2 + (LauncherStyle.style[Style.KEYBAR_BORDER_WIDTH].toFloat().dp + KeyGap) * 2 +
             LauncherStyle.style[Style.KEYBAR_GAPS_OUT].toFloat().dp
 
-/** With a hardware keyboard, Gboard shows just a floating toolbar that counts as visible but takes no height. */
 @Composable
 fun extraKeysWanted(): Boolean {
     val ime = WindowInsets.ime
     val density = LocalDensity.current
-    // The keyboard's slide-in animation changes the insets every frame.
     val docked by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
     return docked
 }
 
-/** Their nodes never take focus, so the soft keyboard stays up. */
 @Composable
 fun ExtraKeys(
     runtime: Runtime,

@@ -65,7 +65,6 @@ class TerminalKeyboardTest {
     }
 
     @Test fun shiftedTextUnderKittyProtocol() {
-        // nvim and Claude Code turn on "disambiguate": keys that type text with Shift still send just the text.
         vt.write("\u001b[>1u".encodeToByteArray())
         assertEquals("A", chord(Keys.KEY_LEFTSHIFT, 30))
         assertEquals(":", chord(Keys.KEY_LEFTSHIFT, 39))
@@ -76,8 +75,6 @@ class TerminalKeyboardTest {
     }
 
     @Test fun modifierPressedTwiceIsUpAfterOneRelease() {
-        // The keyboard bridge can press Shift twice (implied by a key's meta state, then its own press) and release
-        // it once, as Wayland takes it: it must not stay held.
         keys.key(vt, Keys.KEY_LEFTSHIFT, true)
         keys.key(vt, Keys.KEY_LEFTSHIFT, true)
         keys.key(vt, Keys.KEY_LEFTSHIFT, false)

@@ -42,7 +42,6 @@ import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.ReadingWidth
 import dev.nebulauncher.ui.TextSize
 
-/** Nobody reviewed a shared widget: only "add to page" (for an app, "add to app drawer") installs it. */
 @Composable
 fun SharedWidgetScreen(
     engine: WidgetEngine,

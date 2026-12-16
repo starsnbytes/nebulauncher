@@ -16,7 +16,6 @@ class ParakeetModelTest {
 
     @Test
     fun theFirstReadOfThePickCanBeInAReadOnlySnapshot() {
-        // The drawer asks whether Voice can hear the user inside a snapshotFlow, whose snapshot is read-only.
         val snapshot = Snapshot.takeSnapshot()
         try {
             assertTrue(snapshot.enter { ParakeetModel.files.onState { true }.value })

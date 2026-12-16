@@ -58,7 +58,6 @@ data class AndroidApp(
     val system: Boolean = false,
     val clone: Boolean = false,
 ) {
-    /** Stable across restarts and unique across profiles; icons, usage and pinned apps go by it. */
     val key get() = androidAppKey(component, profile)
 
     val spoken get() = spokenLabel(label, profile, clone)
@@ -66,7 +65,6 @@ data class AndroidApp(
     val work get() = profile != null && !clone
 }
 
-/** Worded as Android's own badged labels. */
 fun spokenLabel(
     label: String,
     profile: Long?,
@@ -77,7 +75,6 @@ fun spokenLabel(
     else -> "Work $label"
 }
 
-/** The activity alone in the launcher's own profile, as keys were before other profiles were listed; `@serial` in any other. */
 fun androidAppKey(
     component: ComponentName,
     profile: Long?,
@@ -88,7 +85,6 @@ data class ShortcutRef(
     val id: String,
 )
 
-/** A shortcut an app put on the home screen once the user agreed (ShortcutManager.requestPinShortcut). */
 data class AndroidShortcut(
     val label: String,
     val ref: ShortcutRef,
@@ -103,16 +99,11 @@ data class AndroidShortcut(
     val work get() = profile != null && !clone
 }
 
-/**
- * The package first, as in an app's key, so an update of the app reloads these icons along with its own. The profile
- * comes before the id, which may hold any character, so no two shortcuts share a key.
- */
 fun androidShortcutKey(
     ref: ShortcutRef,
     profile: Long?,
 ) = "${ref.packageName}/#${profile ?: ""}#${ref.id}"
 
-/** Looking up a label is a binder call. */
 class AppLabels(
     private val context: Context,
 ) {
@@ -137,17 +128,12 @@ class OfferedShortcut(
     val mask: ImageBitmap?,
 )
 
-/**
- * As Launcher3 picks them: those from an app's manifest before those it adds as it runs (recent chats), each by the
- * rank the app gave it.
- */
 fun <T> offeredOrder(
     shortcuts: List<T>,
     dynamic: (T) -> Boolean,
     rank: (T) -> Int,
 ): List<T> = shortcuts.sortedWith(compareBy(dynamic, rank)).take(MAX_OFFERED)
 
-/** As stock launchers show. */
 const val MAX_OFFERED = 4
 
 /** Android sets an app's pinned shortcuts all at once, and drops any left out. */
@@ -156,7 +142,6 @@ fun pinnedIds(
     id: String,
 ) = (pinned + id).distinct()
 
-/** Private space stays hidden: listing it takes ACCESS_HIDDEN_PROFILES. */
 class AndroidAppCatalog(
     private val context: Context,
 ) {
@@ -175,10 +160,6 @@ class AndroidAppCatalog(
 
     internal val byKey by derivedStateOf { apps.associateBy { it.key } }
 
-    /**
-     * Apps that let you pick another icon (Duolingo, X) do it by switching to another launcher activity, and an update
-     * may rename theirs.
-     */
     fun pinned(
         component: ComponentName,
         profile: Long?,
@@ -254,7 +235,6 @@ class AndroidAppCatalog(
 
                 override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) = reload()
 
-                // Apps change their other shortcuts (a chat app's recent chats) often.
                 override fun onShortcutsChanged(
                     packageName: String,
                     shortcuts: List<ShortcutInfo>,
@@ -264,7 +244,6 @@ class AndroidAppCatalog(
                 }
             },
         )
-        // The package callback doesn't tell of a work profile added, removed, paused or resumed, or the phone's language changing.
         val changed =
             IntentFilter().apply {
                 addAction(Intent.ACTION_LOCALE_CHANGED)
@@ -283,7 +262,6 @@ class AndroidAppCatalog(
         reload()
     }
 
-    /** The system may ask for the work PIN before it turns work apps back on. */
     fun open(app: AndroidApp) = open(app.component, app.user)
 
     fun open(
@@ -306,7 +284,6 @@ class AndroidAppCatalog(
         val options = openAnimation.options(LauncherStyle.appAnimation)
         runCatching {
             if (user == Process.myUserHandle()) {
-                // As Launcher3 does for its own profile; only an intent can ask for no open-an-app animation.
                 context.startActivity(
                     Intent(Intent.ACTION_MAIN)
                         .addCategory(Intent.CATEGORY_LAUNCHER)
@@ -354,7 +331,6 @@ class AndroidAppCatalog(
 
     fun accept(request: LauncherApps.PinItemRequest): AndroidShortcut? {
         val info = request.shortcutInfo ?: return null
-        // Throws if it was accepted already.
         val pinned = runCatching { request.isValid && request.accept() }.onFailure { Log.w(TAG, "cannot pin ${info.id} of ${info.`package`}", it) }.getOrDefault(false)
         if (!pinned) return null
         reload()
@@ -487,13 +463,10 @@ class AndroidAppCatalog(
                 var canList = false
                 var made = emptyList<Pair<ShortcutInfo?, AndroidShortcut>>()
                 val listed = shortcuts.toList()
-                // The system can fail a call partway: a label's lookup threw BadParcelableException on a Galaxy A15
-                // when its process died or binder ran out of buffer.
                 val infos =
                     try {
                         withContext(Dispatchers.IO) {
                             val me = Process.myUserHandle()
-                            // The system lists the profiles it lets a launcher see, ours included.
                             val profiles = listOf(me) + runCatching { launcherApps.profiles }.getOrDefault(emptyList()).filter { it != me }
                             canList = canListShortcuts()
                             profiles
@@ -545,7 +518,6 @@ class AndroidAppCatalog(
                         loadIcon(app.key, app.profile, app.clone, drawn = { drawnWith[app.key] = wanted }) { iconPack?.drawable(app.component, dpi) ?: info.getIcon(0) }
                     }
                 }
-                // Apps change a shortcut's icon without an update.
                 for ((info, shortcut) in made) {
                     if (info != null) loadIcon(shortcut.key, shortcut.profile, shortcut.clone) { launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }
                 }
@@ -618,12 +590,10 @@ class AndroidAppCatalog(
         return bmp.asImageBitmap() to mask.asImageBitmap()
     }
 
-    /** Only Android 15 on tells a launcher a profile's kind. */
     private fun isClone(user: UserHandle) =
         Build.VERSION.SDK_INT >= 35 &&
             runCatching { launcherApps.getLauncherUserInfo(user)?.userType }.getOrNull() == UserManager.USER_TYPE_PROFILE_CLONE
 
-    /** PackageManager.getUserBadgedIcon leaves some work profiles unbadged. */
     private fun addBadge(
         icon: Bitmap,
         silhouette: Bitmap,
@@ -653,7 +623,6 @@ class AndroidAppCatalog(
 
         private val shortcutOrder = compareBy<AndroidShortcut>({ it.label.lowercase() }, { it.profile != null })
 
-        /** Material's "work" glyph, 24 units square. */
         private val briefcase by lazy {
             PathParser()
                 .parsePathString(
@@ -663,7 +632,6 @@ class AndroidAppCatalog(
                 .asAndroidPath()
         }
 
-        /** Launcher3's clone mark (ic_clone_app_badge), 24 units square: a disc, and a ring overlapping it. */
         private val cloneMark by lazy {
             val disc =
                 PathParser()
@@ -679,7 +647,6 @@ class AndroidAppCatalog(
                     ).toPath()
                     .asAndroidPath()
                     .apply { fillType = Path.FillType.EVEN_ODD }
-            // Two paths in Launcher3, one here: the ring's even-odd fill must not cut into the disc.
             disc.apply { op(ring, Path.Op.UNION) }
         }
 

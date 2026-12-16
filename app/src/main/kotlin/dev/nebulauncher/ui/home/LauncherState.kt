@@ -120,7 +120,6 @@ class LauncherState {
 
     var pulled by mutableStateOf<String?>(null)
 
-    /** A finger lifting can turn a slow drag's last step the other way. */
     private var pullFromOpen = false
 
     fun startPull() {
@@ -148,7 +147,6 @@ class LauncherState {
     }
 
     fun closePull() {
-        // Read once: composition can start between launching and running, and animating outside it has no frame clock.
         val compose = composeScope
         (compose ?: CoroutineScope(Dispatchers.Main)).launch {
             if (compose != null) pull.animateTo(0f, spring(stiffness = Spring.StiffnessMedium)) else pull.snapTo(0f)

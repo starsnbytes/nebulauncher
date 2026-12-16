@@ -14,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** [WidgetLayout] and [Shortcuts] keep their own saved copies, with what the file leaves out (labels, components, Linux entries); the file wins when they differ. */
 @MainThread
 class HomeStore(
     context: Context,
@@ -25,7 +24,6 @@ class HomeStore(
     private val layout get() = engine.layout
     private val shortcuts get() = engine.shortcuts
 
-    /** Keys this launcher doesn't know are written back as they were. */
     private var table: Map<String, Any> = emptyMap()
 
     private val synced =
@@ -102,7 +100,6 @@ class HomeStore(
         ready = true
         when {
             text == null -> synced.create()
-            // Unedited since the launcher wrote it: the saved layout may be newer (the app stopped before a save reached the file).
             hash(text) == prefs.getString(WRITTEN, null) -> {
                 table = runCatching { Toml.parse(text) }.getOrDefault(emptyMap())
                 synced.setProblems(emptyList())
@@ -134,7 +131,6 @@ class HomeStore(
             }
         synced.readable = true
         table = parsed
-        // Says nothing about pages, as a file of only `version`: nothing to move, and apps left out mustn't all come off.
         if ("page" !in parsed) {
             synced.setProblems(listOf("$FILE: no [[page]]; home stays as it is"))
             return

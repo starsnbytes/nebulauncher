@@ -10,7 +10,6 @@ class Vt(
 ) : AutoCloseable {
     private var handle = VtNative.create(cols, rows, cellWidth, cellHeight).also { check(it != 0L) { "no terminal of $cols x $rows" } }
 
-    /** vt.c has a lock of its own for the terminal, which cells() holds only while it takes what changed. */
     private val closing = ReentrantReadWriteLock()
 
     private inline fun <T> live(block: (Long) -> T): T? {
@@ -45,7 +44,6 @@ class Vt(
         live { VtNative.scroll(it, rows) }
     }
 
-    /** The kitty protocol sends a key as its text when [consumed] mods went into it (Shift for "A" or ":"). */
     fun key(
         key: VtKey,
         mods: Int = 0,
@@ -54,7 +52,6 @@ class Vt(
         consumed: Int = 0,
     ): ByteArray? = live { VtNative.key(it, key.code, mods, consumed, text, unshifted) }
 
-    /** The default colours, as foot.ini's. */
     fun colors(
         fg: Int,
         bg: Int,
@@ -66,7 +63,6 @@ class Vt(
 
     val state get() = live { VtNative.state(it) } ?: 0
 
-    /** {total rows, the view's first row, rows in view}, scrollback included. */
     fun scrollbar(): LongArray? = live { VtNative.scrollbar(it) }
 
     fun scrollToBottom() {
@@ -119,7 +115,6 @@ class Vt(
         live { VtNative.clearSelection(it) }
     }
 
-    /** The selection's ends in order, as cells of the view {col1, row1, col2, row2}, -1 for one off it; null for none. */
     fun selection(): IntArray? = live { VtNative.selection(it) }
 
     fun selectedText(): String? = live { VtNative.selectedText(it)?.decodeToString() }
@@ -218,7 +213,6 @@ class Vt(
         private const val RESULT_READ = 1
         private const val RESULT_SMALL = 2
 
-        /** [mouse]'s actions and buttons, as libghostty-vt numbers them. */
         const val PRESS = 0
         const val RELEASE = 1
         const val MOTION = 2
@@ -238,12 +232,10 @@ class Vt(
 sealed interface VtEvent {
     data object Bell : VtEvent
 
-    /** OSC 52. */
     data class Copy(
         val text: String,
     ) : VtEvent
 
-    /** OSC 9 or 777. */
     data class Notify(
         val title: String,
         val body: String,
@@ -296,7 +288,6 @@ class Cells {
     internal var changes = BooleanArray(0)
         private set
 
-    /** The last read's cells of more than one code point, as {cell index, count, code points...}. */
     internal var more = IntArray(256)
         private set
 
@@ -404,7 +395,6 @@ class Cells {
     }
 }
 
-/** The keys the terminal sends, as libghostty-vt numbers them (GhosttyKey, include/ghostty/vt/key/event.h). */
 enum class VtKey(
     val code: Int,
 ) {

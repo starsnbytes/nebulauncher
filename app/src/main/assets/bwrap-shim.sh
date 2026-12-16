@@ -1,6 +1,4 @@
 #!/bin/sh
-# Stand-in for bubblewrap: user namespaces are unavailable under proot, so
-# drop the sandbox options and run the command directly (glycin, flatpak-ish tools).
 while [ $# -gt 0 ]; do
   case "$1" in
     --) shift; break ;;

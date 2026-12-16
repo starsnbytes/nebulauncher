@@ -37,7 +37,6 @@ class Review(
     }
 
     private fun run() {
-        // Both name the author and the name as groups 2 and 3; a page's number is PAGE's group 4.
         val m = PATH.matchEntire(path) ?: PAGE.matchEntire(path)
         if (m == null) {
             errors += "widgets go at widgets/<author>/<name>/widget.owl, faces at faces/<author>/<name>/face.owl, apps at apps/<author>/<name>/app.owl " +
@@ -87,11 +86,9 @@ class Review(
                 "See \"Values in commands\" in the widgets docs (docs/declarations.md)"
         }
         warnings += risks(p.commands - unquoted.toSet())
-        // A heavy shader hangs the GPU whenever its page shows.
         for (code in p.shaders.filterNotNull().distinct()) ShaderCost.problem(code)?.let { errors += "a Shader: $it" }
         warnings += costs(p)
 
-        // A later page has no version of its own: changing it needs face.owl's to go up.
         val before = previous
         if (before != null) {
             val old = runCatching { Compiler.compile(before) }.getOrNull()
@@ -146,7 +143,6 @@ class Review(
 
         private val IF_LINUX = Regex.escape(Compiler.IF_LINUX)
 
-        /** What the compiler lists for a command that isn't fixed text and doesn't quote its values (Compiler's `listCommand`). */
         private val UNQUOTED = Regex("""(\(…\)|^Terminal command) built from widget values$""")
 
         private const val INTERPRETERS = "(ba|z|da|fi)?sh|python3?|node|perl|ruby|php|lua|bun|deno|tclsh|awk -f"
@@ -167,13 +163,11 @@ class Review(
                 Regex("""\b(nc|ncat|socat)\b.*-e\b""") to "may open a remote shell",
                 Regex("""^($IF_LINUX)?read file .*(/\.ssh|/\.gnupg|/\.aws|\.netrc|/\.config/gh|token|secret|passw)""", RegexOption.IGNORE_CASE) to "reads a private file",
                 UNQUOTED to "is put together while the widget runs, so what it runs can't be shown here",
-                // Compiler's line for ask(...) with text that isn't fixed.
                 Regex("""\bask the agent something built from widget values$""") to "gives the agent text made while the widget runs, which could come from the web",
                 Regex("""(^|[;&|(`\n]|\$\()\s*${Compiler.VALUE}""") to "runs a program a widget value names",
                 Regex("""\b(eval|source|$INTERPRETERS)\s+(-\S+\s+)*${Compiler.VALUE}""") to "runs a widget value as code",
                 Regex("""^http GET \(a URL built from widget values\)$""") to "fetches a URL put together while the widget runs, which can send its data anywhere",
                 Regex("""^http (POST|PUT|PATCH|DELETE) \(a URL built from widget values\)$""") to "sends to a URL put together while the widget runs, which can send its data anywhere",
-                // Compiler's webFile line for a URL whose host comes from widget values.
                 Regex("""^(image|sound|font) GET https://[^/\s]*…$""") to "loads a file from a server put together while the widget runs, which can send its data anywhere",
                 Regex("""^($IF_LINUX)?read file \(a path built from widget values\)$""") to "reads a file whose path is put together while the widget runs",
                 // Linux sees the phone's storage there (PhoneStorage).

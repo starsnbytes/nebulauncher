@@ -18,7 +18,6 @@ class ProcStatNativeTest {
         text: String,
     ) = File(proc, pid).apply { mkdirs() }.resolve("stat").writeText(text)
 
-    /** The kernel writes utime and stime as a stat line's 14th and 15th fields. */
     private fun line(
         name: String,
         utime: String,

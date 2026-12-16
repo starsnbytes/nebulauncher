@@ -58,7 +58,6 @@ internal class GlyphAtlas private constructor(
     private fun startOver() {
         singles.clear()
         clusters.forEach { it.clear() }
-        // A new one, not this one erased: rows other terminals drew show the old one until they're drawn again.
         bitmap = createBitmap(bitmap.width, bitmap.height)
         canvas = Canvas(bitmap)
         start()
@@ -76,7 +75,6 @@ internal class GlyphAtlas private constructor(
         span: Int,
     ) = cp.toLong() shl 3 or bits(face, span).toLong()
 
-    /** Called for every cell drawn: it allocates nothing. */
     fun find(
         cp: Int,
         text: String?,
@@ -139,7 +137,6 @@ internal class GlyphAtlas private constructor(
         val bigger = createBitmap(size, size)
         val c = Canvas(bigger)
         c.drawBitmap(bitmap, 0f, 0f, null)
-        // Not recycled: rows already drawn this frame still show the old one until they're drawn again.
         bitmap = bigger
         canvas = c
         x = 0

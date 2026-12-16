@@ -10,7 +10,6 @@ interface Host {
 
     fun theme(name: String): Int?
 
-    /** Seconds since the widget started animating; only drawing code should read this. */
     fun time(): Double
 
     fun handle(statements: () -> Unit) = statements()
@@ -60,7 +59,6 @@ interface Host {
 
 class Budget(
     private val limit: Int = 200_000,
-    /** Each match gives up after half a second, but a map of them held the main thread past Android's five-second ANR. */
     private val regexNanos: Long = 1_000_000_000L,
 ) {
     private var steps = 0
@@ -249,7 +247,6 @@ sealed interface Global {
         override val name: String,
         val init: Ev,
         val persist: Boolean = false,
-        /** `secret`: saved across restarts encrypted, apart from [persist]'s values; it only goes into requests. */
         val secret: Boolean = false,
     ) : Global
 
@@ -296,10 +293,6 @@ class Trigger(
     val action: Action,
     val pos: Int,
     val first: Boolean = false,
-    /**
-     * `on said.final` for a `source said = android.speech`: runs as a dictation ends, with what was heard, and may
-     * type it with typeText and pressKey, which other triggers can't (see WidgetInstance).
-     */
     val dictation: Boolean = false,
     val each: Int? = null,
 )
@@ -308,7 +301,6 @@ class Program(
     val name: String,
     val meta: Map<String, Value>,
     val level: Int,
-    /** Only owl 27 or later: an older file stays left to right on every phone, as it was made. */
     val rtl: Boolean = false,
     val size: Pair<Int, Int>? = null,
     val minSize: Pair<Int, Int> = 1 to 1,
@@ -334,7 +326,6 @@ class Program(
     val onTap: Action? = null,
     val triggers: List<Trigger>,
     val commands: List<String>,
-    /** Each `secret` state's servers, sorted: its sealed value is kept only while these stay the same. */
     val secretHosts: Map<String, List<String>> = emptyMap(),
     val requires: Map<String, List<String>>,
     val needsLinux: Boolean,

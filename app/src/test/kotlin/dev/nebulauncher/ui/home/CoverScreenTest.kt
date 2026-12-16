@@ -7,11 +7,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * The Flip 8 numbers are from a screenshot of its cover screen (948x1048 px) with the launcher enabled through
- * Samsung's MultiStar: the launcher's window is 948x835 px, the rest the camera strip. Its density isn't in the
- * screenshot; a 342 ppi panel can get 2.0 or 2.25.
- */
 class CoverScreenTest {
     private val flip8 = IntSize(948, 835)
 

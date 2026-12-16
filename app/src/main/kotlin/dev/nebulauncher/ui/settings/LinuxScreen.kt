@@ -262,7 +262,6 @@ private fun CpuPinningRow(runtime: Runtime) {
     }
 }
 
-/** The rootfs is full of absolute guest links. */
 private fun diskUsage(dir: File): Long {
     var total = 0L
     runCatching {

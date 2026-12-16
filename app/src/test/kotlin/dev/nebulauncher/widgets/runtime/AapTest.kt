@@ -22,7 +22,6 @@ class AapTest {
 
     private val airpods4 =
         arrayOf(
-            // 1d00, a few bytes, then "AirPods", "A3055", "Apple Inc.", a serial, the firmware, ...
             "040004001d00 02d5000400" + "AirPods".hexOf() + "00" + "A3055".hexOf() + "00" + "Apple Inc.".hexOf() + "00" + "XYZ123".hexOf() + "00" +
                 "7A305".hexOf() + "00" + "7A305".hexOf() + "00",
             "04 00 04 00 09 00 0D 02 00 00 00",
@@ -33,7 +32,6 @@ class AapTest {
         )
 
     @Test fun batteriesByComponentWithTheFirstBudPrimary() {
-        // Right 100 % not charging, left 99 % charging, case 17 % not charging: right listed first.
         val s = read("04 00 04 00 04 00 03 02 01 64 02 01 04 01 63 01 01 08 01 11 02 01")
         assertEquals(mapOf(Aap.RIGHT to AapBattery(100, false), Aap.LEFT to AapBattery(99, true), Aap.CASE to AapBattery(17, false)), s.batteries)
         assertEquals(Aap.RIGHT, s.primary)
@@ -81,7 +79,6 @@ class AapTest {
     }
 
     @Test fun whatAModelLacksIsNull() {
-        // AirPods Pro 3 have no off; AirPods 3 no listening modes at all, and none of those settings even if reported.
         val pro3 = read("040004001d00" + "AirPods Pro".hexOf() + "00" + "A3064".hexOf() + "00" + "Apple Inc.".hexOf() + "00", "04 00 04 00 09 00 0D 03 00 00 00")
         assertEquals(listOf("anc", "transparency", "adaptive"), pro3.modes)
         assertEquals(Str("transparency"), pro3.value(true, true, null).at("mode"))
@@ -122,7 +119,6 @@ class AapTest {
         assertEquals(Lst(emptyList()), v.at("modes"))
     }
 
-    /** What a pair of AirPods 4 (A3055) sent a Pixel, one bud in an ear and the other in its shut case, then both in the open case. */
     @Test fun aRealSession() {
         val settings =
             arrayOf(

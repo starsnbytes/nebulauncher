@@ -70,7 +70,6 @@ class Compiler private constructor(
 
     private val root = Scope(null, emptyList())
 
-    /** Per compile: its budget is never reset, and compiles run on several threads. */
     private val constHost = ConstHost()
     private val globals = ArrayList<Global?>()
     private val slots = HashMap<String, Int>()
@@ -742,7 +741,6 @@ class Compiler private constructor(
         return out?.let(::capped)
     }
 
-    /** https only: file:, content:, javascript: and data: say where a file is or run code, and http sends the page in the clear. */
     private fun browserUrl(
         e: Expr,
         ev: Ev,
@@ -781,10 +779,6 @@ class Compiler private constructor(
         commands += "$what GET " + (whole ?: "$start…")
     }
 
-    /**
-     * A font only known at run time needs no level: widgets from before owl 10 pick a word that way, and below 10 one
-     * that turns out to be a file draws in the launcher's font.
-     */
     private fun font(
         e: Expr,
         s: Scope,
@@ -1400,7 +1394,6 @@ class Compiler private constructor(
         return when (s) {
             is Stmt.Assign -> {
                 val slot = slots[s.name]
-                // A state wins, even with a local of its name in reach (onChange: value = value): widgets did that before owl 9.
                 if (s.name !in states && lookup(s.name, scope) is Ref.Local) fail("'${s.name}' is a let or a value given to the handler, not a state, so it can't be assigned", s.pos)
                 if (slot == null || s.name !in states) {
                     fail(if (slot == null) "unknown state '${s.name}'; declare it with: state ${s.name} = ..." else "'${s.name}' isn't a state and can't be assigned", s.pos)
@@ -1616,7 +1609,6 @@ class Compiler private constructor(
         for ((k, v) in call.named) if (k !in allowed) fail("${call.name} takes ${allowed.joinToString(" and ") { "$it:" }}, and no other named arguments", v.pos)
     }
 
-    /** `pin:` is the certificate's SHA-256 as hex, colons allowed, as openssl prints it. */
     private fun pin(
         call: Expr.Call,
         url: Ev,
@@ -1759,7 +1751,6 @@ class Compiler private constructor(
             is Expr.Name -> name(e, s)
             is Expr.Interp -> {
                 val parts = e.parts.map { ex(it, s) }
-                // Command output ends in newlines: values are trimmed, the literal text around them isn't.
                 val literal = BooleanArray(e.parts.size) { e.parts[it].let { p -> p is Expr.Lit && p.value is Str } }
                 val whole = wholeOnly
                 fold(parts) { env ->
@@ -1839,7 +1830,6 @@ class Compiler private constructor(
                 Ev(null) { env ->
                     Fn { args ->
                         env.host.budget.tick()
-                        // Not env.child(*...): spreading would copy the array.
                         body(Env(env.host, env, Array<Value>(n) { args.getOrElse(it) { Null } }))
                     }
                 }
@@ -1853,7 +1843,6 @@ class Compiler private constructor(
         when (val ref = lookup(e.name, s)) {
             is Ref.Local -> return Ev(null) { env -> env.local(ref.depth, ref.index) }
             is Ref.Slot -> {
-                // Never shown, run or copied: on screen or in Linux, it would be out.
                 if (e.name in secrets) sent?.add(e.name)
                 if (e.name in secrets && !secretOk) {
                     fail(
@@ -1862,7 +1851,6 @@ class Compiler private constructor(
                         e.pos,
                     )
                 }
-                // In the app, a read through the host goes through Compose's state on every use.
                 if (!reviewing) {
                     when (val g = globals.getOrNull(ref.index)) {
                         is Global.Let -> g.value.const?.let { return Ev.of(it) }
@@ -1889,7 +1877,6 @@ class Compiler private constructor(
         if ((e.name == "screenLeft" || e.name == "screenRight") && !(edgeFace && inScreen != true)) {
             fail("${e.name} is for faces with edge: true, which run under a camera cutout or navigation bar at the side", e.pos)
         }
-        // Not reserved: widgets that already declare `rows` or `cols` keep their own.
         if (e.name in TILE || e.name == LINUX) {
             since(e.name, e.pos)
             return Ev(null) { env -> env.host.tile(e.name) }

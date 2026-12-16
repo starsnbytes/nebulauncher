@@ -53,11 +53,9 @@ class Motion(
                         val v = event.values
                         val rotation = display?.rotation ?: Surface.ROTATION_0
                         if (event.sensor.type == Sensor.TYPE_GAME_ROTATION_VECTOR) {
-                            // The matrix's last row is "up" in the phone's own axes.
                             SensorManager.getRotationMatrixFromVector(matrix, v)
                             trySend(tilt(matrix[6].toDouble(), matrix[7].toDouble(), matrix[8].toDouble(), rotation))
                         } else {
-                            // Gravity and the accelerometer at rest point the other way from gravity: up, as above.
                             trySend(tilt(v[0].toDouble(), v[1].toDouble(), v[2].toDouble(), rotation))
                         }
                     }

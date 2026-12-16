@@ -22,7 +22,6 @@ import androidx.core.content.edit
 import dev.nebulauncher.R
 import dev.nebulauncher.Runtime
 
-/** Made with its activity: Android needs a launcher registered before the activity starts. */
 class AskPermission(
     activity: ComponentActivity,
     private val permission: String,
@@ -79,16 +78,10 @@ fun appDetails(context: Context): Intent =
 private class Refusals(
     private val activity: Activity,
     val permission: String,
-    /** Made only when needed: the activity has no package name yet when this is made. */
     private val settings: () -> Intent?,
 ) {
-    /** Whether Android would explain itself as it asked: true after one refusal, false again after the second. */
     private var refusedOnce = false
 
-    /**
-     * Whether it was ever refused: Android says false for "explain" both before the first ask and once it won't ask
-     * any more, and a dialog backed out of says no without a refusal.
-     */
     private val refused get() = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun asking() {
@@ -104,8 +97,6 @@ private class Refusals(
             return
         }
         if (!granted && explain) refused.edit { putBoolean(permission, true) }
-        // After two refusals Android stops showing the dialog and answers no at once. False before and after, once
-        // refused: no dialog came, whereas a second refusal just now was true before, and the user has said no.
         if (!granted && !refusedOnce && !explain && refused.getBoolean(permission, false)) {
             settings()?.let { runCatching { activity.startActivity(it) } }
         }
@@ -156,7 +147,6 @@ class WidgetAsks(
     private val readSms = AskPermission(activity, Manifest.permission.READ_SMS, orSettings = true)
     private val sendSms = AskPermission(activity, Manifest.permission.SEND_SMS)
 
-    // Asked for only from Android 12 on: before it, an install-time permission covers AirPods, which then never ask.
     @SuppressLint("InlinedApi")
     private val bluetooth = AskPermission(activity, Manifest.permission.BLUETOOTH_CONNECT, orSettings = true)
 

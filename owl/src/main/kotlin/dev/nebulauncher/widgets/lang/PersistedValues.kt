@@ -1,10 +1,5 @@
 package dev.nebulauncher.widgets.lang
 
-/**
- * A widget's `state ... persist` and `history(...) persist` values on disk:
- * `{"v":1,"savedAt":<Unix seconds>,"values":{"name":value}}`. "v" is the
- * format version; values are matched by name, so renamed ones start over.
- */
 object PersistedValues {
     fun slots(program: Program): List<Int> =
         program.globals.indices.filter { i -> program.globals[i].let { (it is Global.State && it.persist) || (it is Global.Sampled && it.persist) } }

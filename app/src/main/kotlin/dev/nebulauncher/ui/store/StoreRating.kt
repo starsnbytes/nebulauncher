@@ -3,7 +3,6 @@ package dev.nebulauncher.ui.store
 import dev.nebulauncher.widgets.market.Catalog
 import dev.nebulauncher.widgets.market.CatalogEntry
 
-/** [CatalogEntry.elo] and [CatalogEntry.stars] are [Catalog.DEFAULT_RANKING]'s. */
 internal object StoreRating {
     const val DEFAULT = Catalog.DEFAULT_RANKING
     const val CLAUDE = "claude"
@@ -17,7 +16,6 @@ internal object StoreRating {
         return listOf(DEFAULT).filter { it in ids } + (ids - DEFAULT).sorted()
     }
 
-    /** A catalog from before per-model ratings keeps Claude's in [CatalogEntry.elo]. */
     fun elo(
         e: CatalogEntry,
         model: String,
@@ -27,7 +25,6 @@ internal object StoreRating {
         else -> null
     }
 
-    /** Claude's stars are the ones CI baked, so pins in the published order don't move them. */
     fun starsFor(
         entries: List<CatalogEntry>,
         model: String,

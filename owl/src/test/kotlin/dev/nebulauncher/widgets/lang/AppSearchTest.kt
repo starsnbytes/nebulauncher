@@ -89,7 +89,6 @@ class AppSearchTest {
     }
 
     @Test fun foldingTwiceChangesNothing() {
-        // Unicode: lowercasing İ adds a dot above.
         assertEquals("istanbul", foldAccents("İstanbul"))
         assertEquals(foldAccents("Café Deluxe"), foldAccents(foldAccents("Café Deluxe")))
         assertEquals("İstanbul", rankMatches(listOf("Istria", "İstanbul"), "istanbul", { it }).first().first)

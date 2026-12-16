@@ -30,7 +30,6 @@ object SecretBox {
             cipher.doFinal(sealed, IV, sealed.size - IV)
         }.onFailure { Log.w(TAG, "can't decrypt", it) }.getOrNull()
 
-    /** Each keystore load is a call into another process. */
     private var cached: SecretKey? = null
 
     @Synchronized

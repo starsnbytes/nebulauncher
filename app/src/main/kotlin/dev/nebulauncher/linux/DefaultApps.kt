@@ -24,7 +24,6 @@ private fun entry(
     if (icon != null) append("Icon=$icon\n")
 }
 
-/** A file in ~/.local/share/applications overrides the package's entry of the same name, as XDG specifies. */
 private val CURATED =
     mapOf(
         "foot" to entry("Terminal", TERMINAL_COMMAND, terminal = false, icon = "foot"),

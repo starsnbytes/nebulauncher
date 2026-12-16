@@ -8,28 +8,17 @@ import dev.nebulauncher.widgets.lang.Str
 import dev.nebulauncher.widgets.lang.Value
 import dev.nebulauncher.widgets.lang.bool
 
-/**
- * Apple's accessory protocol (AAP), as AirPods speak it over L2CAP on [PSM]. A packet from the AirPods is
- * `04 00 04 00`, a 16-bit little-endian opcode, then its data. A control packet (opcode 9) is a setting's id and its
- * value, sent both ways: the AirPods send all their settings as the link is set up, and answer a new listening mode
- * with the same packet, though not a change to the other settings.
- */
 internal object Aap {
     const val PSM = 0x1001
 
-    /** AirPods (and Beats) list this service for AAP. */
     const val UUID = "74ec2172-0bad-4d01-8f77-997b2be0722a"
 
-    /** AirPods answer nothing else on a new link until they've had this. */
     val HANDSHAKE = hex("00000400010002000000000000000000")
 
-    /** Without this AirPods keep Conversation Awareness off while audio plays. */
     val FEATURES = hex("040004004d00d700000000000000")
 
-    /** Asks for battery, ear detection and setting changes, and for every setting as it is now. */
     val NOTIFICATIONS = hex("040004000f00ffffffffff")
 
-    /** The handshake's answer starts with this; everything after is an AAP packet. */
     private val HANDSHAKE_ACK = hex("01000400")
 
     const val BATTERY = 0x04
@@ -38,7 +27,6 @@ internal object Aap {
     const val METADATA = 0x1D
     const val CONVERSATION_LEVEL = 0x4B
 
-    /** AirPods settings mostly take 1 for on and 2 for off. */
     const val MODE = 0x0D
     const val EAR_DETECTION = 0x0A
     const val ONE_BUD = 0x1B
@@ -50,7 +38,6 @@ internal object Aap {
     const val LEFT = 0x04
     const val CASE = 0x08
 
-    /** In the order AirPods number them. */
     val MODES = listOf("off", "anc", "transparency", "adaptive")
 
     fun isHandshakeAck(p: ByteArray) = p.size >= HANDSHAKE_ACK.size && HANDSHAKE_ACK.indices.all { p[it] == HANDSHAKE_ACK[it] }
@@ -73,10 +60,6 @@ internal data class AapBattery(
     val charging: Boolean,
 )
 
-/**
- * AirPods name the primary bud first in both the battery and the ear report. An ear report's two bytes are 0 in an
- * ear, 1 out, 2 in the case.
- */
 internal data class AapState(
     val connected: Boolean = false,
     val name: String? = null,
@@ -94,13 +77,11 @@ internal data class AapState(
             Aap.EAR -> if (data.size >= 2) copy(ear = data[0].u to data[1].u) else this
             Aap.CONTROL -> if (data.size >= 2) copy(controls = controls + (data[0].u to data[1].u)) else this
             Aap.METADATA -> metadata(data)
-            // 02 00 01 and a level: 1 or 2 while the wearer speaks and the volume is down, 3 when they've stopped, up to 8 or 9 back at normal.
             Aap.CONVERSATION_LEVEL -> if (data.size >= 4) copy(speaking = data[3].u in 1..2) else this
             else -> this
         }
     }
 
-    /** A count, then per component: its id, 01, the level, the status (1 charging, 2 not, 4 disconnected), 01. */
     private fun battery(data: ByteArray): AapState {
         val count = data.firstOrNull()?.u ?: return this
         if (data.size < 1 + count * 5) return this
@@ -117,10 +98,6 @@ internal data class AapState(
         return copy(batteries = found, primary = first ?: primary)
     }
 
-    /**
-     * Strings ending in a zero byte, after a few bytes that vary: the name, the model number, "Apple Inc.", the serial
-     * number and more.
-     */
     private fun metadata(data: ByteArray): AapState {
         val parts = String(data, Charsets.UTF_8).split('\u0000')
         val at = parts.indexOfFirst { MODEL_NUMBER.matches(it) }
@@ -130,7 +107,6 @@ internal data class AapState(
 
     val model: AirPodsModel? get() = modelNumber?.let { AirPodsModel.of(it) }
 
-    /** AirPods that report a listening mode have off, noise cancellation and transparency, and adaptive with a level. */
     val modes: List<String>
         get() =
             model?.modes ?: when {
@@ -199,10 +175,6 @@ internal data class AapState(
     }
 }
 
-/**
- * Model numbers from support.apple.com/109525, what each can do from apple.com/airpods/compare. Apple names both
- * AirPods 4 "AirPods 4".
- */
 internal class AirPodsModel(
     val name: String,
     val modes: List<String>,
@@ -221,9 +193,7 @@ internal class AirPodsModel(
                 listOf("A3055", "A3056", "A3057") to AirPodsModel("AirPods 4", Aap.MODES, H2),
                 listOf("A2083", "A2084") to AirPodsModel("AirPods Pro", H1_ANC, setOf(Aap.EAR_DETECTION, Aap.ONE_BUD)),
                 listOf("A2698", "A2699", "A2931", "A3047", "A3048", "A3049") to AirPodsModel("AirPods Pro 2", Aap.MODES, H2),
-                // The Pro 3 has no off.
                 listOf("A3063", "A3064", "A3065") to AirPodsModel("AirPods Pro 3", Aap.MODES.drop(1), H2),
-                // Headphones: one battery, no case and no second bud.
                 listOf("A2096", "A3184") to AirPodsModel("AirPods Max", H1_ANC, setOf(Aap.EAR_DETECTION)),
             ).flatMap { (numbers, model) -> numbers.map { it to model } }.toMap()
 

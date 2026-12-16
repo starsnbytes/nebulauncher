@@ -1,7 +1,4 @@
 #!/bin/bash
-# nebulauncher: sets a state of a running home-screen widget, or refreshes it,
-# from scripts and hooks (see WidgetEngine.kt receive()). Drops a
-# request into the widgets' .inbox and waits for the launcher's answer.
 set -u
 dir="$HOME/.config/nebulauncher/widgets"
 

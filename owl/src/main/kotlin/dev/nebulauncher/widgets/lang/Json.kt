@@ -79,7 +79,6 @@ object Json {
         fun value(): Value {
             skip()
             if (i >= s.length) fail("unexpected end")
-            // Each level recurses: thousands of [[[[ would overflow the stack.
             if (depth >= MAX_DEPTH) fail("nested too deeply")
             depth++
             return when (val c = s[i]) {

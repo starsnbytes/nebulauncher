@@ -30,7 +30,6 @@ import dev.nebulauncher.ui.TextSize
 internal fun PinShortcutDialog(
     label: String,
     from: String?,
-    /** Blocks; called off the main thread. */
     loadIcon: () -> ImageBitmap?,
     onAdd: () -> Unit,
     onDismiss: () -> Unit,

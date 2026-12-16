@@ -62,12 +62,9 @@ private val PACKAGES =
         "foot", "ttf-dejavu", "btop", "fastfetch", "ttf-jetbrains-mono", "ttf-nerd-fonts-symbols-mono",
         "neovim", "starship", "eza", "bat", "fd", "ripgrep", "fzf", "zoxide", "tmux", "gum", "jq", "tealdeer",
         "man-db", "less", "dua-cli", "inxi", "whois", "git", "bash-completion", "pulseaudio", "pulseaudio-alsa", "micro",
-        // What scripts and the Arch wiki take for granted: `hostname`, and `sudo -u` to run a service as its own user
-        // (`su postgres` says the account expired, as Arch locks system accounts).
         "inetutils", "sudo",
     )
 
-/** Firmware and kernel modules are useless under proot; pacman never unpacks them. */
 private const val NO_EXTRACT = "NoExtract = usr/lib/firmware/* usr/lib/modules/*"
 
 val CORE_PACKAGES = PACKAGES.toSet()
@@ -166,7 +163,6 @@ class Bootstrap(
             Step("keyring-1", Stage.Configure, R.string.linux_step_keyring, network = false) {
                 guest("pacman-key --init && pacman-key --populate archlinuxarm")
             },
-            // The ALARM image ships a kernel and firmware (~1 GB, split into sub-packages) we can't use.
             Step("no-kernel-1", Stage.Configure, R.string.linux_step_no_kernel, network = false) {
                 guest("pacman -Rdd --noconfirm linux-aarch64 \$(pacman -Qq | grep ^linux-firmware); true")
             },
@@ -238,10 +234,6 @@ class Bootstrap(
 
     val cancellable get() = !journal.setupComplete && !cancelled
 
-    /**
-     * Stops an install that hasn't completed: the download and the unpack stop at their next block. The caller kills
-     * guest commands, waits for [run] to return, then calls [remove]. False when there's nothing to cancel.
-     */
     fun cancel(): Boolean {
         if (!cancellable) return false
         cancelled = true
@@ -258,10 +250,6 @@ class Bootstrap(
         run()
     }
 
-    /**
-     * Deletes the rootfs and what we recorded about it. Callers stop guest
-     * processes first. Launcher data (themes, widgets) lives outside it and stays.
-     */
     suspend fun remove() =
         withContext(Dispatchers.IO) {
             _state.value = LinuxState.Removing
@@ -439,7 +427,6 @@ class Bootstrap(
     private fun outOfSpace(e: Exception) =
         NoRetry(text(R.string.linux_error_out_of_space, gigabytes(TARBALL_SPACE + SYSTEM_SPACE)), e)
 
-    /** The server's "latest" moves: a download resumes only while If-Range says it's still the same file. */
     private fun obtainTarball(): File {
         val external = context.getExternalFilesDir(null)?.let { File(it, TARBALL) }
         if (external != null && external.exists()) return external
@@ -533,7 +520,6 @@ class Bootstrap(
                         file.delete()
                         Os.symlink(entry.linkName, file.path)
                     }
-                    // Hard links aren't allowed in app storage; copy the target instead.
                     entry.isLink -> {
                         val target = File(root, entry.linkName.removePrefix("./"))
                         if (target.exists()) target.copyTo(file, overwrite = true)
@@ -576,10 +562,6 @@ class Bootstrap(
         )
     }
 
-    /**
-     * The image's /etc/machine-id is empty for systemd to fill at first boot, and the guest never boots: D-Bus
-     * and what asks it for the machine's id called that invalid. An id that's there is kept.
-     */
     private fun writeMachineId() {
         val file = File(proot.rootfs, "etc/machine-id")
         if (runCatching { file.readText() }.getOrDefault("").isBlank()) file.writeText(java.util.UUID.randomUUID().toString().replace("-", "") + "\n")
@@ -590,7 +572,6 @@ class Bootstrap(
             "xkbcli compile-keymap --layout us > /tmp/keymap.xkb || " +
                 "/usr/lib/xkbcommon/xkbcli-compile-keymap --layout us > /tmp/keymap.xkb",
         )
-        // Clients mmap the keymap and parse it as a C string.
         writeAtomically(proot.keymap, proot.hostFile("/tmp/keymap.xkb").readBytes() + 0)
     }
 
@@ -610,7 +591,6 @@ class Bootstrap(
             return
         }
         process.destroyForcibly()
-        // The guest shell is proot's tracee and outlives a killed proot.
         proot.killAll()
         log.add("a guest command that starts another one didn't finish in $FORK_CHECK_SECONDS s (kernel ${System.getProperty("os.version")})")
         error(text(R.string.linux_error_kernel))

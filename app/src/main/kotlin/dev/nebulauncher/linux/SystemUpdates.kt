@@ -29,7 +29,6 @@ data class ToolUpdate(
 )
 
 data class PendingUpdates(
-    /** Each as "name old → new". */
     val packages: List<String>,
     val tools: List<ToolUpdate>,
     val checkedAt: Long,
@@ -38,7 +37,6 @@ data class PendingUpdates(
     val count get() = packages.size + tools.size
 }
 
-/** Updating is one job the user starts, never automatic: Arch upgrades are big and now and then need attention. */
 class SystemUpdates(
     private val proot: Proot,
     private val pacman: Pacman,
@@ -110,7 +108,6 @@ class SystemUpdates(
         return PendingUpdates(packages, parseMise(text.substringAfter("#mise\n", "")), now)
     }
 
-    /** `mise outdated --json`: `{tool: {current, latest, ...}}`, named after the agent it is. */
     private fun parseMise(json: String): List<ToolUpdate> {
         val root = runCatching { JSONObject(json.trim().ifEmpty { "{}" }) }.getOrElse { return emptyList() }
         return root.keys().asSequence().mapNotNull { key ->
@@ -132,7 +129,6 @@ class SystemUpdates(
 
     suspend fun updateAll(): Boolean {
         if (job is JobState.Working) return false
-        // mise's too, as agents install and remove with it: mise's first, as agent jobs never take pacman's.
         job = JobState.Working(R.string.linux_job_waiting, emptyList())
         val (ok, _) = agents.lock.withLock { proot.trackedJob(R.string.linux_job_updating, UPDATE_SCRIPT, pacman.lock) { job = it } }
         withContext(Dispatchers.IO) { agents.load() }
@@ -167,11 +163,6 @@ class SystemUpdates(
             true
             """.trimIndent()
 
-        /**
-         * Databases refreshed (-Syy) even if pacman thinks they're current: mirrors lag each other. The old
-         * versions go even when one tool fails to upgrade, or every updated agent stays installed twice
-         * (1.1 GB); the tool that failed keeps its old version, since its config still selects it.
-         */
         val UPDATE_SCRIPT =
             "pacman -Syyu --noconfirm && $CLEAN_PACMAN_CACHE && " +
                 "if command -v mise >/dev/null; then $MISE_SELF_UPDATE && $MISE_NODE_FOR_AGENTS && mise upgrade; " +

@@ -8,7 +8,6 @@ import java.net.InetAddress
 import java.net.ServerSocket
 
 class WebSocketConnectTest {
-    /** 192.0.2.x (TEST-NET) never answers, like a network whose IPv6 is broken. */
     private fun dead(n: Int) = InetAddress.getByName("192.0.2.$n")
 
     @Test fun fallsBackQuickly() {
@@ -30,7 +29,6 @@ class WebSocketConnectTest {
         assertTrue("$e", e is IOException && e.suppressed.size == 1)
     }
 
-    /** Not on 443: a VPN's web filter (NordVPN's) answers there for any address, TEST-NET too. */
     @Test fun timesOut() {
         val began = System.currentTimeMillis()
         val e = runCatching { WebSocket.connectTcp(listOf(dead(1)), 9, 500) }.exceptionOrNull()

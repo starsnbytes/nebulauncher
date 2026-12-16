@@ -153,7 +153,6 @@ class Runtime(
 
     val phoneFolders = PhoneFolders(context)
 
-    /** `nebulauncher` in the guest; `phone` is its old name. */
     private val phoneBridge by lazy { PhoneBridge(context, proot, location, { widgets.visible }, calendar, { widgets.airpods }, phoneFolders, scope) }
 
     val speaker = Speaker(context)
@@ -219,7 +218,6 @@ class Runtime(
 
     private val prefs = LauncherData.prefs(context)
 
-    /** Installs from before Linux was optional count as done. */
     var launcherReady by mutableStateOf(prefs.getBoolean(SETUP_DONE, false) || bootstrap.wanted)
         private set
 
@@ -254,7 +252,6 @@ class Runtime(
 
     init {
         proot.stopped = linuxStopped
-        // Saved, so removing Linux later doesn't bring the first-run screen back.
         if (launcherReady) prefs.edit { putBoolean(SETUP_DONE, true) }
         // Android's share sheet lists Linux only while it's installed; ShareInActivity's alias starts off
         scope.launch {
@@ -297,7 +294,6 @@ class Runtime(
         wm.created = { window -> if (followsTerminalFont(window.appId)) terminalFont.track(window) }
         wm.focusGained = { window -> wm.zoom(window, terminalFont.catchUp(window)) }
         wm.openAppWindow = { handle ->
-            // Recents shows the activity's manifest label, not the task description's: hence the aliases in the manifest.
             val window = wm.windowByHandle(handle)
             val name = window?.let { displayName(it.appId, it.title) }
             openWindowTask(name, agentOf(window?.appId.orEmpty(), name), "omarchy://window/$handle")
@@ -531,7 +527,6 @@ class Runtime(
         terminalFont.update(metrics.density, context.resources.configuration.fontScale, scale, metrics.widthPixels)
     }
 
-    /** wl_output scales are integers. */
     private fun outputScale() =
         context.resources.displayMetrics.density
             .toInt()
@@ -726,8 +721,6 @@ class Runtime(
         if (app.exec == VOICE_COMMAND) return if (style.style[Style.BAR_VOICE]) openVoice() else Unit
         if (app.terminal) return terminal(app.exec, app.name)
         if (app.exec == TERMINAL_COMMAND) return terminal(null, app.name)
-        // Single-instance apps exit on a second launch, showing nothing. Quickshell apps (App Finder) all share the
-        // app_id org.quickshell; their window title is their name.
         wm.appWindows
             .firstOrNull { (it.appId.isNotEmpty() && app.matches(it.appId)) || it.title.equals(app.name, ignoreCase = true) }
             ?.let { if (bringToFront(it)) return }
@@ -805,7 +798,6 @@ class Runtime(
         onExit: () -> Unit = {},
     ) = start(command, keepChildren = false, onExit)
 
-    /** Some apps' commands only start the app and exit. */
     fun launchApp(command: String) = start(command, keepChildren = true) {}
 
     private fun start(

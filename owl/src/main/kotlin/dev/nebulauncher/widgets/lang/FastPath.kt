@@ -33,7 +33,6 @@ internal fun arithmetic(
     if (slow.const != null || !numberish(a) || !numberish(b)) return slow
     val x = fastOf(a)
     val y = fastOf(b)
-    // Same results as Builtins.operator for two numbers.
     when (op) {
         "+" -> return numeric(slow) { env -> x.of(env) + y.of(env) }
         "-" -> return numeric(slow) { env -> x.of(env) - y.of(env) }

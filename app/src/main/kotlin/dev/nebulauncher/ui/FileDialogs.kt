@@ -61,13 +61,11 @@ internal fun DialogFrame(
     content: @Composable () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        // A dialog is a window of its own, and without supportsRtl Android lays every window out left to right.
         LauncherDirection {
             Column(
                 Modifier
                     .fillMaxWidth()
                     .frame(2.dp, Palette.accent, Palette.surface, radius = 24.dp)
-                    // A dialog's own window doesn't pass Esc to the activity's.
                     .onKeyEvent { e ->
                         (e.key == Key.Escape).also { if (it && e.type == KeyEventType.KeyUp) onDismiss() }
                     }.holdsKeys(start)

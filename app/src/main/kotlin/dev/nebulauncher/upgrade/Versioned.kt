@@ -6,22 +6,12 @@ import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.File
 
-/**
- * Persisted JSON carries its schema version: `{"v": N, "data": …}`. Readers
- * upgrade older documents step by step through [read]'s `migrate`, so a
- * format change in a new APK never discards what users saved.
- */
 object Versioned {
     fun write(
         version: Int,
         data: Any,
     ): String = JSONObject().put("v", version).put("data", data).toString()
 
-    /**
-     * The document's data at [current], or null if there is none or it can't
-     * be read. `migrate(from, data)` turns version `from` into `from + 1`.
-     * A document from a newer app (after a downgrade) is read as is.
-     */
     fun read(
         text: String?,
         current: Int,
@@ -53,7 +43,6 @@ object Versioned {
     ) = writeAtomically(file, write(version, data).toByteArray())
 }
 
-/** Each object of [array], skipping entries that don't parse, so one bad entry can't take the rest with it. */
 fun <T : Any> JSONArray.mapObjects(parse: (JSONObject) -> T?): List<T> =
     (0 until length()).mapNotNull { i -> runCatching { optJSONObject(i)?.let(parse) }.getOrNull() }
 

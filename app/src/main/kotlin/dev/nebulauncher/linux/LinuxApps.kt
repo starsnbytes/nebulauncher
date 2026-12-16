@@ -6,7 +6,6 @@ data class LinuxApp(
     val name: String,
     val exec: String,
     val terminal: Boolean,
-    /** Desktop file id (foot.desktop -> "foot"); GUI apps usually use it as their Wayland app_id. */
     val id: String,
     val wmClass: String?,
     val icon: String? = null,
@@ -19,7 +18,6 @@ fun LinuxApp.matches(appId: String): Boolean {
 
 private val FIELD_CODE = Regex("%[fFuUdDnNickvm]")
 
-/** A user entry replaces the system one with the same file name (XDG), so a NoDisplay=true file in ~/.local/share/applications hides a package's entry. */
 fun loadLinuxApps(
     rootfs: File,
     applications: File,
@@ -29,7 +27,6 @@ fun loadLinuxApps(
             .flatMap { it.listFiles { f -> f.extension == "desktop" }.orEmpty().toList() }
             .distinctBy { it.name }
     val entries =
-        // An entry may be a link to an absolute guest path (AUR packages link from /opt), which the host can't open.
         files.mapNotNull { runCatching { parseDesktopEntry(it) }.getOrNull() }
     return withCliApps(entries, files.mapTo(HashSet()) { it.nameWithoutExtension }, rootfs)
         .distinctBy { it.name }

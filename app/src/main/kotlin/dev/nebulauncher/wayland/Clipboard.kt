@@ -132,7 +132,6 @@ class Selection(
             if (bytes.isEmpty() || bytes.size > MAX_MIRROR_BYTES) return@thread
             synchronized(server) {
                 if (this.source !== source) return@thread
-                // A transaction too large for a busy binder buffer throws here.
                 try {
                     system.setText(String(bytes, Charsets.UTF_8))
                 } catch (e: RuntimeException) {
@@ -152,7 +151,6 @@ class Selection(
         thread(name = "wl-clip-write", isDaemon = true) {
             ParcelFileDescriptor.AutoCloseOutputStream(ParcelFileDescriptor.adoptFd(fd)).use { out ->
                 val text = text ?: runCatching { system?.text() }.getOrNull() ?: return@thread
-                // The client may stop reading early (EPIPE).
                 runCatching { out.write(text.toByteArray()) }
             }
         }
@@ -271,7 +269,6 @@ class DataOffer(
     }
 }
 
-/** opencode and Claude Code attach a pasted image path as an image. */
 class GuestImages(
     private val context: Context,
     val dir: File,

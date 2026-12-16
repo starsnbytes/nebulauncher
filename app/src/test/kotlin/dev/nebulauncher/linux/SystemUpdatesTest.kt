@@ -39,7 +39,6 @@ class SystemUpdatesTest {
         assertTrue(check().startsWith("#pacman\nbash 5.3-1 -> 5.3-2\n"))
         assertTrue("stale lock left", !File(t, "db.lck").exists())
 
-        // A pacman that's running may hold it: that lock stays.
         File(t, "db.lck").writeText("")
         pgrep.writeText("#!/bin/sh\nexit 0\n")
         assertEquals("#pacman-error\n#mise\n", check().substringBefore("{"))

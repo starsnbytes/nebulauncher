@@ -26,7 +26,6 @@ data class DotKey(
     val shortcut: String? = null,
 )
 
-/** Launcher3's rules. Android's own dot settings are [Ranking.canShowBadge]'s. */
 internal fun countsForDot(
     flags: Int,
     channel: String?,
@@ -34,7 +33,6 @@ internal fun countsForDot(
     text: CharSequence?,
 ): Boolean {
     if (flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
-    // An app that predates channels can't turn dots off for its ongoing notifications, so they don't get one.
     if (channel == NotificationChannel.DEFAULT_CHANNEL_ID && flags and Notification.FLAG_ONGOING_EVENT != 0) return false
     return !title.isNullOrEmpty() || !text.isNullOrEmpty()
 }
@@ -130,7 +128,6 @@ object NotificationDots {
         val out = Ranking()
         val ranked = ranking.getRanking(sbn.key, out)
         val n = sbn.notification
-        // Another app's extras can fail to unparcel; such a notification just gets no dot.
         val counts = runCatching { countsForDot(n.flags, out.channel?.id, n.extras.getCharSequence(Notification.EXTRA_TITLE), n.extras.getCharSequence(Notification.EXTRA_TEXT)) }.getOrDefault(false)
         if (counts) {
             table.post(sbn.key, DotKey(sbn.packageName, profileOf(context, sbn.user), n.shortcutId), ranked && out.canShowBadge())

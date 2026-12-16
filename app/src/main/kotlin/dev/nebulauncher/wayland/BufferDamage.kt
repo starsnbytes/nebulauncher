@@ -1,9 +1,5 @@
 package dev.nebulauncher.wayland
 
-/**
- * An Android surface has a few buffers that take turns, so the one a frame draws into shows the window as it was a
- * frame or two ago. Android may free a buffer and put a new, empty one at the same address.
- */
 internal class BufferDamage {
     private val ids = LongArray(SIZE)
     private val canaries = LongArray(SIZE)
@@ -56,7 +52,6 @@ internal class BufferDamage {
     }
 
     private companion object {
-        /** An Android surface has three buffers, usually. */
         const val SIZE = 8
     }
 }

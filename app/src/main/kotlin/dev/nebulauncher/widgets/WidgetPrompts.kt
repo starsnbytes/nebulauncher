@@ -143,10 +143,6 @@ fun checkSecretsCommand(
     return agentCommand(agentBin, prompt)
 }
 
-/**
- * Whoever sent the widget wrote the file the agent reads, so it may talk to the agent: it gets the copy without comments
- * ([dev.nebulauncher.widgets.market.Shared.forReview]), and Claude Code can't act on it.
- */
 fun reviewSharedWidgetCommand(
     agentBin: String,
     path: String,

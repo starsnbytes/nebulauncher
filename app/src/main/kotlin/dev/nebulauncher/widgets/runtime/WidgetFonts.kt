@@ -25,12 +25,10 @@ internal class WidgetFonts(
 
     private val fonts = mutableStateMapOf<String, FontFamily?>()
 
-    /** Main thread only. */
     private val requests = HashSet<String>()
 
     fun font(src: String): FontFamily? {
         if (src !in requests) {
-            // Not from inside a draw: that would write state while drawing.
             scope?.launch {
                 if (src in requests) return@launch
                 if (requests.size >= MAX_FONTS) {
@@ -82,7 +80,6 @@ internal class WidgetFonts(
     }
 }
 
-/** From the font's fvar table. In a collection (ttcf) only plain fonts are looked at. */
 internal fun weightAxis(bytes: ByteArray): IntRange? {
     val b = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
     if (b.getInt(0) == 0x74746366) return null
@@ -100,7 +97,6 @@ internal fun weightAxis(bytes: ByteArray): IntRange? {
             val at = axes + a * size
             if (at + 20 > bytes.size) return null
             if (b.getInt(at) != 0x77676874) continue
-            // Fixed 16.16: the minimum, default and maximum.
             val min = b.getInt(at + 4) shr 16
             val max = b.getInt(at + 12) shr 16
             return if (min < max) min..max else null

@@ -78,7 +78,6 @@ fun SettingsScreen(
     val linux by runtime.bootstrap.state.collectAsState()
     val installed = linux == LinuxState.Installed && !runtime.linuxStopped
     var localNetworkMissing by remember { mutableStateOf(LocalNetwork.missing(context)) }
-    // Once Android won't show its dialog any more, the switch is in the app's own settings.
     val askLocalNetwork = rememberAskPermission(LocalNetwork.PERMISSION) { localNetworkMissing = !it }
     val roles = remember { context.getSystemService(RoleManager::class.java) }
     val homeRoleMissing = { roles.isRoleAvailable(RoleManager.ROLE_HOME) && !roles.isRoleHeld(RoleManager.ROLE_HOME) }
@@ -258,7 +257,6 @@ private fun UpdatesBox(
                         engine.updateAll()
                     }
                 linuxPending || ready.isNotEmpty() -> {}
-                // A composition scope would cancel the check: this branch leaves composition as soon as checking starts.
                 else ->
                     BracketAction(stringResource(R.string.settings_check), Palette.muted) {
                         runtime.checkUpdates()

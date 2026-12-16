@@ -356,7 +356,6 @@ private fun presetColor(
     fallback: Int,
 ): Int = colors[key]?.let { runCatching { it.toColorInt() }.getOrNull() } ?: fallback
 
-/** The preset's colors, accent first: Android seeds its system colors from the most prominent one. */
 internal fun presetWallpaperColors(colors: Map<String, String>): WallpaperColors? {
     if (colors.isEmpty()) return null
     val accent = presetColor(colors, "accent", Color.BLUE)

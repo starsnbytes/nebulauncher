@@ -212,7 +212,6 @@ internal fun PromptBar(
         }
     }
 
-    // A press that had to ask Android for the mic first can't still be held.
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) listen(hold = false)
@@ -457,7 +456,6 @@ internal fun PromptBar(
                                     focused = it.isFocused
                                     if (it.isFocused && !panelShown) state.open()
                                 }
-                                // The soft keyboard would otherwise keep Esc to itself.
                                 .onInterceptKeyBeforeSoftKeyboard(::escape)
                                 .onPreviewKeyEvent { barKey(it, enter = true) },
                         decorationBox = { inner ->
@@ -596,7 +594,6 @@ private fun MicButton(
 internal fun VoiceIcon(color: Color) {
     Canvas(Modifier.size(22.dp)) {
         val u = size.width / 24f
-        // x and half-height of each bar, as in art/icons/voice.svg.
         for ((x, h) in listOf(4.5f to 2f, 8.25f to 5f, 12f to 8.5f, 15.75f to 5f, 19.5f to 2f)) {
             drawLine(color, androidx.compose.ui.geometry.Offset(x * u, (12f - h) * u), androidx.compose.ui.geometry.Offset(x * u, (12f + h) * u), 2.4f * u, StrokeCap.Round)
         }
@@ -785,7 +782,6 @@ internal fun BarPreview(inst: WidgetInstance) {
     }
 }
 
-/** Asking means package manager calls; a recognizer may have been installed or picked meanwhile. */
 @Composable
 internal fun rememberOpensVoice(
     runtime: Runtime,

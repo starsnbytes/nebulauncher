@@ -26,16 +26,12 @@ internal class WidgetImages(
 
     private val stamps = ConcurrentHashMap<String, Long>()
 
-    /** Main thread only. */
     private val requests = HashSet<String>()
 
-    /** Main thread only. */
     private val used = HashMap<String, Long>()
 
-    /** Main thread only. */
     private val shown = HashMap<String, Int>()
 
-    /** Main thread only. */
     private val waiting = LinkedHashSet<String>()
 
     private var reportedFull = false
@@ -79,7 +75,6 @@ internal class WidgetImages(
         }
         used[src] = android.os.SystemClock.uptimeMillis()
         if (src !in requests) {
-            // Not from inside a draw: that would write state while drawing.
             scope?.launch {
                 if (src in requests) return@launch
                 if (!makeRoom(src)) {
@@ -123,12 +118,10 @@ internal class WidgetImages(
         }
     }
 
-    /** Main thread only. */
     private var mediaArt: Pair<Bitmap, WidgetImage.Raster>? = null
 
     private var checked = 0L
 
-    /** Main thread only. */
     private val loading = HashSet<String>()
 
     private fun load(src: String) {
@@ -191,7 +184,6 @@ internal class WidgetImages(
         return raster(decodeSampled(bytes, minSide, maxBytes = MAX_IMAGE_BYTES.toLong()))
     }
 
-    // A small PNG can hold a huge flat image; drawing one over Android's limit throws on every frame.
     private fun raster(bitmap: Bitmap?) = bitmap?.takeIf { it.byteCount <= MAX_IMAGE_BYTES }?.let { WidgetImage.Raster(it.asImageBitmap()) }
 
     fun recheck(kind: String) {

@@ -14,7 +14,6 @@ import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.files.EditorHome
 import dev.nebulauncher.ui.files.EditorScreen
 
-/** `omarchy-edit` waits on its reply FIFO until the file closes, which is what makes `git commit` wait for the message. */
 class EditorActivity : InstantActivity() {
     private val waiting = mutableListOf<String>()
 
@@ -57,7 +56,6 @@ class EditorActivity : InstantActivity() {
         closeInstantly()
     }
 
-    /** An `omarchy-edit` interrupted with Ctrl+C left no reader: a non-blocking open of its FIFO fails. */
     private fun answer(reply: String) {
         for (fifo in waiting) {
             try {
@@ -82,7 +80,6 @@ class EditorActivity : InstantActivity() {
             done: String? = null,
         ): Intent =
             Intent(context, EditorActivity::class.java)
-                // With documentLaunchMode, the data names the document: one task per file.
                 .setData(Uri.Builder().scheme("guest").path(path.orEmpty()).build())
                 .putExtra(EXTRA_DONE, done)
     }

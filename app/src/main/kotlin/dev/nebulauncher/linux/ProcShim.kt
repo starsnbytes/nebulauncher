@@ -48,20 +48,14 @@ class ProcShim(
 
     private var lastScan = 0L
 
-    /**
-     * The stand-ins, open for writing from the start: opened again for each write, they'd count as the guest's
-     * reads. Only the update thread (and [binds] before it starts) writes them.
-     */
     private val files = HashMap<String, RandomAccessFile>()
 
-    /** Held here: a FileObserver that is collected stops watching. */
     private var reads: FileObserver? = null
 
     fun start() {
         if (started || binds.isEmpty()) return
         started = true
         reads =
-            // ACCESS too: a reader that keeps the file open, like top, opens it only once.
             object : FileObserver(dir, OPEN or ACCESS) {
                 override fun onEvent(
                     event: Int,
@@ -90,7 +84,6 @@ class ProcShim(
         }
 
     companion object {
-        /** How long after a read the guest counts as still reading: btop and top read every 1 to 3 s. */
         const val READING_MS = 10_000L
 
         const val UPDATE_MS = 1_000L
@@ -108,10 +101,6 @@ class ProcShim(
             lastScan: Long,
         ) = lastScan == 0L || reading(now, lastRead) || now - lastScan >= IDLE_SCAN_MS - UPDATE_MS / 2
 
-        /**
-         * [text] at least [length] long, filled with spaces before its last newline: written over a longer
-         * version in place, it leaves none of that one's end behind. Parsers of /proc split on white space.
-         */
         fun padded(
             text: String,
             length: Int,
@@ -121,7 +110,6 @@ class ProcShim(
             return if (text.endsWith("\n")) text.dropLast(1) + fill + "\n" else text + fill
         }
 
-        /** [ownCpuTicks] in Kotlin, of the processes in [proc]. cpp/procstat.c does the same. */
         internal fun kotlinCpuTicks(proc: File = File("/proc")): Pair<Long, Long> {
             var user = 0L
             var system = 0L
@@ -143,7 +131,6 @@ class ProcShim(
         if (!scanDue(now, lastRead, lastScan)) return
         lastScan = now
         val (user, system) = ownCpuTicks()
-        // Ticks are 1/100 s. Everything we can't attribute to our processes counts as idle.
         val total = ((SystemClock.elapsedRealtime() - startMs) / 10) * cpus
         val idle = (total - user - system).coerceAtLeast(0)
         write("stat") {
@@ -160,7 +147,6 @@ class ProcShim(
         }
     }
 
-    /** Sums utime/stime over all processes we can see, which Android limits to our own uid. */
     private fun ownCpuTicks(): Pair<Long, Long> = ProcStatNative.cpuTicks("/proc")?.let { it[0] to it[1] } ?: kotlinCpuTicks()
 
 

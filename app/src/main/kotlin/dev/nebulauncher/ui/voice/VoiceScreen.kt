@@ -219,18 +219,15 @@ fun VoiceScreen(
         view.keepScreenOn = active
         onDispose { view.keepScreenOn = false }
     }
-    // The phone's text-to-speech engine may have been changed meanwhile.
     LifecycleResumeEffect(Unit) {
         speaker.warmUp()
         onPauseOrDispose {}
     }
-    // A recognizer may have been installed or picked meanwhile.
     val canHear = remember(shown) { speech.available }
     LaunchedEffect(shown) { if (!shown) speech.cancel() }
     LaunchedEffect(session.voiceAgents.map { it.bin }) { session.wake() }
 
     fun listen() {
-        // The reply still coming would be read aloud into the microphone.
         session.hush()
         // Android's recognizers' own end of speech cuts in at a breath.
         val after = session.sendAfter.takeIf { it > 0 } ?: QUIET_STOP_MS
@@ -257,7 +254,6 @@ fun VoiceScreen(
         draft.clearText()
     }
 
-    // The phone's photo picker needs no permission.
     val pickPicture = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) session.attachPicture(uri) }
 
     fun paste() {
@@ -315,7 +311,6 @@ fun VoiceScreen(
     val linux by runtime.bootstrap.state.collectAsState()
     val ready = session.agent != null && installing == null && (canHear || typing)
     val yellow = Palette.named("yellow") ?: Palette.accent
-    // The keyboard coming up mustn't turn a phone held upright into landscape.
     val wide = LocalWindowInfo.current.containerSize.let { it.width > it.height }
 
     Box(Modifier.fillMaxSize().background(Palette.background).safeDrawingPadding()) {
@@ -383,7 +378,6 @@ fun VoiceScreen(
                 }
                 if (ready) {
                     TopIcon(Icons.Gear, stringResource(R.string.voice_voice)) {
-                        // Listening while samples play would hear them.
                         speech.cancel()
                         tuning = true
                     }
@@ -645,7 +639,6 @@ private fun VoiceSettings(
         returns++
         onPauseOrDispose {}
     }
-    // The engine can't say what it has before it's up.
     val ready = speaker.ready
     val language = session.language
     val launcher = configuration.locales[0]
@@ -716,8 +709,6 @@ private fun VoiceSettings(
             SupertonicVoice(session.voice) { use(voice = it) }
         } else if (voices.isNotEmpty()) {
             var pickVoice by remember { mutableStateOf(false) }
-            // The engine's names (de-de-x-deb-local) say nothing to most. A voice and its online twin
-            // (de-de-x-deb-network) share the number.
             val labels =
                 remember(voices) {
                     val numbers = HashMap<String, Int>()
@@ -730,7 +721,6 @@ private fun VoiceSettings(
                     }
                 }
             val current = voices.firstOrNull { it.name == session.voice }
-            // A stand-in like Google's "de-DE-language" is left out of the engine's list.
             val chosen by produceState<String?>(null, voices, current, session.language) {
                 value = if (current != null) null else speaker.current()?.let { v -> labels[v.name] ?: v.locale.getDisplayCountry(launcher).ifEmpty { null } }
             }
@@ -897,7 +887,6 @@ private fun Note(
     color: Color,
 ) = BasicText(text, style = Mono.copy(color = color, fontSize = TextSize.Small))
 
-/** 1 is the engine's normal speed. */
 private val RATES = listOf(0.8f, 1f, 1.25f, 1.5f)
 
 @Composable
@@ -1124,7 +1113,6 @@ private fun Orb(
         snapshotFlow { if (speech.listening) speech.level else 0f }
             .collect { launch { level.animateTo(it, spring(stiffness = Spring.StiffnessMediumLow)) } }
     }
-    // Not every text-to-speech engine says which word it's at.
     val pulses = remember { mutableStateListOf<Animatable<Float, AnimationVector1D>>() }
     val kick = remember { Animatable(0f) }
     val beats = rememberCoroutineScope()
@@ -1176,7 +1164,6 @@ private fun Orb(
         val fill = max(fill, 0.45f * press)
         val c = Offset(this.size.width / 2, this.size.height / 2)
         val r = min(this.size.width, this.size.height) / 2 - 10.dp.toPx()
-        // A radial gradient of radius ≤ 0 throws.
         if (r <= 0f) return@Canvas
         val swell = if (waiting) breath else 0f
         val core = r * 0.72f * (1f + 0.035f * swell)
@@ -1213,7 +1200,6 @@ private fun Orb(
                 ),
                 alpha = fill,
             )
-            // A clip to a path isn't anti-aliased on every GPU.
             val spot = Offset(c.x - core * 0.3f, c.y - core * 0.45f)
             drawPath(shape, Brush.radialGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0f)), spot, core * 0.9f), alpha = fill)
             drawPath(shape, Color.White.copy(alpha = 0.14f), alpha = fill, style = Stroke(1.dp.toPx()))

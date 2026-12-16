@@ -33,6 +33,5 @@ object Submit {
         return "https://github.com/$repo/issues/new?title=${encode("Add ${kind.word}: $name")}&body=${encode(body)}"
     }
 
-    // URLEncoder writes form encoding; %20 is a space wherever it's read, a + isn't.
     private fun encode(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 }

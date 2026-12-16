@@ -110,7 +110,6 @@ private class Kept {
     var playing = false
     val animated = HashSet<WidgetImage.Animated>()
 
-    /** saveLayer copies its paint. */
     val layerPaint by lazy { Paint() }
     val vertexPaint by lazy { android.graphics.Paint().apply { isFilterBitmap = true } }
 }
@@ -155,7 +154,6 @@ private class Run(
 
     var used = -1L
 
-    /** A layer can also run its block again by itself, after the system trims memory. */
     var recording = false
 }
 
@@ -169,7 +167,6 @@ private class Runs(
         version.intValue++
     }
 
-    /** SnapshotStateObserver calls this straight away, on whichever thread a change is applied. */
     val observer = SnapshotStateObserver { it() }
     private val runs = IdentityHashMap<List<WNode>, HashMap<Int, Run>>()
 
@@ -641,7 +638,6 @@ private class Painter(
                 val children = n.children!!
                 if (alpha >= 1f) return inside(children, env)
                 if (alpha <= 0f) return
-                // A layer is an offscreen buffer the size of the canvas.
                 val only = children.singleOrNull() as? WNode.Draw
                 if (only != null && fadesAlone(only)) {
                     val before = this@Painter.alpha
@@ -654,7 +650,6 @@ private class Painter(
                 }
                 drawIntoCanvas { c ->
                     c.saveLayer(Rect(Offset.Zero, size), kept.layerPaint.apply { this.alpha = alpha })
-                    // Unrestored, the rest of the screen draws into the layer.
                     try {
                         inside(children, env)
                     } finally {
@@ -749,8 +744,6 @@ private class Painter(
                     s.batchCount[b] * 6,
                     s.verts,
                     start * 6,
-                    // Always given, even untextured (no shader, so they're unused): hwui takes the texture pointer as
-                    // the array's plus the *vertex* offset, so a null array past the first triangle is a native crash.
                     s.texs,
                     start * 6,
                     s.colors,
@@ -902,7 +895,6 @@ private class Textures(
     }
 }
 
-/** Declared for every shader; widget code must not declare them again. */
 private const val SHADER_HEADER = "uniform float2 size;\nuniform float time;\n"
 
 private val CLEAR_PIXEL: android.graphics.Bitmap by lazy { createBitmap(1, 1) }
@@ -939,7 +931,6 @@ internal fun ShaderNode(
                 inst.report("Shader: this phone's graphics driver crashed while drawing it, so it stays off until the phone's next system update")
                 return@remember null
             }
-            // A shader that would hang the GPU freezes the screen every time the page shows.
             ShaderCost.problem(code)?.let {
                 inst.report("Shader: $it")
                 return@remember null
@@ -955,7 +946,6 @@ internal fun ShaderNode(
     val images = remember(code) { Compiler.shaderImages(code) }
     val textures = remember(shader) { Textures(unit = true) }
     val readsTime = remember(code) { Compiler.shaderReadsTime(code) }
-    // Every frame over every pixel costs a lot of GPU (manga on a Galaxy Tab A8: 125 ms a frame).
     Spacer(
         (if (readsTime) modifier.graphicsLayer() else modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }).drawBehind {
             val started = System.nanoTime()
@@ -967,7 +957,6 @@ internal fun ShaderNode(
                 for (name in images) {
                     val src = uniforms[name]?.takeIf { it != Null }?.toString()
                     val sampler = textures.shader(src?.let(inst::image)?.let(textures::bitmap) ?: CLEAR_PIXEL)
-                    // The regex also matches a name in a comment; Android throws for one the code doesn't declare.
                     try {
                         shader.setInputShader(name, sampler)
                     } catch (e: IllegalArgumentException) {

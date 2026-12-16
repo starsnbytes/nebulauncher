@@ -94,7 +94,6 @@ interface Services {
         timeoutSeconds: Int,
     ): ShellResult
 
-    /** [ShellResult.code] is the HTTP status, or -1 if the request failed. */
     suspend fun http(
         url: String,
         headers: Map<String, String>,
@@ -104,10 +103,6 @@ interface Services {
         pin: String? = null,
     ): ShellResult
 
-    /**
-     * [onText] and [onBinary] run on the connection's own thread. Returns when the connection ends, throws an
-     * IOException when it breaks.
-     */
     suspend fun webSocket(
         url: String,
         headers: Map<String, String>,
@@ -212,9 +207,7 @@ class WidgetInstance(
     private val savedFile: File? = null,
     private val secretFile: File? = null,
     private val onScreen: (Boolean) -> Unit = {},
-    /** Snapshot state. */
     private val linux: () -> Boolean = { true },
-    /** Snapshot state. */
     private val foreground: () -> Boolean = { false },
     private val onRetract: (String) -> Unit = {},
     pickedDir: File? = null,
@@ -291,15 +284,12 @@ class WidgetInstance(
 
     private fun unseal(state: Stored) {
         if (!state.sealed || secrets.isEmpty()) return
-        // As if just written: one that can't be read (another install's key, or a keystore not ready yet) stays for the
-        // next start, rather than being deleted as all unset, until a secret is set again.
         lastSealed = secrets.map { read(it) }
         val unreadable = "couldn't read the secrets it kept, so it asks for them again"
         val text = state.secrets ?: return report(unreadable)
         val saved = (runCatching { Json.parse(text) }.getOrNull() as? Obj)?.fields ?: return report(unreadable)
         for (i in secrets) {
             val name = program.globals[i].name
-            // Sealed for other servers: the file was changed to send it elsewhere, so it's asked for again.
             if ((saved[name] as? Obj)?.fields?.get("hosts") == hosts(name)) (saved[name] as Obj).fields["value"]?.let { write(i, it) }
         }
         lastSealed = secrets.map { read(it) }
@@ -350,7 +340,6 @@ class WidgetInstance(
     ) {
         val file = savedFile ?: return
         if (closed && !last) return
-        // A list of lists thousands deep overflows the stack when compared or written as JSON.
         runCatching {
             if (values == lastSaved) return
             val saved = runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull()
@@ -614,8 +603,6 @@ class WidgetInstance(
             }
             return
         }
-        // An agent or an app opening on its own, from a timer or a fetched value, over whatever the user is doing: like
-        // sound(...), a trigger does it only while the app or screen is open.
         val key = args.firstOrNull().textOrNull()
         if ((name == "ask" || name == "open" || (name == "calendar" && key == "open") || (name == "calls" && (key == "open" || key == "contact")) || (name == "sms" && key == "open")) && inTrigger && !foreground()) return report("$name(...) in a trigger works only while the app or screen is open")
         if (name == "sms" && key == "send" && inTrigger) return report("sms(\"send\", …) works in onTap, not in a trigger")
@@ -639,7 +626,6 @@ class WidgetInstance(
 
     private var drawAverage = 0.0
 
-    /** ART hasn't compiled the drawing code yet for the first draws. */
     private var draws = 0
 
     var slow = false
@@ -647,10 +633,6 @@ class WidgetInstance(
 
     private var reportedSlow = false
 
-    /**
-     * Lets and conditions reading `time` can cost a frame as much as drawing: the koi pond's bodies took as long again
-     * as its Canvas on a Galaxy Tab A8.
-     */
     private var tickNanos = 0L
     private var ticked = false
     private var timedEvals = 0
@@ -972,7 +954,6 @@ class WidgetInstance(
             var wait = WS_RETRY_MS
             while (true) {
                 val began = System.currentTimeMillis()
-                // A server ending it with 1000 isn't an error, though it may end each one at once.
                 var err = ""
                 val messages = WsInbox<Value?>(MAX_WS_QUEUE, MAX_WS_QUEUE_TEXT)
                 val binary = java.util.concurrent.atomic.AtomicBoolean()
@@ -1059,7 +1040,6 @@ class WidgetInstance(
                             snapshotFlow { eval(t.expr, root, "at") }.collectLatest { v ->
                                 val at = v.num()?.takeIf { it > 0 } ?: return@collectLatest
                                 if (seen[i] == Num(at)) return@collectLatest
-                                // In steps: the clock behind delay stops while the phone sleeps, so one long wait would end late.
                                 while (true) {
                                     val left = (at * 1000).toLong() - System.currentTimeMillis()
                                     if (left <= 0) break
@@ -1140,10 +1120,6 @@ class WidgetInstance(
 
     private var sounds = 0
 
-    /**
-     * A trigger plays only while the app or the widget's screen is showing, so nothing on the home screen makes a sound
-     * on its own.
-     */
     private fun sound(src: String) {
         val n = ++sounds
         if (src == "stop") return services.sound(this, null, null)
@@ -1227,7 +1203,6 @@ class WidgetInstance(
 
     private val terminals = HashMap<Any, EmbeddedTerminal>()
 
-    /** The compiler allows two Browsers in a file, never in a `for` or a component, so each node has one page. */
     private val browsers = HashMap<Any, EmbeddedBrowser>()
 
     fun terminal(
@@ -1341,7 +1316,6 @@ class WidgetInstance(
         when {
             g.kind == "http" -> if (!ok(g, r)) report("${g.name}: ${httpFailure(r)}")
             r.timedOut -> report("${g.name}: timed out after ${g.timeout}s; add `timeout 30s` to the source if it needs longer")
-            // grep finding nothing and pacman -Qu with no updates exit non-zero without printing to stderr.
             r.code != 0 && r.err.isNotBlank() -> report("${g.name}: ${commandFailure(r)}")
         }
     }

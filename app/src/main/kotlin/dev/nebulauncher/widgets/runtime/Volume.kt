@@ -47,7 +47,6 @@ class Volume(
     private val router = context.getSystemService(MediaRouter::class.java)
     private val adapter: BluetoothAdapter? = context.getSystemService(BluetoothManager::class.java)?.adapter
 
-    /** Bluetooth connect, which the battery needs, is a runtime permission since Android 12; before it, an install-time one. */
     private val granted: Boolean
         get() = Build.VERSION.SDK_INT < 31 || context.hasPermission(Manifest.permission.BLUETOOTH_CONNECT)
 
@@ -106,10 +105,6 @@ class Volume(
         ),
     )
 
-    /**
-     * As Android's Bluetooth settings show it: from the hands-free link's battery reports or the LE battery service.
-     * BluetoothDevice.getBatteryLevel is a system API, open to apps' reflection, that only needs Bluetooth connect.
-     */
     private fun battery(device: AudioDeviceInfo): Int? {
         if (!granted) return null
         val address = device.address?.takeIf { BluetoothAdapter.checkBluetoothAddress(it) } ?: return null
@@ -120,21 +115,17 @@ class Volume(
             ?.takeIf { it in 0..100 }
     }
 
-    // A wired headset's product name is the phone's own model on most phones, which says nothing.
     private fun name(d: AudioDeviceInfo) = d.productName?.toString()?.takeUnless { it == Build.MODEL }
 
     fun updates(): Flow<Value> =
         callbackFlow {
             val main = Handler(Looper.getMainLooper())
-            // Not public API, but sent by every Android version; the settings observer below covers phones that don't.
             val filter =
                 IntentFilter().apply {
                     addAction("android.media.VOLUME_CHANGED_ACTION")
                     addAction("android.media.STREAM_MUTE_CHANGED_ACTION")
                 }
             val receiver = context.registerNotExported(filter) { trySend(Unit) }
-            // Bluetooth's own process sends it, not the system's, so a receiver that isn't exported would miss it; it's a
-            // protected broadcast, which no app can send. It only reaches apps that may use Bluetooth: until then, nothing.
             val batteries =
                 object : BroadcastReceiver() {
                     override fun onReceive(
@@ -149,7 +140,6 @@ class Volume(
             val grants = launch { allowed.collect { trySend(Unit) } }
             val observer = changeObserver(main) { trySend(Unit) }
             context.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
-            // Headphones plugged in or out, and an output picked in Android's switcher.
             val devices =
                 object : AudioDeviceCallback() {
                     override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) {
@@ -209,7 +199,6 @@ class Volume(
             return
         }
         val stream = STREAMS[name ?: "media"] ?: return
-        // Do Not Disturb refuses changes to the ringer while it's on.
         runCatching {
             val level = arg.num()
             if (level != null) {
@@ -233,7 +222,6 @@ class Volume(
     private companion object {
         const val TAG = "volume"
 
-        /** BluetoothDevice's, a system API rather than a public one: the same in every Android since 8.1. */
         const val ACTION_BATTERY_LEVEL_CHANGED = "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED"
 
         val batteryLevel by lazy {
@@ -256,7 +244,6 @@ class Volume(
                 AudioDeviceInfo.TYPE_DOCK to "dock",
             )
 
-        /** The order Android routes media in when several are plugged in. */
         val ORDER = listOf("bluetooth", "wired", "usb", "hdmi", "dock")
 
         val STREAMS =

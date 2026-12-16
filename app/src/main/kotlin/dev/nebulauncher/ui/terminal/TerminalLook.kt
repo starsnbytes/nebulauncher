@@ -11,7 +11,6 @@ import dev.nebulauncher.linux.run
 import dev.nebulauncher.linux.shellQuote
 import java.io.File
 
-/** foot finds Claude Code's ⏵ and Nerd Font icons in fontconfig's fallback list for the family. */
 class TerminalFaces(
     val regular: Typeface,
     val bold: Typeface,
@@ -110,7 +109,6 @@ class TerminalFaces(
     }
 }
 
-/** As foot.ini gets them from the preset (GuestPresetConfig's footColors). All ARGB. */
 class TerminalColors(
     val foreground: Int,
     val background: Int,
@@ -134,7 +132,6 @@ class TerminalColors(
                 0x7f7f7f, 0xff0000, 0x00ff00, 0xffff00, 0x5c5cff, 0xff00ff, 0x00ffff, 0xffffff,
             )
 
-        /** A preset's resolved colors: "#rrggbb" by name. */
         fun from(colors: Map<String, String>): TerminalColors {
             fun color(name: String) = colors[name]?.let(::parse)
             val palette = IntArray(16) { color("color$it") ?: (0xff000000.toInt() or XTERM[it]) }

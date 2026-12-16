@@ -23,7 +23,6 @@ class RedirectTest {
     }
 
     @Test fun otherMethodsAndTheSameServerSendTheSameAgain() {
-        // As browsers do: only a POST turns into a GET on a 301 or 302.
         assertEquals("PATCH", redirect(301, api, URL("https://api.test/v2/items"), "PATCH", body).method)
         for (code in listOf(307, 308)) {
             val next = redirect(code, api, URL("https://api.test/v2/items"), "POST", body)

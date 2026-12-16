@@ -1,5 +1,3 @@
-// A port of owl's Space3d.kt, which stays the reference and is what runs off the phone; the two give the same numbers,
-// which SceneNativeTest holds them to.
 #include <jni.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -10,11 +8,10 @@
 
 #define MAX_TRIANGLES 60000
 
-// The floats add() takes, as Scene3d.add (owl's Space3d.kt) fills them.
 enum {
-    V_C = 0, // 9: the mesh's points to camera coordinates
-    V_O = 9, // 3: and the offset added
-    V_N = 12, // 9: the same for normals
+    V_C = 0,
+    V_O = 9,
+    V_N = 12,
     V_NEAR = 21,
     V_FAR,
     V_TX,
@@ -106,7 +103,6 @@ static inline int stage(Scene *s, const float *v, const float *a, const float *b
     return 1;
 }
 
-// Java's Float.compare, turned round: far to near.
 static int farFirst(const void *pa, const void *pb) {
     float a = *(const float *)pa, b = *(const float *)pb;
     if (a > b) return -1;
@@ -129,7 +125,6 @@ static int sortRoom(Scene *s) {
     return s->scap != 0;
 }
 
-// A NaN, which Java's Float.compare puts above every number whatever its sign, leaves the sort to qsort.
 static int sortDepths(Scene *s, int first) {
     int n = s->n - first;
     float *depth = s->depth + first;
@@ -336,8 +331,6 @@ static int add(Scene *s, const float *v, int32_t color, int flags, int32_t texIn
     return 1;
 }
 
-// Ties in the order they came in: the depths are positive, so a radix sort of their bits sorts them as the numbers
-// do, and as Kotlin's sort of them as longs does.
 static int sort(Scene *s) {
     int n = s->n;
     if (!sortRoom(s)) return 0;
@@ -425,7 +418,6 @@ JNIEXPORT void JNICALL FN(reset)(JNIEnv *env, jclass cls, jlong ptr) {
     s->batches = 0;
 }
 
-// The staged count so far, -1 when the scene is full, -2 for arrays that don't fit the mesh.
 JNIEXPORT jint JNICALL FN(add)(JNIEnv *env, jclass cls, jlong ptr, jfloatArray jv, jint color, jint flags, jint texIndex, jint triangles,
                                jfloatArray jpoints, jintArray jtris, jfloatArray jfn, jfloatArray jcn, jfloatArray juvs, jintArray jci,
                                jintArray jpalette, jfloatArray jplanes, jintArray jnodes, jfloat ex, jfloat ey, jfloat ez) {
@@ -437,7 +429,6 @@ JNIEXPORT jint JNICALL FN(add)(JNIEnv *env, jclass cls, jlong ptr, jfloatArray j
         (juvs && (*env)->GetArrayLength(env, juvs) < 6 * triangles) || (jci && (*env)->GetArrayLength(env, jci) < triangles) ||
         (!jplanes != !jnodes) || (jnodes && (*env)->GetArrayLength(env, jplanes) < (*env)->GetArrayLength(env, jnodes)))
         return -2;
-    // Nothing between here and the releases calls back into the VM.
     float *v = (*env)->GetPrimitiveArrayCritical(env, jv, NULL);
     float *pts = (*env)->GetPrimitiveArrayCritical(env, jpoints, NULL);
     int32_t *tris = (*env)->GetPrimitiveArrayCritical(env, jtris, NULL);
@@ -466,9 +457,6 @@ JNIEXPORT jint JNICALL FN(add)(JNIEnv *env, jclass cls, jlong ptr, jfloatArray j
     return walked < 0 ? -2 : ok ? s->n : -1;
 }
 
-// Into verts, texs and colors, which have room for them (six floats and three colors each), and their runs by texture
-// into batches, three ints each: first, count, texture. The number of runs: when batches is too short for them it's
-// left alone, to be asked for again with a longer one. -1 out of memory.
 JNIEXPORT jint JNICALL FN(finish)(JNIEnv *env, jclass cls, jlong ptr, jfloatArray jverts, jfloatArray jtexs, jintArray jcolors,
                                   jintArray jbatches) {
     Scene *s = (Scene *)(intptr_t)ptr;

@@ -14,11 +14,6 @@ private const val FRAME_BYTES = 4
 
 private const val MAX_BACKOFF_MS = 60_000L
 
-/**
- * Plays guest audio: PulseAudio in the guest renders into a FIFO in the shared
- * runtime dir (module-pipe-sink) and we copy that stream into an AudioTrack.
- * Blocking AudioTrack writes pace the pipe, and so PulseAudio's clock.
- */
 class AudioBridge(
     private val proot: Proot,
 ) {
@@ -81,7 +76,6 @@ class AudioBridge(
 
     fun stop() = synchronized(runLock) { running = false }
 
-    /** Keeps PulseAudio running; it runs as the (fake) root under proot, which it warns about harmlessly. */
     private fun superviseDaemon() {
         var backoff = 1000L
         while (true) {
@@ -100,7 +94,6 @@ class AudioBridge(
         }
     }
 
-    /** Copies the sink's FIFO into the track; PulseAudio (re)creates the FIFO when it loads the sink. */
     private fun pump() {
         val buf = ByteArray(RATE * FRAME_BYTES / 50)
         while (true) {
@@ -109,7 +102,6 @@ class AudioBridge(
                 continue
             }
             try {
-                // Opening a FIFO for reading blocks until PulseAudio opens it for writing.
                 val stream = openFifoOrRemove(fifo) ?: continue
                 stream.use { input ->
                     while (true) {

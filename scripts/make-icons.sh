@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Renders art/icons/*.svg to the 256px PNGs the launcher installs into the guest
-# (the drawer only loads PNG icons), and the agent logos and Files' and the editor's icons again as
-# resources (and Voice's): their activities' icons, which Recents shows. Needs rsvg-convert, from librsvg.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=app/src/main/assets/icons

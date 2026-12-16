@@ -36,7 +36,6 @@ data class HomeLayout(
     val pages: List<PageEntry>,
 )
 
-/** Agents and the user edit layout.toml too: keys it doesn't know at the top are kept, as in style.toml. */
 object HomeFile {
     const val VERSION = 1
     private const val VERSION_KEY = "version"
@@ -49,7 +48,6 @@ object HomeFile {
 
     private val OWN = listOf(VERSION_KEY) + Screen.entries.flatMap { listOf(columnsKey(it), pageKey(it)) }
 
-    /** Wider than [dev.nebulauncher.preset.Style.COLUMNS] takes: a newer launcher's file may say more. */
     private val COLUMN_RANGE = 1..20
 
     val HEADER =
@@ -74,10 +72,6 @@ object HomeFile {
         val problems: List<String>,
     )
 
-    /**
-     * Page numbers for [pages] in order, as [WidgetEngine.arrangePages] numbers them: the first page of tiles is
-     * page 1, where home opens, the ones before it 0, -1, ... and the rest 2, 3, ....
-     */
     fun numbers(pages: List<PageEntry>): List<Int> {
         val first = pages.indexOfFirst { it is TilePage }.let { if (it < 0) pages.size else it }
         return pages.indices.map { it - first + 1 }

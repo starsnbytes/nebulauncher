@@ -14,10 +14,6 @@ import kotlinx.coroutines.sync.Mutex
 import java.io.File
 import java.io.FileNotFoundException
 
-/**
- * Each driver is a prerelease and talks to a kernel interface that Android updates can change, so it is only used
- * after a check passes, and checked again after every system update; until then apps render in software.
- */
 class Gpu(
     private val context: Context,
     private val proot: Proot,
@@ -47,7 +43,6 @@ class Gpu(
     var state by mutableStateOf<JobState>(JobState.Idle)
         private set
 
-    /** What changes under the driver: the kernel and Android's own GPU driver come with system updates. */
     private val build get() = Build.FINGERPRINT + " " + System.getProperty("os.version")
 
     suspend fun recheck() {
@@ -100,7 +95,6 @@ class Gpu(
         }
     }
 
-    /** The ICD manifest goes: while it exists the Vulkan loader finds it with no env var set. */
     fun turnOff() {
         prefs.edit { putBoolean(WANTED, false).remove(CHECKED_BUILD) }
         wanted = false

@@ -1,6 +1,3 @@
-// A port of owl's Space3d.kt and Bsp.kt, which stay the reference and are what runs off the phone; the two give the
-// same numbers, which MeshNativeTest holds them to. Each answers null or
-// false to leave the work to the Kotlin.
 #include <jni.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -72,7 +69,6 @@ static uint32_t bits(float f) {
     return u;
 }
 
-// Points at the same x, y, z as bits, as Kotlin's Position compares them, share a position.
 static int positions(const float *pts, int count, int32_t *pos) {
     int size = 16;
     while (size < 2 * count) size *= 2;
@@ -112,7 +108,6 @@ static int cornerNormals(const float *pts, int count, const int32_t *tris, int t
     if (!pos) goto done;
     int n = positions(pts, count, pos);
     if (n < 0) goto done;
-    // The triangles at each position, in the order Kotlin's lists get them: by triangle, then corner.
     start = calloc(n + 1, sizeof(int32_t));
     list = malloc(sizeof(int32_t) * (corners ? corners : 1));
     if (!start || !list) goto done;
@@ -284,7 +279,6 @@ static int split(Pool *pool, int f, const float *dist, float eps, Vec *fs, Vec *
     int nf = 0, nb = 0;
     for (int k = 0; k < 3; k++) {
         int j = (k + 1) % 3;
-        // Read again for each: the pool may have moved.
         const float *p = FLOATS(pool->p) + 9 * f;
         const float *uv = pool->hasUv ? FLOATS(pool->uv) + 6 * f : NULL;
         a[0] = p[3 * k];
@@ -433,7 +427,6 @@ fail:
     return result;
 }
 
-// Bsp.build: {planes, nodes, points, uvs or null, src}, an empty array for no tree, null to leave it to the Kotlin.
 JNIEXPORT jobjectArray JNICALL FN(bsp)(JNIEnv *env, jclass cls, jfloatArray jpoints, jintArray jtris, jfloatArray juvs,
                                        jfloatArray jfn, jfloat radius, jint maxTriangles) {
     jsize np, nt, nu = 0, nf;
@@ -495,10 +488,8 @@ done:
     return result;
 }
 
-// What Kotlin's Char.isWhitespace trims, of ASCII.
 static int trimmed(jchar c) { return (c >= 0x09 && c <= 0x0d) || (c >= 0x1c && c <= 0x20); }
 
-// What the Regex \s splits on.
 static int space(jchar c) { return c == ' ' || (c >= 0x09 && c <= 0x0d); }
 
 // Kotlin's toIntOrNull of ASCII.
@@ -546,7 +537,6 @@ static int toFloat(const jchar *s, int n, float *out) {
     if (i != n) return 0;
     for (int k = 0; k < n; k++) buf[k] = (char)s[k];
     buf[n] = 0;
-    // Correctly rounded, as Java's parseFloat: Android's and glibc's strtof are.
     *out = strtof(buf, NULL);
     return 1;
 }
@@ -636,8 +626,6 @@ static int scanObj(const jchar *c, int len, Obj *o) {
     return 1;
 }
 
-// Meshes.parseObj's reading: {points, vt, faceStart, corners, cornerTex, faceTex, faceMaterial, materials, {smooth}}, or
-// null to leave it to the Kotlin.
 JNIEXPORT jobjectArray JNICALL FN(scanObj)(JNIEnv *env, jclass cls, jstring jtext) {
     jsize len = (*env)->GetStringLength(env, jtext);
     jchar *text = malloc(sizeof(jchar) * (len ? len : 1));

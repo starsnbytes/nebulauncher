@@ -60,7 +60,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // While a backup or device transfer runs, Android gives the process a plain Application, and Home starts this activity in it anyway.
         if (application !is App) {
             finish()
             return
@@ -93,7 +92,6 @@ class MainActivity : ComponentActivity() {
         startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), 1)
     }
 
-    /** Debug builds: `--es exec foot`, or `--es preset kanagawa`. */
     private fun handleDebugExec(intent: Intent) {
         if (!BuildConfig.DEBUG) return
         intent.getStringExtra("exec")?.let(runtime::launchApp)
@@ -105,7 +103,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** The store page's "open in Nebulauncher" button can't keep a widget link's fragment: it passes the data as the `widget` extra. */
     private fun handleSharedWidget(intent: Intent) {
         if (intent.action != Intent.ACTION_VIEW) return
         val data = intent.data
@@ -174,7 +171,6 @@ class MainActivity : ComponentActivity() {
         return super.dispatchTouchEvent(event)
     }
 
-    // Lint flags super.dispatchKeyEvent: ComponentActivity marks its override @RestrictTo, but Activity's is public API.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) keyPressed(window.decorView)

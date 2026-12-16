@@ -96,7 +96,6 @@ fun LauncherRoot(
 ) {
     state.bindScope()
     val ready = runtime.launcherReady
-    // With our live wallpaper active the window is transparent and Android draws the wallpaper behind it.
     val showOwnBackground = !ready || !runtime.presets.liveWallpaperActive && runtime.presets.wallpaper == null
     Box(
         Modifier
@@ -213,7 +212,6 @@ private fun DesktopScreen(
                 .fillMaxSize()
                 .graphicsLayer {
                     alpha = state.drawer.value.coerceAtMost(1f)
-                    // A full-screen offscreen buffer each frame of the slide was most of a slow tablet's GPU time.
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
                 .background(Palette.background.copy(alpha = opacity))
@@ -259,12 +257,10 @@ private fun DesktopScreen(
                 Modifier.graphicsLayer {
                     val progress = state.drawer.value
                     alpha = progress.coerceAtMost(1f)
-                    // ModulateAlpha took a Galaxy Tab A8's slide from 40 ms a frame to 21.
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                     translationY = (1f - progress) * size.height * 0.6f
                 }
             val release = remember(state) { { state.promptRequest = PromptRequest.Release } }
-            // Composing and measuring the drawer's list on each opening held a Galaxy Tab A8's first frame for 120-220 ms.
             var drawerKept by remember(drawer) { mutableStateOf(false) }
             LaunchedEffect(drawer, panelShown) {
                 if (!panelShown) {
@@ -368,7 +364,6 @@ private fun Overlays(
     state.sharing?.let { spec ->
         ShareWidgetScreen(
             spec,
-            // Only your own: a widget from the store or from someone else isn't yours to submit.
             onPublish =
                 if (!runtime.widgets.isOwnWidget(spec)) {
                     null
@@ -399,7 +394,6 @@ private fun SystemBarFrames() {
     with(density) {
         val top = status.getTop(density).toDp()
         val bottom = nav.getBottom(density).toDp()
-        // Three-button navigation stands at a side in a phone's landscape.
         val left = nav.getLeft(density, direction).toDp()
         val right = nav.getRight(density, direction).toDp()
         val status = Style.STATUS_BAR

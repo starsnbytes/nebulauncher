@@ -50,7 +50,6 @@ class TerminalSessionTest {
     }
 
     @Test fun runsOnATerminalOfItsSize() {
-        // tty's name with a newline of its own: uutils' tty (Ubuntu 26.04, CI's runner) ends it without one.
         val s = sh("printf '%s\\n' \"\$(tty)\"; stty size")
         s.awaitExit()
         val lines = s.vt.text().lines()
@@ -69,7 +68,6 @@ class TerminalSessionTest {
         s.type("hello")
         assertTrue(s.press(VtKey.ENTER))
         s.awaitText("hello\nhello")
-        // Ctrl+D at the start of a line: end of input.
         assertTrue(s.press(VtKey.D, Vt.CTRL, unshifted = 'd'.code))
         assertEquals(0, s.awaitExit())
     }
@@ -93,7 +91,6 @@ class TerminalSessionTest {
         val s = sh("echo ready; sleep 30")
         s.awaitText("ready")
         s.hangUp()
-        // SIGHUP, as when foot's window closes.
         assertEquals(128 + 1, s.awaitExit())
         assertFalse(s.type("too late"))
         assertEquals("ready", s.vt.text())

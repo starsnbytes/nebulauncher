@@ -1,15 +1,4 @@
 #!/bin/bash
-# Reproduce the OpenGL bundle: Mesa 26.2.4 plus
-# 0001-egl-wayland-keep-zink-on-shm.patch and
-# 0002-zink-acquire-swapchain-resolve-before-use.patch, built for aarch64 under qemu-user.
-#
-# Usage:
-#   scripts/mesa/build-aarch64.sh
-#   MESA_SRC=/path/to/mesa scripts/mesa/build-aarch64.sh
-#
-# Writes $CACHE/mesa-zink.tar.xz and prints its sha256. The guest install
-# pins that sha256. A fresh run that does not match has to be reviewed
-# before the pin moves.
 set -euo pipefail
 
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/oma-mesa-build"
@@ -70,7 +59,6 @@ fi
 cp /etc/resolv.conf "$ROOT/etc/resolv.conf"
 mkdir -p "$ROOT/usr/sbin" "$ROOT/proc" "$ROOT/sys" "$ROOT/dev" "$ROOT/mesa" \
   "$ROOT/dest" "$ROOT/etc/apt/apt.conf.d"
-# This user namespace maps uid 0 only, so apt cannot drop to the _apt user.
 printf 'APT::Sandbox::User "root";\n' > "$ROOT/etc/apt/apt.conf.d/99-no-sandbox"
 printf '#!/bin/sh\nexit 101\n' > "$ROOT/usr/sbin/policy-rc.d"
 chmod +x "$ROOT/usr/sbin/policy-rc.d"
@@ -135,7 +123,6 @@ sha256sum /dest/usr/local/omalauncher-mesa/lib/libEGL_mesa.so
 EOF
 chmod +x "$ROOT/build-inner.sh"
 
-# A user namespace may mount proc only after it has a new pid namespace.
 unshare -U -r -m -p -f --propagation private bash -c "
 set -euo pipefail
 mount --bind '$ROOT' '$ROOT'

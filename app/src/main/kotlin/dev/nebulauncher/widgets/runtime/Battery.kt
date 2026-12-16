@@ -16,7 +16,6 @@ import dev.nebulauncher.widgets.lang.bool
 fun battery(context: Context): Value {
     val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-    // Some builds report no scale (0); dividing by it would throw inside the battery receiver.
     val scale = (intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100).takeIf { it > 0 } ?: 100
     val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
     val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
@@ -43,9 +42,7 @@ fun battery(context: Context): Value {
         mapOf(
             "level" to Num(if (level >= 0) (level * 100 / scale).toDouble() else 0.0),
             "charging" to bool(charging),
-            // Plugged in but not charging: full, or held below full to spare the battery.
             "status" to Str(if (charging) "charging" else if (plugged != null) "plugged in" else "on battery"),
-            // Reported in tenths of a degree and in millivolts.
             "temp" to (extra(BatteryManager.EXTRA_TEMPERATURE)?.let { Num(it / 10.0) } ?: Null),
             "voltage" to (extra(BatteryManager.EXTRA_VOLTAGE)?.let { Num(it / 1000.0) } ?: Null),
             "health" to (health?.let(::Str) ?: Null),

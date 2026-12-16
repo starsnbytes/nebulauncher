@@ -106,10 +106,8 @@ class WidgetEngine(
     val dir = LauncherData.widgetsDir(context)
     private val errorDir get() = File(dir, ".errors")
 
-    /** What `owl-check` reads: per file, the SHA-256 the launcher last compiled, the result and the preview. */
     private val checkDir get() = File(dir, ".check")
 
-    /** Where `owl-send` drops requests (<id>.req) and reads the answers (<id>.done); see [receive]. */
     private val inboxDir get() = File(dir, ".inbox")
 
     private val previewDir get() = File(dir, ".preview")
@@ -123,10 +121,6 @@ class WidgetEngine(
 
     var retainedNames: () -> Set<String> = { emptySet() }
     val specs = mutableStateListOf<WidgetSpec>()
-    /**
-     * Observed: Linux coming up after the first load recomposes a tile that needs it before the reload starts its
-     * instance, and when that reload changes no spec nothing else would draw the tile again.
-     */
     private val instances = mutableStateMapOf<String, WidgetInstance>()
     val layout = WidgetLayout(context)
     val shortcuts = Shortcuts(context, layout)
@@ -154,7 +148,6 @@ class WidgetEngine(
 
     val sms get() = services.sms
 
-    /** android.media and android.modes' Do Not Disturb switch need notification access. */
     val media get() = services.media
 
     val market = Market(this, OwlKind.Widget)
@@ -237,7 +230,6 @@ class WidgetEngine(
 
     var openScreen by mutableStateOf<String?>(null)
 
-    /** Where [name]'s `persist` values are kept: `{"v":1,"savedAt":…,"values":{…}}` (PersistedValues). */
     fun persistedFile(name: String) = File(stateDir, "$name.json")
 
     private fun secretFile(name: String) = File(stateDir, "$name.secret")
@@ -491,7 +483,6 @@ class WidgetEngine(
             runCatching {
                 for (task in context.getSystemService(android.app.ActivityManager::class.java).appTasks) {
                     val data = runCatching { task.taskInfo?.baseIntent?.data }.getOrNull() ?: continue
-                    // The task may have gone since it was listed.
                     if (data.scheme == "owl" && data.schemeSpecificPart in hidden) runCatching { task.finishAndRemoveTask() }
                 }
             }
@@ -651,13 +642,13 @@ class WidgetEngine(
 
     private var language = textsLanguage()
 
-    @Suppress("unused") // Held so it isn't collected, which would stop the events.
+    @Suppress("unused")
     private var observer: FileObserver? = null
 
-    @Suppress("unused") // The same, for preview requests.
+    @Suppress("unused")
     private var checkObserver: FileObserver? = null
 
-    @Suppress("unused") // The same, for owl-send.
+    @Suppress("unused")
     private var inboxObserver: FileObserver? = null
 
     fun start() {
@@ -665,14 +656,11 @@ class WidgetEngine(
             withContext(Dispatchers.IO) {
                 dir.mkdirs()
                 checkDir.mkdirs()
-                // Requests from before this start have been given up on: owl-send waits a few seconds at most.
-                // The guest can write here: a link in the inbox's place must not take what it points to with it.
                 runCatching { LauncherData.deleteTree(inboxDir) }
                 inboxDir.mkdirs()
                 markets.forEach { it.load() }
                 retired.load()
             }
-            // owl-check asks for a new preview by writing the file's hash to <file>.want, and takes the preview that's there once that's gone.
             checkObserver =
                 object : FileObserver(checkDir, CLOSE_WRITE or MOVED_TO) {
                     override fun onEvent(
@@ -730,7 +718,6 @@ class WidgetEngine(
             )
             changes.trySend(false)
             for (written in changes) {
-                // Editors write in several steps (truncate, write, rename); let them finish.
                 if (written) delay(200)
                 changes.tryReceive()
                 reloading.withLock { loadFolder() }
@@ -840,7 +827,6 @@ class WidgetEngine(
         }
         if (openScreen?.let { instances[it]?.program?.screen } == null) openScreen = null
         dropAppTasks(previous.filter { (name, inst) -> name !in instances && inst.program.kind == OwlKind.App }.keys)
-        // An empty listing at startup must not wipe the layout.
         if (old.isNotEmpty() && files.isNotEmpty()) retire(old.keys - parsed.map { it.file.name }.toSet())
         if (allLoaded) changed.forEach(::requestPreview)
         if (!loaded) {
@@ -858,11 +844,6 @@ class WidgetEngine(
         checkDependencies(parsed)
     }
 
-    /**
-     * Answers an `owl-send` request: lines of the widget's file name, the
-     * command (set or refresh), and for set the state's name, then its value
-     * to the end. The answer, `ok` or `error: ...`, goes to <id>.done.
-     */
     private suspend fun receive(id: String) {
         val request = File(inboxDir, "$id.req")
         val text = withContext(Dispatchers.IO) { runCatching { request.readText() }.getOrNull().also { request.delete() } } ?: return
@@ -1026,7 +1007,6 @@ class WidgetEngine(
         return try {
             val p = Compiler.compile(text)
             writeError(file, null)
-            // Advice, after the clear and before the check result, so owl-check prints it with the rest.
             for (w in p.warnings) writeError(file, "warning: $w", append = true)
             writeCheck(file, hash, "ok")
             WidgetSpec(file, p.name, layout.pageOn(file.name, p.page), p.order, p, null, p.size, p.minSize, stamp, p.kind)
@@ -1050,7 +1030,6 @@ class WidgetEngine(
         return WidgetSpec(file, file.nameWithoutExtension, previous?.page ?: layout.pageOn(file.name, if (kind == OwlKind.Face) FACE_PAGE else 1), previous?.order ?: 999, null, error, previous?.size, previous?.minSize ?: (1 to 1), stamp, kind)
     }
 
-    /** Error files are written in order: a clear must never land after the error that follows it. */
     private val errorWriter = Dispatchers.IO.limitedParallelism(1)
 
     private fun writeError(
@@ -1096,13 +1075,6 @@ class WidgetEngine(
         }
     }
 
-    /**
-     * Writes .check/<file>.txt for `owl-check`: `sha256 <hash>`, `result ok` or
-     * `result error`, and once rendered, `preview <hash> <cells> <pixels>` or
-     * `preview-skipped <hash> <why>`, then `screen <hash> <pixels>` for a screen { } and `home <hash> <x> <y> <w> <h> <columns> <rows>`
-     * for a tile's cell on home and home's grid. After the error file, in the same order,
-     * so a check that sees the hash also sees that version's errors.
-     */
     private fun writeCheck(
         file: File,
         hash: String,
@@ -1144,7 +1116,6 @@ class WidgetEngine(
 
     private val warned = HashSet<String>()
 
-    /** A full sync, as the bootstrap does, so no partial upgrades. */
     fun installDependencies(spec: WidgetSpec) {
         val name = spec.file.name
         val packages = missing[name].orEmpty()
@@ -1176,7 +1147,6 @@ class WidgetEngine(
         }
     }
 
-    /** Agents run in a project of their own read only their own global file, which points at the guide. */
     fun guestManaged(): List<Managed> =
         listOf(Managed.text(File(proot.home, GUEST_GUIDE), Policy.Owned) { AGENT_GUIDE }) +
             listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(proot.home, it), Policy.Seeded) { agentGuideCopy() } } +
@@ -1210,7 +1180,6 @@ class WidgetEngine(
 
         const val GUEST_GUIDE = ".config/nebulauncher/AGENTS.md"
 
-        /** Global instructions of agents that don't read ~/AGENTS.md or ~/CLAUDE.md from a project of their own: Codex, OpenCode, Qwen Code, and Claude Code outside ~. */
         private val AGENT_GLOBAL_FILES = listOf(".claude/CLAUDE.md", ".codex/AGENTS.md", ".config/opencode/AGENTS.md", ".qwen/QWEN.md")
 
         private val AGENT_GLOBAL_POINTER =

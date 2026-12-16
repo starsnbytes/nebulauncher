@@ -231,7 +231,6 @@ internal const val HANDLER_IF = "if in a handler"
 
 internal const val HANDLER_LET = "let in a handler"
 
-/** Names end up in a shell command, so the pattern is strict. */
 internal val MANAGERS = mapOf("pacman" to Regex("[a-z0-9@_+][a-z0-9@._+-]*"))
 
 internal val HANDLER_PARAMS =
@@ -266,14 +265,12 @@ internal val HANDLER_KINDS =
 
 internal val TRIGGER_PARAMS = mapOf("on" to listOf("value", "old"))
 
-/** The compiler and WidgetInstance both check that only these work from anywhere, not only from onTap. */
 val SPEECH_ANYWHERE = setOf("stop", "cancel")
 
 val BAR_ANYWHERE = setOf("set", "clear", "release", "cancel")
 
 internal val BAR_PRESS = setOf("submit", "focus")
 
-/** Asked for only from a tap, never a press or a trigger: the compiler and WidgetInstance both check. */
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms")
 
 internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar")
@@ -325,7 +322,6 @@ internal val ACTION_WORDS =
             },
         "volume" to setOf("up", "down", "mute", "unmute", "toggle", "request").let { Words(it, "volume takes a level in percent, or ${it.joinToString()}", numbers = true) },
         "torch" to setOf("on", "off", "toggle").let { Words(it, "torch takes a brightness in percent, true, false, ${it.joinToString()}", numbers = true) },
-        // Also what android.modes' dndAllows says, so dnd(m.dndAllows) sets back what it read.
         "dnd" to setOf("on", "off", "toggle", "all", "priority", "alarms", "none").let { Words(it, "dnd takes true, false, ${it.joinToString()}") },
         "notification" to
             Words(

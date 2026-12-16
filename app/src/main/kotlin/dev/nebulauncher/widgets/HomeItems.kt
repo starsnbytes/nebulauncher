@@ -71,7 +71,6 @@ data class FolderEntry(
     val name: String? = null,
 )
 
-/** Folders are saved apart from the apps, so a launcher that predates them still reads its apps (each back on the grid on its own). */
 class Shortcuts(
     context: Context,
     private val layout: WidgetLayout,

@@ -96,21 +96,13 @@ class LauncherFont(
 
     private fun load(faces: List<Face>): FontFamily? = withSymbols(faces, guestPaths = true)
 
-    /**
-     * noto_symbols.ttf is Noto Sans Symbols 2's Miscellaneous Technical and Dingbats (U+2300–23FF, U+2700–27BF) without
-     * the characters that default to emoji, with Android monospace's ascent and descent (928/-244 of 1000); made with
-     * fontTools; SIL OFL 1.1. Compose's FontFamily picks a face by weight and never falls back per character, so it's
-     * one Android Typeface with fallbacks.
-     */
     private fun withSymbols(
         faces: List<Face>,
         guestPaths: Boolean,
     ): FontFamily? {
         val fonts =
             faces.mapNotNull { face ->
-                // Paths fontconfig in the guest gave, so read as the guest sees them.
                 val file = (if (guestPaths) proot.guestFile(face.path) else File(face.path)) ?: return@mapNotNull null
-                // A variable font's file is every weight; the axis picks this one, as Compose's Font(file) does.
                 runCatching {
                     Font.Builder(file)
                         .setWeight(face.weight)
@@ -151,19 +143,13 @@ class LauncherFont(
     companion object {
         private const val TAG = "launcher-font"
 
-        /** The file AOSP's fonts.xml names for "monospace". */
         private const val SYSTEM_MONO = "/system/fonts/DroidSansMono.ttf"
 
-        /** fontconfig's weights and the CSS weights they are, thin to black. */
         private val WEIGHTS = listOf(0 to 100, 40 to 200, 50 to 300, 80 to 400, 100 to 500, 180 to 600, 200 to 700, 205 to 800, 210 to 900)
 
         /** Android reads TrueType and OpenType files; fontconfig also lists bitmap fonts. */
         private val READABLE = Regex("\\.(ttf|otf|ttc)$", RegexOption.IGNORE_CASE)
 
-        /**
-         * The faces one line of fc-list gives: `80\t0\t/usr/share/fonts/a.ttf`, or
-         * for a variable font `[0 210]\t0\t...`, every weight in its range.
-         */
         fun parse(line: String): List<Face>? {
             val (weight, slant, path) = line.split('\t', limit = 3).takeIf { it.size == 3 } ?: return null
             if (!READABLE.containsMatchIn(path)) return null
@@ -183,7 +169,6 @@ class LauncherFont(
             return numbers.firstOrNull()?.let { it to numbers.last() }
         }
 
-        /** fontconfig's pattern syntax gives `\`, `-`, `:` and `,` meanings; a family name keeps them literal. */
         fun escape(family: String) = family.replace(Regex("[\\\\:,\\-]")) { "\\" + it.value }
     }
 }

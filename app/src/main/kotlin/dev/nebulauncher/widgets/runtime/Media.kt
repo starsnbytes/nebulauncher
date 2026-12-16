@@ -244,7 +244,6 @@ class Media(
                             listen()
                             trySend(Unit)
                         }
-                        // A session may start playing without the active list changing order.
                         if (listening) rebind(controller())
                         if (current?.playbackState?.state == PlaybackState.STATE_PLAYING) trySend(Unit)
                     }
@@ -271,8 +270,6 @@ class Media(
         val c = controller(shown) ?: return
         val t = c.transportControls
         val s = c.playbackState
-        // A session left in an error state, or one that offers no play action, ignores play(): YouTube without
-        // Premium keeps its session around with "Required premium account to perform action in background".
         val canPlay = s?.state != PlaybackState.STATE_ERROR && (s == null || s.actions and (PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE) != 0L)
         when (command) {
             "play" -> if (canPlay) play(c) else open(c)
@@ -280,10 +277,8 @@ class Media(
             "toggle" -> if (s?.state == PlaybackState.STATE_PLAYING) t.pause() else if (canPlay) play(c) else open(c)
             "next" -> t.skipToNext()
             "previous" -> t.skipToPrevious()
-            // A session that can't seek ignores it.
             "seek" -> value?.num()?.takeIf { it.isFinite() }?.let { t.seekTo((it.coerceAtLeast(0.0) * 1000).toLong()) }
             "speed" -> value?.num()?.takeIf { it.isFinite() && it > 0 }?.let { t.setPlaybackSpeed(it.toFloat()) }
-            // Players swap buttons (like and unlike) between reading the list and the tap.
             "action" -> s?.customActions?.firstOrNull { it.action == value.textOrNull() }?.let { t.sendCustomAction(it, null) }
             "open" -> open(c)
         }
@@ -300,14 +295,11 @@ class Media(
 
     private val starting = setOf(PlaybackState.STATE_PLAYING, PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING, PlaybackState.STATE_SKIPPING_TO_NEXT, PlaybackState.STATE_SKIPPING_TO_PREVIOUS, PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM)
 
-    // A browser's session belongs to the browser, so its launch intent opens a tab, while the session's activity
-    // and its media notification's intent bring up the window that plays, a web app's included.
     private fun open(c: MediaController) {
         if (send(c.sessionActivity) || send(notificationIntent(c))) return
         context.packageManager.getLaunchIntentForPackage(c.packageName)?.let { runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
 
-    // send() throws CanceledException, which isn't a RuntimeException.
     private fun send(intent: PendingIntent?) = intent != null && runCatching { intent.send(context, 0, null, null, null, null, allowLaunch()) }.isSuccess
 
     private fun notificationIntent(c: MediaController): PendingIntent? {
@@ -315,7 +307,6 @@ class Media(
         return posted.firstOrNull { sessionOf(it.notification) == c.sessionToken }?.notification?.contentIntent
     }
 
-    // Another app's extras can fail to unparcel; such a notification just doesn't match.
     private fun sessionOf(n: Notification): MediaSession.Token? =
         runCatching {
             if (Build.VERSION.SDK_INT >= 33) {
@@ -326,8 +317,6 @@ class Media(
             }
         }.getOrNull()
 
-    // Since Android 14 a PendingIntent only starts an activity from a backgrounded app (the player is cached
-    // by now) when the sender lends it its own right to: the launcher, on screen, has to opt in or it's blocked.
     private fun allowLaunch(): Bundle? {
         if (Build.VERSION.SDK_INT < 34) return null
         val mode = if (Build.VERSION.SDK_INT >= 36) ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE else ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
@@ -337,7 +326,6 @@ class Media(
     fun openAccessSettings() {
         val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT < 30) return context.startActivity(list)
-        // Some skins have only the list, not each app's own switch.
         val detail =
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())

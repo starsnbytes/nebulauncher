@@ -31,10 +31,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import dev.nebulauncher.system.hasPermission
 
-/**
- * ACCESS_COARSE_LOCATION is good to a kilometre or two. Main thread only, but for the fixes' own setup, which runs on
- * IO.
- */
 class PhoneLocation(
     private val context: Context,
 ) {
@@ -67,14 +63,11 @@ class PhoneLocation(
 
             fun send(fix: Location?) {
                 synchronized(this) {
-                    // A provider's cached fix can be older than one already sent.
                     if (fix != null && (last == null || fix.time >= last!!.time)) last = fix
                     trySend(value(true, last?.takeIf { manager.isLocationEnabled }))
                 }
             }
 
-            // An object, not a lambda: before Android 11 the other three methods have no default, and a call to one of
-            // them would find nothing there.
             val listener =
                 object : LocationListener {
                     override fun onLocationChanged(location: Location) = send(location)
@@ -93,10 +86,8 @@ class PhoneLocation(
             val provider = provider()
             send(lastKnown())
             if (provider != null) {
-                // Coarse fixes move in steps of a kilometre or so.
                 runCatching { manager.requestLocationUpdates(provider, EVERY_MS, 0f, listener, Looper.getMainLooper()) }
             }
-            // The phone's location switch, which hides the fix while it's off and brings it back as it's turned on.
             val receiver = context.registerNotExported(IntentFilter(LocationManager.MODE_CHANGED_ACTION)) { send(lastKnown()) }
             awaitClose {
                 runCatching { manager.removeUpdates(listener) }
@@ -130,7 +121,6 @@ class PhoneLocation(
                 "available" to bool(fix != null),
                 "lat" to (fix?.let { Num(it.latitude) } ?: Null),
                 "lon" to (fix?.let { Num(it.longitude) } ?: Null),
-                // A coarse fix says a kilometre or more.
                 "accuracy" to (fix?.takeIf { it.hasAccuracy() }?.let { Num(it.accuracy.toDouble()) } ?: Null),
                 "time" to (fix?.let { Num((it.time / 1000).toDouble()) } ?: Null),
             ),

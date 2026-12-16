@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Builds proot from Termux's source with our patches (patches/proot), and talloc and libandroid-shmem
-# from their release sources the way Termux builds them, placing them in app/src/main/jniLibs/arm64-v8a
-# as lib*.so so Android extracts them into nativeLibraryDir, the only place an app targeting API 29+ may
-# exec from. Also builds the fast lane library (patches/proot/fastpath), which the app copies into the guest.
-# Needs the Android NDK (NDK_VERSION below, in the SDK at ANDROID_HOME or local.properties), bsdtar and
-# python3 (talloc's waf).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,14 +6,9 @@ OUT="$ROOT/app/src/main/jniLibs/arm64-v8a"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# Pinned, so a build ships exactly the versions whose source the licenses screen links to
-# (ui/LicensesScreen.kt): update a version, its SHA256 and the source links there together.
-# The SHA256s are the ones termux-packages pins in packages/<name>/build.sh.
 PROOT=5.1.107.105
 TALLOC=2.5.0
 SHMEM=0.7
-# The NDK Termux builds proot with (its clang version string), and one GitHub's Ubuntu runners have.
-# app/build.gradle.kts builds wlbridge with it too, and CI installs it from here.
 NDK_VERSION=30.0.16248370
 
 fetch() {
@@ -44,7 +33,6 @@ for p in "$ROOT"/patches/proot/*.patch; do
 done
 
 SDK="${ANDROID_HOME:-$(sed -n 's/^sdk\.dir=//p' "$ROOT/local.properties" 2>/dev/null)}"
-# Not ANDROID_NDK_HOME: CI runners point it at an older default NDK.
 NDK="$SDK/ndk/$NDK_VERSION"
 [ -d "$NDK" ] || { echo "no NDK at $NDK; install ndk;$NDK_VERSION with sdkmanager" >&2; exit 1; }
 TC="$(echo "$NDK"/toolchains/llvm/prebuilt/*/bin)"
@@ -55,8 +43,6 @@ DEPS="$WORK/deps"
 mkdir -p "$DEPS/lib" "$DEPS/include/sys"
 
 echo "building talloc"
-# talloc's waf can't run test programs for another architecture: these are Termux's answers
-# (packages/libtalloc/build.sh).
 cat >"$WORK/talloc-$TALLOC/cross-answers.txt" <<'EOF'
 Checking uname sysname type: "Linux"
 Checking uname machine type: "dontcare"
@@ -98,10 +84,6 @@ cp "$WORK/libandroid-shmem-$SHMEM/shm.h" "$DEPS/include/sys/"
 cp "$WORK/libandroid-shmem-$SHMEM/libandroid-shmem.so" "$DEPS/lib/"
 
 echo "building proot"
-# Same flags as termux-packages (packages/proot/build.sh and the hardening in
-# scripts/build/toolchain/termux_setup_toolchain_30.sh). The loader path compiled in is never used:
-# the app always sets PROOT_LOADER (linux/Proot.kt). Newer clang makes implicit declarations an
-# error, and ashmem_memfd.c leans on them.
 build() {
   CFLAGS="$CFLAGS -Wno-error=implicit-function-declaration" \
     CPPFLAGS="-I$DEPS/include -DARG_MAX=131072 -DVERSION=\\\"$PROOT\\\"" \
@@ -123,9 +105,6 @@ printf '#include <unistd.h>\nconst ssize_t offset_to_pokedata_workaround=%d;\n' 
 build proot
 
 mkdir -p "$OUT"
-# The fast lane library is a guest library: built for glibc Linux, not Android, and without any
-# libc of its own. It travels in jniLibs like the rest and linux/Proot.kt copies it into the rootfs.
-# It must come from the same checkout as patch 0003 (FASTPATH_VERSION in both).
 echo "building the fast lane library"
 "$TC/clang" --target=aarch64-linux-gnu -O2 -fPIC -shared -nostdlib -ffreestanding -fvisibility=hidden \
   -mno-outline-atomics -fno-stack-protector -Wall -Wextra -Werror -fuse-ld=lld -Wl,-z,now -Wl,--build-id=none \
@@ -140,8 +119,6 @@ cp "$DEPS/lib/libtalloc.so" "$DEPS/lib/libandroid-shmem.so" "$OUT/"
 # on a runtime symlink.
 perl -pi -e 's/libtalloc\.so\.2\0/libtalloc.so\0\0\0/g' "$OUT/libproot.so" "$OUT/libtalloc.so"
 chmod 755 "$OUT"/*.so
-# What these libraries were built from: app/build.gradle.kts hashes the same files the same way and
-# stops the build when they have changed since.
 (cd "$ROOT" && { echo scripts/fetch-proot.sh; find patches/proot -type f -not -name '.*' | LC_ALL=C sort; } |
   xargs cat | shasum -a 256 | cut -d' ' -f1) >"$OUT/.source"
 ls -la "$OUT"

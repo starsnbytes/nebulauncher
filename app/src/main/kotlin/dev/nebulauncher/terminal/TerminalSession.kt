@@ -27,7 +27,6 @@ class TerminalSession(
     private val wakeRead: Int
     private val wakeWrite: Int
 
-    /** Guards [fd] and [wakeWrite]: once the reading thread closes them, their numbers may belong to other files. */
     private val lock = Any()
 
     @Volatile private var open = true
@@ -81,7 +80,6 @@ class TerminalSession(
         outbox.put(END)
         synchronized(lock) { PtyNative.wake(wakeWrite) }
         writer.join()
-        // Closing the master hangs the terminal up: its session leader gets SIGHUP, as when foot's window closes.
         synchronized(lock) {
             PtyNative.close(fd)
             PtyNative.close(wakeWrite)
@@ -110,10 +108,8 @@ class TerminalSession(
 
     fun paste(text: String) = vt.paste(text)?.let(::send) ?: false
 
-    /** Grok asks for focus reports. */
     fun focus(gained: Boolean) = vt.focus(gained)?.let(::send) ?: false
 
-    /** The program gets SIGWINCH. */
     fun resize(
         cols: Int,
         rows: Int,
@@ -124,7 +120,6 @@ class TerminalSession(
         synchronized(lock) { if (!closed) PtyNative.resize(fd, rows, cols, cols * cellWidth, rows * cellHeight) }
     }
 
-    /** The shell gets SIGHUP and passes it on to its jobs; what ignores it (nohup) runs on, as after closing foot. */
     fun hangUp() {
         synchronized(lock) { if (!closed) PtyNative.wake(wakeWrite) }
     }
@@ -138,10 +133,6 @@ class TerminalSession(
         private const val BUFFER = 64 * 1024
         private val END = ByteArray(0)
 
-        /**
-         * The shell leads the terminal's session (`setsid -c`), not proot: proot ignores the hangup that ends a
-         * shell when its terminal closes.
-         */
         fun guest(
             proot: Proot,
             command: String?,
@@ -157,7 +148,6 @@ class TerminalSession(
             return TerminalSession(argv, env, proot.filesDir.path, cols, rows, cellWidth, cellHeight, false, onOutput, onExit)
         }
 
-        /** foot also sets COLORTERM. */
         fun guestScript(command: String?): String {
             val program = command?.let { "bash -c ${shellQuote(it)}" } ?: "\"\${shell:-/bin/bash}\""
             val start = if (command == null) "cd ${Proot.GUEST_CONFIG} 2>/dev/null; " else ""

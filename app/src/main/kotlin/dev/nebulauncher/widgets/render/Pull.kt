@@ -106,7 +106,6 @@ internal fun pullToRefresh(
                             delay(MIN_MS - (SystemClock.uptimeMillis() - started))
                             state.settle(0f)
                         } finally {
-                            // Runs cancelled too, when the node goes: nothing here may suspend.
                             state.refreshing = false
                             spinning.cancel()
                         }

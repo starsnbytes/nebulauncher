@@ -14,14 +14,8 @@ import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.PosixFilePermissions
 
 enum class Policy {
-    /** Launcher plumbing (shims, scripts): always rewritten to the current version. */
     Owned,
 
-    /**
-     * A default the user may edit or delete: updated only while it's unchanged
-     * since we wrote it, never brought back once deleted. A file that was
-     * already there before we first wrote it is the user's.
-     */
     Seeded,
 }
 
@@ -49,15 +43,7 @@ class Managed(
     }
 }
 
-/**
- * Keeps launcher-provided files in step with the installed APK. Every file
- * we write is recorded with its hash in a manifest, which tells an untouched
- * default (safe to update or remove) from one the user edited (left alone).
- * Files that drop out of the desired set are deleted if still untouched, so
- * nothing lingers from older versions.
- */
 class ManagedFiles(
-    /** Paths in the manifest are relative to this, so they survive a moved data dir. */
     private val base: File,
     private val manifest: File,
 ) {
@@ -84,11 +70,9 @@ class ManagedFiles(
             val write =
                 when (m.policy) {
                     Policy.Owned -> true
-                    // Missing but recorded: the user deleted it.
                     Policy.Seeded -> if (current == null) before == null else current == before
                 }
             if (!write) {
-                // Edited or deleted defaults keep what we last wrote on record, so they stay the user's, removal included.
                 before?.let { next[key] = it }
                 continue
             }
@@ -98,7 +82,6 @@ class ManagedFiles(
                 if (current != sha) writeAtomically(m.file, bytes, m.executable)
                 next[key] = sha
             } catch (e: Exception) {
-                // Keeps the old record: the next sync tries again, and nothing counts as removed.
                 Log.w("managed", "can't write ${m.file}", e)
                 failed = true
                 before?.let { next[key] = it }
@@ -146,10 +129,6 @@ class ManagedFiles(
     }
 }
 
-/**
- * Replaces [file] in one rename, so a process reading or exec'ing it (a
- * running guest) never sees it half written.
- */
 fun writeAtomically(
     file: File,
     bytes: ByteArray,
@@ -165,7 +144,6 @@ fun writeAtomically(
     val tmp = File(file.parentFile, ".${file.name}.tmp")
     Files.deleteIfExists(tmp.toPath())
     val mode = PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(if (executable) "rwxrwxrwx" else "rw-rw-rw-"))
-    // Synced before the rename: after a power cut the file is the old one or the new one, never empty.
     FileChannel.open(tmp.toPath(), setOf(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS), mode).use {
         content(Channels.newOutputStream(it))
         it.force(true)

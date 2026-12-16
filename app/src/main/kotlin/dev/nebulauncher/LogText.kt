@@ -1,9 +1,5 @@
 package dev.nebulauncher
 
-/**
- * What a log line says about text the launcher doesn't control. A release's log ends up in the bug reports people
- * share, so it names a command and a URL's host and no more; debug builds show all of it.
- */
 object LogText {
     private val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
 

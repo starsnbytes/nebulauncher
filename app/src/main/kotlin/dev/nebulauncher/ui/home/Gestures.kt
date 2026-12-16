@@ -55,7 +55,6 @@ import dev.nebulauncher.ui.Symbol
 import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.card
 
-/** Kept in style.toml, so agents can set them too. */
 class Gestures(
     internal val context: Context,
     private val style: StyleStore,
@@ -174,7 +173,6 @@ internal fun Modifier.homeSwipe(
 ): Modifier {
     val gestures = runtime.gestures
     val drawerShown by remember(state) { derivedStateOf { state.drawer.value > 0f } }
-    // Box is inline in Compose: reading whether the drawer shows here would recompose all of home each time it opens or closes.
     val drags = gestures.swipeUp != Gestures.NONE || gestures.swipeDown != Gestures.NONE || drawerShown
     val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
     val drag = remember { DragTrack() }

@@ -29,7 +29,6 @@ data class Cell(
     ): Cell {
         if (from == to) return this
         val x = x * to / from
-        // A tile in layout.toml can start past its own columns, so x can be at or past the new edge.
         val w = maxOf((w * to / from).coerceIn(1, (to - x).coerceAtLeast(1)), minWidth.coerceAtMost(to))
         return copy(x = x.coerceAtMost(to - w), w = w)
     }
@@ -39,10 +38,8 @@ const val FACE_PAGE = 0
 
 fun isFacePage(page: Int) = page <= FACE_PAGE
 
-/** A saved layout that doesn't say its columns has this many. */
 const val CLASSIC_COLUMNS = 6
 
-/** [key] names it in saved data and in layout.toml's `[cover]` and `[unfolded]` sections. */
 enum class Screen(
     val key: String,
     val ownColumns: Boolean = false,
@@ -263,7 +260,6 @@ class WidgetLayout(
         return face.takeIf { items.none { !it.isFace && cells[it.key] != null } }
     }
 
-    /** Never rewrites saved cells: a page made small for a while (keyboard, rotation) must not destroy the user's layout. */
     fun place(
         items: List<HomeItem>,
         cols: Int,
@@ -312,7 +308,6 @@ class WidgetLayout(
         cols: Int,
         rows: Int,
     ): Cell? {
-        // Shortcuts always show as 1x1, whatever an old saved cell says.
         val others = items.mapNotNull { other -> if (other.key == item.key) null else cells[other.key]?.let { if (other.resizable) it else it.copy(w = 1, h = 1) } }
         val (pw, ph) = item.size ?: (cols / 2 to 3)
         val w = pw.coerceIn(1, cols)

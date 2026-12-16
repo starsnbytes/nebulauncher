@@ -2,7 +2,6 @@ package dev.nebulauncher.widgets.lang
 
 import java.math.BigDecimal
 
-/** Plain data with structural equality, so a command that prints the same output twice invalidates nothing. */
 sealed interface Value {
     val truthy: Boolean get() = true
 }
@@ -22,10 +21,7 @@ value class Num(
     override fun toString(): String {
         val a = kotlin.math.abs(v)
         if (v == Math.rint(v) && a < 1e15) return v.toLong().toString()
-        // Double.toString writes these without an exponent already.
         if (a >= 1e-3 && a < 1e7 || !v.isFinite()) return v.toString()
-        // As JavaScript writes numbers: plain from 1e-6 to 1e21, so a time with a fraction in a URL
-        // reads 1792231445.5 and not 1.7922314455E9; 1.5e-7 and 1e+21 past them.
         val d = BigDecimal(v.toString()).stripTrailingZeros()
         if (a >= 1e-6 && a < 1e21) return d.toPlainString()
         val digits = d.unscaledValue().abs().toString()
@@ -77,7 +73,6 @@ data class Obj(
     override fun toString() = StringBuilder().also { appendText(this, it) }.toString()
 }
 
-/** Doubling a text or a list of lists in a reduce takes a few steps of the budget and gigabytes of memory: an OutOfMemoryError would take the launcher down. */
 const val MAX_TEXT = 4 shl 20
 
 fun checkText(length: Int) {
@@ -153,7 +148,6 @@ class WidgetError(
     message: String,
 ) : RuntimeException(message)
 
-/** #rrggbbaa is CSS order. */
 fun parseHex(hex: String): Int? {
     val h = hex.removePrefix("#")
     val full =

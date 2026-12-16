@@ -44,10 +44,6 @@ class VoiceSession(
 ) {
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
-    /**
-     * A line of the conversation: [who] is "you", "agent", "note", "image" (one the agent read: [text] is a file in
-     * [dir], a bar, then its guest path) or "you-image" (one the user attached: [text] is its file, a bar, its guest path).
-     */
     data class Entry(
         val who: String,
         val text: String,
@@ -138,10 +134,8 @@ class VoiceSession(
     var attaching by mutableIntStateOf(0)
         private set
 
-    /** Not in /tmp, which is emptied as the launcher starts. */
     private val pictures = GuestImages(context, File(proot.home, ".cache/nebulauncher/voice-images"), proot::guestPath, prefix = "picture")
 
-    /** Content a keyboard sends can only be read while the object it came with lives: [keep] is held until it's copied. */
     fun attachPicture(
         uri: Uri,
         mime: String? = null,
@@ -242,14 +236,12 @@ class VoiceSession(
     private val complaints = ArrayDeque<String>()
     private val main = Handler(Looper.getMainLooper())
 
-    /** A write to a full pipe blocks. */
     private val writer = Executors.newSingleThreadExecutor { Thread(it, "voice-write").apply { isDaemon = true } }
 
     private val files = Executors.newSingleThreadExecutor { Thread(it, "voice-files").apply { isDaemon = true } }
 
     val dir get() = File(context.filesDir, "voice")
 
-    /** Not in /tmp, which is emptied as the launcher starts. */
     private fun trace(
         way: Char,
         line: String,
@@ -268,7 +260,6 @@ class VoiceSession(
      */
     private val saved = readJson(settingsFile)
 
-    // Saved in three letters ("deu") before Speaker named the engine's languages in two.
     var language by mutableStateOf(saved?.optString("language")?.ifEmpty { null }?.let(AppLanguage::short))
         private set
 
@@ -456,7 +447,6 @@ class VoiceSession(
         transcript += Entry("note", (if (allow) "✓ " else "✗ ") + what + if (always) " · " + str(R.string.voice_always) else "")
         saveTranscript()
         val took = link?.answer(id, allow, always, instead) ?: true
-        // ACP can't take what to do instead with the refusal.
         if (!took && instead != null) {
             turns++
             lastEvent = System.currentTimeMillis()
@@ -490,7 +480,6 @@ class VoiceSession(
         if (on) for (a in approvals.toList()) if (a.choices == null) answer(a.id, true)
     }
 
-    /** mise won't delete a running agent. */
     fun release(bin: String): Boolean {
         if (agent?.bin != bin || process == null) return false
         stopAgent()
@@ -623,7 +612,6 @@ class VoiceSession(
         to = p
         val opening = l.open(session)
         trace('$', "start ${a.bin}" + (session?.let { " resuming $it" } ?: ""))
-        // Stopping the agent closes its pipes under these readers: that ends them, it isn't an error.
         Thread({
             runCatching {
                 p.inputStream.bufferedReader().forEachLine { line ->
@@ -694,7 +682,6 @@ class VoiceSession(
         process = null
         val code = runCatching { p.exitValue() }.getOrDefault(-1)
         val said = complaints.joinToString(" ").lowercase()
-        // The agent's output can quote the conversation: release logs get only its length.
         Log.i(TAG, "${agent?.bin} exited $code" + if (BuildConfig.DEBUG) ": ${said.takeLast(300)}" else ", ${said.length} chars of output")
         val wasBusy = busy
         turns = 0
@@ -786,7 +773,6 @@ class VoiceSession(
                     }
                 }
                 is LinkEvent.Done -> {
-                    // Claude ends a failed --resume with an error result.
                     val prompted = turns > 0
                     turns = (turns - 1).coerceAtLeast(0)
                     doneAt = System.currentTimeMillis()
@@ -881,7 +867,6 @@ class VoiceSession(
         reply = ""
     }
 
-    /** The next owl-check overwrites it. */
     private fun keepImage(guestPath: String) {
         val source = proot.guestFile(guestPath)?.takeIf { it.isFile } ?: return
         endReply()
@@ -901,19 +886,16 @@ class VoiceSession(
         object : Runnable {
             override fun run() {
                 val now = System.currentTimeMillis()
-                // Claude can fold a prompt sent mid-task into that task, with no answer of its own.
                 if (link?.foldsPrompts == true && turns > 0 && doneAt > 0 && lastEvent <= doneAt && now - doneAt > 4000) {
                     turns = 0
                     doneAt = 0
                     settle()
                 }
-                // Nothing at all since the prompt: OpenCode out of its free quota leaves a prompt hanging without a word.
                 if (turns > 0 && !heardBack && now - asked > SILENT_MS && notice == null) silent(R.string.voice_no_answer)
                 if (turns > 0 && now - lastEvent > QUIET_MS && notice == null) silent(R.string.voice_quiet)
                 if (process != null) main.postDelayed(this, 1000)
             }
 
-            /** Agents just wait when the phone is offline. */
             private fun silent(why: Int) {
                 silentNotice = str(if (online()) why else R.string.voice_offline, name)
                 notice = silentNotice
@@ -973,16 +955,8 @@ class VoiceSession(
     companion object {
         private const val TAG = "voice"
 
-        /**
-         * An agent's error that it isn't signed in: Claude's "Not logged in", Grok's "Authentication required", Hermes's
-         * "not connected to any AI provider yet".
-         */
         private val LOGIN = Regex("log ?in|sign ?in|authenticat|api key|credential|not connected to any (ai )?provider", RegexOption.IGNORE_CASE)
 
-        /**
-         * Hermes answers "⚠️ Hermes is not connected to any AI provider yet. Run `hermes model`…" and then fails with
-         * just "admitted_turn_failed".
-         */
         internal fun failure(
             error: String,
             said: String,
@@ -1033,7 +1007,6 @@ class VoiceSession(
                 when (a) {
                     is Attachment.Picture -> lines += "[The user attached a picture: ${a.guestPath} — look at it.]"
                     is Attachment.Pasted -> {
-                        // Longer than any run of backticks in it, so a code block inside doesn't end the fence.
                         val fence = "`".repeat(maxOf(3, (Regex("`+").findAll(a.text).maxOfOrNull { it.value.length } ?: 0) + 1))
                         lines += "[The user pasted this:]\n$fence\n${a.text}\n$fence"
                     }
@@ -1063,29 +1036,17 @@ class VoiceSession(
                 "aloud now. You may say a little more, but keep it plain text without markdown."
         private const val TALKING_NOTE = "The user is talking again: your replies are read aloud. Keep them short and spoken, as before."
         private val SENTENCE = Regex("[.!?:;](\\s|$)|\\n")
-        /*
-         * Yes and no to a question, in the screen's languages, as speech-to-text writes them. Not \W or \b: Android's
-         * ICU counts CJK as word characters and the JVM doesn't, and Chinese has no word breaks to find anyway.
-         */
         private const val EDGE = "[\\s\\p{P}]*"
 
-        /** How an Arabic word in -an ends, as speech-to-text writes it: a bare alef, or with the tanween before or after it. */
         private const val AN = "(?:ا\\u064B?|\\u064Bا)"
 
-        /** Persian ی and ک, or the Arabic letters speech-to-text may write for them. */
         private const val Y = "[یي]"
         private const val K = "[کك]"
 
-        /** Inside a Persian compound (نمی‌خوام): a half-space, a space or nothing. */
         private const val ZW = "[\\u200C ]?"
 
-        /** تأیید as it's spelled: تأیید, تایید, تائید. */
         private const val TAYID = "ت[أا][یيئ]${Y}د"
 
-        /**
-         * After an Arabic yes that is also the first word of Persian sentences: not when a Persian sentence goes on,
-         * told by a letter only Persian has before any punctuation ("تمام فایل‌ها…" is all files, "موافق نیستم" I don't agree).
-         */
         private const val NOT_PERSIAN = "(?!\\s+[^\\p{P}]*[پچژگکی\\u200C])"
 
         private const val THAI_POLITE = "(?:\\s*(?:ครับผม|ครับ|คับ|ค่ะ|คะ|จ้ะ|จ้า|นะ|เลย|สิ))*"
@@ -1107,26 +1068,16 @@ class VoiceSession(
                 "^$EDGE(?:(?:yes|yeah|yep|sure|ok|okay|allow|allowed|approve|go ahead|do it|go|fine|alright|please do|" +
                     "ja|klar|si|sí|vale|claro|oui|ouais|d'accord|d’accord|vas-y|vas y|bien sûr|sim|pode|ya|iya|boleh|oke|да|конечно|давай|хорошо|ладно|можно|" +
                     "звісно|гаразд|добре|можна|evet|tamam|tamamdır|olur|tabii|tabi|elbette|onayla|onaylıyorum|izin ver|devam et|sì|certo|certamente|va bene|d'accordo|d’accordo|vai pure|procedi|fallo|consenti|autorizza|" +
-                    // Vietnamese; capitals listed where speech-to-text may start with one (no UNICODE_CASE).
                     "vâng|ừ|Ừ|ừm|Ừm|dạ được|đồng ý|Đồng ý|cho phép|làm đi|tiếp tục|được rồi|Được rồi|chắc chắn rồi)(?![\\p{L}\\p{N}])" +
-                    // Vietnamese yes, but only alone: "có thể…" (can …) and "được…" start other sentences.
                     "|(?:có|Có|được|Được|dạ|Dạ)(?=$EDGE$)" +
-                    // Arabic, with the spellings speech-to-text gives a hamza (أ ا إ). The letter check after it keeps
-                    // "نعمل…" (we work …) and "تماما…" from counting as نعم and تمام.
                     "|(?:نعم|[أاإ]يو[هةا]|موافق$NOT_PERSIAN|[أا]وافق|تمام$NOT_PERSIAN|حسن$AN|طيب|ماشي|[أا]كيد|بالت[أا]كيد|طبع$AN|بالطبع|تفضل|[أاإ]سمح|سماح|السماح|مسموح|" +
                     "[أا]وكي|[أا]وكيه|[أا]وك|[اإ]فعلها|[اإ]فعل ذلك|[اإ]فعل هذا|نفذ ذلك|نفذه|نفذها|لا ب[أا]س|لا مانع|لا مشكل[ةه])(?![\\p{L}\\p{N}])" +
-                    // Arabic yes, but only alone: "أجل المهمة" (postpone the task), "ممكن…" (could you …), "تابع…" and
-                    // "افعل…" start other sentences.
                     "|(?:[أا]جل|ممكن|جيد|صح|صحيح|تابع|[أا]كمل|كمل|[اإ]ستمر|[اإ]فعل|نفذ|[إاأ]ي|[إا]يه|[آأا]ه|يلا|هيا)(?=$EDGE$)" +
-                    // Persian, with ی / ي, ک / ك and the half-space as speech-to-text writes them.
                     "|(?:بله|بل$Y|[آا]ره|[آا]ر$Y|باشه|باشد|حتم$AN|او$K$Y|او$K${Y}ه|ا$K$Y|قبوله|قبول دارم|قبول م$Y$ZW${K}نم|موافقم|" +
                     "$TAYID م$Y$ZW${K}نم|$TAYID شد|$TAYID${K}ن|$TAYID ${K}ن|اجازه بده|اجازه م$Y${ZW}ده?م|اجازه دادم|مجازه|مجاز است|" +
                     "انجام بده|انجامش بده|اجرا ${K}ن|اجراش ${K}ن|ادامه بده|شروع ${K}ن|بزن بر${Y}م|بفرما|بفرما[یيئ]${Y}د|" +
                     "درسته|خوبه|عال${Y}ه|حله|مش${K}ل$Y ن${Y}ست|اش${K}ال$Y ندار[هد]|ع${Y}ب$Y ندار[هد]|مانع$Y ندار[هد]|چرا ${K}ه نه)(?![\\p{L}\\p{N}])" +
-                    // Persian yes, but only alone: the "not" comes after these ("اجازه نده" don't allow, "قبول نمی‌کنم",
-                    // "تایید نکن"), "البته که نه" is of course not, and "برو به…" (go to …) starts another sentence.
                     "|(?:اجازه|مجاز|قبول|$TAYID|البته|انجام|ادامه|اجرا|درست|خوب|عال$Y|برو|ب${K}ن)(?=$EDGE$)" +
-                    // Ukrainian yes, but only alone: a Russian sentence often starts with it ("so, …").
                     "|так(?=$EDGE$)" +
                     "|(?:좋아요|좋습니다|그래요|알겠어|알겠어요|알겠습니다|알았어|알았어요|물론이죠|물론입니다|당연하죠|당연하지|오케이|" +
                     "진행하세요|진행해 주세요|진행해주세요|진행해 줘|진행해줘|계속하세요|계속해 주세요|계속해 줘|계속해줘|해 주세요|해주세요|해 줘|해줘|" +
@@ -1145,16 +1096,13 @@ class VoiceSession(
             Regex(
                 "^$EDGE(?:no|nope|deny|don't|do not|stop|cancel|never mind|nevermind|nein|non|não|nao|tidak|jangan|" +
                     "non merci|annule|arrête|laisse tomber|pas question|" +
-                    // Turkish İ has no lower case match without UNICODE_CASE, so both are listed.
                     "no grazie|annulla|lascia perdere|lascia stare|non farlo|fermati|assolutamente no|" +
                     "hayır|hayır teşekkürler|yok|olmaz|istemiyorum|İstemiyorum|gerek yok|iptal|iptal et|İptal|İptal et|dur|vazgeç|boş ver|yapma|" +
                     "không|không cần|không được|không, cảm ơn|thôi|thôi khỏi|khỏi|hủy|hủy bỏ|đừng|Đừng|đừng làm|Đừng làm|dừng lại|bỏ qua|" +
                     "nggak|gak|enggak|нет|не надо|не нужно|стоп|отмена|ні|не треба|скасуй|" +
-                    // Arabic, with the spellings speech-to-text gives a hamza (أ ا إ), ة / ه and ى / ي.
                     "لا|ل[أا]ء?|كلا|لا،? شكر$AN|[إاأ]لغاء|[أا]لغ[يه]?|[أا]لغها|توقف|قف|وقف|[أا]وقف|[أا]وقفه|[أا]وقفها|كف[ىي]|كفاي[ةه]|" +
                     "لا تفعل|لا تفعل ذلك|لا تفعل هذا|لا تفعلها|لا تنفذ|لا تنفذه|لا تنفذها|لا تسمح|لا [أا]ريد|لا [أا]وافق|غير موافق|[أا]رفض|رفض|مرفوض|ممنوع|" +
                     "لا داعي|لا يهم|[اإ]نس[ىي]?|[اإ]نس[ىي]? ال[أا]مر|دعك من ذلك|دعك من هذا|خلاص|بلاش|" +
-                    // Persian, with ی / ي, ک / ك and the half-space as speech-to-text writes them. توقف is in the Arabic.
                     "نه|نه نه|نه[،,]? ممنون|نه[،,]? مرس$Y|نه[،,]? متش${K}رم|نخ${Y}ر|نه خ${Y}ر|لغو|لغو ${K}ن|لغوش ${K}ن|${K}نسل|${K}نسل ${K}ن|${K}نسلش ${K}ن|" +
                     "متوقف ${K}ن|متوقفش ${K}ن|متوقف شو|وا${Y}سا|وا${Y}ستا|ا${Y}ست|ب[ایي]?${Y}ست|بس ${K}ن|بسه|بس است|${K}اف${Y}ه|${K}اف$Y است|" +
                     "ن${K}ن|ا${Y}ن ${K}ار رو ن${K}ن|ا${Y}ن ${K}ار را ن${K}ن|انجام نده|انجامش نده|اجرا ن${K}ن|اجراش ن${K}ن|ادامه نده|اجازه نده|اجازه نم$Y${ZW}ده?م|اجازه ن${Y}ست|مجاز ن${Y}ست|" +
@@ -1184,9 +1132,7 @@ class VoiceSession(
             Regex(
                 "^$EDGE(?:(?:yes|yeah|yep|sure|ok|okay|ja|si|sí|sì|certo|oui|sim|ya|iya|да|так|evet|tamam|có|Có|vâng|ừ|Ừ|được|Được|نعم|[أا]جل|[أاإ]يو[هةا]|موافق|تمام|طيب|[أا]وكي|بله|[آا]ره|باشه|حتم$AN|البته|او$K$Y|네|예|응|좋아|그래|tak|dobrze|jasne|ano|jo|jasně|dobře|igen|persze|jó|rendben|oké|$THAI_OK)$EDGE|(?:是|好|對|はい)$EDGE)?" +
                     "(?:allow always|always|immer|siempre|toujours|sempre|selalu|всегда|завжди|总是|始终|一直|永远|總是|始終|永遠|一律|いつも|常に|ずっと|her zaman|hep|daima|consenti sempre|luôn luôn|luôn cho phép|cho phép luôn|luôn|" +
-                    // Arabic: دائما with ئ or ي, and "allow always" in the orders it is said.
                     "(?:(?:[أاإ]سمح|[أاإ]سمح به|[أاإ]سمح بذلك|السماح|سماح)$EDGE)?دا[ئي]م$AN|سماح دائم|دوم$AN|على الدوام|في كل مر[ةه]|كل مر[ةه]|" +
-                    // Persian: همیشه, the card's word, and "allow always" in the orders it is said. دائما is in the Arabic.
                     "(?:(?:اجازه بده|اجازه|مجاز)$EDGE)?(?:برا$Y )?هم${Y}شه|اجازه هم${Y}شگ$Y|هم${Y}شگ$Y|همواره|هر بار|هر دفعه|دا\\u06CCم$AN|항상|늘|언제나|매번|계속(?= 허용)|(?:(?:zezwalaj|zezwól|pozwalaj|pozwól)$EDGE)?zawsze|za każdym razem|(?:(?:povolit|povol|povoluj|povolovat)$EDGE)?(?:vždycky|vždy|pokaždé)|(?:(?:engedélyezés|engedélyezd|engedélyezze|engedélyezem)$EDGE)?(?:mindig|mindenkor|minden alkalommal|mindannyiszor)|(?:อนุญาต$EDGE)?(?:ทุกครั้ง|เสมอ|ตลอดเวลา|ตลอดไป|ตลอด)$THAI_POLITE)" +
                     "(?:$EDGE(?:allow it|allow|erlauben|autoriser|izin ver|consenti|autorizza|cho phép|[أاإ]سمح|[أاإ]سمح به|[أاإ]سمح بذلك|السماح|سماح|مسموح|اجازه بده|اجازه م$Y${ZW}ده?م|اجازه|مجاز|مجازه|مجاز است|مجاز باشه|مجاز باشد|허용|허용해|허용해 줘|허용해줘|허용해 주세요|허용해주세요|허용해요|허용합니다|허용할게|zezwalaj|zezwól|zezwalam|pozwalaj|pozwól|povolit|povol|povoluj|povolovat|engedélyezés|engedélyezd|engedélyezze|engedélyezem|engedélyezheted|engedélyezheti|engedd|engedje|อนุญาต$THAI_POLITE|允许|允許|許可))?$EDGE$",
                 RegexOption.IGNORE_CASE,

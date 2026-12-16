@@ -70,7 +70,6 @@ class ThemePalette(
     val foreground = color("foreground", 0xFFC0CAF5)
     val muted =
         color("dark_foreground", 0xFF565F89).let { m ->
-            // Omarchy's White theme: its dark_foreground is its lighter_background too.
             if (contrast(m, surface) < 1.2f) lerp(foreground, background, 0.5f) else m
         }
     val accent = color("accent", 0xFF7AA2F7)
@@ -80,7 +79,6 @@ class ThemePalette(
     val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = TextSize.Body, color = foreground)
 }
 
-/** The defaults above match Tokyo Night. */
 object Palette {
     var current by mutableStateOf(ThemePalette(emptyMap()))
         private set
@@ -130,7 +128,6 @@ object LauncherStyle {
 
     val forceSinglePage get() = style[Style.FORCE_SINGLE_PAGE]
 
-    /** A foldable's cover screen's window is wider than tall while the phone stands upright. */
     val coverScreen get() = style[Style.COVER_SCREEN]
 
     val unfoldedLayout get() = style[Style.UNFOLDED_LAYOUT]
@@ -220,11 +217,9 @@ fun Modifier.frame(
     scale: Float = LauncherStyle.cornerScale,
 ): Modifier {
     val shape = LauncherStyle.shape(radius, scale)
-    // 0.dp is Compose's hairline, which border() still draws.
     return clip(shape).background(fill, shape).then(if (width > 0.dp) Modifier.border(width, color, shape) else Modifier)
 }
 
-/** Omarchy's gaps, like Hyprland's gaps_in and gaps_out, from style.toml. */
 val HomeGap: Dp get() = LauncherStyle.style[Style.GAPS_IN].toFloat().dp
 
 val EdgeGap: Dp get() = LauncherStyle.style[Style.GAPS_OUT].toFloat().dp
@@ -257,10 +252,6 @@ private fun Modifier.glass(
         scale = corners,
     )
 
-/**
- * Where the launcher runs right to left, Compose would write all text right to left, and a file called .config would
- * show as "config.".
- */
 val Mono: TextStyle
     get() {
         val palette = Palette.current
@@ -296,27 +287,17 @@ object TextSize {
     val Title = 18.sp
 }
 
-/**
- * The few Nerd Font glyphs omarchy uses that Android lacks: weather (U+E300–E3E3, see
- * weatherIcon()) plus the launcher's own [Glyph]s. A subset of Symbols Nerd Font 3.5.1, made
- * with pyftsubset; Weather Icons by Erik Flowers, SIL OFL 1.1; Material Design Icons, Apache 2.0.
- */
 val NerdSymbols = FontFamily(Font(R.font.nerd_symbols))
 
 object Glyph {
-    /** nf-md-check 󰄬 */
     const val Check = "\uDB80\uDD2C"
 
-    /** nf-md-close 󰅖 */
     const val Close = "\uDB80\uDD56"
 
-    /** nf-md-chevron_down 󰅀 */
     const val ChevronDown = "\uDB80\uDD40"
 
-    /** nf-md-chevron_right 󰅂 */
     const val ChevronRight = "\uDB80\uDD42"
 
-    /** nf-md-chevron_up 󰅃 */
     const val ChevronUp = "\uDB80\uDD43"
 }
 
@@ -334,14 +315,12 @@ fun applySystemBars(
     activity.enableEdgeToEdge(style, style)
 }
 
-/** A fold puts the bars back as the window had them at the start: white icons on a theme that had turned light since. */
 @Composable
 fun SystemBarsEffect(activity: androidx.activity.ComponentActivity) {
     val configuration = LocalConfiguration.current
     LaunchedEffect(Palette.isLight, configuration) { applySystemBars(activity, Palette.isLight) }
 }
 
-/** A swipe down from the top edge still brings a hidden status bar back for a moment, and the shade. */
 fun showStatusBar(
     activity: android.app.Activity,
     shown: Boolean,

@@ -47,10 +47,6 @@ import java.io.ByteArrayInputStream
 import kotlin.math.roundToInt
 import dev.nebulauncher.ui.home.TerminalTiles
 
-/**
- * What a page may reach is decided here and nowhere else: script and DOM storage only with `js: true`, no file or
- * content access, no geolocation, no popups, no media that plays on its own, and nothing but https in the page itself.
- */
 @MainThread
 class EmbeddedBrowser internal constructor(
     internal val tiles: TerminalTiles?,
@@ -78,7 +74,6 @@ class EmbeddedBrowser internal constructor(
 
     private var view: TileWebView? = null
 
-    /** A WebView taken out of its holder while it's in another one's is left with no size in the window, and never draws again. */
     private var holder: Any? = null
 
     private var closed = false
@@ -101,8 +96,6 @@ class EmbeddedBrowser internal constructor(
         if (this.holder === holder && v.parent === host) return v
         (v.parent as? ViewGroup)?.removeView(v)
         this.holder = holder
-        // A view added while the tile is still being measured is drawn at the place and size the tile had before, and
-        // goes on drawing there.
         host.post {
             if (this.holder !== holder || v.parent === host) return@post
             host.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -111,7 +104,6 @@ class EmbeddedBrowser internal constructor(
         return v
     }
 
-    /** The System WebView throws while its package is being updated. */
     private fun create(context: Context): TileWebView? =
         try {
             TileWebView(context).also {
@@ -126,7 +118,6 @@ class EmbeddedBrowser internal constructor(
             null
         }
 
-    /** A paused WebView's animations wait; its script does not. */
     fun detach(holder: Any) {
         if (this.holder !== holder) return
         this.holder = null
@@ -140,10 +131,8 @@ class EmbeddedBrowser internal constructor(
         refresh()
     }
 
-    /** onPause alone doesn't make a page's script wait: with `js: true` it would go on running, and fetching, behind everything. */
     internal fun refresh() {
         val v = view ?: return
-        // Global to every WebView in the app.
         if (BrowserPages.started) v.resumeTimers() else v.pauseTimers()
         if (seen && BrowserPages.started && holder != null) v.onResume() else v.onPause()
     }
@@ -155,15 +144,9 @@ class EmbeddedBrowser internal constructor(
     fun clearFocus() {
         val v = view ?: return
         v.clearFocus()
-        // A page's own field would otherwise leave the keyboard up over a tile that isn't typing any more.
         v.context.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(v.windowToken, 0)
     }
 
-    /**
-     * Left to the holder's removal, Android looks for another focus from the middle of Compose taking the tile apart,
-     * and Compose's search for it can lay out the home pages again with nodes in them already detached, which throws
-     * ("LayoutNode should be attached to an owner").
-     */
     internal fun leaving() {
         val v = view ?: return
         if (!v.hasFocus()) return
@@ -200,11 +183,9 @@ class EmbeddedBrowser internal constructor(
     fun close() {
         closed = true
         BrowserPages.live -= this
-        // A destroyed WebView can't be cleared.
         tiles?.unfocused(this)
         holder = null
         view?.let {
-            // destroy() on a view the window still holds is a crash of its own.
             (it.parent as? ViewGroup)?.removeView(it)
             it.stopLoading()
             it.destroy()
@@ -225,16 +206,13 @@ class EmbeddedBrowser internal constructor(
         s.setAllowFileAccess(false)
         s.setAllowContentAccess(false)
         s.setGeolocationEnabled(false)
-        // target="_blank" doesn't open a second window the tile has nowhere to draw.
         s.setSupportMultipleWindows(false)
         s.setMediaPlaybackRequiresUserGesture(true)
-        // Pinch to zoom; the on-screen zoom buttons would cover the page.
         s.setSupportZoom(true)
         s.setBuiltInZoomControls(true)
         s.setDisplayZoomControls(false)
         s.setTextZoom((zoom * 100).roundToInt().coerceIn(MIN_ZOOM_PERCENT, MAX_ZOOM_PERCENT))
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW)
-        // Every Browser tile shares this profile, so a sign-in in one is a sign-in in the others.
         CookieManager.getInstance().setAcceptThirdPartyCookies(v, false)
     }
 
@@ -254,7 +232,6 @@ class EmbeddedBrowser internal constructor(
             }
         }
 
-        /** The app allows cleartext for its own sake, and a form posted to an http page never reaches [shouldOverrideUrlLoading]. */
         @WorkerThread
         override fun shouldInterceptRequest(
             view: WebView,
@@ -266,7 +243,6 @@ class EmbeddedBrowser internal constructor(
                 null
             }
 
-        /** A page's renderer that crashed or was killed for memory kills the launcher with it, unhandled. */
         override fun onRenderProcessGone(
             view: WebView,
             detail: RenderProcessGoneDetail,
@@ -366,7 +342,6 @@ internal object BrowserPages {
     }
 }
 
-/** An AndroidView's touches reach its view before Compose's pointer input does, and a WebView consumes every one of them. */
 internal class TileWebView(
     context: Context,
 ) : WebView(context) {
@@ -375,7 +350,6 @@ internal class TileWebView(
     override fun dispatchTouchEvent(event: MotionEvent): Boolean = !inert && super.dispatchTouchEvent(event)
 }
 
-/** A node's modifiers are detached before its children; a DisposableEffect or the AndroidView's onRelease runs after. */
 private class LeavingElement(
     private val browser: EmbeddedBrowser,
 ) : ModifierNodeElement<LeavingNode>() {

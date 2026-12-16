@@ -20,7 +20,6 @@ object PixelsNative {
         radius: Int,
     ) = loaded && blur(px, w, h, radius)
 
-    /** IconMask's brightnessToAlpha of [px] in place: 1, 0 for a black logo (left as it was), -1 when it couldn't. */
     fun iconMask(
         px: IntArray,
         blackLogo: Int,

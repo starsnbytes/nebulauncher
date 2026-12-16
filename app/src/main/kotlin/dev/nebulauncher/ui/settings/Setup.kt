@@ -70,7 +70,6 @@ import dev.nebulauncher.ui.takesPassedKeys
 @Composable
 internal fun SetupScreen(runtime: Runtime) {
     var linux by rememberSaveable { mutableStateOf(false) }
-    // Claude Code first, like Omarchy's default agent.
     var picked by rememberSaveable { mutableStateOf(listOf(AGENTS.first().bin)) }
     val install = rememberLinuxInstall(runtime)
     Column(Modifier.fillMaxSize().safeDrawingPadding().holdsKeys(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -469,7 +468,6 @@ private fun Appear(
     ) { content() }
 }
 
-/** Some Omarchy themes' dim colors match their surfaces: white's dark_foreground is its lighter_background. */
 private val Subtle get() = Palette.foreground.copy(alpha = 0.6f)
 
 private val Gutter = 24.dp

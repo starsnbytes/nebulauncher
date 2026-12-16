@@ -44,7 +44,6 @@ class ShaderCostTest {
     }
 
     @Test fun aHangingShaderIsRefused() {
-        // Every loop is under AGSL's own bound; together it's 7e14 turns a pixel.
         val code =
             """
             half4 main(float2 p) {

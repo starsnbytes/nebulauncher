@@ -18,7 +18,6 @@ import com.caverock.androidsvg.SVG
 import java.io.File
 import kotlin.math.roundToInt
 
-/** Running out of memory while decoding kills the process: [maxBytes] is checked before. */
 fun decodeSampled(
     file: File,
     minWidth: Int,
@@ -71,7 +70,6 @@ fun decodeImageIcon(
     bytes: ByteArray,
     size: Int,
 ): Bitmap? {
-    // A small PNG can hold a huge flat image.
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
@@ -99,7 +97,6 @@ private fun renderSvg(
     return createBitmap(size, size).also { svg.renderToCanvas(Canvas(it), options) }
 }
 
-/** A hardware bitmap needs no upload on the first frame. */
 fun decodeForScreen(
     file: File,
     context: Context,

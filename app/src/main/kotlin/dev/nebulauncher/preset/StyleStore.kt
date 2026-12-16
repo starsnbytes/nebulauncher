@@ -70,7 +70,6 @@ class StyleStore(
         }
     }
 
-    /** A file that doesn't parse changes nothing but errors.txt, and isn't saved over. */
     private fun read(text: String): Boolean {
         val parsed =
             try {

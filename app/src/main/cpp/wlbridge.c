@@ -49,8 +49,6 @@ JNIEXPORT jint JNICALL FN(accept)(JNIEnv *env, jclass cls, jint fd) {
     return c < 0 ? -errno : c;
 }
 
-// Reads into the direct buffer at [off, capacity) and received fds into
-// fds[1..], fds[0] = fd count. Returns bytes read, 0 on EOF, -errno on failure.
 JNIEXPORT jint JNICALL FN(recv)(JNIEnv *env, jclass cls, jint fd, jobject jbuf, jint off, jintArray jfds) {
     uint8_t *buf = (*env)->GetDirectBufferAddress(env, jbuf);
     jlong cap = (*env)->GetDirectBufferCapacity(env, jbuf);
@@ -78,8 +76,6 @@ JNIEXPORT jint JNICALL FN(recv)(JNIEnv *env, jclass cls, jint fd, jobject jbuf, 
     return (jint) n;
 }
 
-// Sends len bytes of the direct buffer, attaching fds[0..nfds) to the first
-// chunk. Returns bytes sent or -errno.
 JNIEXPORT jint JNICALL FN(send)(JNIEnv *env, jclass cls, jint fd, jobject jbuf, jint len, jintArray jfds, jint nfds) {
     uint8_t *buf = (*env)->GetDirectBufferAddress(env, jbuf);
     if (!buf) return -EINVAL;
@@ -135,7 +131,6 @@ JNIEXPORT void JNICALL FN(munmap)(JNIEnv *env, jclass cls, jlong ptr, jint size)
     if (ptr) munmap((void *) (intptr_t) ptr, (size_t) size);
 }
 
-// A client may shrink its pool file under us: reads catch SIGBUS.
 static __thread sigjmp_buf *bus_jmp;
 static struct sigaction old_bus;
 
@@ -150,7 +145,6 @@ JNIEXPORT void JNICALL FN(installSigbusGuard)(JNIEnv *env, jclass cls) {
     sigaction(SIGBUS, &sa, &old_bus);
 }
 
-// RGBA with premultiplied alpha. Callers serialize access per store.
 typedef struct {
     int width, height;
     int translucent;
@@ -171,7 +165,6 @@ JNIEXPORT void JNICALL FN(storeFree)(JNIEnv *env, jclass cls, jlong ptr) {
     free((void *) (intptr_t) ptr);
 }
 
-// wl_shm ARGB8888 / XRGB8888 is 0xAARRGGBB, bytes B,G,R,A in memory; the store wants bytes R,G,B,A (0xAABBGGRR).
 static inline uint32_t swizzle_row(uint32_t *restrict d, const uint32_t *restrict s, int n, uint32_t alpha) {
     uint32_t all = 0xff000000u;
     for (int x = 0; x < n; x++) {
@@ -182,8 +175,6 @@ static inline uint32_t swizzle_row(uint32_t *restrict d, const uint32_t *restric
     return all & 0xff000000u;
 }
 
-// Copies the given rects (x, y, w, h in buffer pixels) of a shm buffer into
-// the store, which has the buffer's size. Returns 0, or -1 on SIGBUS.
 JNIEXPORT jint JNICALL FN(storeCopy)(JNIEnv *env, jclass cls, jlong shm, jint offset, jint stride, jint format,
                                      jlong store, jintArray jrects, jint count) {
     Store *st = (Store *) (intptr_t) store;
@@ -218,9 +209,6 @@ JNIEXPORT jint JNICALL FN(storeCopy)(JNIEnv *env, jclass cls, jlong shm, jint of
     return result;
 }
 
-// Locking less than the whole window makes Android copy the rest of the frame over from the buffer on screen, a
-// full-window memmove that cost more than all our drawing. The caller keeps, per buffer, what that buffer has missed
-// since it was last drawn, and repaints just that.
 typedef struct {
     ANativeWindow *window;
     ANativeWindow_Buffer buf;
@@ -232,7 +220,6 @@ typedef struct {
 JNIEXPORT jlong JNICALL FN(windowCreate)(JNIEnv *env, jclass cls, jobject surface, jint width, jint height, jboolean translucent) {
     ANativeWindow *w = ANativeWindow_fromSurface(env, surface);
     if (!w) return 0;
-    // Opaque unless translucent: we fill every pixel, so SurfaceFlinger needn't blend the window.
     if (ANativeWindow_setBuffersGeometry(w, width, height, translucent ? WINDOW_FORMAT_RGBA_8888 : WINDOW_FORMAT_RGBX_8888) != 0) {
         ANativeWindow_release(w);
         return 0;
@@ -251,8 +238,6 @@ JNIEXPORT void JNICALL FN(windowRelease)(JNIEnv *env, jclass cls, jlong ptr) {
     free(win);
 }
 
-// The address of the locked buffer's pixels, which is all Android tells about which of the window's few buffers this
-// is, or 0 if the lock failed. Nothing may be drawn before windowClear.
 JNIEXPORT jlong JNICALL FN(windowBegin)(JNIEnv *env, jclass cls, jlong ptr) {
     Window *win = (Window *) (intptr_t) ptr;
     if (ANativeWindow_lock(win->window, &win->buf, NULL) != 0) return 0;
@@ -261,10 +246,6 @@ JNIEXPORT jlong JNICALL FN(windowBegin)(JNIEnv *env, jclass cls, jlong ptr) {
     return (jlong) (intptr_t) win->buf.bits;
 }
 
-// A fingerprint of the locked buffer, taken after drawing and again at its next lock, tells a buffer that still holds
-// our last frame from another one that Android has since put at the same address. (A new buffer is zeroed and an
-// opaque window has alpha 255 everywhere, so those never match; a translucent window whose samples are all fully
-// transparent is the one case it can't tell.)
 JNIEXPORT jlong JNICALL FN(windowCanary)(JNIEnv *env, jclass cls, jlong ptr) {
     Window *win = (Window *) (intptr_t) ptr;
     if (!win->locked) return 0;
@@ -280,8 +261,6 @@ JNIEXPORT jlong JNICALL FN(windowCanary)(JNIEnv *env, jclass cls, jlong ptr) {
     return (jlong) h;
 }
 
-// Blits are clipped to rect (left, top, right, bottom). background is 0xAARRGGBB, whose alpha only a translucent
-// window keeps.
 JNIEXPORT void JNICALL FN(windowClear)(JNIEnv *env, jclass cls, jlong ptr, jintArray jrect, jint background) {
     Window *win = (Window *) (intptr_t) ptr;
     if (!win->locked) return;

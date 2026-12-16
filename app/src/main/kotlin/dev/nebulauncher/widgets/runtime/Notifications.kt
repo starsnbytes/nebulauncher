@@ -46,7 +46,6 @@ class Notifications(
 
     private fun text(sbn: StatusBarNotification) = extra(sbn, Notification.EXTRA_TEXT)
 
-    // Another app's extras can fail to unparcel; such a notification has no title or text, so it isn't listed.
     private fun extra(
         sbn: StatusBarNotification,
         name: String,
@@ -110,7 +109,6 @@ class Notifications(
             "snooze" -> snoozeMs(arg?.num())?.let { if (sbn.isClearable) runCatching { listener.snoozeNotification(sbn.key, it) } }
             "action" -> {
                 val action = arg?.num()?.toInt()?.let { actions(sbn).getOrNull(it) } ?: return
-                // A reply button pressed bare sends the app no text.
                 if (!replies(action)) send(action.actionIntent)
             }
             "reply" -> {
@@ -119,7 +117,6 @@ class Notifications(
                 val inputs = action.remoteInputs.filter { it.allowFreeFormInput }.toTypedArray()
                 val fill = Intent().addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
                 RemoteInput.addResultsToIntent(inputs, fill, Bundle().apply { inputs.forEach { putCharSequence(it.resultKey, text) } })
-                // Typed, as from the keyboard: some apps treat a reply picked from suggestions differently.
                 RemoteInput.setResultsSource(fill, RemoteInput.SOURCE_FREE_FORM_INPUT)
                 send(action.actionIntent, fill)
             }
@@ -136,7 +133,6 @@ class Notifications(
         fill: Intent? = null,
     ): Boolean {
         intent ?: return false
-        // Since Android 14 the sender has to say that it may start the app.
         val options =
             if (Build.VERSION.SDK_INT >= 34) {
                 @Suppress("DEPRECATION")

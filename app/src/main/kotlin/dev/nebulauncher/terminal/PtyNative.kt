@@ -2,7 +2,6 @@ package dev.nebulauncher.terminal
 
 import android.util.Log
 
-/** cpp/pty.c, cpp/vt.c with libghostty-vt; built only where scripts/fetch-ghostty-vt.sh has run. */
 object TerminalLibrary {
     val available by lazy {
         try {
@@ -15,9 +14,7 @@ object TerminalLibrary {
     }
 }
 
-/** cpp/pty.c. */
 object PtyNative {
-    /** {master fd, pid} of [argv] started on a new terminal, or null; see pty.c for [leader]. */
     @JvmStatic external fun start(
         argv: Array<String>,
         env: Array<String>,
@@ -35,14 +32,12 @@ object PtyNative {
         height: Int,
     )
 
-    /** Bytes read into [buf]; 0 when [wake] was woken; -1 once the program's side is closed. */
     @JvmStatic external fun read(
         fd: Int,
         wake: Int,
         buf: ByteArray,
     ): Int
 
-    /** Writes [buf], waiting for the program to take it; false once it's gone or [wake] was woken. */
     @JvmStatic external fun write(
         fd: Int,
         wake: Int,
@@ -51,18 +46,15 @@ object PtyNative {
         len: Int,
     ): Boolean
 
-    /** {read end, write end} of a pipe for [read]'s and [write]'s wake. */
     @JvmStatic external fun wakePipe(): IntArray?
 
     @JvmStatic external fun wake(fd: Int)
 
     @JvmStatic external fun close(fd: Int)
 
-    /** The exit code of [pid], or 128 + the signal that killed it. */
     @JvmStatic external fun waitFor(pid: Int): Int
 }
 
-/** cpp/vt.c: libghostty-vt's terminal state. */
 object VtNative {
     @JvmStatic external fun create(
         cols: Int,

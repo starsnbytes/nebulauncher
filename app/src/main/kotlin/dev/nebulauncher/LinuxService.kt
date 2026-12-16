@@ -80,7 +80,6 @@ class LinuxService : Service() {
     companion object {
         private const val CHANNEL = "session"
 
-        // Main thread only, like onStartCommand.
         private var wanted = false
 
         private var pending = 0

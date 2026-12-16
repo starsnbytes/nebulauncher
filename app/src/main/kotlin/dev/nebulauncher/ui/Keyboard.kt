@@ -68,15 +68,12 @@ class KeyboardBridge(
     val shift = StickyModifier(Keys.KEY_LEFTSHIFT)
     private val sticky = listOf(ctrl, alt, shift)
 
-    /** Named as `latch(...)` and `android.modifiers` name them. */
     val latches = mapOf("ctrl" to ctrl, "alt" to alt, "shift" to shift)
 
     private var swallowUp: Int? = null
 
     fun handle(event: KeyEvent): Boolean {
         if (event.isMetaPressed && event.action == KeyEvent.ACTION_DOWN && onShortcut(event.keyCode)) return true
-        // Volume buttons stay Android's; their scancodes would otherwise reach the window as KEY_VOLUMEUP/DOWN. So do
-        // Back and a gamepad's buttons: B is Back once nothing takes it, the way out of a window or a terminal tile.
         if (event.keyCode in volumeKeys || event.keyCode == KeyEvent.KEYCODE_BACK || KeyEvent.isGamepadButton(event.keyCode)) return false
         val code = Keys.evdev(event) ?: event.scanCode.takeIf { it > 0 } ?: return false
         if (wm.focused == null && target == null) return false
@@ -104,7 +101,6 @@ class KeyboardBridge(
             swallowUp = code
             return
         }
-        // Key repeat is ours (clients get rate 0): replay Android's repeats as release + press.
         if (event.repeatCount > 0) {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 key(code, false)
@@ -134,7 +130,6 @@ class KeyboardBridge(
         }
     }
 
-    /** Agents attach an image's path only when it comes as a paste. */
     fun insertImage(
         uri: Uri,
         mime: String,
@@ -258,19 +253,12 @@ class KeyboardSink(
     context: Context,
     private val bridge: KeyboardBridge,
 ) : View(context) {
-    /**
-     * A focused editor makes Android route hardware keys through the keyboard app first, which hands some back
-     * asynchronously and reorders or doubles keystrokes.
-     */
     private var softKeyboard by mutableStateOf(false)
 
     val wanted get() = softKeyboard
 
-    /** Back closes the soft keyboard without [hide]. */
     val showing get() = ViewCompat.getRootWindowInsets(this)?.isVisible(WindowInsetsCompat.Type.ime()) == true
 
-    // Focusable only while it has the keyboard: one that always is takes the window's focus on its own, and the keys'
-    // arrows then never reach home's tiles.
     init {
         isFocusable = false
     }
@@ -284,7 +272,6 @@ class KeyboardSink(
             }
         }
 
-    /** A window can't show what the IME is still composing (pinyin before a candidate is picked); the IME's candidate bar does. */
     private var composing: CharSequence = ""
         set(value) {
             field = value
@@ -317,12 +304,8 @@ class KeyboardSink(
 
     override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
         cjk = cjkKeyboard()
-        // Like Termux: no suggestions or autocorrect, raw keys where the IME allows. Gboard
-        // drops pinyin and the like in such a field, so those get plain text, autocorrect and all, as does the
-        // terminal.keyboard-suggestions setting.
         outAttrs.inputType = terminalInputType(cjk || LauncherStyle.style[Style.TERMINAL_SUGGESTIONS])
         outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-        // So Gboard's clipboard and screenshot suggestions can insert an image, see [KeyboardBridge.insertImage].
         outAttrs.contentMimeTypes = arrayOf("image/*")
         return object : BaseInputConnection(this, false) {
             override fun setComposingText(
@@ -356,11 +339,6 @@ class KeyboardSink(
                 return true
             }
 
-            /**
-             * A suggestion tapped that changes letters already typed, teh to the: Gboard replaces them here instead of
-             * composing. They end at the cursor, so they're backspaced over; the base class would only edit its own
-             * empty buffer, and the terminal would keep the old word.
-             */
             override fun replaceText(
                 start: Int,
                 end: Int,
@@ -390,7 +368,6 @@ class KeyboardSink(
             }
 
             override fun sendKeyEvent(event: KeyEvent): Boolean {
-                // Text with no key code, which some IMEs send as one event.
                 if (event.action == KeyEvent.ACTION_MULTIPLE && event.keyCode == KeyEvent.KEYCODE_UNKNOWN) {
                     event.characters?.let(bridge::type)
                 } else {
@@ -434,7 +411,6 @@ class KeyboardSink(
     }
 }
 
-/** The terminal input's type: plain text, or a password field that hides suggestions and takes raw keys. */
 internal fun terminalInputType(plain: Boolean) =
     if (plain) {
         InputType.TYPE_CLASS_TEXT

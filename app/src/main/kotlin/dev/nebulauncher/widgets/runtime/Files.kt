@@ -17,7 +17,6 @@ import java.io.File
 
 private const val MAX_FILE_BYTES = 1 shl 20
 
-/** Editors and `jq ... > tmp && mv` save by a rename, which inotify sees only on the folder. */
 fun watchFile(file: File): Flow<String> = watchFile { file }
 
 fun watchFile(locate: () -> File?): Flow<String> =

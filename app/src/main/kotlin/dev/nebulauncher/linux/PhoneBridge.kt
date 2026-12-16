@@ -101,13 +101,6 @@ internal fun cappedCallMap(): LinkedHashMap<String, Long> =
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>) = size > MAX_LAST_CALL_KEYS
     }
 
-/**
- * Only what the launcher was already allowed: nothing here asks for a permission; a widget's tap does that. A
- * request is a file in the runtime dir's phone/ (<id>.req, the command and its arguments, each ended by a NUL, so a
- * text can span lines), the answer <id>.done: `ok` and then the JSON, or `usage: ...`, `denied: ...` or `error: ...`,
- * which the script tells apart by exit code; like owl-send's inbox. <id>.ack, made as soon as a request is seen,
- * tells the script the launcher is listening, so it waits longer for a slow answer.
- */
 class PhoneBridge(
     private val context: Context,
     private val proot: Proot,
@@ -139,7 +132,6 @@ class PhoneBridge(
         val bin = File(proot.rootfs, "usr/local/bin")
         return listOf(
             Managed.asset(context, SCRIPT, File(bin, COMMAND), Policy.Owned, executable = true),
-            // Agents told about `phone` in 0.20, and AGENTS.md files edited since, still call it that.
             Managed.text(File(bin, OLD_COMMAND), Policy.Owned, executable = true) {
                 "#!/bin/sh\n# nebulauncher: phone was the name of nebulauncher until 0.20\nexec $COMMAND \"$@\"\n"
             },
@@ -278,7 +270,6 @@ class PhoneBridge(
         return Answer.Ok(Obj(v.fields + ("saver" to bool(saver))))
     }
 
-    /** Only files Linux sees, through the launcher's FileProvider, which can't reach the launcher's own. */
     private suspend fun share(paths: List<String>): Answer {
         if (paths.isEmpty()) return Answer.Usage("share: one or more files")
         val uris = ArrayList<Uri>()
@@ -297,7 +288,6 @@ class PhoneBridge(
                 Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             }.setType(mime)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                // The apps in the sheet read the uris through the clip, which the chooser passes on.
                 .apply { clipData = ClipData.newUri(context.contentResolver, "", uris[0]).also { c -> uris.drop(1).forEach { c.addItem(ClipData.Item(it)) } } }
         return try {
             context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
@@ -395,7 +385,6 @@ class PhoneBridge(
         if (v == null || !v.flag("connected")) return Answer.Error("no AirPods connected")
         if (word == null) return Answer.Ok(v.without("supported", "granted"))
         pods.control(word, arg?.takeIf { it.isNotEmpty() }?.let(::argument))
-        // A listening mode comes back from the AirPods; the other settings stand as sent at once.
         val after = updates.settle(CONTROL_MS) { it != v } ?: v
         return Answer.Ok(after.without("supported", "granted"))
     }
@@ -407,17 +396,14 @@ class PhoneBridge(
             value: Value?,
         ) : Answer("ok" + (value?.let { "\n" + (Json.write(it) ?: "null") } ?: ""))
 
-        /** Nothing to say: exit code 1. */
         class Error(
             message: String,
         ) : Answer("error: $message")
 
-        /** Wrong arguments: exit code 2. */
         class Usage(
             message: String,
         ) : Answer("usage: $message")
 
-        /** Not allowed: exit code 3. */
         class Denied(
             message: String,
         ) : Answer("denied: $message")
@@ -439,7 +425,6 @@ class PhoneBridge(
         const val CALENDAR_EVERY_MS = 60_000L
         const val AIRPODS_MS = 12_000L
         const val CONTROL_MS = 2_000L
-        /** Under the script's 2 minutes, so a picker left open says nothing was picked. */
         const val PICK_MS = 110_000L
         const val DAYS = 14
         const val MAX_DAYS = 366

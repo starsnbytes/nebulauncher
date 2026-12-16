@@ -79,7 +79,6 @@ private class KeyHold {
     var within = false
 }
 
-/** A gamepad's A comes as itself, or as the D-pad's center where nothing takes it. */
 internal val activateKeys = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter, Key.Spacebar, Key.ButtonA)
 
 /** Compose's arrows only move between neighbors, never into one. */
@@ -123,7 +122,6 @@ fun Modifier.keyActivated(
                             true
                         }
                         KeyEventType.KeyUp -> {
-                            // Enter that opened this screen lifts on it.
                             val ours = hold.down
                             if (ours && !hold.longed) (onTap ?: onLongPress)?.invoke()
                             hold.down = false
@@ -174,7 +172,6 @@ fun Modifier.holdsKeys(
     val window = LocalWindowInfo.current
     val screen = LocalKeysScreen.current ?: view.rootView
     val entry = remember { FocusRequester() }
-    // A menu's own window gives its first node focus by itself.
     val opener =
         remember {
             val under = holders.lastOrNull { it.screen === screen }
@@ -186,12 +183,9 @@ fun Modifier.holdsKeys(
         onDispose {
             val newest = holders.lastOrNull() === holder
             holders -= holder
-            // A panel gone from the window leaves Compose giving keys to the window's first node, and a menu's or a
-            // dialog's own window gives them back to none in particular.
             val under = holders.lastOrNull { it.screen === holder.screen }
             val opener = holder.opener
             if (under != null && opener != null) under.back = opener
-            // Entering the one under it only gets as far as its direct child, like the drawer's list.
             if (newest && inputMode.inputMode == InputMode.Keyboard) {
                 screen.post { if (opener?.get()?.invoke() != true) under?.enter(first = true) }
             }
@@ -199,11 +193,8 @@ fun Modifier.holdsKeys(
     }
     LaunchedEffect(holder) {
         if (!enters) return@LaunchedEffect
-        // A new window, like a screen's or a dialog's, knows whether keys are in use once it has focus, and Compose then
-        // gives its first node focus by itself: going in after that, it starts where it should.
         snapshotFlow { window.isWindowFocused }.first { it }
         if (inputMode.inputMode != InputMode.Keyboard) return@LaunchedEffect
-        // Content that isn't laid out yet takes it a frame later.
         if (!holder.enter(first = true)) withFrameNanos {}.also { holder.enter(first = true) }
     }
     return focusRequester(entry)
@@ -225,7 +216,6 @@ private class KeyHolder(
 ) {
     var focused = false
 
-    /** [FocusRequester.restoreFocusedChild] only reaches its direct children, not a row in a list. */
     var back: java.lang.ref.WeakReference<() -> Boolean>? = null
 
     fun enter(first: Boolean = false): Boolean =
@@ -271,12 +261,8 @@ fun Modifier.passesKeys(vararg to: FocusRequester): Modifier {
         val at = SystemClock.uptimeMillis()
         val root = view.rootView
         passing[root] = at
-        // Focus leaving the window's content with it, rather than moving on, is lost. What takes its place is laid out
-        // in the same frame, so it can take focus once that's done.
         view.post {
             if (passing[root] == at) passing -= root
-            // While touching, all that has focus is a text field, and one that let go, like a widget's as its keyboard
-            // closes, would have the next text field take it, and raise the keyboard again.
             if (inputMode.inputMode != InputMode.Keyboard) return@post
             if ((dropped[root] ?: -1) >= at && targets.none { it.requestFocus() }) waiting[root] = true
         }
@@ -367,7 +353,6 @@ fun Modifier.keyScrolled(around: Boolean = false): Modifier {
         .onKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
             val at = laid[0]?.coordinates() ?: return@onKeyEvent false
-            // Its bounds in the window are cut to what it's in.
             val seen = at.boundsInWindow().translate(-at.positionInWindow())
             if (seen.isEmpty) return@onKeyEvent false
             val page = (seen.height - step).coerceAtLeast(step)
@@ -394,7 +379,6 @@ fun Modifier.keyScrolled(around: Boolean = false): Modifier {
         }
 }
 
-/** onGloballyPositioned would be told on each frame of a scroll around it. */
 private class Laid : Modifier.Node() {
     fun coordinates(): LayoutCoordinates? = if (isAttached) runCatching { requireLayoutCoordinates() }.getOrNull() else null
 }

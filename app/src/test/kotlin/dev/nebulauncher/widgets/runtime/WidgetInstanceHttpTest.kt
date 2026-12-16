@@ -53,7 +53,6 @@ class WidgetInstanceHttpTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val slot = { name: String -> program.globals.indexOfFirst { it.name == name } }
         val seen = Collections.synchronizedList(ArrayList<Value>())
-        // What Compose does on a phone: state written outside a composition reaches the sources' snapshotFlows.
         scope.launch {
             while (isActive) {
                 Snapshot.sendApplyNotifications()

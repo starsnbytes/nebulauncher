@@ -19,11 +19,6 @@ data class GuestEntry(
     val children: Int?,
 )
 
-/**
- * Guest symlinks are absolute guest paths (/bin -> usr/bin, /etc/localtime -> /usr/share/zoneinfo/...), so they're
- * resolved here against the rootfs rather than by the host, which would escape it. Changes never follow links:
- * deleting a link removes the link, not what it points to.
- */
 class GuestFs(
     private val hostOf: (String) -> File,
     private val inside: (File) -> Boolean = { true },
@@ -64,7 +59,6 @@ class GuestFs(
             val host = hostOf(candidate).toPath()
             val follow = followLast || pending.isNotEmpty()
             if (follow && Files.isSymbolicLink(host)) {
-                // Like the kernel's ELOOP: left unfollowed, Android would follow the link itself, out of the rootfs.
                 if (++hops > 40) throw IOException("too many levels of symbolic links: $path")
                 val target = Files.readSymbolicLink(host).toString()
                 if (target.startsWith("/")) current = ""
@@ -76,10 +70,6 @@ class GuestFs(
         return current.ifEmpty { "/" }
     }
 
-    /**
-     * The Android file for a guest path, symlinks resolved in the guest. It's never one the guest
-     * can't see, like the launcher's own files: a link swapped in after [resolve] fails here.
-     */
     fun host(
         path: String,
         followLast: Boolean = true,

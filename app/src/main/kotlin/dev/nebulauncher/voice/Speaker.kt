@@ -41,7 +41,6 @@ class Speaker(
     private var voice: String? = null
     private var rate = 1f
 
-    /** Engines that don't report each word leave it be. */
     var words by mutableIntStateOf(0)
         private set
 
@@ -75,7 +74,6 @@ class Speaker(
 
     private fun picked() = runCatching { Settings.Secure.getString(context.contentResolver, Settings.Secure.TTS_DEFAULT_SYNTH) }.getOrNull()
 
-    /** An Android TextToSpeech stays with the engine it bound, even after another one is picked in the phone's settings. */
     private fun followPick() {
         val engine = tts ?: return
         if (speaking || picked() == startedWith) return
@@ -122,7 +120,6 @@ class Speaker(
         if (tts != null) return
         startedWith = picked()
         val started = ++starts
-        // With no engine at all, Android reports the failure from inside the constructor, before it returns.
         var failed = false
         val engine =
             TextToSpeech(context.applicationContext) { status ->
@@ -202,12 +199,10 @@ class Speaker(
     suspend fun languages(): List<String> =
         ask { engine ->
             val spoken = runCatching { engine?.availableLanguages?.map { AppLanguage.short(it.language) } }.getOrNull().orEmpty()
-            // As Android names them ("in" for Indonesian, not Supertonic's "id"), or the list shows one twice.
             val own = if (SupertonicModel.files.used(context)) SupertonicModel.LANGUAGES.map { Locale(it).language } else emptyList()
             (spoken + own).distinct()
         }
 
-    /** Google's "en-US-language" voices stand for the engine's default for the language. */
     suspend fun voices(language: String): List<Voice> =
         ask { engine ->
             runCatching { engine?.voices?.filter { AppLanguage.short(it.locale.language) == AppLanguage.short(language) && !it.name.endsWith("-language") } }
@@ -264,7 +259,6 @@ class Speaker(
         queued++
         engineCalls.launch {
             if (engine != null) apply(engine, want)
-            // Refused (the engine went away): no progress callback comes for it, so it's done now.
             if (engine?.speak(text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) {
                 main.post {
                     problem = CANT_READ

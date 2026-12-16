@@ -33,7 +33,6 @@ class ShareTest {
     }
 
     @Test fun itReadsWhatTheDesktopWrites() {
-        // `omarchy-widgets share` on a file holding "widget \"hi\" {\n  Text { text: \"hi\" }\n}\n", made with Perl's zlib.
         assertEquals("widget \"hi\" {\n  Text { text: \"hi\" }\n}\n", Share.decode(DESKTOP))
     }
 

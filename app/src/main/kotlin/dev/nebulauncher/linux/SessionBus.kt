@@ -8,14 +8,6 @@ private const val TAG = "session-bus"
 
 private const val MAX_BACKOFF_MS = 60_000L
 
-/**
- * The guest's D-Bus session bus, which a desktop's login starts and the guest
- * has no login for. Without one every GTK app and Chromium complained that
- * it couldn't reach the bus, and what needs it (the portals, settings shared
- * between an app's windows) didn't work. One dbus-daemon runs for as long as
- * Linux does, at the address [Proot] puts into every guest command's
- * environment. Services start on it on demand, as their packages register them.
- */
 class SessionBus(
     private val proot: Proot,
 ) {
@@ -35,7 +27,6 @@ class SessionBus(
 
     fun stop() = synchronized(runLock) { running = false }
 
-    /** Keeps dbus-daemon running. It replaces a socket file an earlier one left behind. */
     private fun supervise() {
         var backoff = 1000L
         while (true) {
@@ -53,7 +44,6 @@ class SessionBus(
     }
 
     companion object {
-        /** DBUS_SESSION_BUS_ADDRESS in the guest: where systemd puts a user's bus, so what looks there without asking finds it too. */
         const val ADDRESS = "unix:path=${Proot.GUEST_RUNTIME_DIR}/bus"
     }
 }

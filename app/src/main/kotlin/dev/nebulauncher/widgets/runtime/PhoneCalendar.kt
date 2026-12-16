@@ -58,7 +58,6 @@ class PhoneCalendar(
         ask?.invoke { recheck() }
     }
 
-    /** Opening an event needs no permission: the calendar app shows it. */
     fun open(event: Value?) {
         val id = ((event as? Obj)?.fields?.get("id") ?: event)?.takeIf { it is Str }?.toString()
         val eventId = id?.substringBefore('-')?.toLongOrNull()
@@ -77,7 +76,6 @@ class PhoneCalendar(
     fun updates(): Flow<Value> =
         snapshotFlow { granted }.flatMapLatest { allowed ->
             if (!allowed) flowOf(value(false)) else changes().mapLatest {
-                // A provider query can block, and the grant can be taken back at any time.
                 try {
                     withContext(Dispatchers.IO) { value(true, events()) }
                 } catch (_: SecurityException) {
@@ -100,10 +98,6 @@ class PhoneCalendar(
         }
     }
 
-    /**
-     * Provider changes and the clock both matter: an event can end without a database change, and an all-day one's
-     * times are the phone's midnights, which move with its time zone.
-     */
     private fun changes(): Flow<Unit> =
         callbackFlow {
             val resolver = context.contentResolver
@@ -167,8 +161,6 @@ class PhoneCalendar(
         val rows = ArrayList<Triple<Long, Long, Value>>()
         context.contentResolver.query(
             uri, projection,
-            // DELETED is the event's: an instance has none of its own. A cancelled time of a repeating event never
-            // comes, but a cancelled meeting on its own does, as does one you declined: neither is still to come.
             "${CalendarContract.Instances.VISIBLE} = 1 AND ${CalendarContract.Events.DELETED} = 0" +
                 " AND ifnull(${CalendarContract.Instances.STATUS}, -1) != ${CalendarContract.Instances.STATUS_CANCELED}" +
                 " AND ifnull(${CalendarContract.Instances.SELF_ATTENDEE_STATUS}, -1) != ${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED}",
@@ -179,8 +171,6 @@ class PhoneCalendar(
                 val eventId = cursor.getLong(0)
                 val begin = cursor.getLong(1)
                 val allDay = cursor.getInt(5) != 0
-                // An all-day event is stored from UTC midnight to UTC midnight, not the phone's: on its own, today's
-                // would end at 19:00 in New York and yesterday's at 02:00 in Berlin, and show on the day before there.
                 val start = if (allDay) here(begin) else begin
                 val end = if (allDay) here(cursor.getLong(2)) else cursor.getLong(2)
                 if (end <= now) continue
@@ -193,7 +183,6 @@ class PhoneCalendar(
                         "end" to Num(end / 1000.0),
                         "allDay" to bool(allDay),
                         "calendar" to Str(cursor.getString(6) ?: ""),
-                        // The event's own color where it has one, else its calendar's, as the calendar app shows it.
                         "color" to Str("#%06x".format(cursor.getInt(7) and 0xffffff)),
                         "location" to Str(cursor.getString(4) ?: ""),
                     ),

@@ -49,7 +49,6 @@ fun ZoomableImage(
         modifier
             .clipToBounds()
             .onSizeChanged { box = it.toSize() }
-            // Before the graphicsLayer, so the fingers are where they are on screen, not on the zoomed picture.
             .pointerInput(bitmap) { detectTapGestures(onDoubleTap = { at -> zoom(if (scale > 1f) 1f else DOUBLE_TAP_ZOOM, at) }) }
             .pointerInput(bitmap) {
                 detectTransformGestures { centroid, move, change, _ ->

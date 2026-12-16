@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// The NDK proot is built with (scripts/fetch-proot.sh); wlbridge uses the same one.
 val prootNdk = rootProject.file("scripts/fetch-proot.sh").readLines().first { it.startsWith("NDK_VERSION=") }.substringAfter('=')
 
 val sherpaAar = file("libs/sherpa-onnx.aar")
@@ -35,17 +34,14 @@ android {
     packaging {
         resources.pickFirsts += "META-INF/LICENSE.md"
         jniLibs {
-            // Extract .so files to nativeLibraryDir: proot is exec'd from there.
             useLegacyPackaging = true
             keepDebugSymbols += listOf("**/libproot.so", "**/libproot-loader.so")
         }
     }
 
-    // android.util.Log and friends are no-ops in JVM tests instead of throwing.
     testOptions { unitTests.isReturnDefaultValues = true }
 
     buildTypes {
-        // en-XA and ar-XB: text that stays plain English or left-to-right there isn't in res/ yet.
         debug { isPseudoLocalesEnabled = true }
         release {
             isMinifyEnabled = true
@@ -69,7 +65,6 @@ tasks.matching { it.name.matches(Regex("pre\\w*ReleaseBuild")) }.configureEach {
     doFirst { check(proot.exists()) { "$proot is missing; run scripts/fetch-proot.sh" } }
 }
 
-// Gitignored libraries don't follow a pull. CI lints a debug build without any.
 tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
     val libs = file("src/main/jniLibs/arm64-v8a")
     val root = rootProject.projectDir
@@ -129,6 +124,5 @@ dependencies {
     implementation(project(":owl"))
     implementation(files(sherpaAar))
     testImplementation(libs.junit)
-    // android.jar only has stubs of org.json.
     testImplementation(libs.org.json)
 }

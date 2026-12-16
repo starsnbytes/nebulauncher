@@ -2,8 +2,6 @@ package dev.nebulauncher.widgets.lang
 
 import java.text.Normalizer
 
-// Tiers are 100 apart so a usage boost (under 100) reorders within a tier, never across.
-
 private const val EXACT = 600
 private const val PREFIX = 500
 private const val WORD_PREFIX = 400
@@ -11,10 +9,8 @@ private const val INITIALS = 300
 private const val SUBSTRING = 200
 private const val SUBSEQUENCE = 100
 
-/** Combining marks left behind by NFD, so "Café" and "cafe" compare equal. */
 private val MARKS = Regex("\\p{M}+")
 
-/** Unicode: İ lowercases to i plus a combining dot, so lowercasing comes before stripping marks. */
 fun foldAccents(s: String): String {
     if (s.all { it < '\u0080' }) return s.lowercase()
     return MARKS.replace(Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD), "")

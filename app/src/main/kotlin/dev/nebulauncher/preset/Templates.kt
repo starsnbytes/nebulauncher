@@ -1,6 +1,5 @@
 package dev.nebulauncher.preset
 
-/** The subset of Omarchy's template syntax that doesn't depend on Hyprland. */
 object Templates {
     private val TOKEN = Regex("""\{\{\s*([^}]+?)\s*\}\}""")
 
@@ -33,7 +32,6 @@ object Templates {
         val a = colors[parts[1]] ?: return null
         val b = colors[parts[2]] ?: return null
         val amount = parts[3].removeSuffix("%").toDoubleOrNull()?.let { if (it > 1) it / 100 else it } ?: return null
-        // A color that isn't #rrggbb (a hand-made theme) leaves the token as is.
         val mixed = runCatching { PresetColors.mix(a, b, amount.coerceIn(0.0, 1.0)) }.getOrNull() ?: return null
         return when (fn) {
             "mix_strip" -> mixed.removePrefix("#")

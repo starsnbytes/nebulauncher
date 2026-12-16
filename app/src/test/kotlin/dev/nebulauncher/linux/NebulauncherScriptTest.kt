@@ -26,7 +26,6 @@ class NebulauncherScriptTest {
 
     @Before fun setUp() {
         assumeTrue("needs bash 5 (EPOCHREALTIME)", BASH != null)
-        // Canonical: bash gives $PWD as the real path (/private/var on macOS).
         dir = createTempDirectory("nebulauncher").toFile().canonicalFile
         inbox = File(dir, "phone").apply { mkdirs() }
         launcher =
@@ -35,7 +34,6 @@ class NebulauncherScriptTest {
                     for (req in inbox.listFiles { f -> f.name.endsWith(".req") && !f.name.startsWith(".") }.orEmpty()) {
                         val id = req.name.removeSuffix(".req")
                         val reply = answer ?: continue
-                        // The script writes it in place; the launcher waits for it to be closed, this for its last NUL.
                         val text = req.readText()
                         if (!text.endsWith('\u0000')) continue
                         val args = text.removeSuffix("\u0000").split('\u0000')

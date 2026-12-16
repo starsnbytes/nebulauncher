@@ -316,8 +316,6 @@ internal fun HomeGrid(
     val tile: @Composable (HomeItem, Modifier, Boolean) -> Unit =
         remember {
             { item, modifier, selected ->
-                // Moved, a tile whose page the pager set aside brought its deactivated nodes along, and Compose crashed
-                // measuring or updating them (Play, 0.12.1).
                 val held = tiles[item.key]?.takeUnless { it.setAside }
                 val t = held ?: MovableTile { t, i, m, s -> latestRender(i, m.then(TileAttached(t)), s) }.also { tiles[item.key] = it }
                 t.content(item, modifier, selected)
@@ -368,7 +366,6 @@ internal fun HomeGrid(
         val sideGrab = with(density) { 36.dp.roundToPx() }
         val edge = with(density) { 28.dp.roundToPx() }
         val current by rememberUpdatedState(Triple(slots, grid to wide, selected))
-        // The gesture below outlives recomposition.
         val lockedNow by rememberUpdatedState(locked)
         val doubleTapNow by rememberUpdatedState(onDoubleTap)
         val doubleTapSlop = with(density) { DoubleTapSlop.toPx() }
@@ -828,10 +825,8 @@ private val DoubleTapSlop = 100.dp
 
 private const val PAGE_TURN_MS = 600L
 
-/** Launcher3's REORDER_DELAY. */
 private const val REORDER_MS = 250L
 
-/** Launcher3's ON_EXIT_CLOSE_DELAY. */
 private const val FOLDER_EXIT_MS = 400L
 
 @Composable

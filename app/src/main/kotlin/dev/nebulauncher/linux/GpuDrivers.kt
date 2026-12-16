@@ -1,11 +1,5 @@
 package dev.nebulauncher.linux
 
-/**
- * Mali keeps the PanVK-kbase blob. Adreno 6xx and newer get Turnip built for
- * KGSL, which is what Android exposes at /dev/kgsl-3d0; Arch's own Mesa talks
- * to DRM and would not see that node. Older Adreno GPUs are not offered:
- * Turnip cannot pass its probe there, and the install would still download.
- */
 internal enum class GpuKind { MALI, TURNIP }
 
 internal sealed interface DriverPayload {
@@ -26,16 +20,8 @@ internal data class GpuDriver(
     val url: String,
     val payload: DriverPayload,
     val driverPath: String,
-    /** Under /usr/local, which pacman does not own. The loader still finds it while the file exists. */
     val icdPath: String,
     val apiVersion: String,
-    /**
-     * How OpenGL finds this GPU: zink, through the patched libEGL under
-     * /usr/local/omalauncher-mesa. Stock Mesa clears Zink when Wayland DRM
-     * init fails, then the shm buffer stays black; that happens on every GPU
-     * here, Mali included. The override keeps Zink set. The two paths select
-     * the patched libEGL and its matching zink, not Arch's.
-     */
     val openGlEnv: List<String> = listOf(
         "MESA_LOADER_DRIVER_OVERRIDE=zink",
         "GALLIUM_DRIVER=zink",
@@ -60,12 +46,6 @@ internal data class GpuDriver(
 /** Mesa's CPU Vulkan driver, from Arch's vulkan-swrast. */
 internal const val LAVAPIPE_ICD = "/usr/share/vulkan/icd.d/lvp_icd.json"
 
-/**
- * Software rendering. VK_ICD_FILENAMES and VK_DRIVER_FILES name only lavapipe,
- * so the loader does not scan the default ICD directories and cannot pick up a
- * GPU driver that was left behind, while Vulkan apps still run on the CPU when
- * vulkan-swrast is installed.
- */
 internal val SOFTWARE_ENV = listOf(
     "LIBGL_ALWAYS_SOFTWARE=1",
     "VK_ICD_FILENAMES=$LAVAPIPE_ICD",
@@ -89,7 +69,6 @@ internal fun adrenoModelNumber(model: String?): Int? {
     return token?.groupValues?.get(1)?.toIntOrNull()
 }
 
-/** Turnip in this pin speaks Adreno 6xx and newer. */
 internal fun turnipSupports(model: String?): Boolean {
     val number = adrenoModelNumber(model) ?: return false
     return number >= 600
@@ -98,21 +77,11 @@ internal fun turnipSupports(model: String?): Boolean {
 internal object GpuDrivers {
     private val basePackages = listOf("mesa", "vulkan-icd-loader", "vulkan-tools", "mesa-utils")
 
-    /**
-     * Patched Mesa 26.2.4 (scripts/mesa/0001-egl-wayland-keep-zink-on-shm.patch and 0002-zink-acquire-swapchain-resolve-before-use.patch).
-     * The tar is staged into the guest from the APK before [installScript] runs.
-     * Not on the default linker path, so software mode keeps Arch's Mesa.
-     */
     const val MESA_ZINK_BUNDLE = "/usr/local/share/nebulauncher/mesa-zink.tar.xz"
     const val MESA_ZINK_LIB = "/usr/local/omalauncher-mesa/lib/libEGL_mesa.so"
     const val MESA_EGL_JSON = "/usr/local/share/glvnd/egl_vendor.d/50_mesa.json"
     const val MESA_ZINK_TAR_SHA256 = "2f9a58343997e972bd2c82bb78c6a30fbbda342ac3e0df4ad148732ced541f93"
-    /** libEGL_mesa.so after extract. sha256sum follows the symlink. */
     const val MESA_ZINK_LIB_SHA256 = "bf9ea007f4babd55c86cfe87e8fd7b0cfa47e78fc34aa89b72fa60c7b84837e9"
-    /**
-     * The archive's sha256, written after a good extract. Zink lives in
-     * libgallium, so a rebuilt bundle can keep the same libEGL; this changes anyway.
-     */
     const val MESA_ZINK_STAMP = "/usr/local/omalauncher-mesa/bundle.sha256"
 
     private val mali = GpuDriver(
@@ -134,9 +103,7 @@ internal object GpuDrivers {
         kind = GpuKind.TURNIP,
         probeId = "DRIVER_ID_MESA_TURNIP",
         label = "Adreno",
-        // The .so needs libSPIRV-Tools.so and libxcb-keysyms.so.1, which mesa does not always pull in.
         packages = basePackages + listOf("spirv-tools", "xcb-util-keysyms"),
-        // lfdevs turnip-26.3.0-devel-20260824, the Arch aarch64 vulkan-freedreno package (KGSL, glibc).
         url = "https://github.com/lfdevs/mesa-for-android-container/releases/download/turnip-26.3.0-devel-20260824/vulkan-freedreno-1-26.3.0-1-aarch64.pkg.tar.xz",
         payload = DriverPayload.ArchPackage(
             packageSha256 = "9824514d7180402d936f83f4ad422f338b7df31ff2804eab8a0badb13ee44a77",
@@ -164,11 +131,6 @@ internal object GpuDrivers {
         val tarOk = "echo '$MESA_ZINK_TAR_SHA256  $MESA_ZINK_BUNDLE' | sha256sum -c -"
         val libOk = "echo '$MESA_ZINK_LIB_SHA256  $MESA_ZINK_LIB' | sha256sum -c -"
         val stamp = shellQuote(MESA_ZINK_STAMP)
-        // Refuse a member that leaves the prefix or walks up. Then extract.
-        // Arch's tar is GNU tar. It has no --no-absolute-names (that flag is
-        // bsdtar) and exits 64 before unpacking. GNU tar already strips a
-        // leading slash unless --absolute-names is set, which this script
-        // does not pass.
         val members =
             "tar -tJf $bundle > $list && " +
                 "! grep -Ev '^usr/local/omalauncher-mesa/' $list && " +
@@ -182,8 +144,6 @@ internal object GpuDrivers {
     }
 
     fun probeScript(driver: GpuDriver): String {
-        // The guest still has SOFTWARE_ENV here. The loader prefers VK_DRIVER_FILES
-        // over VK_ICD_FILENAMES, so both have to name this ICD or the check sees no driver.
         val exports = driver.env.joinToString(" ") { entry ->
             val key = entry.substringBefore("=")
             val value = entry.substringAfter("=")

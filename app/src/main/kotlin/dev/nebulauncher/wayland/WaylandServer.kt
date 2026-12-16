@@ -123,7 +123,6 @@ class WaylandServer(
         val renderer = toplevelOf(surface)?.renderer
         when {
             renderer != null -> renderer.requestFrame()
-            // A client may wait on the frame callbacks of a surface no window draws, a cursor say.
             surface.wantsFrame && toplevelOf(surface) == null -> orphans.schedule(surface)
         }
     }

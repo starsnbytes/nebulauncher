@@ -37,7 +37,6 @@ import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.TextSize
 
 internal class ShortcutMenu(
-    /** Blocks; called off the main thread. */
     val load: () -> List<OfferedShortcut>,
     val open: (OfferedShortcut) -> Unit,
     val pin: (OfferedShortcut) -> Unit,
@@ -68,7 +67,6 @@ internal fun offeredShortcuts(
     key: Any?,
     menu: () -> ShortcutMenu?,
 ): Pair<ShortcutMenu?, List<OfferedShortcut>?> =
-    // produceState keeps its last value until the new key's load is done.
     key(key) {
         val made = remember { menu() }
         val offered by produceState<List<OfferedShortcut>?>(if (made == null) emptyList() else null, made) {

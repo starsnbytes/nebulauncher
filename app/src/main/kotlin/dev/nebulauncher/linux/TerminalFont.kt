@@ -19,10 +19,6 @@ import java.util.WeakHashMap
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/**
- * foot reads foot.ini's include of [PATH] as it starts: one already open catches up on the size when it's shown
- * again, with its own zoom keys ([catchUp]), but keeps its family.
- */
 @MainThread
 class TerminalFont(
     private val proot: Proot,
@@ -51,7 +47,6 @@ class TerminalFont(
 
     private var written: String? = null
 
-    /** [scale] is the integer wl_output scale foot multiplies point sizes by. */
     fun update(
         density: Float,
         fontScale: Float,
@@ -131,16 +126,12 @@ class TerminalFont(
     companion object {
         const val PATH = "~/.local/state/nebulauncher/foot-font.ini"
 
-        /** omarchy-font-list's: one family per monospace font file. */
         private const val LIST_FAMILIES = "fc-list :spacing=100 -f '%{family[0]}\\n'"
 
-        /** foot's font-size-adjustment: what its Ctrl+= and Ctrl+- change the size by, in points. */
         const val STEP = 0.5
 
-        /** foot's pixels per point at scale 1 (96 dpi, without dpi-aware). */
         private const val PX_PER_PT = 96f / 72f
 
-        /** JetBrains Mono's advance, in ems. */
         private const val ADVANCE = 0.6f
 
         private const val PAD = 8
@@ -152,12 +143,6 @@ class TerminalFont(
         private const val MAX_SIZE = 40.0
         private const val TAG = "terminal-font"
 
-        /**
-         * The point size that draws an em of [em] dp, times [fontScale], in a
-         * foot at integer [scale] on a screen of [density]: foot multiplies
-         * points by the scale, which rounds the density down (2.625 -> 2).
-         * In half points, as foot.ini sizes go.
-         */
         fun pointSize(
             density: Float,
             fontScale: Float,
@@ -165,7 +150,6 @@ class TerminalFont(
             em: Float = TerminalText.Default.em,
         ): Double = (halves(em * fontScale * density / (scale * PX_PER_PT))).coerceIn(MIN_SIZE, MAX_SIZE)
 
-        /** The columns across [widthPx] at [size]: foot rounds each cell to whole pixels. */
         fun columns(
             widthPx: Int,
             scale: Int,

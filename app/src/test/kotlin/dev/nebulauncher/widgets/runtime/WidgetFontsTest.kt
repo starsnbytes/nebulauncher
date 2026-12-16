@@ -11,7 +11,6 @@ class WidgetFontsTest {
         val b = ByteBuffer.allocate(fvar + 16 + 20 * axes.size)
         b.putInt(0x00010000).putShort(1).putShort(0).putShort(0).putShort(0)
         b.put("fvar".toByteArray()).putInt(0).putInt(fvar).putInt(16 + 20 * axes.size)
-        // Version, the axes' offset from the table, a reserved field, then the axes' count and size.
         b.putShort(1).putShort(0).putShort(16).putShort(2).putShort(axes.size.toShort()).putShort(20).putShort(0).putShort(0)
         for ((tag, min, max) in axes) b.put(tag.toByteArray()).putInt(min shl 16).putInt(min shl 16).putInt(max shl 16).putShort(0).putShort(0)
         return b.array()

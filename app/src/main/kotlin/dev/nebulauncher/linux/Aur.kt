@@ -11,7 +11,6 @@ object Aur {
     private const val TAG = "aur"
     private const val RPC = "https://aur.archlinux.org/rpc/v5/search/"
 
-    /** Package name and description matches; the RPC rejects queries under two characters. */
     suspend fun search(query: String): List<Package> {
         val q = query.trim()
         if (q.length < 2) return emptyList()
@@ -38,7 +37,6 @@ object Aur {
             Package(
                 name = o.getString("Name"),
                 version = o.optString("Version"),
-                // Description is null for some packages.
                 description = if (o.isNull("Description")) "" else o.getString("Description"),
                 repo = AUR,
                 installed = false,

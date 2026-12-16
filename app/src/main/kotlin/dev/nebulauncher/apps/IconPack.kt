@@ -12,10 +12,6 @@ import androidx.annotation.WorkerThread
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 
-/**
- * Most icon packs (Arcticons, Lawnicons) use the ADW/Nova format: appfilter.xml maps an app's launcher activity to one
- * of the pack's drawables.
- */
 class IconPack private constructor(
     val packageName: String,
     private val res: Resources,
@@ -26,7 +22,7 @@ class IconPack private constructor(
         densityDpi: Int,
     ): Drawable? {
         val name = names["${component.packageName}/${component.className}"] ?: names[component.packageName] ?: return null
-        @Suppress("DiscouragedApi") // Packs name their drawables in appfilter.xml; there are no ids to go by.
+        @Suppress("DiscouragedApi")
         val id = res.getIdentifier(name, "drawable", packageName).takeIf { it != 0 } ?: return null
         return runCatching { res.getDrawableForDensity(id, densityDpi, null) }.getOrNull()
     }
@@ -34,7 +30,6 @@ class IconPack private constructor(
     companion object {
         private const val TAG = "iconpack"
 
-        /** ADW's is the one nearly all packs declare. */
         private val ACTIONS = listOf("org.adw.launcher.THEMES", "com.novalauncher.THEME")
 
         fun installed(context: Context): List<Pair<String, String>> {
@@ -61,7 +56,6 @@ class IconPack private constructor(
             val names = HashMap<String, String>()
             try {
                 val parser = appfilter(res, packageName) ?: return null
-                // A compiled one holds the pack's resources until closed.
                 try {
                     readAppfilter(parser, names)
                 } finally {
@@ -74,7 +68,6 @@ class IconPack private constructor(
             return IconPack(packageName, res, names)
         }
 
-        /** The pack's appfilter.xml: compiled in res/xml, or as plain text in its assets. */
         private fun appfilter(
             res: Resources,
             packageName: String,
@@ -99,7 +92,6 @@ class IconPack private constructor(
             }
         }
 
-        /** appfilter.xml writes a component as `ComponentInfo{pkg/cls}`; the class may start with a dot. */
         fun appfilterComponent(value: String): Pair<String, String>? {
             val inner = value.trim().removePrefix("ComponentInfo{").removeSuffix("}")
             val pkg = inner.substringBefore('/', "").trim()

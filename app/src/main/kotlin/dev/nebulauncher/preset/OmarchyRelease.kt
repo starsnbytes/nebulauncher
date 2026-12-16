@@ -15,13 +15,11 @@ data class ReleaseFile(
     val size: Long,
 )
 
-/** The list scripts/fetch-preset-colors.sh writes to assets/omarchy-files.txt. */
 data class ReleaseFiles(
     val ref: String,
     val files: List<ReleaseFile>,
 ) {
     companion object {
-        /** Lines of "size path" after one "ref <omarchy commit>"; "#" lines are comments. */
         fun parse(text: String): ReleaseFiles {
             var ref = ""
             val files = mutableListOf<ReleaseFile>()
@@ -34,7 +32,6 @@ data class ReleaseFiles(
     }
 }
 
-/** Omarchy's repo, where Omarchy keeps it (~/.local/share/omarchy). */
 class OmarchyRelease(
     val dir: File,
     private val fetch: (String) -> ByteArray = ::fetchRaw,
@@ -95,10 +92,8 @@ class OmarchyRelease(
     }
 
     companion object {
-        /** Written by scripts/fetch-preset-colors.sh. */
         const val RELEASE_FILES = "omarchy-files.txt"
 
-        /** The Omarchy commit its configs and templates come from. Changing it updates them on every install; rerun scripts/fetch-preset-colors.sh after, for [RELEASE_FILES]. */
         const val RELEASE = "1b37ae97a9c2f52ed8ad156182f6b6505175d10e"
 
         private const val PARALLEL = 4

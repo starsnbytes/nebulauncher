@@ -27,7 +27,6 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 import kotlin.concurrent.thread
 
-/** RFC 6455, without extensions, proxies or redirects. */
 class WebSocket private constructor(
     private val socket: Socket,
     private val input: InputStream,
@@ -156,7 +155,6 @@ class WebSocket private constructor(
         val utf8 = Utf8()
         if (!utf8.feed(reason, reason.size) || !utf8.complete) fail(1007, "a close reason that isn't UTF-8")
         queue(CLOSE, if (code == 1005) ByteArray(0) else payload.copyOf(2))
-        // RFC 6455 7.1.1: the server ends the TCP connection.
         try {
             socket.soTimeout = CLOSE_WAIT_MS.toInt()
             val skip = ByteArray(1024)
@@ -254,7 +252,6 @@ class WebSocket private constructor(
 
         const val MAX_MESSAGE = 1 shl 20
 
-        /** RFC 8305 suggests 250 ms. */
         private const val STAGGER_MS = 250L
 
         private const val MAX_ADDRESSES = 6
@@ -308,7 +305,6 @@ class WebSocket private constructor(
                         (factory.createSocket(tcp, host, port, true) as SSLSocket).apply {
                             if (!host.isIpLiteral()) sslParameters = sslParameters.apply { serverNames = listOf(SNIHostName(host)) }
                             startHandshake()
-                            // A pin trusts its certificate at any address; otherwise it must name the host.
                             if (pin == null && !hostnameVerifier.verify(host, session)) {
                                 throw SSLPeerUnverifiedException("the server's certificate isn't for $host")
                             }
@@ -334,7 +330,6 @@ class WebSocket private constructor(
                 output.write(request.toByteArray(Charsets.UTF_8))
                 output.flush()
 
-                // A server dripping the answer a byte at a time would keep soTimeout from firing.
                 val deadline = System.nanoTime() + connectTimeout * 1_000_000L
                 val status = readLine(input, deadline)
                 val code = status.split(' ').getOrNull(1)?.toIntOrNull()
@@ -374,7 +369,6 @@ class WebSocket private constructor(
             }
         }
 
-        /** RFC 8305's Happy Eyeballs, simply: a network with broken IPv6 falls back to IPv4 at once. */
         internal fun connectTcp(
             addresses: List<InetAddress>,
             port: Int,
@@ -449,7 +443,6 @@ class WebSocket private constructor(
             return v
         }
 
-        /** Codes a close frame may carry (RFC 6455 7.4): the defined ones and 3000–4999 for applications. */
         private fun validCloseCode(code: Int) = code in 1000..1003 || code in 1007..1011 || code in 3000..4999
 
         private fun closePayload(
@@ -490,7 +483,6 @@ class WebSocket private constructor(
                     hi = 0xbf
                     continue
                 }
-                // Ranges that rule out overlong forms, surrogates and code points past U+10FFFF.
                 when (c) {
                     in 0x00..0x7f -> Unit
                     in 0xc2..0xdf -> need = 1

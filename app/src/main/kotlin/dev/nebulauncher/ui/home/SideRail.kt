@@ -57,11 +57,6 @@ import dev.nebulauncher.ui.promptTile
 
 enum class HomeSide { Left, Right }
 
-/**
- * Before Android 14, Compose hears of a configuration change through the application, before the activity's own
- * bounds follow: coming back from an app that forced landscape, the window measured as still landscape until the next
- * change.
- */
 @Composable
 internal fun windowSize(): IntSize {
     val size = LocalWindowInfo.current.containerSize
@@ -108,7 +103,6 @@ internal fun isCoverScreen(
 
 internal val PHONE_MAX_SHORT_SIDE = 600.dp
 
-/** Turning straight from one landscape to the other changes no size. */
 @Composable
 private fun rememberRotation(): Int {
     val view = LocalView.current
@@ -128,7 +122,6 @@ private fun rememberRotation(): Int {
         displays.registerDisplayListener(listener, Handler(Looper.getMainLooper()))
         onDispose { displays.unregisterDisplayListener(listener) }
     }
-    // A window's new size can arrive before the listener hears of the rotation, so ask the display.
     val heard = rotation
     return view.display?.rotation ?: heard
 }
@@ -195,7 +188,6 @@ private fun hasHinge(context: Context): Boolean =
     context.packageManager.hasSystemFeature(FEATURE_HINGE_ANGLE) ||
         context.getSystemService(SensorManager::class.java)?.getDefaultSensor(TYPE_HINGE_ANGLE) != null
 
-/** PackageManager.FEATURE_SENSOR_HINGE_ANGLE and Sensor.TYPE_HINGE_ANGLE are both API 30. */
 private const val FEATURE_HINGE_ANGLE = "android.hardware.sensor.hinge_angle"
 private const val TYPE_HINGE_ANGLE = 36
 
@@ -287,7 +279,6 @@ private fun PromptRail(
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.TopCenter) {
             val line = with(LocalDensity.current) { style.fontSize.toDp() } * 1.3f
             val room = (maxHeight / line).toInt() - 2
-            // One letter per line pulls Arabic script apart into letters that no longer join, so there the rail has no hint.
             val hint = if (AppLanguage.rightToLeft) "" else hints.firstOrNull { it.length <= room }.orEmpty()
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.height(line), contentAlignment = Alignment.Center) {

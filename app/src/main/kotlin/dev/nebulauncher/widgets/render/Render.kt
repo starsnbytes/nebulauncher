@@ -184,7 +184,6 @@ private val LocalScreenHidden = staticCompositionLocalOf<() -> Boolean> { { fals
 
 val LocalInputFocus = staticCompositionLocalOf { false }
 
-/** A menu's window takes focus, which hides the keyboard. */
 val LocalMenuOpened = staticCompositionLocalOf<() -> Unit> { {} }
 
 val LocalHomeTiles = staticCompositionLocalOf<TerminalTiles?> { null }
@@ -292,7 +291,6 @@ private val LocalRipple = staticCompositionLocalOf { false }
 
 private val LocalHug = staticCompositionLocalOf { false }
 
-/** Since owl 11; before, a Column's first Text took all the width the Row had left. */
 internal fun columnHugs(
     level: Int,
     sized: Boolean,
@@ -364,7 +362,6 @@ private fun ScreenNodes(
     }
 }
 
-/** On a 120 Hz screen, twice [MAX_FPS] costs twice the battery for motion that looks the same. */
 @Composable
 private fun FrameClock(
     inst: WidgetInstance,
@@ -494,7 +491,6 @@ private sealed interface Slice {
     ) : Slice
 }
 
-/** Two keys the same crash a lazy list. */
 internal fun lazyKeys(
     at: Int,
     bases: List<String>,
@@ -819,9 +815,7 @@ private fun Element(
         }
         "Browser" -> {
             val url = p.observe("url")?.takeIf { it != Null }?.toString()
-            // Script off unless the node asks: it's what makes a page able to do anything on its own.
             val js = p.observe("js")?.truthy == true
-            // A NaN or negative zoom throws as the page's text size is worked out.
             val zoom = p.observe("zoom")?.num()?.takeIf { it.isFinite() && it > 0 } ?: 1.0
             if (url != null) {
                 val page = remember(el, url, js, zoom) { inst.browser(el, url, js, zoom) }
@@ -894,7 +888,6 @@ private fun Modifier.scrolls(
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }.then(if (sideways) Modifier.horizontalScroll(state) else Modifier.verticalScroll(state))
 
-/** Small enough to fit a Constraints next to any screen's other side. */
 private const val UNBOUNDED_PX = 1 shl 17
 
 internal fun gridCell(
@@ -965,7 +958,6 @@ private fun common(
         val rotation = p.float("rotation", 0f)
         val scale = p.float("scale", 1f)
         val clip = p.observe("clip")?.truthy == true
-        // A shape with a negative or NaN corner throws when it's laid out (Play, 0.13.0).
         val radius = p.observe("radius")?.num()?.takeIf { it > 0 }?.coerceAtMost(MAX_DP) ?: 0.0
         m =
             m.graphicsLayer {
@@ -1097,7 +1089,6 @@ private fun handlers(
                 }
                 fun ended(cancelled: Boolean) {
                     held.value = false
-                    // The velocity tracker only sees moves: a finger that stopped before it lifted would keep its last speed.
                     val still = SystemClock.uptimeMillis() - lastMove > STOPPED_MS
                     val v = if (cancelled || still) Velocity.Zero else velocity.calculateVelocity()
                     end?.let { fire(it, v.x, v.y) }

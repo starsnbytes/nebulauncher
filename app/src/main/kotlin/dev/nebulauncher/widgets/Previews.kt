@@ -132,7 +132,6 @@ internal class Previews(
         val handler = Handler(Looper.getMainLooper())
         var latest: Image? = null
         reader.setOnImageAvailableListener({ r ->
-            // Keep only the newest frame, so the display never runs out of buffers.
             r.acquireLatestImage()?.let { image ->
                 latest?.close()
                 latest = image
@@ -153,7 +152,6 @@ internal class Previews(
             Log.w("widgets", "preview of ${spec.file.name} failed", e)
             return false
         } finally {
-            // The window manager can refuse the removal: IllegalStateException from system_server on a Pixel 9 Pro, Android 17.
             runCatching { presentation?.dismiss() }.onFailure { Log.w("widgets", "cannot dismiss the preview", it) }
             owner.destroy()
             runCatching { display?.surface = null }
@@ -190,9 +188,7 @@ internal class Previews(
                 it.resize(widthPx, heightPx, dpi)
                 it.surface = reader.surface
             }
-                // Private (no flags): only this app draws on it, and it needs no permission.
                 ?: context.getSystemService(DisplayManager::class.java).createVirtualDisplay("nebulauncher-preview", widthPx, heightPx, dpi, reader.surface, 0).also { shared = it }
-        // The new size reaches the display a moment after resize() returns, and a window made before that has the old one.
         val size = Point()
         withTimeoutOrNull(RESIZE_TIMEOUT_MS) {
             while (true) {
@@ -210,7 +206,6 @@ internal class Previews(
         h: Int,
     ): Bitmap {
         val plane = planes[0]
-        // Rows may be padded beyond the width: copy at the padded width, then crop.
         val full = createBitmap(plane.rowStride / plane.pixelStride, h)
         full.copyPixelsFromBuffer(plane.buffer.duplicate())
         if (full.width == w) return full
@@ -235,7 +230,6 @@ internal class Previews(
     }
 }
 
-/** What Compose needs from the window it's in; a Presentation, unlike an activity, provides none. */
 internal class OffscreenOwner :
     LifecycleOwner,
     SavedStateRegistryOwner {

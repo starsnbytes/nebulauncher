@@ -20,12 +20,6 @@ import java.util.Locale
 import java.util.WeakHashMap
 import dev.nebulauncher.storage.LauncherData
 
-/**
- * Widgets' strings { } and lang() read the default Locale.
- *
- * Not Android's own per-app language: changing that while a settings or files task is alive crashes Android's Settings
- * for a home app ("Can't change activity type once set").
- */
 object AppLanguage {
     val supported = listOf("en", "id", "es", "pt", "de", "zh", "zh-TW", "ru", "ja", "uk", "fr", "tr", "it", "vi", "ar", "fa", "ko", "pl", "th", "cs", "hu")
 
@@ -45,7 +39,6 @@ object AppLanguage {
 
     private const val KEY = "language"
 
-    /** res/values-ar and values-fa set R.bool.rtl. A Hebrew phone gets English, left to right. */
     var rightToLeft by mutableStateOf(false)
         private set
 
@@ -135,7 +128,6 @@ object AppLanguage {
     private fun locales(phone: LocaleList): LocaleList? =
         picked.value?.let { LocaleList(latinDigits(Locale.forLanguageTag(it))) } ?: latinDigits(phone).takeIf { it !== phone }
 
-    /** Some text-to-speech engines name languages in three letters. */
     fun short(code: String): String = threeLetters[code.lowercase(Locale.ROOT)] ?: code
 
     private val threeLetters by lazy {

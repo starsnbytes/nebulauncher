@@ -38,11 +38,6 @@ class WindowManager : WindowManagerHooks {
 
     private val embedded = HashSet<XdgToplevel>()
 
-    /**
-     * Handles tie Recents cards to windows. Cards outlive this process, so handles
-     * carry a per-process session prefix: a stale card must never resolve to a
-     * different window that happens to reuse its number after a restart.
-     */
     private val handles = HashMap<String, XdgToplevel>()
     private val session = System.currentTimeMillis().toString(36)
     private var nextHandle = 1
@@ -102,7 +97,6 @@ class WindowManager : WindowManagerHooks {
         toplevel?.let(focusGained)
     }
 
-    /** Ctrl+= and Ctrl+- are foot's font-increase and font-decrease. */
     @MainThread
     fun zoom(
         window: XdgToplevel,

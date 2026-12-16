@@ -24,15 +24,8 @@ fun openHttp(
         it.readTimeout = readTimeout
     }
 
-/**
- * Trusts only the certificate whose SHA-256 is [pin] (normalized, see [Pins]), whoever signed it and
- * whatever host it names, so a server on the LAN with a certificate of its own, at any of its
- * addresses, is reachable and nothing else answering there is. A different certificate fails the
- * handshake with a message that says the SHA-256 it had.
- */
 fun HttpsURLConnection.pin(pin: String) {
     sslSocketFactory = pinnedSocketFactory(pin)
-    // The handshake checked the certificate; its names don't matter.
     hostnameVerifier = HostnameVerifier { _, _ -> true }
 }
 

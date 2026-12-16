@@ -20,7 +20,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
-/** Never writes over an edit it hasn't read, or over a file that didn't parse. */
 @MainThread
 class SyncedFile(
     val file: File,
@@ -36,18 +35,12 @@ class SyncedFile(
     var errors by mutableStateOf(emptyList<String>())
         private set
 
-    /** A write's change can arrive after the next write. */
     private val ours = ArrayDeque<String>()
 
-    /**
-     * The file's text as we last knew it, written or read, without its end. A save finding something
-     * else there leaves it be: someone wrote it since, and the watch will read it.
-     */
     @Volatile private var onDisk: String? = null
 
     @Volatile private var external = 0
 
-    /** Whether the file parsed when last read. Until it does, nothing is saved over it: it holds the user's work. */
     var readable = true
 
     var onWritten: (String) -> Unit = {}
@@ -65,7 +58,6 @@ class SyncedFile(
         return text
     }
 
-    /** Writes the file now, once: the watch started next mustn't take a missing file for one deleted. */
     fun create() {
         val written = render()
         runCatching {
@@ -83,7 +75,6 @@ class SyncedFile(
         watching =
             scope.launch {
                 watchFile(file).collect { text ->
-                    // watchFile trims the end.
                     val mine =
                         synchronized(ours) {
                             val i = ours.indexOfFirst { it.trimEnd() == text }
@@ -91,7 +82,6 @@ class SyncedFile(
                             i >= 0
                         }
                     if (mine) return@collect
-                    // The file is theirs now; a save waiting to go out, or already going, would overwrite it.
                     external++
                     saving?.cancel()
                     onDisk = text

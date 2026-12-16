@@ -150,13 +150,11 @@ class VtTest {
         assertEquals("\u001b[1;5C", key(VtKey.ARROW_RIGHT, Vt.CTRL))
         assertEquals("\u001b[3~", key(VtKey.DELETE))
         assertEquals("\u001bOP", key(VtKey.F1))
-        // Application cursor keys (vim, less).
         write("\u001b[?1h")
         assertEquals("\u001bOA", key(VtKey.ARROW_UP))
     }
 
     @Test fun kittyKeyboardProtocol() {
-        // Claude Code turns on "disambiguate escape codes": Shift+Enter then differs from Enter.
         val plain = key(VtKey.ENTER, Vt.SHIFT)
         write("\u001b[>1u")
         assertEquals("\u001b[13;2u", key(VtKey.ENTER, Vt.SHIFT))
@@ -197,13 +195,10 @@ class VtTest {
         assertEquals(0xffff0000.toInt(), s.cursorColor)
         assertEquals(0xffeeeeee.toInt(), s.fg[0])
         assertEquals(palette[1], s.fg[1])
-        // Past the 16 a theme sets, xterm's cube.
         assertEquals(0xffff0000.toInt(), s.fg[2])
     }
 
     @Test fun graphemeClusters() {
-        // e with a combining acute accent; then a family emoji (ZWJ sequence), one character once the program turns
-        // on grapheme clustering (mode 2027), as in Ghostty.
         write("e\u0301 \u001b[?2027h\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67.")
         val s = screen()
         assertTrue(s.isCluster(0))
@@ -289,7 +284,6 @@ class VtTest {
         assertFalse(vt.state and Vt.MOUSE != 0)
         write("\u001b[?1000h\u001b[?1006h")
         assertTrue(vt.state and Vt.MOUSE != 0)
-        // Column 3, row 2, counted from 1.
         assertEquals("\u001b[<0;3;2M", click(Vt.PRESS))
         assertEquals("\u001b[<0;3;2m", click(Vt.RELEASE))
         assertEquals("\u001b[<64;3;2M", vt.mouse(Vt.PRESS, Vt.WHEEL_UP, 0, 25f, 35f, 200, 120, 10, 20, 0, 0, false)?.decodeToString())

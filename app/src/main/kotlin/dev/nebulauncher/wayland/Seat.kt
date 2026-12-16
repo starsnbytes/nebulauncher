@@ -24,7 +24,7 @@ class OutputResource(
                 .string("Display")
                 .int(0),
         )
-        send(event(1).uint(3).int(o.widthPx).int(o.heightPx).int(60000)) // current | preferred
+        send(event(1).uint(3).int(o.widthPx).int(o.heightPx).int(60000))
         if (version >= 2) {
             send(event(3).int(o.scale))
             send(event(2))
@@ -47,7 +47,7 @@ class SeatResource(
     override val iface = "wl_seat"
 
     init {
-        send(event(0).uint(1 or 2 or 4)) // pointer | keyboard | touch
+        send(event(0).uint(1 or 2 or 4))
         if (version >= 2) send(event(1).string("seat0"))
     }
 
@@ -75,7 +75,7 @@ class PointerResource(
         opcode: Int,
         args: Args,
     ) {
-        if (opcode == 1) destroy() // set_cursor is ignored: Android draws its own
+        if (opcode == 1) destroy()
     }
 
     fun frame() {

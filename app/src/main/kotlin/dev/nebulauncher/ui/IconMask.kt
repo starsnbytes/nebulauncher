@@ -17,7 +17,6 @@ fun iconMask(
     val mono = if (Build.VERSION.SDK_INT >= 33) adaptive?.monochrome else null
     val layer = mono ?: adaptive?.foreground
     if (layer != null) {
-        // Adaptive layers are 108dp with a 72dp safe zone; scale so the safe zone fills the bitmap.
         val inset = size / 4
         layer.setBounds(-inset, -inset, size + inset, size + inset)
         layer.draw(canvas)
@@ -35,7 +34,6 @@ fun bitmapMask(source: Bitmap): Bitmap {
     return bmp.extractAlpha().also { bmp.recycle() }
 }
 
-/** A black logo has no brightness to scale (Revolut's shortcuts: a black arrow on a white backdrop). */
 private fun brightnessToAlpha(bmp: Bitmap) {
     val w = bmp.width
     val h = bmp.height
@@ -50,7 +48,6 @@ private fun brightnessToAlpha(bmp: Bitmap) {
     if (changed) bmp.setPixels(pixels, 0, w, 0, 0, w, h)
 }
 
-/** cpp/pixels.c does the same. */
 internal fun brightnessToAlpha(pixels: IntArray): Boolean {
     val values = IntArray(pixels.size)
     var max = 1

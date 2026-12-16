@@ -4,11 +4,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-/**
- * Which rootfs steps have run on this install, by id, and whether the first
- * setup finished. A step whose id isn't recorded runs (again): changing a
- * step's id is how an APK update reaches existing rootfs.
- */
 class StepJournal(
     private val file: File,
 ) {

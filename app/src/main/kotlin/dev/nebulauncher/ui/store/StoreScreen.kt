@@ -359,7 +359,6 @@ private fun StoreList(
                 add(ALL to if (apps) market.entries.size - installed.size else market.entries.size)
                 add(NEW to all.count { it.e.new })
                 if (faces != null) add(FULL_SCREEN to faces.entries.size)
-                // Categories the store added after this launcher was built get a tab too.
                 val known = { c: String -> Catalog.CATEGORIES.indexOf(c).takeIf { it >= 0 } ?: Int.MAX_VALUE }
                 market.entries.mapNotNull { it.category }.filter { it != OTHER }.groupingBy { it }.eachCount().entries
                     .sortedWith(compareBy({ -it.value }, { known(it.key) }, { it.key }))
@@ -425,8 +424,6 @@ private fun StoreList(
                     }
                 }
             }
-            // A lazy grid keeps its first item in view: without the row there while the catalog loads, that would be
-            // the caption below, with the row scrolled away above it once it came.
             if (featuring) {
                 item(key = "featured", span = { GridItemSpan(maxLineSpan) }) {
                     if (featured.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -483,7 +480,6 @@ private fun shownEntries(
     isInstalled: (Listed) -> Boolean,
 ): List<Listed> {
     val q = filter.query.trim().lowercase()
-    // The store repo sets the catalog's order in order.txt.
     return listed(market, faces)
         .filter { l ->
             val (m, e) = l

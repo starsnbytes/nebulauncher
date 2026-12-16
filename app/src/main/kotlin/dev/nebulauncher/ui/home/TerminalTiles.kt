@@ -59,10 +59,6 @@ import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.keyActivated
 import dev.nebulauncher.ui.linuxWindowInput
 
-/**
- * Each tile runs its own foot with a unique app_id, and the window manager hands that toplevel to the tile. A WebView
- * would take every touch meant for the page swipe or a long press, so a Browser tile is inert until tapped.
- */
 @MainThread
 class TerminalTiles(
     private val runtime: Runtime,
@@ -143,7 +139,6 @@ class TerminalTiles(
         keyboard?.show()
     }
 
-    /** An Android screen that covers home, like the photo picker, takes the keyboard. False if the window is gone. */
     fun refocus(window: XdgToplevel): Boolean {
         sessions.firstOrNull { it.window === window }?.let {
             activate(it)
@@ -156,7 +151,6 @@ class TerminalTiles(
 
     fun deactivate() {
         if (active != null) {
-            // Keys still down, like the Super of Super+Esc, would stay held for the terminal.
             runtime.keyboard.releaseHeld()
             wm.focus(null)
         }
@@ -226,7 +220,6 @@ class TerminalTiles(
     ) {
         val font = term.fontSize?.let { " -o " + shellQuote("main.font=${runtime.terminalFont.family}:size=${TerminalFont.format(it)}") }.orEmpty()
         val command = term.command?.let { " -e bash -c " + shellQuote(it) }.orEmpty()
-        // foot's alpha applies to its default background, not to cells an app colors.
         runtime.launch("foot --app-id=${term.appId} -o colors-dark.alpha=0$font$command", onExit)
     }
 
@@ -260,7 +253,6 @@ class TerminalTiles(
     }
 }
 
-/** Never saved, so a restart comes up unlocked. */
 @MainThread
 internal class HomeLock {
     // Compose has no mutableStateSetOf.
@@ -310,7 +302,6 @@ class EmbeddedTerminal internal constructor(
 
     internal var bounds = Rect.Zero
 
-    /** Paging a tile back into composition must not restart an exited terminal. */
     internal fun autoStart() {
         if (!started) start()
     }
@@ -328,7 +319,6 @@ class EmbeddedTerminal internal constructor(
         }
     }
 
-    /** One still starting stays claimable until its window shows up, else that window would open as an app of its own. */
     fun close() {
         closed = true
         if (running && window == null) return
@@ -360,7 +350,6 @@ fun TerminalView(
     val window = term.window
     val active = tiles.active === term
     LaunchedEffect(term) { term.autoStart() }
-    // Otherwise the keys go to wherever Android gives the window's focus as the terminal lets the keyboard go.
     val back = remember { FocusRequester() }
     var keysIn by remember { mutableStateOf(false) }
     LaunchedEffect(active) {
@@ -389,7 +378,6 @@ fun TerminalView(
                     BasicText(stringResource(if (term.running) R.string.home_terminal_starting else R.string.home_terminal_exited), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
                 }
             active -> {
-                // Over the TextureView, which Compose's pointer input doesn't reach.
                 Box(Modifier.fillMaxSize().linuxWindowInput(tiles.windowManager, window) { tiles.keyboard?.takeUnless { it.showing }?.show() })
                 Box(
                     Modifier
@@ -418,7 +406,6 @@ fun TerminalView(
     }
 }
 
-/** A TextureView, since a SurfaceView would stay behind on its own layer instead of moving with the Compose tile. */
 private class EmbeddedWindowView(
     context: Context,
     private val tiles: TerminalTiles,

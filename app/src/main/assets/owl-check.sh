@@ -1,7 +1,4 @@
 #!/bin/bash
-# nebulauncher: checks widgets and apps the way the launcher sees them (see
-# WidgetEngine.kt). Waits until the launcher has loaded each file as it is on
-# disk, then prints its errors and where the picture of its tile is.
 set -u
 dir="$HOME/.config/nebulauncher/widgets"
 
@@ -46,7 +43,6 @@ for arg in "$@"; do
   hash=$(sha256sum <"$f" | cut -d' ' -f1)
   check="$dir/.check/$name.txt"
 
-  # A file saved a moment ago takes the launcher about a second to pick up.
   if ! wait_for '[ "$(field "$check" sha256)" = "$hash" ]' 100; then
     echo "$name: the launcher hasn't loaded this version yet; run owl-check again"
     status=1
@@ -60,7 +56,6 @@ for arg in "$@"; do
   fi
   echo "$name: compiles"
 
-  # The launcher takes the request once the preview it had is gone.
   want="$dir/.check/$name.want"
   has_preview() { [ ! -e "$want" ] && grep -qE "^preview(-skipped)? $hash( |\$)" "$check"; }
   echo "$hash" >"$want"

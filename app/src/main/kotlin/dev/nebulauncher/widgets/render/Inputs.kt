@@ -71,7 +71,6 @@ internal fun SliderNode(
     mod: Modifier,
     sized: Boolean,
 ) {
-    // Finite, or a step rounds NaN in at(), which throws.
     val min = p.observe("min")?.num()?.takeIf { it.isFinite() } ?: 0.0
     val max = (p.observe("max")?.num()?.takeIf { it.isFinite() } ?: 100.0).let { if (it <= min) min + 1 else it }
     val step = p.observe("step")?.num()?.takeIf { it > 0 }

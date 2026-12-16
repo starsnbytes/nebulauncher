@@ -62,7 +62,6 @@ class Modes(
 
     private val flashInfo by lazy { flash?.let { runCatching { cameras.getCameraCharacteristics(it) }.getOrNull() } }
 
-    /** 1 where the torch can't be dimmed, as before Android 13. */
     private val torchSteps: Int by lazy {
         (if (Build.VERSION.SDK_INT >= 33) runCatching { flashInfo?.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) }.getOrNull() else null) ?: 1
     }
@@ -139,20 +138,16 @@ class Modes(
                 "torch" to if (flash == null) Null else bool(torchOn),
                 "torchLevel" to if (dimmable) Num(((if (torchOn && torchStrength > 0) torchStrength else torchPicked()) * 100.0 / torchSteps).roundToInt().toDouble()) else Null,
                 "airplane" to bool(global(Settings.Global.AIRPLANE_MODE_ON) == 1),
-                // 2 is Wi-Fi left on in airplane mode.
                 "wifi" to bool(global(Settings.Global.WIFI_ON).let { it == 1 || it == 2 }),
                 "bluetooth" to bool(global(Settings.Global.BLUETOOTH_ON) == 1),
                 "location" to bool(location.isLocationEnabled),
                 "rotate" to bool(system(Settings.System.ACCELEROMETER_ROTATION) == 1),
-                // The system's, not the launcher's own: Resources.getSystem() isn't themed by the app.
                 "dark" to bool(Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES),
-                // As Android stores it, in percent of its maximum: the settings slider is curved, so the two can differ.
                 "brightness" to (system(Settings.System.SCREEN_BRIGHTNESS)?.let { Num((it.coerceIn(0, maxBrightness) * 100.0 / maxBrightness).roundToInt().toDouble()) } ?: Null),
                 "autoBrightness" to bool(system(Settings.System.SCREEN_BRIGHTNESS_MODE) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC),
             ),
         )
 
-    /** 255 on most phones; some store more steps, and say so in the framework's own config. */
     private val maxBrightness: Int by lazy {
         val res = Resources.getSystem()
         @Suppress("DiscouragedApi")
@@ -172,11 +167,9 @@ class Modes(
                     addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
                     addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
                     addAction(LocationManager.MODE_CHANGED_ACTION)
-                    // Dark theme turning on or off changes the configuration.
                     addAction(Intent.ACTION_CONFIGURATION_CHANGED)
                 }
             val receiver = context.registerNotExported(filter) { trySend(Unit) }
-            // The radios, rotation and brightness send no broadcast an app without permissions may hear; their settings change.
             val observer = changeObserver(main) { trySend(Unit) }
             for (name in listOf(Settings.Global.AIRPLANE_MODE_ON, Settings.Global.WIFI_ON, Settings.Global.BLUETOOTH_ON)) {
                 resolver.registerContentObserver(Settings.Global.getUriFor(name), false, observer)
@@ -199,11 +192,6 @@ class Modes(
             .flowOn(Dispatchers.IO)
             .distinctUntilChanged()
 
-    /**
-     * "none" isn't kept for next time: a plain tap turning on total silence again, alarms too, could cost someone their
-     * alarm. Since Android 15 an app's switch is a mode of its own, which ends only its own Do Not Disturb: one the user
-     * turned on stays.
-     */
     fun dnd(
         arg: Value,
         stays: () -> Unit,
@@ -241,7 +229,6 @@ class Modes(
     fun torch(arg: Value) {
         val id = flash ?: return
         watchTorch()
-        // Registering the torch callback queued its first call on this looper.
         main.post {
             val percent = if (arg is Bool) null else arg.num()
             if (percent != null && percent > 0 && dimmable) {
@@ -256,7 +243,6 @@ class Modes(
                     arg.toString() == "toggle" -> !torchOn
                     else -> return@post
                 }
-            // The camera app holding the camera refuses the torch.
             runCatching {
                 if (on && dimmable) cameras.turnOnTorchWithStrengthLevel(id, torchPicked()) else cameras.setTorchMode(id, on)
             }.onFailure { Log.w("widgets", "torch: ${it.message}") }

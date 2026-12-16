@@ -1,5 +1,3 @@
-// Ports of FrostCache (widgets/render/Frost.kt) and ui/IconMask.kt, which stay for where the library isn't there; the
-// two give the same pixels, which PixelsNativeTest holds them to.
 #include <jni.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -31,7 +29,6 @@ static void box(const uint32_t *src, uint32_t *dst, int len, int lines, int r, i
     }
 }
 
-// FrostCache.blur, in place. False when it couldn't.
 JNIEXPORT jboolean JNICALL FN(blur)(JNIEnv *env, jclass cls, jintArray jpx, jint w, jint h, jint radius) {
     if (w <= 0 || h <= 0 || radius < 0 || radius > 1000 || (int64_t)w * h > (*env)->GetArrayLength(env, jpx)) return JNI_FALSE;
     size_t size = (size_t)w * h;
@@ -57,14 +54,11 @@ JNIEXPORT jboolean JNICALL FN(blur)(JNIEnv *env, jclass cls, jintArray jpx, jint
     return JNI_TRUE;
 }
 
-// IconMask's brightnessToAlpha: 1 with pixels turned into the mask, 0 for a black logo (pixels left as they were), -1
-// when it couldn't.
 JNIEXPORT jint JNICALL FN(brightnessToAlpha)(JNIEnv *env, jclass cls, jintArray jpx, jint blackLogo) {
     jsize n = (*env)->GetArrayLength(env, jpx);
     uint32_t *px = malloc(sizeof(uint32_t) * (n ? n : 1));
     if (!px) return -1;
     (*env)->GetIntArrayRegion(env, jpx, 0, n, (jint *)px);
-    // The same doubles as the Kotlin's 0.3 * r and so on: added in its order, they give its sums.
     double rs[256], gs[256], bs[256];
     for (int c = 0; c < 256; c++) {
         rs[c] = 0.3 * c;

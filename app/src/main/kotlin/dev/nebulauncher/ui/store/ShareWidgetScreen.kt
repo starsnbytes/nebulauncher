@@ -77,10 +77,6 @@ import dev.nebulauncher.ui.ReadingWidth
 import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.passesKeys
 
-/**
- * Omarchy's Widgets app takes the same link (widgets/market/Share.kt). The whole file is in the link, after the `#`,
- * so nothing is uploaded anywhere.
- */
 @Composable
 fun ShareWidgetScreen(
     spec: WidgetSpec,
@@ -123,7 +119,6 @@ fun ShareWidgetScreen(
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         val square = Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f)
                         if (code != null) {
-                            // Black on white whatever the theme: what cameras read best.
                             QrCode(code, square)
                         } else {
                             Box(square, contentAlignment = Alignment.Center) {
@@ -178,7 +173,6 @@ fun ShareWidgetScreen(
                                             .putExtra(Intent.EXTRA_STREAM, uri)
                                             .putExtra(Intent.EXTRA_SUBJECT, resources.getString(R.string.store_share_subject, name))
                                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    // The chooser's preview reads the image through the clip.
                                     send.clipData = ClipData.newRawUri(resources.getString(R.string.store_share_code_clip, name), uri)
                                     context.startActivity(Intent.createChooser(send, resources.getString(R.string.store_share_chooser, name)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                                 }
@@ -214,10 +208,6 @@ fun ShareWidgetScreen(
     }
 }
 
-/**
- * The longest whole-widget link the share sheet and the clipboard get: both go through a binder transaction, which
- * fails past about 1 MB (two bytes a character), and a widget near [Review.MAX_BYTES] makes a link of ~600K.
- */
 private const val MAX_SENT_LINK = 100_000
 
 private class Prepared(
@@ -269,7 +259,6 @@ private fun StoreIssue(
     error?.let { BasicText(stringResource(R.string.store_upload_failed, it), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
 }
 
-/** [Paste]'s host asks clients to name themselves. */
 internal fun userAgent() = "Nebulauncher/${BuildConfig.VERSION_NAME} (Android)"
 
 private fun qrImage(
@@ -293,14 +282,12 @@ private fun qrImage(
     return FileProvider.getUriForFile(context, context.packageName + ".files", file)
 }
 
-/** [Share.MAX_LINK] is measured for error correction L and a 2-module margin. */
 internal fun qrCode(link: String): BitMatrix =
     QRCodeWriter().encode(
         link,
         BarcodeFormat.QR_CODE,
         0,
         0,
-        // No CHARACTER_SET: naming one, even the default, adds an ECI header, a byte less than MAX_LINK. Links are ASCII.
         mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.L, EncodeHintType.MARGIN to 2),
     )
 

@@ -44,7 +44,6 @@ class Market(
     companion object {
         const val REPO = "SimonSchubert/omarchy-widgets"
 
-        /** Where the store repo's CI publishes index.json, faces.json, apps.json and the reviewed files. */
         const val BASE = "https://simonschubert.github.io/omarchy-widgets/"
 
         private const val VERSION = 1
@@ -83,9 +82,7 @@ class Market(
         val version: String,
         val commands: List<String>,
         val requires: Map<String, List<String>>,
-        /** The installed file's SHA-256; null in records kept before it was. */
         val sha256: String? = null,
-        /** A face's other pages; none in records kept before faces had pages. */
         val pages: List<PageFile> = emptyList(),
     ) {
         val files get() = listOf(PageFile(file, sha256)) + pages
@@ -111,7 +108,6 @@ class Market(
     private val icons = HashMap<Pair<String, Int>, ImageBitmap?>()
     private val catalog = if (kind == OwlKind.Widget) "index.json" else "${kind.word}s.json"
 
-    /** Each kind keeps its own records: an app and a widget may share an id. */
     private val record get() = File(engine.dir, if (kind == OwlKind.Widget) ".market.json" else ".market-${kind.word}s.json")
 
     suspend fun refresh() {
@@ -122,7 +118,6 @@ class Market(
             entries = withContext(Dispatchers.IO) { Catalog.parse(String(fetchCatalog(catalog, Locale.getDefault()) { httpGet(BASE + it) }), "${kind.word}s") }
             refreshedAt = System.currentTimeMillis()
         } catch (e: Exception) {
-            // A catalog the store doesn't publish yet (faces.json, before the first face) is an empty one.
             if (isNotFound(e)) {
                 entries = emptyList()
                 refreshedAt = System.currentTimeMillis()
@@ -138,7 +133,6 @@ class Market(
         if (System.currentTimeMillis() - refreshedAt >= STALE_MS) refresh()
     }
 
-    /** A face's later pages add `.2`, …, which no name can end with, so they never take another's file. */
     fun fileFor(
         e: CatalogEntry,
         n: Int = 1,
@@ -162,7 +156,6 @@ class Market(
 
     private val editedFiles = HashMap<String, Pair<Pair<Long, Long>, Boolean>>()
 
-    /** One installed before installs were recorded with their hash counts as edited. */
     fun edited(e: CatalogEntry): Boolean {
         val i = installedVersion(e) ?: return false
         return i.files.any { page -> File(engine.dir, page.file).exists() && edited(page) }
@@ -249,7 +242,6 @@ class Market(
         val hashes = listOf(e.sha256) + e.pages.map { it.sha256 }
         val files =
             names.mapIndexed { n, name ->
-                // A kept page's null hash stays null: installed before hashes were kept, it may be edited.
                 val kept = old?.getOrNull(n)?.takeIf { it.file == name }
                 PageFile(name, if (n in written || kept == null) hashes[n] else kept.sha256)
             }
@@ -368,7 +360,6 @@ private fun decodeThumbnail(
     height: Int,
     top: Float?,
 ): Bitmap? {
-    // The form without isShareable is API 31+; this one works from 29 (it's ignored either way).
     @Suppress("DEPRECATION")
     val decoder = BitmapRegionDecoder.newInstance(bytes, 0, bytes.size, false)
     try {

@@ -180,7 +180,6 @@ fun StyleScreen(
             if (style.style[Style.UNFOLDED_LAYOUT]) CountOption(R.string.style_unfolded_columns, Style.UNFOLDED_COLUMNS, style)
             NumberOption(R.string.style_corners, Corners.entries.map { it.label to it.scale.toDouble() }, Style.CORNER_SCALE, style)
             HomePreview(runtime)
-            // Like Hyprland's gaps_in, gaps_out and border_size; the colors are in style.toml.
             Heading(R.string.style_widgets)
             Stepper(R.string.style_gaps_in, style, Style.GAPS_IN)
             Stepper(R.string.style_gaps_out, style, Style.GAPS_OUT)
@@ -193,7 +192,6 @@ fun StyleScreen(
             Flag(R.string.style_screens_frame, R.string.style_screens_wrap, R.string.style_screens_inset, style, Style.SCREEN_WRAP)
             if (!style.style[Style.SCREEN_WRAP]) Stepper(R.string.style_gaps_out, style, Style.SCREEN_GAPS_OUT)
             Stepper(R.string.style_border_width, style, Style.SCREEN_BORDER_WIDTH)
-            // keybar.owl reads these as gapsOut and borderWidth.
             Heading(R.string.style_keybar)
             BarFileOption(runtime, onAgent, KEYBAR_TEXTS)
             Stepper(R.string.style_gaps_out, style, Style.KEYBAR_GAPS_OUT)
@@ -498,7 +496,6 @@ private fun SplashFullScreen(
     }
 }
 
-/** foot draws at its pixel size and pad, wraps at its columns, and has no ligatures; the built-in terminal has the same cells. */
 @Composable
 private fun TerminalPreview(
     font: TerminalFont,

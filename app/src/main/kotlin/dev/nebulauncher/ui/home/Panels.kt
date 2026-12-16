@@ -83,7 +83,6 @@ internal fun PulledPanel(
                 .fillMaxSize()
                 .graphicsLayer {
                     alpha = state.pull.value
-                    // ModulateAlpha: no full-screen offscreen buffer each frame.
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                 }
                 .background(Palette.background.copy(alpha = inst.panelOpacity()))

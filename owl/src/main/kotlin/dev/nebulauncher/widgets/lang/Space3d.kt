@@ -33,12 +33,9 @@ private fun faceCross(
     return sqrt(out[0] * out[0] + out[1] * out[1] + out[2] * out[2])
 }
 
-/** Space is right-handed, as in OBJ files and OpenGL: x right, y up, z toward the viewer of the default camera. */
 class Mesh internal constructor(
     val points: FloatArray,
-    /** Counterclockwise seen from outside. */
     val tris: IntArray,
-    /** 0 to 1 across an image with v down. */
     val uvs: FloatArray?,
     val colorIndex: IntArray?,
     val palette: List<Value>,
@@ -433,7 +430,6 @@ object Meshes {
         return b.build(smooth = false)
     }
 
-    /** Wavefront OBJ: `v`, `vt`, `f`, `usemtl` and `s 1` (smoothing on). */
     fun parseObj(
         text: String,
         materials: Value,
@@ -493,7 +489,6 @@ object Meshes {
         return b.build(smooth)
     }
 
-    /** Must give exactly [parseObj]'s mesh: the same points, faces, colors and errors. */
     private fun objMesh(
         o: ObjParts,
         materials: Value,
@@ -671,11 +666,9 @@ class Camera(
     }
 }
 
-/** The app's is C (cpp/scene3d.c), and must give the numbers [Scene3d] gives without it. */
 interface SceneKernel {
     fun reset()
 
-    /** [v] is [Scene3d.KERNEL_FLOATS] numbers in the order [Scene3d.add] fills them in. Returns less than 0 when there are too many triangles. */
     fun add(
         v: FloatArray,
         color: Int,
@@ -696,7 +689,6 @@ interface SceneKernel {
         ez: Float,
     ): Int
 
-    /** Returns how many runs there are; [batches] is only filled when it has room for them all. */
     fun finish(
         verts: FloatArray,
         texs: FloatArray,

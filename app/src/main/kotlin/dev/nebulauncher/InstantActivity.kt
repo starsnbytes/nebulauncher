@@ -50,7 +50,6 @@ abstract class InstantActivity : ComponentActivity() {
         AppLanguage.applyTo(this)
     }
 
-    /** While a backup or device transfer runs, Android gives the process a plain Application, and a Recents card can still start the screen in it. */
     final override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (application !is App) {
@@ -70,7 +69,6 @@ abstract class InstantActivity : ComponentActivity() {
         }
     }
 
-    // Lint flags super.dispatchKeyEvent: ComponentActivity marks its override @RestrictTo, but Activity's is public API.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
@@ -104,7 +102,6 @@ abstract class InstantActivity : ComponentActivity() {
         leaving = true
         if (Build.VERSION.SDK_INT < 30) return then()
         setTranslucent(true)
-        // Until the system has made it see-through, an empty window shows black.
         window.decorView.postDelayed({
             hidden = true
             background = window.decorView.background
@@ -127,7 +124,6 @@ abstract class InstantActivity : ComponentActivity() {
                     .setPrimaryColor(Palette.background.toArgb())
                     .build()
             } else {
-                // Builder.setIcon(Icon) is API 37+; the bitmap constructor still works before that.
                 @Suppress("DEPRECATION")
                 ActivityManager.TaskDescription(label, icon, Palette.background.toArgb())
             }
@@ -159,7 +155,6 @@ abstract class InstantActivity : ComponentActivity() {
 /** Android leaves Esc unhandled. The emulator's keyboard can report Shift held. */
 internal fun ComponentActivity.escapeAsBack(event: KeyEvent): Boolean {
     if (event.keyCode != KeyEvent.KEYCODE_ESCAPE) return false
-    // Only a press seen here: the Esc of Super+Esc, which left another window, lifts in this one.
     if (event.action == KeyEvent.ACTION_DOWN) {
         if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return false
         escapesDown += this

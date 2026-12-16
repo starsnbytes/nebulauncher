@@ -2,7 +2,6 @@ package dev.nebulauncher.preset
 
 import java.io.File
 
-/** Omarchy's colors.toml, mirroring the cascade in omarchy-theme-color. */
 object PresetColors {
     private val LINE = Regex("""^\s*([A-Za-z0-9_]+)\s*=\s*"([^"]*)"""")
 
@@ -28,7 +27,6 @@ object PresetColors {
 
         default("background") { c["color0"] }
         default("foreground") { c["color7"] }
-        // Legacy themes only define ANSI colorN.
         listOf(
             "red" to 1, "green" to 2, "yellow" to 3, "blue" to 4, "magenta" to 5, "cyan" to 6,
             "bright_red" to 9, "bright_green" to 10, "bright_yellow" to 11, "bright_blue" to 12,
@@ -59,7 +57,6 @@ object PresetColors {
             "muted", "bright_red", "bright_green", "bright_yellow", "bright_blue", "bright_magenta",
             "bright_cyan", "bright_foreground",
         ).forEachIndexed { n, key -> alias("color$n", key) }
-        // theme_type is mode's older name: a theme may set either, and templates read both (Claude Code's base).
         alias("mode", "theme_type")
         default("mode") { if (luminance(c["background"] ?: "#000000") > 0.5) "light" else "dark" }
         c["theme_type"] = c.getValue("mode")
@@ -69,7 +66,6 @@ object PresetColors {
     private val SECTION = Regex("""^\s*\[([^\]]*)]\s*$""")
     private val HEX_VALUE = Regex("""^(?:["'](?:0[xX]|#)?([0-9a-fA-F]{6})["'](?:\s*#.*)?|(?:0[xX])?([0-9a-fA-F]{6})(?:\s*#.*)?)$""")
 
-    /** A theme older than colors.toml, as omarchy-theme-colors-from-alacritty reads it. */
     fun fromAlacritty(text: String): Map<String, String>? {
         val direct = HashMap<String, String>()
         val dotted = HashMap<String, String>()
@@ -85,7 +81,6 @@ object PresetColors {
             if (key.isEmpty() || key.startsWith("#")) continue
             val m = HEX_VALUE.find(line.substring(eq + 1).trim()) ?: continue
             val hex = "#" + (m.groupValues[1].ifEmpty { m.groupValues[2] }).lowercase()
-            // `normal.black = …` under [colors] is colors.normal.black, below the section form.
             if (section == "colors" && '.' in key) dotted.putIfAbsent("$section.$key", hex) else direct.putIfAbsent("$section.$key", hex)
         }
         val all = dotted + direct

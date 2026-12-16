@@ -167,7 +167,6 @@ fun agentValue(
     context: Context,
     a: Agent,
 ): Value {
-    // The drawer entry AgentStore.managed() writes for it.
     val key = "l:agent-${a.bin}"
     return Obj(
         mapOf(
@@ -208,7 +207,6 @@ class WidgetServices(
 
     internal var appHandlers: AppHandlers? = null
 
-    /** View haptics follow the user's touch feedback setting and need no permission. */
     var view: View? = null
 
     private val recent = HashMap<String, Pair<Long, Deferred<ShellResult>>>()
@@ -288,7 +286,6 @@ class WidgetServices(
                 .flowOn(Dispatchers.Default)
             "battery" ->
                 callbackFlow {
-                    // The broadcast is sticky: registering delivers the current state at once.
                     val receiver = context.registerNotExported(IntentFilter(Intent.ACTION_BATTERY_CHANGED)) { trySend(battery(context)) }
                     awaitClose { context.unregisterReceiver(receiver) }
                 }.distinctUntilChanged()
@@ -367,7 +364,6 @@ class WidgetServices(
         zoom: Double,
     ) = EmbeddedBrowser(runtime.terminals, url, js, zoom)
 
-    // Resolved again for every read, so a folder swapped for a link out of Linux isn't followed.
     override fun fileUpdates(path: String) = watchFile { guestFile(path) }
 
     override fun guestFile(path: String): File? {
@@ -375,7 +371,6 @@ class WidgetServices(
         return proot.guestFile(p)
     }
 
-    /** The guest can't identify the phone: it has no DMI tables, and /system isn't mounted. */
     private fun device(): Value =
         Obj(
             mapOf(
@@ -387,7 +382,6 @@ class WidgetServices(
             ),
         )
 
-    /** Some phones don't let apps read the cores' max clock. */
     private val maxFreq by lazy {
         (0 until java.lang.Runtime.getRuntime().availableProcessors()).mapNotNull { i ->
             runCatching { File("/sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq").readText().trim().toLong() }.getOrNull()
@@ -495,7 +489,6 @@ class WidgetServices(
             },
         )
 
-    /** The package manager took long enough per app for [voice] to freeze home: it's asked once for the whole list. */
     private fun appValue(
         hit: AppHit,
         voice: Boolean,
@@ -559,17 +552,12 @@ class WidgetServices(
         val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING
         val onBattery = (intent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) == 0
-        // Integer.MIN_VALUE where the phone doesn't say.
         fun property(id: Int) = manager?.getIntProperty(id)?.takeIf { it != Int.MIN_VALUE }
-        // Most phones report µA and µAh, some (OnePlus) mA and mAh: with the screen on a phone draws over 20 mA, and a
-        // battery holds more than 20 mAh until it's all but empty, so a smaller number is already in milli.
         fun milli(v: Int) = if (abs(v) < 20_000) v.toDouble() else v / 1000.0
-        // Into the battery is positive. Some phones say it the other way round, which the direction it must flow shows.
         fun current(id: Int) =
             property(id)?.let(::milli)?.let { if ((charging && it < 0) || (onBattery && it > 0)) -it else it }?.roundToInt()
         val now = current(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
         val voltage = intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1)?.takeIf { it > 0 }?.let { it / 1000.0 }
-        // Hidden extras most phones fill in while plugged in, in µA and µV, and 0 otherwise.
         fun charger(name: String) = intent?.getIntExtra(name, 0)?.takeIf { it > 0 && !onBattery }
         val chargeTime = manager?.computeChargeTimeRemaining()?.takeIf { it > 0 }
         fun num(v: Number?) = v?.let { Num(it.toDouble()) } ?: Null
@@ -644,8 +632,6 @@ class WidgetServices(
             "notify" -> notify(arg, args.getOrNull(1).textOrNull())
             "torch" -> modes.torch(args[0])
             "airpods" -> airpods.control(arg, args.getOrNull(1))
-            // Notification access lets the launcher switch it; without it, the setting that grants it. Granted but not
-            // bound yet: Android's own DND setting this time, while the listener binds again for the next tap.
             "dnd" ->
                 when {
                     !media.granted -> media.openAccessSettings()
@@ -679,7 +665,6 @@ class WidgetServices(
         command: String,
         done: (ShellResult?) -> Unit,
     ) {
-        // Never retried: a shell dying mid-command must not run a side effect twice.
         scope.launch { done(runCatching { actionShell.run(command, 30, retry = false) }.getOrNull()) }
     }
 
@@ -702,8 +687,6 @@ class WidgetServices(
                 var target = URL(url)
                 var sendMethod = if (body != null) method else "GET"
                 var sendBody = body
-                // Followed here rather than by HttpURLConnection, which would take the widget's headers (an API key, a
-                // secret) along to whatever server a redirect names: they go only to the server the widget wrote out.
                 repeat(MAX_REDIRECTS + 1) {
                     val connection = openHttp(target.toString(), timeoutSeconds * 1000, timeoutSeconds * 1000)
                     try {
@@ -712,7 +695,6 @@ class WidgetServices(
                         connection.setRequestProperty("User-Agent", "nebulauncher-widgets")
                         if (origin(target) == origin(URL(url))) headers.forEach { (k, v) -> connection.setRequestProperty(k, v) }
                         connection.requestMethod = sendMethod
-                        // A DELETE usually has no body, and some servers refuse one.
                         if (sendBody != null && (sendMethod != "DELETE" || sendBody.isNotEmpty())) {
                             connection.doOutput = true
                             connection.setFixedLengthStreamingMode(sendBody.size)
@@ -721,7 +703,6 @@ class WidgetServices(
                         val code = connection.responseCode
                         val location = connection.getHeaderField("Location")
                         if (code in REDIRECTS && location != null) {
-                            // The pin is for this one server; wherever else it points isn't known to be it.
                             if (pinned != null) return@withContext ShellResult("", "a pinned request was redirected (to $location), not followed", -1)
                             val next = redirect(code, target, URL(target, location), sendMethod, sendBody)
                             target = next.url
@@ -742,7 +723,6 @@ class WidgetServices(
             } catch (e: IOException) {
                 ShellResult("", listOfNotNull(e.message ?: e.toString(), LocalNetwork.hint(context, url)).joinToString("; "), -1)
             } catch (e: IllegalArgumentException) {
-                // A header Android won't send: an empty name, a line break or a control character in one.
                 ShellResult("", "a header can't be sent: ${e.message ?: e}", -1)
             }
         }
@@ -792,10 +772,8 @@ class WidgetServices(
                     val ws = WebSocket.connect(url, headers, pinned)
                     socket.set(ws)
                     if (gone.get()) return@thread ws.cancel()
-                    // Handlers send on the main thread; WebSocket writes on a thread of its own.
                     opened(ws::send)
                     val closed = ws.listen(onText) { onBinary() }
-                    // Going away (a server restarting) or no code is how a connection ends; anything else says why.
                     if (closed.code !in setOf(1000, 1001, 1005)) {
                         throw IOException("the server closed it with ${closed.code}" + closed.reason.ifEmpty { null }?.let { ": $it" }.orEmpty())
                     }
@@ -864,7 +842,6 @@ class WidgetServices(
 
     private val players = HashMap<Any, MediaPlayer>()
 
-    /** Spoken or played like media: it follows the media volume, and other audio ducks under it. */
     private val soundAttributes by lazy {
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
     }
@@ -1022,10 +999,8 @@ internal class Redirect(
     val body: ByteArray?,
 )
 
-/** A redirect that keeps these keeps the widget's headers. */
 internal fun origin(u: URL) = Triple(u.protocol, u.host.lowercase(), if (u.port == -1) u.defaultPort else u.port)
 
-/** As browsers do: 303 asks for a GET, as 301 and 302 do for a POST; the others send the same again. */
 internal fun redirect(
     code: Int,
     from: URL,

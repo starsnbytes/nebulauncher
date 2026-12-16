@@ -8,12 +8,7 @@ const val MAX_BSP_TRIANGLES = 8192
 
 class Bsp private constructor(
     val mesh: Mesh,
-    /** Each node's normal x, y, z and distance from the origin. Read by a [SceneKernel]. */
     val planes: FloatArray,
-    /**
-     * Each node's front and back child (-1 for none), and its faces: the first of [mesh]'s and how many, four ints
-     * per node, the root first. Read by a [SceneKernel].
-     */
     val nodes: IntArray,
 ) {
     fun order(
@@ -22,7 +17,6 @@ class Bsp private constructor(
         ez: Float,
         out: IntArray,
     ) {
-        // A tree of a mesh with tens of thousands of faces can be as deep: too deep for the stack.
         val stack = IntArray(nodes.size / 2)
         var top = 0
         var k = 0
@@ -111,8 +105,6 @@ class Bsp private constructor(
                         val d1 = nx * f.p[3] + ny * f.p[4] + nz * f.p[5] - d
                         val d2 = nx * f.p[6] + ny * f.p[7] + nz * f.p[8] - d
                         when {
-                            // The splitter stays on its node even when rounding puts a sliver's far corners off its own
-                            // plane: each node then takes at least one face, and the tree can't go on forever.
                             f === splitter || (abs(d0) <= eps && abs(d1) <= eps && abs(d2) <= eps) -> on += f
                             d0 >= -eps && d1 >= -eps && d2 >= -eps -> fs += f
                             d0 <= eps && d1 <= eps && d2 <= eps -> bs += f

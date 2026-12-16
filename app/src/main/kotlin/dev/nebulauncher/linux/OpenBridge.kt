@@ -14,12 +14,6 @@ import kotlin.concurrent.thread
 
 private const val TAG = "open"
 
-/**
- * `xdg-open` for the guest: URLs are written to a FIFO in the shared runtime
- * dir and opened with Android's browser. That's what makes agent logins work:
- * the OAuth page opens on the phone and redirects back to the agent's
- * localhost listener, since the guest shares the phone's network.
- */
 class OpenBridge(
     private val context: Context,
     private val proot: Proot,
@@ -39,7 +33,6 @@ class OpenBridge(
         fifo.delete()
         thread(name = "open-bridge", isDaemon = true) {
             while (true) {
-                // Each writer closes the FIFO after one URL; reopen for the next.
                 try {
                     if (!Files.exists(fifo.toPath(), LinkOption.NOFOLLOW_LINKS)) Os.mkfifo(fifo.path, "600".toInt(8))
                     openFifoOrRemove(fifo)?.bufferedReader()?.useLines { lines -> lines.forEach(::open) }
@@ -56,7 +49,6 @@ class OpenBridge(
         if (url.startsWith(FILES_PREFIX)) return onOpenFiles(url.removePrefix(FILES_PREFIX))
         if (url == VOICE_PREFIX) return onOpenVoice()
         if (url == TERMINAL_PREFIX) return onOpenTerminal()
-        // Written by the omarchy-edit shim: its reply FIFO (no spaces, made by mktemp) and the file.
         if (url.startsWith(EDIT_PREFIX)) {
             val (reply, path) = url.removePrefix(EDIT_PREFIX).split(' ', limit = 2).takeIf { it.size == 2 } ?: return
             return onEdit(path, proot.guestFile(reply)?.path ?: return)
@@ -68,7 +60,6 @@ class OpenBridge(
         if (!context.openUrl(url)) Log.w(TAG, "no browser for ${LogText.url(url)}")
     }
 
-    /** The shims; /usr/local/bin precedes /usr/bin, so xdg-open wins over xdg-utils if that's installed. */
     fun managed(): List<Managed> {
         val bin = File(proot.rootfs, "usr/local/bin")
         return listOf(
@@ -79,8 +70,6 @@ class OpenBridge(
                 timeout 2 sh -c 'printf "%s\n" "${'$'}1" > $guestFifo' sh "${'$'}1"
                 """.trimIndent() + "\n"
             },
-            // npm's open package (DeepSeek Harness, agents' logins) runs its own copy of xdg-utils' xdg-open, which
-            // skips BROWSER=xdg-open, so as not to call itself, and tries x-www-browser first.
             Managed.text(File(bin, "x-www-browser"), Policy.Owned, executable = true) {
                 """
                 #!/bin/sh

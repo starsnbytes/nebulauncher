@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import dev.nebulauncher.voice.Speech
 
-/** Some speech apps (FUTO Voice Input) have no recognizer other apps can use, only their own "speak now" screen. */
 class SpeakNowActivity : ComponentActivity() {
     private val speakNow =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->

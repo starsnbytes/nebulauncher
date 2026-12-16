@@ -8,19 +8,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** [s] as one single-quoted shell word; the owl language's `sh()` quotes the same way. */
 fun shellQuote(s: String) = shQuote(s)
 
-/**
- * [refresh] re-downloads the package databases even if pacman thinks they're current: mirrors lag each other, and a
- * database from one names versions another no longer has.
- */
 fun pacmanInstall(
     packages: Collection<String>,
     refresh: Boolean = false,
 ) = "pacman -Sy${if (refresh) "y" else ""}u --noconfirm --needed ${packages.joinToString(" ") { shellQuote(it) }} && $CLEAN_PACMAN_CACHE"
 
-/** `pacman -Scc --noconfirm` answers its "remove all?" prompt with the default, No, so delete directly. */
 const val CLEAN_PACMAN_CACHE = "rm -rf /var/cache/pacman/pkg/*"
 
 sealed interface JobState {
@@ -36,11 +30,6 @@ sealed interface JobState {
     ) : JobState
 }
 
-/**
- * The last [max] lines of a command's output, with progress bars kept at their latest state. A terminal's
- * bar redraws with carriage returns. Without a terminal, mise prints a whole new frame every few seconds: a
- * bar line and an indented line per tool under it; each frame replaces the one before.
- */
 class OutputTail(
     private val max: Int = 200,
 ) {

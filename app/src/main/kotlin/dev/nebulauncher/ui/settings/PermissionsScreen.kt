@@ -174,7 +174,6 @@ fun PermissionsScreen(
                 } else {
                     null
                 },
-                // Before Android 12, Bluetooth is an install-time permission without a switch.
                 if (sdk >= Build.VERSION_CODES.S) {
                     Permission(
                         R.string.permissions_bluetooth,
@@ -186,7 +185,6 @@ fun PermissionsScreen(
                 } else {
                     null
                 },
-                // Before Android 13 there's no dialog, only the launcher's notification page.
                 Permission(
                     R.string.permissions_notifications,
                     stringResource(R.string.permissions_notifications_uses),

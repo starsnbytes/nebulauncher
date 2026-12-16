@@ -2,10 +2,6 @@ package dev.nebulauncher.preset
 
 import androidx.compose.runtime.Immutable
 
-/**
- * [key] is what agents and users write in style.toml, so renaming one takes a
- * migration (see [StyleFile.MIGRATIONS]).
- */
 @Immutable
 sealed class Setting<T>(
     val key: String,
@@ -254,7 +250,6 @@ class Style(
             )
         val TILE_FROST = Setting.Flag("widgets.frost", false, "The wallpaper behind widgets, the prompt bar and the rails blurred, like frosted glass, under widgets.opacity's tint.")
 
-        /** owl's frost: 24, as its examples use. */
         const val TILE_FROST_DP = 24.0
         val TILE_BORDER_WIDTH = Setting.Number("widgets.border-width", 2.0, 0.0..8.0, "How thick widgets' outlines are, in dp. 0 draws none, but the focused one's.")
         val TILE_BORDER = Setting.Color("widgets.border", "The outline of widgets, the prompt bar and the rails: \"theme\" is the theme's border color.")
@@ -394,22 +389,12 @@ class Style(
     }
 }
 
-/**
- * Holds only what differs from the defaults. Keys it doesn't know are kept,
- * for a newer launcher (after a downgrade) or a typo the user can still see and fix.
- */
 object StyleFile {
-    /** The file's format. Bump it with a step in [MIGRATIONS] when a key is renamed or a value's meaning changes. */
     const val VERSION = 2
     const val VERSION_KEY = "version"
 
     const val OLDEST = 2
 
-    /**
-     * MIGRATIONS[n] turns a version OLDEST + n table into version OLDEST + n + 1, in place.
-     * Adding a setting doesn't need one; renaming or reshaping one does, for
-     * example `{ t -> t.remove("icons")?.let { t["icons.monochrome"] = it == "monochrome" } }`.
-     */
     val MIGRATIONS: List<(MutableMap<String, Any>) -> Unit> = emptyList()
 
     val PROMPT_BAR: List<Setting<*>> =
@@ -453,10 +438,8 @@ object StyleFile {
         return out
     }
 
-    /** A file without a version was written by hand against the current defaults.toml; one below [OLDEST] reads as that. */
     fun versionOf(table: Map<String, Any>) = ((table[VERSION_KEY] as? Double)?.toInt() ?: VERSION).coerceAtLeast(OLDEST)
 
-    /** A newer one (after a downgrade) is left as it is. */
     fun migrate(table: MutableMap<String, Any>) {
         var v = versionOf(table)
         while (v < VERSION) {

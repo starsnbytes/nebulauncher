@@ -98,7 +98,6 @@ internal object FrostCache {
         return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888).asImageBitmap()
     }
 
-    /** Three box blurs come close to a gaussian. cpp/pixels.c does the same. */
     fun blur(
         px: IntArray,
         w: Int,
@@ -204,7 +203,6 @@ private class FrostNode(
         val pos = coords.positionInWindow()
         val screen = coords.findRootCoordinates().size
         val img = image
-        // As wallpaperCrop places the background, in floats.
         val bw = img.width.toFloat()
         val bh = img.height.toFloat()
         val scale = max(screen.width / bw, screen.height / bh)

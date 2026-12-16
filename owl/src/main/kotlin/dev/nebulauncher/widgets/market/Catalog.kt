@@ -16,7 +16,6 @@ import dev.nebulauncher.widgets.lang.Value
 import dev.nebulauncher.widgets.lang.WidgetError
 import dev.nebulauncher.widgets.lang.num
 
-/** One widget in the store's index.json, built by the store repo's CI. */
 data class CatalogEntry(
     val id: String,
     val name: String,
@@ -33,17 +32,14 @@ data class CatalogEntry(
     val owl: Int = 1,
     val category: String? = null,
     val themePreviews: Map<String, String> = emptyMap(),
-    /** The UTC day git says it was added to the store repo, as `YYYY-MM-DD`; null when git couldn't tell. */
     val added: String? = null,
     val new: Boolean = false,
     val icon: String? = null,
     val iconFile: String? = null,
     val screens: Map<String, List<String>> = emptyMap(),
-    /** Launchers from before pages install only [path]. */
     val pages: List<FacePage> = emptyList(),
     val elo: Int? = null,
     val stars: Double? = null,
-    /** Launchers from before this field show [elo] and [stars], which stay Claude's. */
     val ratings: Map<String, Int> = emptyMap(),
 ) {
     fun previewFor(theme: String?) = themePreviews[theme] ?: preview
@@ -72,16 +68,10 @@ private val ANDROID_COMMANDS =
         )
 
 object Catalog {
-    /**
-     * Bumped only for changes older launchers can't read; new optional
-     * fields don't need it. Per-widget compatibility is [CatalogEntry.owl].
-     */
     const val FORMAT = 1
 
-    /** The Omarchy theme the store draws a widget's preview.png in. */
     const val DEFAULT_THEME = "tokyo-night"
 
-    /** The model whose rank file gives the store's order and elo/stars. In the store repo each model's votes and rank files are under rankings/<id>/ (rank.txt, rank-votes.jsonl). */
     const val DEFAULT_RANKING = "claude-sonnet"
 
     val RANKING_ID = Regex("""[a-z0-9][a-z0-9.-]{0,40}""")
@@ -107,7 +97,6 @@ object Catalog {
         val requires =
             (f["requires"] as? Obj)?.fields.orEmpty().mapValues { (_, v) -> (v as? Lst)?.items.orEmpty().mapNotNull { (it as? Str)?.v } }
                 .filterValues { it.isNotEmpty() }
-        // Both name the installed file (Market.fileFor), so only what Review lets into the store.
         val id = s("id")?.takeIf { it.matches(ID) } ?: return null
         val author = s("author")?.takeIf { it == id.substringBefore('/') } ?: return null
         val pages =
@@ -154,10 +143,6 @@ object Catalog {
         return best.withIndex().associate { (i, e) -> e.key to Math.round((5.0 - 1.2 * i / last) * 10) / 10.0 }
     }
 
-    /**
-     * A widget's screens, under their own key: launchers up to 1.14.0 read `screens` for widgets too and squeeze
-     * each picture into the tile's shape, so they mustn't see them. Apps and faces keep `screens`.
-     */
     const val WIDGET_SCREENS = "widgetScreens"
 
     fun compareVersions(

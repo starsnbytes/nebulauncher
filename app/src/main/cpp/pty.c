@@ -1,5 +1,3 @@
-// Builds for the host too, for the JVM tests (HostNative): nothing here may be Android-only.
-// glibc declares posix_openpt and ptsname_r only with this.
 #define _GNU_SOURCE
 #include <jni.h>
 #include <errno.h>
@@ -22,9 +20,6 @@
 
 #define FN(name) Java_dev_nebulauncher_terminal_PtyNative_##name
 
-// Whether the child may close its handles with close_range. Android 10 to 12 (and 13, some say) don't allow it to apps:
-// their seccomp kills the program (SIGSYS) rather than failing the call, before the loop could take over. Bionic has
-// it from Android 14 (API 34), so it's allowed there.
 #if defined(__linux__) && defined(SYS_close_range)
 static int closeRange(void) {
 #ifdef __ANDROID__
@@ -55,8 +50,6 @@ static void release(char **list) {
     free(list);
 }
 
-// {master fd, pid}, or null with nothing left open. Without leader, the program starts in a process group of its own
-// and is expected to lead its session itself (the guest's `setsid -c`: proot, which runs it, ignores the hangup).
 JNIEXPORT jintArray JNICALL FN(start)(JNIEnv *env, jclass cls, jobjectArray jargv, jobjectArray jenv, jstring jcwd, jint rows,
                                       jint cols, jboolean leader) {
     (void)cls;
@@ -76,7 +69,6 @@ JNIEXPORT jintArray JNICALL FN(start)(JNIEnv *env, jclass cls, jobjectArray jarg
     }
     pid_t pid = -1;
     if (fd >= 0 && argv && envp && cwd) {
-        // Text is UTF-8, so a backspace erases a whole character; no XON/XOFF, so Ctrl+S and Ctrl+Q reach programs.
         struct termios tio;
         if (tcgetattr(fd, &tio) == 0) {
 #ifdef IUTF8
@@ -85,7 +77,6 @@ JNIEXPORT jintArray JNICALL FN(start)(JNIEnv *env, jclass cls, jobjectArray jarg
             tio.c_iflag &= ~(tcflag_t)(IXON | IXOFF);
             tcsetattr(fd, TCSANOW, &tio);
         }
-        // Set from the child, on its side: macOS forgets a size set on the master before the slave is opened.
         struct winsize ws = {.ws_row = (unsigned short)rows, .ws_col = (unsigned short)cols};
         struct rlimit rl;
         int maxfd = getrlimit(RLIMIT_NOFILE, &rl) == 0 && rl.rlim_cur < 65536 ? (int)rl.rlim_cur : 65536;
@@ -93,7 +84,6 @@ JNIEXPORT jintArray JNICALL FN(start)(JNIEnv *env, jclass cls, jobjectArray jarg
         int range = closeRange();
 #endif
 
-        // Only async-signal-safe calls between fork and exec: the JVM has threads.
         pid = fork();
         if (pid == 0) {
             sigset_t none;
@@ -145,9 +135,6 @@ JNIEXPORT void JNICALL FN(resize)(JNIEnv *env, jclass cls, jint fd, jint rows, j
     ioctl(fd, TIOCSWINSZ, &ws);
 }
 
-// The byte count read into buf, 0 when wake became readable (see wakePipe), or -1 once the program's side is closed.
-// A read() blocked in another thread keeps the master open, so hanging up goes through wake and the reading thread
-// closes the master itself.
 JNIEXPORT jint JNICALL FN(read)(JNIEnv *env, jclass cls, jint fd, jint wake, jbyteArray jbuf) {
     (void)cls;
     struct pollfd p[2] = {{.fd = fd, .events = POLLIN}, {.fd = wake, .events = POLLIN}};
@@ -166,13 +153,10 @@ JNIEXPORT jint JNICALL FN(read)(JNIEnv *env, jclass cls, jint fd, jint wake, jby
         while (n < 0 && errno == EINTR);
         (*env)->ReleaseByteArrayElements(env, jbuf, buf, n > 0 ? 0 : JNI_ABORT);
         if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) continue;
-        // EIO: every handle on the program's side is closed.
         return n > 0 ? (jint)n : -1;
     }
 }
 
-// False once the terminal is gone, or when wake became readable while it waited (see wakePipe): what was left is
-// dropped.
 JNIEXPORT jboolean JNICALL FN(write)(JNIEnv *env, jclass cls, jint fd, jint wake, jbyteArray jbuf, jint off, jint len) {
     (void)cls;
     jbyte *buf = (*env)->GetByteArrayElements(env, jbuf, NULL);
@@ -202,7 +186,6 @@ JNIEXPORT jboolean JNICALL FN(write)(JNIEnv *env, jclass cls, jint fd, jint wake
     return ok;
 }
 
-// {read end, write end}: a byte written to it wakes read() and write(), and stays there, so neither waits again.
 JNIEXPORT jintArray JNICALL FN(wakePipe)(JNIEnv *env, jclass cls) {
     (void)cls;
     int p[2];
@@ -228,7 +211,6 @@ JNIEXPORT void JNICALL FN(close)(JNIEnv *env, jclass cls, jint fd) {
     close(fd);
 }
 
-// The exit code, or 128 + the signal that killed it, as a shell reports it; -1 if it isn't ours.
 JNIEXPORT jint JNICALL FN(waitFor)(JNIEnv *env, jclass cls, jint pid) {
     (void)env;
     (void)cls;

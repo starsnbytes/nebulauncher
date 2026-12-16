@@ -101,7 +101,6 @@ class LangTest {
         return el.props["text"]!!(Env.root(host)).toString()
     }
 
-    /** wttr.in gives "-0" for a temperature just under zero. */
     @Test fun numOfMinusZeroShowsAsZero() {
         assertEquals("0°", text("\"${'$'}{num(t)}°\"", "state t = \"-0\""))
         assertEquals("-3°", text("\"${'$'}{num(t)}°\"", "state t = \"-3\""))
@@ -309,7 +308,6 @@ class LangTest {
         assertEquals("true", text("s == 10", "state s = \"10\""))
     }
 
-    /** JavaScript writes numbers with no exponent from 1e-6 to 1e21. */
     @Test fun numbersReadWithoutAnExponent() {
         assertEquals("1792231445.5", text("1792231445.5"))
         assertEquals("-12345678.25", text("-12345678.25"))
@@ -586,7 +584,6 @@ class LangTest {
 
     @Test fun base64() {
         assertEquals("aGk/Pz4=", text("toBase64(\"hi??>\")", "meta { owl: 12 }"))
-        // base64url, unpadded, as a JWT or a link carries JSON.
         assertEquals("hi??>", text("fromBase64(\"aGk_Pz4\")", "meta { owl: 12 }"))
         assertEquals("pc", text("parseJson(fromBase64(\"eyJob3N0IjoicGMifQ\")).host", "meta { owl: 12 }"))
         assertEquals("null", text("fromBase64(\"*\")", "meta { owl: 12 }"))
@@ -1004,9 +1001,7 @@ class LangTest {
             host.budget.eval(ev, Env.root(host))
             return (System.nanoTime() - started) / 1_000_000
         }
-        // The faster of two runs: on a slow runner the first one's warm-up (class loading, the regex thread) is slow.
         while (minOf(timed(), timed()) < 60)host.slots[0] = Num((host.slots[0] as Num).v + 4)
-        // Once the JIT compiles the regex engine, a match can take a fraction of what it took above; 40 finished in time on CI.
         host.slots[1] = Num(400.0)
         val started = System.nanoTime()
         try {
@@ -1724,7 +1719,6 @@ class LangTest {
         assertEquals(KeyNames.Combo(1, emptyList()), KeyNames.combo("esc"))
         assertEquals(KeyNames.Combo(46, listOf(29)), KeyNames.combo("ctrl+c"))
         assertEquals(KeyNames.Combo(46, listOf(29)), KeyNames.combo("CTRL+c"))
-        // Ctrl+C as people write it, not Ctrl+Shift+C (a terminal's copy); a capital alone is still shifted.
         assertEquals(KeyNames.Combo(46, listOf(29)), KeyNames.combo("ctrl+C"))
         assertEquals(KeyNames.Combo(46, listOf(29, 42)), KeyNames.combo("ctrl+shift+c"))
         assertEquals(KeyNames.Combo(30, listOf(42)), KeyNames.combo("A"))
@@ -2064,7 +2058,6 @@ class LangTest {
     }
 
     @Test fun hostileInputFailsAsCompileErrors() {
-        // Other scripts' digits are digits to isDigit() but not to toDouble().
         assertTrue(compileError("widget { Text { text: \u0663 } }").contains("unexpected character"))
         assertTrue(compileError("widget { Text { text: 1\u0663 } }").contains("unexpected character"))
         assertTrue(compileError("widget { Text { text: ${"(".repeat(50_000)}1${")".repeat(50_000)} } }").contains("too deeply nested"))
@@ -2115,7 +2108,6 @@ class LangTest {
             listOf("bash -c ${Compiler.VALUE} x ${Compiler.VALUE}"),
             commands("let script = \"echo 'hi' # a comment\"\n onTap: run(\"bash -c ${'$'}{sh(script)} x ${'$'}{sh(v)}\")"),
         )
-        // Unquoted, or quoted where bash would undo it: it could run anything.
         for (bad in listOf("echo ${'$'}{v}", "echo \\\"${'$'}{sh(v)}\\\"", "echo '${'$'}{sh(v)}'", "echo ok # ${'$'}{sh(v)}", "cat <<E\\n${'$'}{sh(v)}\\nE")) {
             assertEquals(bad, listOf("run(…) built from widget values"), commands("onTap: run(\"$bad\")"))
         }
@@ -2167,7 +2159,6 @@ class LangTest {
     @Test fun fmtTimeFollowsLanguageChanges() {
         val was = Locale.getDefault()
         try {
-            // Noon on Sunday 4 January 1970 in UTC: the same day from UTC-12 to UTC+11.
             val sunday = "fmtTime(${3 * 86400 + 43200}, \"EEEE MMMM\")"
             Locale.setDefault(Locale.ENGLISH)
             assertEquals("Sunday January", text(sunday))
@@ -2297,7 +2288,6 @@ class LangTest {
     }
 
     @Test fun hashAndSeededShuffleMatchTheQuickshellRuntime() {
-        // The same numbers as runtimes/quickshell's JavaScript, which copies these two functions.
         assertEquals("0.10352621669881046", text("hash(\"a\")", owl9))
         assertEquals("0.47707845945842564", text("hash(7)", owl9))
         assertEquals("0.4710701135918498", text("hash(\"seed\", 3)", owl9))

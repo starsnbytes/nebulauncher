@@ -38,10 +38,6 @@ import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.frame
 import dev.nebulauncher.ui.tile
 
-/**
- * Drawn over the pages, so a widget that covers its tile can't cover the way out. Only the button takes a tap, so a
- * finger passing over the chip doesn't unlock what it was using.
- */
 @Composable
 fun LockCue(
     onUnlock: () -> Unit,
@@ -76,7 +72,6 @@ private val CueBorder = 2.dp
 
 private const val OnFaceBorder = 0.6f
 
-/** A press is taken before it reaches the bar or the strip: the bar's own tap targets never see it, and a finger can still scroll the strip. */
 internal fun Modifier.lockedTaps(locked: Boolean): Modifier =
     if (!locked) {
         this
@@ -86,7 +81,6 @@ internal fun Modifier.lockedTaps(locked: Boolean): Modifier =
         }
     }
 
-/** The symbols font has no lock. */
 @Composable
 private fun LockIcon(color: Color) {
     Canvas(Modifier.size(14.dp)) {

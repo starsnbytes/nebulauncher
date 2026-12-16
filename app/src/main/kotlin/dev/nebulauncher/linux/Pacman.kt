@@ -27,10 +27,8 @@ data class Package(
 
 private val OPTIONAL_PACKAGES = setOf("btop")
 
-/** `-Rns base` would take pacman and bash with it; pacman refuses to remove what something else requires. */
 val PROTECTED_PACKAGES = CORE_PACKAGES - OPTIONAL_PACKAGES + setOf("base", "archlinuxarm-keyring")
 
-/** The local database names a package's directory `name-pkgver-pkgrel`, where neither version part may contain a dash. */
 internal fun packageName(dir: String) = dir.substringBeforeLast('-').substringBeforeLast('-')
 
 class Pacman(
@@ -74,7 +72,6 @@ class Pacman(
         var i = 0
         while (i < lines.size) {
             val header = lines[i]
-            // "extra/btop 1.3.2-1 (group) [installed]" followed by an indented description.
             if (header.isEmpty() || header[0].isWhitespace() || '/' !in header.substringBefore(' ')) {
                 i++
                 continue
@@ -161,13 +158,11 @@ class Pacman(
                 .sortedByDescending { it["INSTALLDATE"]?.toLongOrNull() ?: 0 }
                 .distinctBy { it["NAME"] }
                 .mapNotNull { fields ->
-                    // %REASON% 1 = installed as a dependency; explicit packages have no entry.
                     if (fields["REASON"] == "1") return@mapNotNull null
                     val name = fields["NAME"] ?: return@mapNotNull null
                     Package(name, fields["VERSION"].orEmpty(), fields["DESC"].orEmpty(), null, installed = true)
                 }.sortedBy { it.name }
 
-        /** A local db `desc` file: `%KEY%` lines, each followed by its value (first line kept). */
         private fun parseDesc(lines: List<String>): Map<String, String> {
             val fields = HashMap<String, String>()
             for (i in lines.indices) {

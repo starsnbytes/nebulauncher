@@ -1,9 +1,5 @@
 package dev.nebulauncher.preset
 
-/**
- * Quoted keys, multi-line strings, dates and deeper `[[a.b.c]]` are errors, so
- * whatever [parse] reads, [write] writes back readably.
- */
 object Toml {
     class Error(
         val line: Int,
@@ -16,11 +12,6 @@ object Toml {
 
     private const val LINE = 80
 
-    /**
-     * Values are String, Double, Boolean, List (an array, or a `[[name]]`'s tables) or LinkedHashMap
-     * (an inline table, or one `[[name]]`, its keys flattened too). A `[[section.name]]` array is the
-     * value of "section.name", beside the section's other keys. Throws [Error] at the first line it can't read.
-     */
     fun parse(text: String): LinkedHashMap<String, Any> = Reader(text).document()
 
     private class Reader(

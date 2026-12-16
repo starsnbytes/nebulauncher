@@ -10,7 +10,6 @@ class ShareQrTest {
     private fun link(length: Int) = (Share.LINK + Share.PREFIX).let { it + "A".repeat(length - it.length) }
 
     @Test fun theLongestLinkThatFitsMakesACode() {
-        // QR version 40 is 177 modules, plus the 2-module margin on each side.
         assertEquals(181, qrCode(link(Share.MAX_LINK)).width)
     }
 

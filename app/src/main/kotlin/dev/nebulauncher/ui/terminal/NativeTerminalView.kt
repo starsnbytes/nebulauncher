@@ -41,7 +41,6 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Text is sized as foot sizes it (TerminalFont), so a terminal gets as many columns as foot would. */
 @MainThread
 class NativeTerminalView(
     context: Context,
@@ -80,7 +79,6 @@ class NativeTerminalView(
             measureCells()
         }
 
-    /** As foot.ini's pad. */
     var padPx = 16
         set(value) {
             if (value == field) return
@@ -242,7 +240,6 @@ class NativeTerminalView(
             }
             canvas.drawRenderNode(node)
         }
-        // Drawn without nodes, a later frame with them starts from nothing.
         allDirty = !hardware
         atlasGeneration = generation
         drawCursor(canvas)
@@ -270,7 +267,6 @@ class NativeTerminalView(
         rowNodes = moved
     }
 
-    /** While the program holds its screen (synchronized output), the last frame stays for a second at most, as Ghostty waits. */
     private fun read(vt: Vt): Boolean {
         val now = SystemClock.uptimeMillis()
         val waited = heldSince != 0L && now - heldSince >= HOLD_MAX_MS
@@ -450,7 +446,6 @@ class NativeTerminalView(
     ) {
         val w = paint.measureText(text)
         if (w <= span * 1.05f) {
-            // Narrower: centred, as foot centres a wide character.
             c.drawText(text, left + (span - w).coerceAtLeast(0f) / 2, baseline, paint)
             return
         }
@@ -712,7 +707,6 @@ class NativeTerminalView(
         when (e) {
             VtEvent.Bell -> performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             is VtEvent.Copy -> clipboard()?.setPrimaryClip(ClipData.newPlainText(null, e.text))
-            // Claude Code's "needs your attention": a notification only when this terminal isn't in front.
             is VtEvent.Notify -> if (!hasWindowFocus() && e.title.isNotBlank()) context.postLinuxNotification(e.title, e.body.takeIf { it.isNotBlank() })
         }
     }
@@ -763,7 +757,6 @@ class NativeTerminalView(
                     if (mouseReports) {
                         mouse(Vt.PRESS, Vt.LEFT, e.x, e.y)
                         mouse(Vt.RELEASE, Vt.LEFT, e.x, e.y)
-                        // Claude Code's prompt takes the mouse too; a tap on a foot window's prompt also brings up the keyboard.
                         if (row == cells.cursorY) performClick()
                         return true
                     }
@@ -843,7 +836,6 @@ class NativeTerminalView(
         postInvalidateOnAnimation()
     }
 
-    /** A program on the alternate screen (less, man) gets arrow keys, as Termux does. */
     private fun scrollBy(
         dy: Float,
         x: Float,
@@ -960,7 +952,6 @@ class NativeTerminalView(
             .onFailure { Log.w(TAG, "can't open ${LogText.url(url)}", it) }
     }
 
-    // Last, once every field above has its value: measuring fills the paints glyphs are drawn with.
     init {
         isFocusable = false
         measureCells()

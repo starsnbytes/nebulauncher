@@ -184,7 +184,6 @@ private fun EditorBody(
         val error =
             withContext(Dispatchers.IO) {
                 runCatching {
-                    // Written in place, so links, permissions and hard links stay as they were.
                     val host = fs.host(path)
                     host.parentFile?.mkdirs()
                     host.writeBytes(encodeEditorText(text, file.crlf))
@@ -315,7 +314,6 @@ private fun EditorBody(
                                     .fillMaxHeight()
                                     .then(if (wrap) Modifier.fillMaxWidth() else Modifier.widthIn(min = viewport))
                                     .focusRequester(editorFocus),
-                            // Arabic prose still reads right to left with TextAlign.Left.
                             textStyle = Mono.copy(fontSize = TextSize.Large, textAlign = TextAlign.Left),
                             keyboardOptions =
                                 KeyboardOptions(
@@ -374,7 +372,6 @@ private fun Gutter(
     val cursor = state.selection.start
     Canvas(modifier.width(width).reachLeft(GutterReach).clipToBounds()) {
         val l = layout() ?: return@Canvas
-        // The layout trails an edit by a frame; draw only lines it already has.
         val length = l.layoutInput.text.length
         val top = scroll.value.toFloat()
         val first = l.getLineStart(l.getLineForVerticalPosition(top))
@@ -409,7 +406,6 @@ private class EditorKey(
     val action: () -> Unit,
 )
 
-/** They never take the focus, so the keyboard stays up. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EditorKeys(

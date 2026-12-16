@@ -4,7 +4,6 @@ import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
 import java.io.InputStream
 
-/** InputStream.readNBytes is API 33: before it the call throws. */
 fun InputStream.readUpTo(limit: Int): ByteArray {
     val out = ByteArrayOutputStream()
     val chunk = ByteArray(8192)

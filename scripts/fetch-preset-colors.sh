@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Lists the Omarchy files the launcher downloads (configs, theme templates, bash setup), with their sizes
-# (omarchy-files.txt), so it fetches those alone instead of the whole repo, and refreshes the default preset's
-# colors (Omarchy's Tokyo Night) and wallpaper (liftoff, from omarchy-themes-backgrounds).
-# Uses the commit the app pins (OmarchyRelease.RELEASE) and BACKGROUNDS_REF below.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 release=app/src/main/kotlin/dev/nebulauncher/preset/OmarchyRelease.kt

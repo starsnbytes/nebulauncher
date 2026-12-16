@@ -8,12 +8,6 @@ import android.util.Log
 import java.net.Inet6Address
 import java.net.InetAddress
 
-/**
- * Keeps the guest's /etc/resolv.conf on the DNS servers of the phone's
- * default network (a VPN's when one is up), as they change. Fixed public
- * servers can't resolve LAN or tailnet names. A file someone edited (without
- * [MARKER], and not the old fixed default) is theirs and stays as it is.
- */
 class LinuxDns(
     context: Context,
     private val guest: GuestFs,
@@ -29,7 +23,6 @@ class LinuxDns(
             ) = write(properties.dnsServers, properties.domains)
         }
 
-    /** Writes the current servers now (the callback fires on registration) and on every change. */
     fun start() {
         if (started) return
         started = true

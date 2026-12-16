@@ -50,7 +50,6 @@ class ShareInActivity : ComponentActivity() {
             Toast.makeText(this, R.string.share_in_no_linux, Toast.LENGTH_LONG).show()
             return finish()
         }
-        // Another app's extras fail to read when it put a class of its own in them.
         val uris = runCatching { sharedUris(intent) }.getOrDefault(emptyList())
         val text = runCatching { intent.getCharSequenceExtra(Intent.EXTRA_TEXT) }.getOrNull()?.takeIf { uris.isEmpty() && it.isNotBlank() }
         if (uris.isEmpty() && text == null) {
@@ -108,10 +107,8 @@ class ShareInActivity : ComponentActivity() {
     internal companion object {
         const val TAG = "share"
 
-        /** The manifest exports this alias to the share sheet, not the activity itself. */
         private val SHARE_SHEET = ComponentName(BuildConfig.APPLICATION_ID, "dev.nebulauncher.ShareToLinux")
 
-        /** The manifest's alias starts off. */
         fun listedInShareSheet(
             context: Context,
             listed: Boolean,

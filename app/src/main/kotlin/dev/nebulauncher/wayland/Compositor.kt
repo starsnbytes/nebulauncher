@@ -129,7 +129,6 @@ class Surface(
 
     val hasContent get() = bufferWidth > 0
 
-    /** wxWidgets' GL views (PrusaSlicer's 3D view) are a subsurface with an empty input region, for input to go to the widget beneath. */
     fun takesInput(
         x: Float,
         y: Float,
@@ -151,19 +150,19 @@ class Surface(
     ) {
         when (opcode) {
             0 -> destroy()
-            1 -> { // attach
+            1 -> {
                 pendingBuffer = client.get<ShmBuffer>(args.obj())
                 pendingAttach = true
             }
             2 -> pendingDamage += intArrayOf(args.int(), args.int(), args.int(), args.int())
             3 -> pendingFrames += args.newId()
-            4 -> Unit // set_opaque_region
-            5 -> { // set_input_region; the region as it is now, not as it changes later
+            4 -> Unit
+            5 -> {
                 pendingInput = args.obj().takeIf { it != 0 }?.let { client.get<Region>(it)?.ops ?: emptyList() }
                 pendingInputSet = true
             }
             6 -> commit()
-            7 -> Unit // buffer transform
+            7 -> Unit
             8 -> pendingScale = args.int().coerceIn(1, 4)
             9 -> pendingBufferDamage += intArrayOf(args.int(), args.int(), args.int(), args.int())
         }
@@ -178,7 +177,6 @@ class Surface(
         }
         if (pendingAttach) {
             pendingAttach = false
-            // A buffer destroyed since the attach counts as none, as in libwayland.
             val buffer = pendingBuffer?.takeIf { client.objects[it.id] === it }
             pendingBuffer = null
             if (buffer == null) {
@@ -235,7 +233,6 @@ class Surface(
 
     private fun damageRects(buffer: ShmBuffer): List<IntArray> {
         val s = bufferScale
-        // Clients damage "everything" with INT32_MAX sizes.
         val all =
             pendingBufferDamage.map { r -> LongArray(4) { r[it].toLong() } } +
                 pendingDamage.map { r -> LongArray(4) { r[it].toLong() * s } }
@@ -287,8 +284,8 @@ class ShmResource(
     override val iface = "wl_shm"
 
     init {
-        send(event(0).uint(0)) // argb8888
-        send(event(0).uint(1)) // xrgb8888
+        send(event(0).uint(0))
+        send(event(0).uint(1))
     }
 
     override fun request(
@@ -413,7 +410,6 @@ class ShmBuffer(
         count: Int,
     ): Boolean =
         synchronized(pool) {
-            // A buggy client can resize a pool smaller than a buffer.
             if (pool.ptr == 0L || offset + stride.toLong() * height > pool.size) return false
             Native.storeCopy(pool.ptr, offset, stride, format, store.ptr, flat, count) == 0
         }
@@ -500,15 +496,14 @@ class Subsurface(
                 pendingX = args.int()
                 pendingY = args.int()
             }
-            2 -> below = false // place_above
-            3 -> below = true // place_below
-            4, 5 -> Unit // set_sync / set_desync
+            2 -> below = false
+            3 -> below = true
+            4, 5 -> Unit
         }
     }
 
     override fun onCommit() = Unit
 
-    /** wl_subsurface: the position is double-buffered state of the parent surface. */
     fun applyPosition() {
         x = pendingX
         y = pendingY

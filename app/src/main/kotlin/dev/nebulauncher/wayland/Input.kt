@@ -67,8 +67,6 @@ class Input(
     fun addKeyboard(k: KeyboardResource) {
         keyboards += k
         sendKeymap(k)
-        // wl_keyboard: rate 0 disables client-side repeat. Under proot a client can stall long enough for
-        // its repeat timer to fire many times before it sees the release.
         if (k.version >= 4) k.send(k.event(5).int(0).int(0))
         val focus = keyboardFocus
         if (focus != null && focus.client === k.client) {
@@ -114,7 +112,6 @@ class Input(
                 it.send(it.event(1).uint(server.nextSerial()).obj(s.id).ints(IntArray(0)))
                 sendModifiers(it)
             }
-            // foot expects the keyboard's enter first.
             textInputsOf(s.client).forEach { it.enter(s) }
         }
     }

@@ -8,12 +8,10 @@ import java.net.URLEncoder
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 
-/** dpaste.com asks clients to name themselves in the User-Agent and stay under a request a second. */
 object Paste {
     const val HOST = "dpaste.com"
     const val DAYS = 7
 
-    /** The most dpaste allows. */
     const val STORE_DAYS = 365
 
     fun upload(

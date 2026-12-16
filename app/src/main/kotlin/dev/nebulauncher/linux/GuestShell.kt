@@ -8,7 +8,6 @@ import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.Writer
 
-/** What a guest command printed, kept apart, and how it exited (124: timed out). */
 data class ShellResult(
     val out: String,
     val err: String,
@@ -26,10 +25,6 @@ class GuestShell(
     private var stdout: BufferedReader? = null
     private var counter = 0
 
-    /**
-     * Runs [command]. If the shell died, it restarts; with [retry] the command
-     * then runs again, which is only safe for commands without side effects.
-     */
     suspend fun run(
         command: String,
         timeoutSeconds: Int = 10,
@@ -52,10 +47,6 @@ class GuestShell(
         ensureStarted()
         val marker = "__omarchy_done_${counter++}__"
         val quoted = shellQuote(command)
-        // stdin is this shell's command pipe, so commands get /dev/null instead of eating the next command.
-        // stderr goes to a file and follows the exit code, so it never mixes into the output.
-        // stdout stops at MAX_OUT bytes, as stderr does at 8 KB: a widget's `cat` of a huge log ran the launcher out of
-        // memory. A command still writing then fails on the closed pipe (SIGPIPE's 141, or a write error); one under it keeps its exit code.
         stdin!!.apply {
             write(
                 "timeout $timeoutSeconds bash -c $quoted </dev/null 2>\"\$__err\" | head -c $MAX_OUT; " +

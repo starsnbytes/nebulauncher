@@ -9,7 +9,6 @@ import kotlin.concurrent.thread
 
 private const val TAG = "wl.client"
 
-/** libwayland's limit for one message. */
 private const val MAX_MESSAGE = 4096
 
 abstract class Resource(
@@ -34,8 +33,7 @@ abstract class Resource(
         if (client.unregister(id) != null) {
             client.zombie(this)
             onDestroy()
-            // Ids we allocated aren't acknowledged: the client frees them itself.
-            if (!isServerId(id)) client.send(Event(1, 1).uint(id)) // wl_display.delete_id
+            if (!isServerId(id)) client.send(Event(1, 1).uint(id))
         }
     }
 }
@@ -55,11 +53,6 @@ class Client(
     val objects = HashMap<Int, Resource>()
     private val fds = ArrayDeque<Int>()
 
-    /**
-     * Interfaces of destroyed ids until they're reused. Requests already in
-     * flight to them are dropped, but any fds they carry must still be taken
-     * off the queue, or later requests would get the wrong ones.
-     */
     private val zombies = HashMap<Int, String>()
 
     fun zombie(resource: Resource) {
@@ -73,7 +66,6 @@ class Client(
         deferred = work
     }
 
-    /** Clients stall often under proot. */
     private val outbox = LinkedBlockingQueue<Event>()
 
     private val open = AtomicBoolean(true)
@@ -158,7 +150,6 @@ class Client(
 
     private val sent = ArrayList<Event>()
 
-    // Declared after every field writeLoop uses: those declared below it would still be null when it starts.
     private val writer = thread(name = "wl-writer-$fd", isDaemon = true) { writeLoop() }
 
     private fun flush(
@@ -273,7 +264,7 @@ class DisplayResource(
         args: Args,
     ) {
         when (opcode) {
-            0 -> { // sync
+            0 -> {
                 val cb = args.newId()
                 client.send(Event(cb, 0).uint(client.server.nextSerial()))
                 client.send(event(1).uint(cb))

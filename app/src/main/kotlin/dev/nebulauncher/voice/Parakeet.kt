@@ -27,10 +27,6 @@ import java.util.Locale
 import kotlin.math.log10
 import kotlin.math.sqrt
 
-/**
- * NVIDIA's Parakeet TDT 0.6B v3 through sherpa-onnx, with Silero VAD finding where each phrase ends. Parakeet knows
- * 25 European languages and picks the one it hears.
- */
 internal class Parakeet(
     private val context: Context,
     private val hold: Boolean,
@@ -92,7 +88,6 @@ internal class Parakeet(
             Log.w(TAG, "listening failed", e)
             error = (e as? ExecutionException)?.cause?.message ?: e.message ?: e.toString()
         } finally {
-            // [acquire] counts this as a user even when loading failed: once it's done, [release] evens that out.
             if (loadStarted) {
                 runCatching { loading.get() }
                 release()
@@ -114,14 +109,11 @@ internal class Parakeet(
             Thread(loading, "parakeet-load").start()
             Log.i(TAG, "listening${if (hold) ", held" else ""}")
             val chunk = FloatArray(WINDOW)
-            // Silero VAD's own cut begins too late for a soft first word.
             var phrase = FloatArray(RATE * 30)
             var length = 0
             var speaking = false
             var lastPartial = 0L
             var partialEvery = PARTIAL_MS
-            // The current phrase's latest partial text: Parakeet sometimes hears nothing in a whole phrase it heard
-            // words in while it was said (quiet speech), and those words beat none.
             var lastText = ""
             var heard = false
             var loudest = 0f
@@ -212,7 +204,6 @@ internal class Parakeet(
             val text = recognizer.getResult(stream).text.trim()
             val ms = SystemClock.elapsedRealtime() - t
             val audio = samples.size * 1000L / RATE
-            // What was said stays out of release logs; debug builds show it to diagnose recognition.
             val said = if (BuildConfig.DEBUG) ": $text" else ", ${text.length} chars"
             Log.i(TAG, "decoded %dms of audio in %dms (RTF %.3f)%s".format(audio, ms, ms.toFloat() / audio.coerceAtLeast(1), said))
             return text to ms
@@ -228,7 +219,6 @@ internal class Parakeet(
         var sum = 0.0
         for (i in 0 until n) sum += chunk[i] * chunk[i]
         val db = 20 * log10(sqrt(sum / n).coerceAtLeast(1e-6))
-        // -60 dB (quiet room) to -15 dB (speaking close).
         return ((db + 60) / 45).toFloat().coerceIn(0f, 1f)
     }
 
@@ -236,7 +226,6 @@ internal class Parakeet(
         private const val TAG = "parakeet"
         private const val RATE = 16000
 
-        /** Silero's window at 16 kHz. */
         private const val WINDOW = 512
 
         private const val PAUSE_S = 0.6f
@@ -250,7 +239,6 @@ internal class Parakeet(
         private const val KEEP = RATE / 2
 
 
-        /** The model takes 650 MB. */
         private const val UNLOAD_MS = 2 * 60 * 1000L
 
         private const val THREADS = 4
@@ -295,7 +283,6 @@ internal class Parakeet(
                 }
             }
 
-        /** One thread for [keep] and [letGo], so a let go never comes before its keep. */
         private val keeper = Executors.newSingleThreadExecutor()
         private var kept = false
 

@@ -22,10 +22,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.CancellationException
 
-/**
- * For Android's pickers: the phone's own storage among their places from the start. Android 10 otherwise shows only
- * Downloads and the like, with the storage behind "show internal storage" in the picker's menu.
- */
 internal fun Intent.showingStorage(): Intent = putExtra("android.provider.extra.SHOW_ADVANCED", true).putExtra("android.content.extra.SHOW_ADVANCED", true)
 
 /** Android's storage provider names a document "primary:Pictures/Trips". Linux has no path to a memory card. */
@@ -34,10 +30,6 @@ internal fun storagePathOf(
     id: String,
 ): String? = id.takeIf { authority == "com.android.externalstorage.documents" && it.startsWith("primary:") }?.removePrefix("primary:")?.trim('/')
 
-/**
- * Not links, which a phone folder can't hold and Android would follow on its own paths rather than Linux's; nor
- * pipes and the like, which would never finish reading.
- */
 internal fun copiesOut(file: File) = !Files.isSymbolicLink(file.toPath()) && (file.isDirectory || file.isFile)
 
 internal fun freeFile(
@@ -67,10 +59,6 @@ internal fun saveWhole(
     }
 }
 
-/**
- * Makes [dest] safe to copy to from the phone: a link there goes, rather than being followed by Android on its own
- * paths to anywhere, the launcher's files too; so does a pipe or the like, which writing to would block on.
- */
 internal fun clearForCopy(dest: File) {
     if (Files.isSymbolicLink(dest.toPath()) || (dest.exists() && !dest.isFile && !dest.isDirectory)) dest.delete()
 }
@@ -175,7 +163,6 @@ class PhoneFolders(
         name: String,
     ): Doc = create(dir, name, mimeOf(name) ?: "application/octet-stream")
 
-    /** Providers rename a new file whose name is taken. */
     private fun create(
         dir: Doc,
         name: String,
@@ -185,7 +172,6 @@ class PhoneFolders(
         if (child(dir, name) != null) throw IOException("$name already exists")
         val uri = DocumentsContract.createDocument(resolver, dir.uri, mime, name) ?: throw IOException("cannot create $name")
         val doc = doc(dir.tree, DocumentsContract.getDocumentId(uri), dir.path)
-        // Some providers give a new file the extension of its type (notes → notes.txt): it keeps the name it was given.
         return if (doc.name != name && !doc.isDir) rename(doc, name) else doc
     }
 
@@ -223,7 +209,6 @@ class PhoneFolders(
         clearForCopy(dest)
         if (doc.isDir) {
             if (!dest.isDirectory && !dest.mkdir()) throw IOException("cannot create $name")
-            // A name no folder can hold would put the copy somewhere else in Linux.
             for (c in list(doc)) if (c.name.isNotBlank() && '/' !in c.name && c.name != "." && c.name != "..") copyIn(c, dest, c.name, File(realDir, name))
         } else {
             (resolver.openInputStream(doc.uri) ?: throw FileNotFoundException(doc.path)).use { input ->
@@ -310,7 +295,6 @@ class PhoneFolders(
             name = name,
             path = if (parent.isEmpty()) name else "$parent/$name",
             isDir = getString(2) == Document.MIME_TYPE_DIR,
-            // A folder's is the provider's own business (4096 for a directory's inode).
             size = if (isNull(3) || getString(2) == Document.MIME_TYPE_DIR) 0 else getLong(3),
             modified = if (isNull(4)) 0 else getLong(4),
         )

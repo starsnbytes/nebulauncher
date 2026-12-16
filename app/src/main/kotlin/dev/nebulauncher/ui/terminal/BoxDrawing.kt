@@ -6,7 +6,6 @@ import android.graphics.RectF
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** As foot and Ghostty draw them: a font's glyphs stop short of a cell taller than the font, so borders show gaps between rows. */
 internal object BoxDrawing {
     fun handles(cp: Int) = cp in 0x256d..0x2570 || cp in 0x2580..0x259f || cp in 0x2500..0x257f && ARMS[cp - 0x2500] != null
 
@@ -16,31 +15,22 @@ internal object BoxDrawing {
         return null
     }
 
-    // 2500-257F: up, right, down and left arm, 0 none, 1 light, 2 heavy, 3 double; null for arcs and diagonals.
     private val ARMS: Array<String?> =
         arrayOf(
-            // 2500
             "0101", "0202", "1010", "2020", "0101", "0202", "1010", "2020", "0101", "0202", "1010", "2020",
             "0110", "0210", "0120", "0220",
-            // 2510
             "0011", "0012", "0021", "0022", "1100", "1200", "2100", "2200", "1001", "1002", "2001", "2002",
             "1110", "1210", "2110", "1120",
-            // 2520
             "2120", "2210", "1220", "2220", "1011", "1012", "2011", "1021", "2021", "2012", "1022", "2022",
             "0111", "0112", "0211", "0212",
-            // 2530
             "0121", "0122", "0221", "0222", "1101", "1102", "1201", "1202", "2101", "2102", "2201", "2202",
             "1111", "1112", "1211", "1212",
-            // 2540
             "2111", "1121", "2121", "2112", "2211", "1122", "1221", "2212", "1222", "2122", "2221", "2222",
             "0101", "0202", "1010", "2020",
-            // 2550
             "0303", "3030", "0310", "0130", "0330", "0013", "0031", "0033", "1300", "3100", "3300", "1003",
             "3001", "3003", "1310", "3130",
-            // 2560
             "3330", "1013", "3031", "3033", "0313", "0131", "0333", "1303", "3101", "3303", "1313", "3131",
             "3333", null, null, null,
-            // 2570
             null, null, null, null, "0001", "1000", "0100", "0010", "0002", "2000", "0200", "0020",
             "0201", "1020", "0102", "2010",
         )
@@ -144,7 +134,6 @@ internal object BoxDrawing {
         p.strokeWidth = light
         val path = android.graphics.Path()
         when (cp) {
-            // ╭ down and right
             0x256d -> {
                 path.moveTo(cx, y + h)
                 path.lineTo(cx, cy + r)
@@ -152,7 +141,6 @@ internal object BoxDrawing {
                 path.arcTo(oval, 180f, 90f)
                 path.lineTo(x + w, cy)
             }
-            // ╮ down and left
             0x256e -> {
                 path.moveTo(cx, y + h)
                 path.lineTo(cx, cy + r)
@@ -160,7 +148,6 @@ internal object BoxDrawing {
                 path.arcTo(oval, 0f, -90f)
                 path.lineTo(x, cy)
             }
-            // ╯ up and left
             0x256f -> {
                 path.moveTo(cx, y)
                 path.lineTo(cx, cy - r)
@@ -168,7 +155,6 @@ internal object BoxDrawing {
                 path.arcTo(oval, 0f, 90f)
                 path.lineTo(x, cy)
             }
-            // ╰ up and right
             else -> {
                 path.moveTo(cx, y)
                 path.lineTo(cx, cy - r)

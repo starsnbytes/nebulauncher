@@ -9,7 +9,6 @@ import dev.nebulauncher.linux.copyName
 import java.io.File
 import java.io.IOException
 
-/** The phone folders the user granted have no Linux path: "phone:/Camera/2026". */
 internal class FilesFs(
     private val guest: GuestFs,
     private val phone: PhoneFolders,
@@ -91,7 +90,6 @@ internal class FilesFs(
                     phone.copyIn(src, File(guest.host(dir), guest.freeName(guest.resolve(dir), src.name)))
                 }
                 else -> {
-                    // A phone folder can't hold a link.
                     val target = writable(dir)
                     phone.copyOut(guest.host(path), target, freeName(phone.list(target).map { it.name }, path.substringAfterLast('/')))
                 }
@@ -135,7 +133,6 @@ internal class FilesFs(
         private const val NOT_THE_FOLDER = "a phone folder itself is added and removed in settings (permissions)"
         private const val NOT_HERE = "add phone folders in settings (permissions); files go in them"
 
-        /** /sdcard has only Linux's own files; a folder the user granted has everyone's. */
         fun viaGrant(
             path: String,
             grants: List<Pair<String, String>>,
@@ -148,7 +145,6 @@ internal class FilesFs(
             return ("$PHONE/$name/" + inStorage.removePrefix(at).trim('/')).trimEnd('/')
         }
 
-        /** Names as [GuestFs.paste] does. */
         fun freeName(
             taken: Collection<String>,
             name: String,

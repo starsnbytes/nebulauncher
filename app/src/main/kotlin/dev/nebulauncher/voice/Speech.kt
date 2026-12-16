@@ -27,10 +27,6 @@ import dev.nebulauncher.R
 import dev.nebulauncher.SpeakNowActivity
 import java.util.Locale
 
-/**
- * The guest has no microphone, so speech becomes text here. Google's Speech Services beeps, and pauses what's playing,
- * each time it starts and each time it stops hearing nothing, every few seconds while held.
- */
 @MainThread
 class Speech(
     private val context: Context,
@@ -161,7 +157,6 @@ class Speech(
         p.start()
     }
 
-    /** Some phones' speech app has no recognizer for other apps, only its own "speak now" screen (FUTO Voice Input). */
     private fun speakNow() {
         Log.i(TAG, "no recognizer service, opening the speak-now screen")
         val me = this
@@ -221,7 +216,6 @@ class Speech(
         level = 0f
     }
 
-    /** Recognizers only know common language-region pairs, so a phone set to English (Germany) needs en-US or en-GB. */
     private var language: String?
         get() = languages[key]
         set(value) {
@@ -235,7 +229,6 @@ class Speech(
     private fun listen() {
         recognizer?.destroy()
         val r =
-            // onDeviceAvailable already means API 31+; the check is spelled out again for lint.
             if (Build.VERSION.SDK_INT >= 31 && onDevice && onDeviceAvailable) {
                 SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
             } else {
@@ -246,7 +239,6 @@ class Speech(
         Log.i(TAG, "listening with the ${if (onDevice && onDeviceAvailable) "on-device" else "regular"} recognizer")
         if (key in languages || Build.VERSION.SDK_INT < 33) return begin(r)
         pending = r
-        // A Pixel took 16 seconds to answer, with an error, the first time: the words said meanwhile were lost.
         main.postDelayed({
             if (pending !== r) return@postDelayed
             pending = null
@@ -263,21 +255,16 @@ class Speech(
                         if (pending !== r) return
                         pending = null
                         val closest = closestLanguage(support)
-                        // It knows languages, but not this one (German on a Pixel that has only English on the
-                        // phone): it would listen in its own and hear German as English words. The regular one next.
                         if (closest == null && onDevice && knowsAny(support) && regularService(context) != null) {
                             Log.i(TAG, "no on-device model for ${mainRegion()}, using the regular recognizer")
                             onDevice = false
                             return listen()
                         }
-                        // Nothing known either way: asked for by name, it says if it can't (see Listener.onError).
                         language = closest ?: mainRegion()
                         Log.i(TAG, "recognizing $language")
                         begin(r)
                     }
 
-                    // Google's Speech Services can't say which languages it knows (error 14), and asked for the phone's
-                    // en-DE it fails, with a beep: the language's main region instead.
                     override fun onError(error: Int) {
                         if (pending !== r) return
                         pending = null
@@ -290,18 +277,10 @@ class Speech(
         }
     }
 
-    /**
-     * Destroying a recognizer takes the connection to the service down, and a new one made right after loses it too
-     * (ERROR_SERVER_DISCONNECTED), on a Pixel at every pause.
-     */
     private fun next() = recognizer?.let(::begin) ?: listen()
 
     private fun begin(r: SpeechRecognizer) = guarded { r.startListening(intent()) }
 
-    /**
-     * The phone's default recognizer can be another app's that won't let others bind to it (ChatGPT's voice
-     * assistant): that throws instead of reporting an error.
-     */
     private fun guarded(call: () -> Unit) {
         try {
             call()
@@ -320,21 +299,12 @@ class Speech(
         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            // Offline when it can: but Google's Speech Services, asked so, won't go online for a language whose
-            // offline model it hasn't downloaded (error 13), so not again for that one; see [Listener.onError].
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, key !in online)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            // Google's recognizers otherwise beep as they start and as they stop hearing anything, and take the audio
-            // focus to, pausing what plays: read by both the on-device one and Speech Services.
             .putExtra(MUTE_BEEPS, true)
             .apply { language?.let { putExtra(RecognizerIntent.EXTRA_LANGUAGE, it) } }
             .apply {
-                // Words no recognizer knows, which come out as "all my launcher" or "home alarm show"; one that
-                // doesn't bias ignores it.
                 if (Build.VERSION.SDK_INT >= 33) putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, BIASING)
-                // Held, one session that hands over each phrase as it ends, rather than a new one after every pause,
-                // which loses what's said in between. One that doesn't do segments ignores it, and ends at a pause as
-                // before, for [next]. An Int: Google's recognizers ignore a Long, and with it the segments.
                 if (held && Build.VERSION.SDK_INT >= 33) {
                     putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS)
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, SESSION_MS)
@@ -387,7 +357,6 @@ class Speech(
         level = 0f
         val done = onDone
         onDone = null
-        // Whisper-based recognizers (Transcribro) hear silence as ". . . .": nothing said.
         done?.invoke(text.trim().takeIf { it.any(Char::isLetterOrDigit) }.orEmpty())
     }
 
@@ -421,8 +390,6 @@ class Speech(
         override fun onError(code: Int) {
             if (!current) return
             when (code) {
-                // The other Speech's recognizer, just destroyed as this one started, can take the connection to the
-                // service down with it: once it's gone, this one starts over on a new one.
                 ERROR_SERVER_DISCONNECTED ->
                     if (!retried) {
                         retried = true
@@ -430,17 +397,12 @@ class Speech(
                     } else {
                         fail(code, R.string.prompt_speech_failed)
                     }
-                // A segment can end so after partial results, the Pixel's recognizer for one: those words stay.
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
                     finished = join(finished, partial)
                     partial = ""
                     text = finished
                     if (held) next() else finish()
                 }
-                // The phone's language-region (en-DE) may be unknown to a recognizer that can't say which it knows: the
-                // language's main region next, kept for later. A language that's known but not downloaded (13), online
-                // next, kept for later too. Then the other recognizer, whose languages are its own. Not asking the
-                // on-device one to fetch its model: that's a system dialog over the screen, mid-sentence, for 60 MB.
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
                     val main = mainRegion()
                     val unavailable = code == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
@@ -518,10 +480,6 @@ class Speech(
 
         fun available(context: Context) = ParakeetModel.used(context, Locale.getDefault()) || onDeviceAvailable(context) || regularService(context) != null || canSpeakNow(context)
 
-        /**
-         * Real recognizers say so with their android.speech meta-data; FUTO Voice Input has a stand-in without, that
-         * answers nothing, and Android makes it the phone's pick when it's the only one.
-         */
         private fun regularService(context: Context): ComponentName? {
             val real =
                 runCatching { context.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), PackageManager.GET_META_DATA) }
@@ -548,11 +506,6 @@ class Speech(
 
         private var speakingNow: ((String?) -> Unit)? = null
 
-        /**
-         * Whether the on-device recognizer is there. Android's own check only reads which one the system names, so
-         * with that app disabled (or never installed) it says yes and listening fails at once (error 10): the named
-         * service has to resolve too.
-         */
         private fun onDeviceAvailable(context: Context): Boolean {
             if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) return false
             val res = Resources.getSystem()
@@ -567,17 +520,14 @@ class Speech(
             return !app.startsWith("com.google.")
         }
 
-        /** SpeechRecognizer.ERROR_SERVER_DISCONNECTED, from API 31. */
         private const val ERROR_SERVER_DISCONNECTED = 11
 
         private const val RETRY_MS = 300L
 
-        /** Google's recognizers take at most 5 minutes, and ignore more, segments and all. */
         private const val SESSION_MS = 5 * 60 * 1000
 
         private val BIASING = arrayListOf("nebulauncher", "Omarchy", "owl")
 
-        /** Google's own extra, in both its recognizers, for no start and end beeps. */
         private const val MUTE_BEEPS = "com.google.recognition.extra.MUTE_AUDIO_BEEPS"
 
         private const val SUPPORT_WAIT_MS = 2000L
@@ -586,7 +536,6 @@ class Speech(
 
         private val online = HashSet<Pair<Boolean, String>>()
 
-        /** The phone has one microphone, and a second recognizer would get nothing. */
         private var active: Speech? = null
     }
 }

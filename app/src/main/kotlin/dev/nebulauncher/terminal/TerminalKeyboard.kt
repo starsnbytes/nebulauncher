@@ -16,17 +16,11 @@ class TerminalKeyboard {
             val bytes: ByteArray,
         ) : Action
 
-        /** Ctrl+Shift+C, as in foot. */
         data object Copy : Action
 
-        /** Ctrl+Shift+V, as in foot. */
         data object Paste : Action
     }
 
-    /**
-     * The modifier keys down now, by code. A set, as a Wayland keyboard keeps it: a key pressed twice (Shift implied
-     * by a key's meta state, then its own press) is up again after one release, so it can't stay held.
-     */
     private val held = mutableSetOf<Int>()
     private var capsLock = false
 
@@ -69,7 +63,6 @@ class TerminalKeyboard {
         val char = if (shifted) k.shifted ?: k.plain else k.plain
         // libghostty-vt's encoder works out the control character Ctrl makes itself.
         val text = char?.takeIf { mods and (Vt.CTRL or Vt.SUPER) == 0 }?.toString()
-        // The kitty protocol sends Shift+; as ":", not as Shift+;.
         val consumed = if (text != null && mods and Vt.SHIFT != 0 && k.shifted != null) Vt.SHIFT else 0
         return vt.key(k.key, mods, text, k.plain?.code ?: 0, consumed)?.let { Action.Send(it) }
     }
@@ -81,7 +74,6 @@ class TerminalKeyboard {
     )
 
     companion object {
-        /** Evdev codes of a US keyboard, as `wayland/Keys.kt` and `KeyNames` use them. */
         private val byCode: Map<Int, Key> =
             buildMap {
                 put(1, Key(VtKey.ESCAPE))

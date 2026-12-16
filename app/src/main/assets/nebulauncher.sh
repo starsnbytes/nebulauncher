@@ -1,9 +1,4 @@
 #!/bin/bash
-# nebulauncher: the phone's location, calendar, AirPods and battery as JSON,
-# notifications and Android's share sheet, and the phone folders the user let
-# Linux reach, for agents and scripts (see PhoneBridge.kt). Only what the launcher was already allowed; nothing here
-# asks. Drops a request into the launcher's inbox and waits.
-# /usr/local/bin/phone, its name until 0.20, runs this too.
 set -u
 inbox=${NEBULAUNCHER_INBOX:-/run/user/0/phone}
 
@@ -62,7 +57,6 @@ USAGE
   exit $code
 }
 
-# The launcher doesn't know where this runs: Linux paths go to it as absolute ones.
 absolute() {
   case $1 in
     /*) printf '%s' "$1" ;;
@@ -75,7 +69,6 @@ case $1 in
   -h | --help | help) usage help ;;
   --version) set -- version ;;
 esac
-# No command has options yet: one given is refused, so adding some later breaks no script.
 cmd=$1
 shift
 words=()
@@ -141,19 +134,13 @@ if [ ! -d "$inbox" ]; then
   exit 4
 fi
 
-# bash's own sleep and rm, where it has them, rather than starting them as
-# programs: each start is slow under proot.
 fast=
 enable -f /usr/lib/bash/sleep sleep 2>/dev/null && fast=1
 enable -f /usr/lib/bash/rm rm 2>/dev/null
 
 id="${EPOCHREALTIME/./}-$$"
-# Each ended by a NUL: a notification's text can span lines. Written in place, not
-# moved there: the launcher reads it once it's closed.
 printf '%s\0' "$@" >"$inbox/$id.req"
 
-# The launcher says it has the request (.ack) at once; then it is only slow (AirPods
-# can take a while to link up).
 acked=
 ms=0
 while :; do

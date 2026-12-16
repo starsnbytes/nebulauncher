@@ -173,7 +173,6 @@ class LinuxWindowActivity : InstantActivity() {
         }
     }
 
-    /** Claude Code doesn't draw its first frame again whole after a resize. */
     private fun startTerminal(v: NativeTerminalView) {
         val terminal = terminal ?: return
         if (terminal.session != null || !facesLoaded || v.columns == 0) return
@@ -232,7 +231,6 @@ class LinuxWindowActivity : InstantActivity() {
         if (isFinishing && w in runtime.wm.appWindows) runtime.wm.close(w)
     }
 
-    // Lint flags super.dispatchKeyEvent: ComponentActivity marks its override @RestrictTo, but Activity's is public API.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_ESCAPE && event.isMetaPressed && event.action == KeyEvent.ACTION_DOWN) {
@@ -273,7 +271,6 @@ private fun ownKeyboardHeight(sink: KeyboardSink?): Int {
     return if (sink?.wanted == true) height.coerceAtLeast(0) else 0
 }
 
-/** Recents shows the manifest label, but it does use the task icon. */
 internal fun taskIcon(
     name: String,
     background: Int,
@@ -322,7 +319,6 @@ private fun AppWindow(
             factory = { KeyboardSink(it, runtime.keyboard).also { v -> sink = v } },
             modifier = Modifier.size(1.dp),
         )
-        // A SurfaceView that changes size shows its last frame stretched until the next one.
         AndroidView(
             factory = { context -> WindowSurfaceView(context, runtime, window).also { surfaceView = it } },
             update = { it.background = background },
@@ -337,11 +333,9 @@ private fun AppWindow(
                     .fillMaxWidth()
                     .onSizeChanged { surfaceView?.visibleHeight = it.height },
             ) {
-                // Over the SurfaceView, which Compose's pointer input doesn't reach.
                 Box(Modifier.fillMaxSize().linuxWindowInput(runtime.wm, window) { sink?.takeUnless { it.showing }?.show() })
                 if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier.align(Alignment.BottomEnd)) { sink?.toggle() }
             }
-            // Only over a docked keyboard: a hardware keyboard's toolbar takes no height.
             if (keyboard > 0) ExtraKeys(runtime, Modifier.background(Palette.background))
         }
     }

@@ -18,10 +18,10 @@ class UnfoldedShapeTest {
 
     @Test fun otherInnerScreensStillDo() {
         for (window in listOf(
-            IntSize(2176, 1812), // Galaxy Z Fold5, 0.600
+            IntSize(2176, 1812),
             IntSize(2208, 1840), // Pixel Fold, 0.600
             IntSize(2152, 2076), // Pixel 9 Pro Fold, 0.518
-            IntSize(2440, 2268), // OnePlus Open, 0.538
+            IntSize(2440, 2268),
         )) {
             assertTrue("$window", isUnfoldedShape(window, half(window, 2.625f), hinge = true))
             assertTrue("$window by shape alone", isUnfoldedShape(window, half(window, 2.625f), hinge = false))
@@ -38,7 +38,7 @@ class UnfoldedShapeTest {
     @Test fun squarerTabletsWithoutAHingeStayOnOnePage() {
         for (window in listOf(
             IntSize(2048, 1536),
-            IntSize(2800, 2000), // 7:5 (OnePlus Pad), 0.700
+            IntSize(2800, 2000),
             IntSize(2448, 1848),
         )) {
             assertFalse("$window", isUnfoldedShape(window, half(window, 2.0f), hinge = false))

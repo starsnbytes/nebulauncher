@@ -3,7 +3,6 @@ package dev.nebulauncher.wayland
 import android.view.Surface
 import java.nio.ByteBuffer
 
-/** cpp/wlbridge.c. Negative int results are -errno; 0 pointers mean failure. */
 object Native {
     init {
         System.loadLibrary("wlbridge")

@@ -18,7 +18,6 @@ class TextInputManager(
     }
 }
 
-/** foot reports the terminal's cursor cell as its text input's cursor rectangle. */
 class TextInput(
     client: Client,
     id: Int,
@@ -48,7 +47,6 @@ class TextInput(
             6 -> pendingCursor = intArrayOf(args.int(), args.int(), args.int(), args.int())
             7 -> {
                 pendingEnabled?.let { enabled = it }
-                // text-input-v3: enabling resets the state, the cursor rectangle with it.
                 cursor =
                     when {
                         !enabled -> null

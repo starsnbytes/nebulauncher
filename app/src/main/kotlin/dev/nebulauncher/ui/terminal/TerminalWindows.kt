@@ -35,7 +35,6 @@ class TerminalWindows(
 
     private val open = HashMap<String, Window>()
 
-    /** Ids are per process, as WindowManager's handles: a Recents card from before a restart finds no window. */
     private val process = System.currentTimeMillis().toString(36)
     private var next = 0
 
@@ -63,7 +62,6 @@ class TerminalWindows(
 
     private val main = Handler(Looper.getMainLooper())
 
-    /** Hangs its terminal up, as closing foot's window does. */
     fun close(window: Window) {
         open.remove(window.id)
         window.session?.close()
@@ -85,7 +83,6 @@ class TerminalWindows(
     }
 
     companion object {
-        /** `omarchy://terminal/<id>`; foot windows' is "window". */
         const val HOST = "terminal"
     }
 }

@@ -213,7 +213,6 @@ fun BackTitle(
 ) {
     if (onBack == null) return PanelTitle(text)
     Row(Modifier.clickable(onClick = onBack).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        // The font subset has no left chevron; the right one turned around is the same shape.
         Symbol(Glyph.ChevronRight, Palette.accent, Modifier.padding(end = 6.dp).rotate(180f), TextSize.Title)
         PanelTitle(text)
     }
@@ -330,7 +329,6 @@ fun <T> ChoicePopup(
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
     Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
-        // A popup or dialog is a window of its own, and without supportsRtl Android lays every window out left to right.
         LauncherDirection {
             val selectedFocus = remember { FocusRequester() }
             Column(

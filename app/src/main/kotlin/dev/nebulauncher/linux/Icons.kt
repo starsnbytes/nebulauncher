@@ -5,7 +5,6 @@ import dev.nebulauncher.upgrade.Managed
 import dev.nebulauncher.upgrade.Policy
 import java.io.File
 
-/** Prefixed so a package's own icon of the same name, which the drawer would find first, can't shadow it. */
 fun bundledIcon(name: String) = "nebulauncher-$name"
 
 fun bundledIcons(

@@ -1,4 +1,3 @@
-// A lock per terminal: the session's reading thread writes while the UI thread reads the screen and sends keys.
 #include <jni.h>
 #include <pthread.h>
 #include <stdlib.h>
@@ -21,12 +20,10 @@ typedef struct {
     GhosttyMouseEvent mouse_event;
     uint8_t *reply;
     size_t reply_len, reply_cap;
-    // Synchronized output (mode 2026).
     int held;
     int read_cols, read_rows;
     GhosttyRenderStateRowId *ids, *ids_next;
     int ids_rows, ids_cap;
-    // Bells, a clipboard write (OSC 52), a notification (OSC 9/777). Strings are malloc'd, NULL when there is none.
     int bells;
     char *clipboard;
     char *notify_title, *notify_body;
@@ -70,7 +67,6 @@ static int is_text(GhosttyString mime) {
     return mime.len >= 5 && memcmp(mime.ptr, "text/", 5) == 0;
 }
 
-// OSC 52 copies go into the clipboard, as foot does. Reads aren't offered.
 static void on_clipboard(GhosttyTerminal t, void *ud, const GhosttyClipboardWrite *w) {
     (void)t;
     Vt *v = ud;
@@ -149,7 +145,6 @@ JNIEXPORT jlong JNICALL FN(create)(JNIEnv *env, jclass cls, jint cols, jint rows
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_USERDATA, v);
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_WRITE_PTY, (const void *)on_reply);
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_RENDER_HOLD, (const void *)on_hold);
-    // Alt sends Esc before the key, as in foot and xterm's metaSendsEscape: Alt+b and Alt+f move by words in bash.
     GhosttyTerminalModeConfig alt_esc = {.mode = ghostty_mode_new(1036, false), .value = true};
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_MODE_DEFAULT, &alt_esc);
     ghostty_terminal_set(v->term, GHOSTTY_TERMINAL_OPT_BELL, (const void *)on_bell);
@@ -164,7 +159,6 @@ JNIEXPORT void JNICALL FN(free)(JNIEnv *env, jclass cls, jlong h) {
     if (h) destroy(vt(h));
 }
 
-// What that left to fetch: 1 for replies(), 2 for events(), or both.
 JNIEXPORT jint JNICALL FN(write)(JNIEnv *env, jclass cls, jlong h, jbyteArray jbuf, jint len) {
     (void)cls;
     Vt *v = vt(h);
@@ -212,10 +206,6 @@ JNIEXPORT void JNICALL FN(scroll)(JNIEnv *env, jclass cls, jlong h, jint delta) 
     pthread_mutex_unlock(&v->lock);
 }
 
-// The bytes a key press sends, in the encoding the program asked for (legacy, application cursor keys, the kitty
-// keyboard protocol): key a GhosttyKey, mods GhosttyMods, consumed the mods that went into text (Shift for "A"),
-// text what the key types (or null), unshifted the character it types without modifiers (or 0). Null when it sends
-// nothing.
 JNIEXPORT jbyteArray JNICALL FN(key)(JNIEnv *env, jclass cls, jlong h, jint key, jint mods, jint consumed, jstring jtext,
                                      jint unshifted) {
     (void)cls;
@@ -225,7 +215,6 @@ JNIEXPORT jbyteArray JNICALL FN(key)(JNIEnv *env, jclass cls, jlong h, jint key,
     size_t len = 0;
     pthread_mutex_lock(&v->lock);
     ghostty_key_encoder_set_from_terminal(v->keys, v->term);
-    // Alt is Alt, also in the host build the tests run on macOS, where the encoder would take it for Option.
     GhosttyOptionAsAlt option_as_alt = GHOSTTY_OPTION_AS_ALT_TRUE;
     ghostty_key_encoder_set(v->keys, GHOSTTY_KEY_ENCODER_OPT_MACOS_OPTION_AS_ALT, &option_as_alt);
     ghostty_key_event_set_action(v->key, GHOSTTY_KEY_ACTION_PRESS);
@@ -265,7 +254,6 @@ static bool mode(Vt *v, uint16_t value, bool ansi) {
     return ghostty_terminal_get(v->term, GHOSTTY_TERMINAL_DATA_MODE, &m) == GHOSTTY_SUCCESS && m.value;
 }
 
-// Vt.state's bits. With the lock held.
 static jint state(Vt *v) {
     bool tracking = false;
     ghostty_terminal_get(v->term, GHOSTTY_TERMINAL_DATA_MOUSE_TRACKING, &tracking);
@@ -287,7 +275,6 @@ JNIEXPORT jint JNICALL FN(state)(JNIEnv *env, jclass cls, jlong h) {
     return s;
 }
 
-// What cells() writes into its info array, and INFO_RESULT's values.
 enum {
     INFO_RESULT,
     INFO_COLS,
@@ -323,7 +310,6 @@ static bool read_row(Vt *v, Out *o, int at, int cols, const GhosttyRenderStateCo
     for (int x = 0; x < cols; x++) {
         int i = at + x;
         jint cp = 0, fg = default_fg, bg = default_bg, f = 0;
-        // A row shorter than the screen ends in empty cells.
         if (ghostty_render_state_row_cells_next(v->cells)) {
             uint32_t glen = 0, cluster[16];
             ghostty_render_state_row_cells_get(v->cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_LEN, &glen);
@@ -415,19 +401,6 @@ static void move_rows(jint *a, int cols, int rows, int d) {
     else memmove(a + (size_t)-d * cols, a, n * (size_t)(rows + d));
 }
 
-// The screen into arrays of at least cols * rows, row by row: the first code point of each cell (0 for an empty
-// one), foreground and background as ARGB (the defaults where the cell sets none) and Cells' flags (Vt.kt). Only the
-// rows the program wrote to since the last call are read; changed (a boolean per row) says which of them now
-// differ from what the arrays held, so the arrays must be the last call's, or all is set: then every row is read and
-// counts as changed. When the screen only scrolled since then, the arrays' rows are moved first and INFO_SCROLLED
-// says by how many (up when positive), so rows that just moved haven't changed; the rows that came into view have.
-// Cells of more than one code point (an emoji sequence, combining marks) in the rows read also go
-// into more, as {cell index, count, code points...}. Nothing is read while the program holds the screen
-// (synchronized output), unless while_held. info gets INFO_*: the result, the grid, the cursor (column and row -1
-// when it's off the view, its GhosttyCursorStyle, colour 0 for none, whether it's on a wide character's second
-// cell), the default colours, the ints used in more, state()'s bits and whether every row was read. The result is
-// RESULT_HELD (nothing read), RESULT_READ, RESULT_SMALL (the arrays don't hold cols * rows cells, nothing read) or
-// RESULT_MORE (more is too small: INFO_MORE says what it needs; call again with all). False when it fails.
 JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray jcp, jintArray jfg, jintArray jbg,
                                      jintArray jflags, jintArray jmore, jbooleanArray jchanged, jintArray jinfo,
                                      jboolean all, jboolean while_held) {
@@ -435,7 +408,6 @@ JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray
     Vt *v = vt(h);
     jint info[INFO_COUNT] = {0};
     if ((*env)->GetArrayLength(env, jinfo) < INFO_COUNT) return JNI_FALSE;
-    // Only taking the terminal's changes needs the lock; the render state is a copy that one thread reads.
     pthread_mutex_lock(&v->lock);
     info[INFO_STATE] = state(v);
     bool held = v->held && !while_held;
@@ -478,7 +450,6 @@ JNIEXPORT jboolean JNICALL FN(cells)(JNIEnv *env, jclass cls, jlong h, jintArray
             bool ids = row_ids(v, rows);
             int moved = ids && !all && v->ids_rows == rows ? scrolled(v, rows) : 0;
             bool every = all || moved || dirty == GHOSTTY_RENDER_STATE_DIRTY_FULL;
-            // No JNI call and nothing that waits while the arrays are held.
             Out o = {.more_cap = (*env)->GetArrayLength(env, jmore)};
             o.cp = (*env)->GetPrimitiveArrayCritical(env, jcp, NULL);
             o.fg = (*env)->GetPrimitiveArrayCritical(env, jfg, NULL);
@@ -546,8 +517,6 @@ static GhosttyColorRgb rgb(jint c) {
     return (GhosttyColorRgb){.r = (uint8_t)(c >> 16), .g = (uint8_t)(c >> 8), .b = (uint8_t)c};
 }
 
-// The default colours, as foot.ini sets them: foreground, background, cursor (0: the foreground's) and the first
-// len of the 256 colours (the rest stay xterm's).
 JNIEXPORT void JNICALL FN(colors)(JNIEnv *env, jclass cls, jlong h, jint jfg, jint jbg, jint jcursor, jintArray jpalette) {
     (void)cls;
     Vt *v = vt(h);
@@ -567,7 +536,6 @@ JNIEXPORT void JNICALL FN(colors)(JNIEnv *env, jclass cls, jlong h, jint jfg, ji
     pthread_mutex_unlock(&v->lock);
 }
 
-// {total rows, the view's first row, rows in view}.
 JNIEXPORT jlongArray JNICALL FN(scrollbar)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     Vt *v = vt(h);
@@ -599,10 +567,6 @@ static jbyteArray bytes(JNIEnv *env, const uint8_t *buf, size_t len) {
     return arr;
 }
 
-// A mouse event at x, y pixels of a screen width x height with cells of cellWidth x cellHeight and padding left,
-// top, encoded as the program asked (null when it didn't ask for mouse reports, or for this one).
-// action GhosttyMouseAction, button GhosttyMouseButton (0: none, for motion), mods GhosttyMods, pressed whether a
-// button is held (for motion).
 JNIEXPORT jbyteArray JNICALL FN(mouse)(JNIEnv *env, jclass cls, jlong h, jint action, jint button, jint mods, jfloat x,
                                        jfloat y, jint width, jint height, jint cellWidth, jint cellHeight, jint padLeft,
                                        jint padTop, jboolean pressed) {
@@ -633,7 +597,6 @@ JNIEXPORT jbyteArray JNICALL FN(mouse)(JNIEnv *env, jclass cls, jlong h, jint ac
     return r == GHOSTTY_SUCCESS ? bytes(env, out, len) : NULL;
 }
 
-// Focus in or out, when the program asked for focus reports (mode 1004); else null.
 JNIEXPORT jbyteArray JNICALL FN(focus)(JNIEnv *env, jclass cls, jlong h, jboolean gained) {
     (void)cls;
     Vt *v = vt(h);
@@ -647,8 +610,6 @@ JNIEXPORT jbyteArray JNICALL FN(focus)(JNIEnv *env, jclass cls, jlong h, jboolea
     return bytes(env, out, len);
 }
 
-// Text pasted, as the program takes it: bracketed (mode 2004), or with line feeds as returns; control bytes that
-// could end the paste early are made spaces.
 JNIEXPORT jbyteArray JNICALL FN(paste)(JNIEnv *env, jclass cls, jlong h, jbyteArray jtext) {
     (void)cls;
     Vt *v = vt(h);
@@ -679,7 +640,6 @@ static bool ref_at(Vt *v, int x, int y, GhosttyGridRef *ref) {
     return ghostty_terminal_grid_ref(v->term, pt, ref) == GHOSTTY_SUCCESS;
 }
 
-// The link at the cell x, y of the view (OSC 8), or null.
 JNIEXPORT jbyteArray JNICALL FN(link)(JNIEnv *env, jclass cls, jlong h, jint x, jint y) {
     (void)cls;
     Vt *v = vt(h);
@@ -696,8 +656,6 @@ JNIEXPORT jbyteArray JNICALL FN(link)(JNIEnv *env, jclass cls, jlong h, jint x, 
     return arr;
 }
 
-// Selects by how: 0 from cell x1, y1 to x2, y2 of the view, both included; 1 the word at x1, y1; 2 and 3 move the
-// selection's first or last end to x1, y1, as a dragged handle does. False when nothing was selected.
 JNIEXPORT jboolean JNICALL FN(select)(JNIEnv *env, jclass cls, jlong h, jint x1, jint y1, jint x2, jint y2, jint how) {
     (void)env;
     (void)cls;
@@ -738,8 +696,6 @@ JNIEXPORT void JNICALL FN(clearSelection)(JNIEnv *env, jclass cls, jlong h) {
     pthread_mutex_unlock(&v->lock);
 }
 
-// The selection's ends, first to last, as cells of the view: {x1, y1, x2, y2}, an end off the view at -1, -1; null
-// without a selection.
 JNIEXPORT jintArray JNICALL FN(selection)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     Vt *v = vt(h);
@@ -767,7 +723,6 @@ JNIEXPORT jintArray JNICALL FN(selection)(JNIEnv *env, jclass cls, jlong h) {
     return arr;
 }
 
-// Ghostty joins lines a program wrapped. UTF-8, or null.
 JNIEXPORT jbyteArray JNICALL FN(selectedText)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     Vt *v = vt(h);
@@ -790,7 +745,6 @@ JNIEXPORT jbyteArray JNICALL FN(selectedText)(JNIEnv *env, jclass cls, jlong h) 
 
 static jstring utf(JNIEnv *env, const char *s) {
     if (!s) return NULL;
-    // Modified UTF-8 can't take what a program sent byte for byte: build the string from its bytes in Kotlin instead.
     jsize n = (jsize)strlen(s);
     jbyteArray arr = (*env)->NewByteArray(env, n);
     if (!arr) return NULL;
@@ -801,8 +755,6 @@ static jstring utf(JNIEnv *env, const char *s) {
     return out;
 }
 
-// What happened since the last call, as pairs of strings: {"bell", ""}, {"clipboard", text},
-// {"notify", title + "\n" + body}. Null when nothing did.
 JNIEXPORT jobjectArray JNICALL FN(events)(JNIEnv *env, jclass cls, jlong h) {
     (void)cls;
     Vt *v = vt(h);

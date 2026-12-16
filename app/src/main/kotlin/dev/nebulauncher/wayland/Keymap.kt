@@ -2,7 +2,6 @@ package dev.nebulauncher.wayland
 
 import java.io.File
 
-/** Spare keys bound to characters US keys can't type, the way wtype does it. */
 class Keymap(
     base: String,
     private val dir: File,
@@ -20,7 +19,6 @@ class Keymap(
         dir.mkdirs()
     }
 
-    /** Clients parse the keymap as a C string. */
     var file: File = write(base)
         private set
 
@@ -67,7 +65,6 @@ class Keymap(
     }
 
     private companion object {
-        /** Past evdev's KEY_MAX (0x2ff). */
         const val FIRST_SLOT = 0x300
         const val SLOTS = 32
     }

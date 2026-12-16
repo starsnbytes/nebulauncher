@@ -1,10 +1,6 @@
 package dev.nebulauncher.widgets.lang
 
 object ShellWords {
-    /**
-     * bash: inside quotes a value's own quotes close them and `$(...)` still runs; a line break ends a comment; a
-     * heredoc's body expands whatever it holds.
-     */
     fun quotable(shape: String): Boolean {
         if (Compiler.VALUE !in shape) return true
         if ("<<" in shape) return false
@@ -21,7 +17,6 @@ object ShellWords {
             when {
                 comment -> if (c == '\n') comment = false
                 quote == '\'' -> if (c == '\'') quote = null
-                // bash: in " and `, and $'...', a backslash escapes the next character.
                 quote == '$' -> if (c == '\\') i++ else if (c == '\'') quote = null
                 quote != null -> if (c == '\\') i++ else if (c == quote) quote = null
                 c == '\\' -> i++
@@ -91,7 +86,6 @@ object ShellWords {
         }
         var i = 0
         var inDouble = false
-        // bash: "a $(b "c") d" has quotes of its own inside the $( ... ).
         val outer = ArrayDeque<Boolean>()
         while (i < s.length) {
             val c = s[i]
@@ -116,7 +110,6 @@ object ShellWords {
                     cut()
                     continue
                 }
-                // bash: $(( arithmetic )) is a value, not a command.
                 c == '$' && s.startsWith("((", i + 1) -> {
                     var depth = 0
                     i++

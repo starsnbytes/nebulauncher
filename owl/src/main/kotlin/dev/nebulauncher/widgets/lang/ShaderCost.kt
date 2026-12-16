@@ -2,11 +2,6 @@ package dev.nebulauncher.widgets.lang
 
 import java.util.regex.Pattern
 
-/**
- * A heavy AGSL shader hangs the GPU and takes the launcher (or the phone's graphics) down every time its page shows.
- * AGSL bounds each loop only on its own (under 100,000 turns), so three loops inside each other pass it. AGSL loops
- * have constant bounds, so their turns can be worked out.
- */
 object ShaderCost {
     const val MAX_TURNS = 1000L
 

@@ -41,10 +41,6 @@ import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.card
 import dev.nebulauncher.ui.keyScrolled
 
-/**
- * MIT and BSD need the copyright line, [notice], next to the text. For proot and talloc, [source] is the offer of
- * source their licenses ask for.
- */
 private class Component(
     val name: String,
     @StringRes val use: Int,
@@ -235,7 +231,6 @@ private fun Details(c: Component) {
     val text by produceState<String?>(null, c.license) {
         value = withContext(Dispatchers.IO) { context.assetText("licenses/${c.license}.txt") }
     }
-    // The LGPL is a set of permissions on top of the GPL 3.0, so it ships with both texts.
     val gpl3 by produceState<String?>(null, c.license) {
         if (c.license == "lgpl-3.0") value = withContext(Dispatchers.IO) { context.assetText("licenses/gpl-3.0.txt") }
     }

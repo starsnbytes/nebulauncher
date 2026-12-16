@@ -1,4 +1,3 @@
-// A port of ProcShim's ownCpuTicks (linux/ProcShim.kt), which stays for where the library isn't there.
 #include <jni.h>
 #include <dirent.h>
 #include <fcntl.h>
@@ -25,7 +24,6 @@ static int64_t number(const char *s, int n) {
     return negative ? -v : v;
 }
 
-// {user, system} ticks summed over the processes in proc (/proc), or null when it can't be listed.
 JNIEXPORT jlongArray JNICALL FN(ticks)(JNIEnv *env, jclass cls, jstring jproc) {
     char path[4200], buf[4096];
     const char *proc = (*env)->GetStringUTFChars(env, jproc, NULL);
@@ -51,10 +49,8 @@ JNIEXPORT jlongArray JNICALL FN(ticks)(JNIEnv *env, jclass cls, jstring jproc) {
         ssize_t len = 0, got = 0;
         while (len < (ssize_t)sizeof buf - 1 && (got = read(fd, buf + len, sizeof buf - 1 - len)) > 0) len += got;
         close(fd);
-        // Gone, or not ours, while it was read.
         if (got < 0) continue;
         buf[len] = 0;
-        // After the last ')', past the name, trimmed: fields split on single spaces, the 12th and 13th utime and stime.
         char *p = strrchr(buf, ')');
         p = p ? p + 1 : buf;
         char *end = buf + len;

@@ -35,7 +35,6 @@ class AgentsTest {
         assertEquals(output, 0, process.waitFor())
     }
 
-    /** claude --settings=... would run its hooks. */
     @Test fun aPromptStartingWithADashIsNoOption() {
         val script = """
             set -- ${agentInvocation("claude", "--settings={}")}
@@ -77,7 +76,6 @@ class AgentsTest {
         dir.deleteRecursively()
     }
 
-    /** OpenCode installs from before 2 have no node, and mise needs it for OpenCode 2's postinstall. */
     @Test fun updatesAddNodeForOpencode() {
         assertEquals(
             "if [ -z \"\$(mise ls -g node)\" ] && [ -n \"\$(mise ls -g 'opencode' 'npm:@xai-official/grok' 'npm:@moonshot-ai/kimi-code' 'qwen' " +
@@ -146,9 +144,7 @@ class AgentsTest {
             stub(bin, "printf '%s\\0' \"${'$'}(basename \"${'$'}0\")\" \"${'$'}@\"")
             assertEquals(bin, args, run(agentInvocation(bin, prompt)).split('\u0000').dropLast(1))
         }
-        // Reading something untrusted, Hermes has only its file tools: no terminal, web or browser.
         assertEquals(listOf("hermes", "chat", "-t", "file", "--query=$prompt"), run(agentInvocation("hermes", prompt, readOnly = true)).split('\u0000').dropLast(1))
-        // Amp reads its first message from stdin, then stays interactive.
         stub("amp", "cat")
         assertEquals(prompt + "\n", run(agentInvocation("amp", prompt)))
         dir.deleteRecursively()

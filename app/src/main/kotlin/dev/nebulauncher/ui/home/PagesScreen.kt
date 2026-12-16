@@ -77,7 +77,6 @@ internal fun PagesScreen(
 ) {
     val engine = runtime.widgets
     val pages = engine.pages
-    // One state for good: the handles' gestures outlive compositions.
     var order by remember { mutableStateOf(pages) }
     var dragged by remember { mutableStateOf<Int?>(null) }
     var offset by remember { mutableFloatStateOf(0f) }
@@ -181,7 +180,6 @@ internal fun PagesScreen(
                                         onDragEnd = {
                                             dragged = null
                                             offset = 0f
-                                            // Read now, not as composed: the drag outlives the composition it started in.
                                             if (order != engine.pages) engine.arrangePages(order)
                                         },
                                         onDragCancel = {

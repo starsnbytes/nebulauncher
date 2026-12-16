@@ -3,7 +3,6 @@ package dev.nebulauncher.widgets.runtime
 import androidx.annotation.AnyThread
 import kotlinx.coroutines.channels.Channel
 
-/** A count alone let 256 parsed 1 MB messages pile up while the main thread was busy, and the launcher run out of memory. */
 internal class WsInbox<T>(
     private val max: Int,
     private val maxSize: Long,

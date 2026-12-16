@@ -6,7 +6,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GuestFastfetchTest {
-    // As in Omarchy 4.5's etc/fastfetch/config.jsonc.
     private val upstream =
         """
         {
@@ -40,7 +39,6 @@ class GuestFastfetchTest {
         assertTrue(out, "\"type\": \"file\",\n    \"position\": \"top\"," in out)
     }
 
-    // The lines of Omarchy 4.5's config that run Omarchy's own commands, and the ones around them.
     private val software =
         """
         {

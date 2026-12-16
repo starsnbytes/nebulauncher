@@ -186,7 +186,6 @@ fun drawAnimated(
     canvas.restoreToCount(save)
 }
 
-/** XML starts with '<' (after a BOM or blank space), which no PNG, JPEG or WebP does. */
 fun isSvg(bytes: ByteArray): Boolean {
     var i = if (bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte()) 3 else 0
     while (i < bytes.size && bytes[i].toInt().toChar().isWhitespace()) i++

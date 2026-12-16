@@ -17,11 +17,6 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
-/**
- * Supertonic reads plain text itself; sherpa-onnx 2 dropped eSpeak, which Piper and Kokoro voices need to read anything
- * but the words in their lexicons. Supertonic makes a text whole before any of it can play (about a third of its length
- * on a Pixel 9a). The model takes about 150 MB in memory.
- */
 internal class SherpaVoice(
     private val context: Context,
     private val chunk: () -> Unit,
@@ -63,7 +58,6 @@ internal class SherpaVoice(
         val now = generation
         val starts = queue.none { it.text.isNotEmpty() } && pieces.none { it.generation == now } && playing != now
         val parts = parts(text, starts)
-        // Nothing to say: done at once, or Voice waits for it.
         if (parts.isEmpty()) return done()
         parts.forEachIndexed { i, part -> queue += Job(part, language, rate, voice, now, last = i == parts.lastIndex) }
         ensure()
@@ -112,7 +106,6 @@ internal class SherpaVoice(
 
     private fun load(): OfflineTts {
         loaded?.let { return it }
-        // A missing or half-deleted file can abort the process in the native code, not throw.
         check(SupertonicModel.files.downloaded(context)) { "Supertonic isn't downloaded" }
         val began = SystemClock.elapsedRealtime()
         val dir = SupertonicModel.dir(context)
@@ -145,13 +138,9 @@ internal class SherpaVoice(
         val audio =
             tts.generateWithConfigAndCallback(
                 job.text,
-                // Normal speed, sped up as it plays: Supertonic's own speed above 1 makes a short sentence silent ("Got
-                // it." at 1.5x is 0.9 s of nothing) and cuts longer ones short.
                 GenerationConfig(sid = job.voice, speed = 1f, numSteps = STEPS, extra = mapOf("lang" to job.language)),
-                // A class, not a lambda: sherpa's JNI calls invoke([F)Ljava/lang/Integer;, which a desugared lambda lacks.
                 callback =
                     object : (FloatArray) -> Int {
-                        // The whole text comes in one call; the audio is taken from the result. 0 stops it.
                         override fun invoke(samples: FloatArray): Int = if (job.generation == generation) 1 else 0
                     },
             )
@@ -163,7 +152,6 @@ internal class SherpaVoice(
 
     private fun track(rate: Int): AudioTrack {
         track?.let { if (it.sampleRate == rate) return it else close() }
-        // Room for Android to speed it up: with only the minimum, a speed above 1 is refused as out of range.
         val size = maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT) * 4, rate)
         return AudioTrack
             .Builder()
@@ -186,10 +174,6 @@ internal class SherpaVoice(
 
     private var written = 0L
 
-    /**
-     * A reply gets a stream of its own, the way Android's engine does it, and starts with a little silence while the
-     * speaker wakes.
-     */
     private fun play() {
         while (true) {
             val piece = pieces.take()
@@ -238,7 +222,6 @@ internal class SherpaVoice(
         var at = 0
         while (at < samples.size && piece.generation == generation) {
             val n = out.write(samples, at, minOf(step, samples.size - at), AudioTrack.WRITE_BLOCKING)
-            // An error code: the stream is gone (stopped, its output went away).
             if (n <= 0) break
             at += n
             written += n
@@ -266,10 +249,8 @@ internal class SherpaVoice(
         private const val TAG = "supertonic"
         private const val THREADS = 4
 
-        /** Denoising steps: more sound better and take longer; 5 is Supertonic's own default. */
         private const val STEPS = 5
 
-        /** Silence ahead of a reply, while the speaker wakes up. */
         private const val LEAD_MS = 300
 
         private const val IDLE_MIN = 5L
@@ -282,7 +263,6 @@ internal class SherpaVoice(
         private val SENTENCE_END = setOf('.', '!', '?', '…', '。', '！', '？')
         private val PAUSES = setOf(',', ';', ':', '–', '—', '，', '；', '：', '、')
 
-        /** Supertonic reads a text without letters or digits ("...", emoji) as babble or silence. */
         fun parts(
             text: String,
             first: Boolean,
@@ -314,7 +294,6 @@ internal class SherpaVoice(
 
         private const val QUIET = 0.01f
 
-        /** Supertonic puts silence around a text: about 0.35 s before, 0.5 s after. */
         fun trim(
             samples: FloatArray,
             rate: Int,

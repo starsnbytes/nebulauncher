@@ -157,14 +157,12 @@ fun HomeScreen(
     val terminals = runtime.terminals
     val editing = state.editing != null || arrange.folder != null
     SideEffect { terminals.editing = editing }
-    // A BackHandler composed later takes Back first.
     BackHandler(enabled = terminals.locked) { terminals.unlock() }
     BackHandler(enabled = terminals.typing) { terminals.deactivate() }
     val page = terminals.browser
     BackHandler(enabled = page != null && page.canGoBack) { page?.back() }
     BackHandler(enabled = state.homeMenuOpen) { state.homeMenuOpen = false }
     BackHandler(enabled = arrange.folder != null && !state.homeMenuOpen) { arrange.folder = null }
-    // After the folder's, so back puts down an app selected in it before closing it.
     BackHandler(enabled = state.editing != null && !state.homeMenuOpen) { state.editing = null }
     LaunchedEffect(arrange.folder) {
         if (arrange.folder == null && engine.shortcuts.items.any { it.key == state.editing && it.folder != null }) state.editing = null
@@ -172,7 +170,6 @@ fun HomeScreen(
     LaunchedEffect(engine) {
         engine.launcherAction = { action ->
             when (action) {
-                // "themes" from before the screen was style; widgets still send it.
                 "style", "themes" -> state.show(SettingsPage.Style)
                 "agents" -> state.show(SettingsPage.Agents)
                 "store" -> state.show(SettingsPage.Store)
@@ -253,7 +250,6 @@ fun HomeScreen(
         snapshotFlow {
             val last = pager.pageCount - 1
             val offset = if (last <= 0 || !LauncherStyle.parallax) 0.5f else ((pager.currentPage + pager.currentPageOffsetFraction) / last).coerceIn(0f, 1f)
-            // A live wallpaper just picked starts out centered.
             offset to runtime.presets.liveWallpaperActive
         }.collect { (offset, live) ->
             state.wallpaperOffset = offset
@@ -356,7 +352,6 @@ fun HomeScreen(
                     )
             }
             .drawWithContent {
-                // Reading the keyboard's inset would draw this again on each frame it slides.
                 val keyboard = if (!terminals.typing || faceTyping) 0 else ime.getBottom(density)
                 if (keyboard == 0) {
                     drawContent()
@@ -506,7 +501,6 @@ fun HomeScreen(
     }
     }
 
-    // Over the pages, so a widget that covers the tile area can't cover the way out.
     if (terminals.locked) {
         LockCue(
             face = faceShowing,

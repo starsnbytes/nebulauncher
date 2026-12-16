@@ -76,7 +76,6 @@ class AirPods(
 
     private val profiles = HashMap<Int, BluetoothProfile>()
 
-    /** Bluetooth connect is a runtime permission since Android 12; before it, an install-time one. */
     val granted: Boolean
         get() = Build.VERSION.SDK_INT < 31 || context.hasPermission(Manifest.permission.BLUETOOTH_CONNECT)
 
@@ -133,7 +132,6 @@ class AirPods(
                 else -> null
             } ?: return
         val socket = link ?: return
-        // AirPods answer a new listening mode with the same packet, but take the other settings without a word.
         scope.launch(Dispatchers.IO) {
             runCatching { send(socket, packet) }.onSuccess { if (link === socket) state.update { it.read(packet) } }
         }
@@ -159,8 +157,6 @@ class AirPods(
                     addAction(A2DP_CONNECTION)
                     addAction(HEADSET_CONNECTION)
                 }
-            // Bluetooth's own process sends these, not the system's, so a receiver that isn't exported would miss them;
-            // they're protected broadcasts, which no app can send.
             if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED) else context.registerReceiver(receiver, filter)
             val listener =
                 object : BluetoothProfile.ServiceListener {
@@ -215,7 +211,6 @@ class AirPods(
         return connected.firstOrNull { d -> d.uuids?.any { it == AAP_UUID } ?: (d.name?.contains("AirPods") == true) }
     }
 
-    /** Bluetooth sockets don't heed interrupts: whatever blocks on one ends by its being closed. */
     @SuppressLint("MissingPermission")
     private suspend fun session(device: BluetoothDevice): Boolean =
         coroutineScope {
@@ -246,7 +241,6 @@ class AirPods(
                             send(socket, Aap.FEATURES)
                             delay(FEATURES_MS)
                             send(socket, Aap.NOTIFICATIONS)
-                            // Some pairs miss the first request while they're still settling.
                             delay(NOTIFY_AGAIN_MS)
                             if (state.value.batteries.isEmpty()) send(socket, Aap.NOTIFICATIONS)
                         } catch (_: IOException) {
@@ -258,7 +252,6 @@ class AirPods(
                         try {
                             val input = socket.inputStream
                             while (true) {
-                                // L2CAP gives one packet per read, as long as the buffer holds the largest the link takes.
                                 val n = input.read(buf)
                                 if (n < 0) break
                                 if (n == 0) continue
@@ -293,7 +286,6 @@ class AirPods(
         socket.outputStream.flush()
     }
 
-    /** Every packet both ways, in hex, after `adb shell setprop log.tag.AirPods DEBUG`. */
     private fun trace(
         way: String,
         packet: ByteArray,
@@ -308,12 +300,10 @@ class AirPods(
 
         val AAP_UUID: ParcelUuid = ParcelUuid.fromString(Aap.UUID)
 
-        /** BluetoothSocket.TYPE_L2CAP, public only since Android 13. */
         const val TYPE_L2CAP = 3
 
         val PROFILES = listOf(BluetoothProfile.A2DP, BluetoothProfile.HEADSET)
 
-        /** BluetoothA2dp's and BluetoothHeadset's ACTION_CONNECTION_STATE_CHANGED. */
         const val A2DP_CONNECTION = "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED"
         const val HEADSET_CONNECTION = "android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED"
 

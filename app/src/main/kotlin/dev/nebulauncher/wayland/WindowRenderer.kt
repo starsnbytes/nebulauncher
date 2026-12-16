@@ -28,7 +28,6 @@ data class SurfaceHit(
     val scale: Float = 1f,
 )
 
-/** Some Linux apps can't get as small as a phone screen: a minimum size wider than a phone, a big dialog. */
 internal fun fitScale(
     w: Int,
     h: Int,
@@ -94,7 +93,6 @@ class WindowRenderer(
         requestFrame()
     }
 
-    /** SurfaceHolder requires that no frame uses the surface once this returns. */
     fun detach() =
         lock.withLock {
             if (native != 0L) Native.windowRelease(native)

@@ -173,7 +173,6 @@ class StyleTest {
     }
 
     @Test fun widgetsOpacityAndFrost() {
-        // A file from before them: the glass as it always was, no frost.
         assertEquals(Style.GLASS, StyleFile.decode(Toml.parse("[widgets]\ngaps-in = 3\n")).style[Style.TILE_OPACITY], 0.0)
         assertEquals(false, Style()[Style.TILE_FROST])
         val t = Toml.parse("[widgets]\nopacity = 0.6\nfrost = true\n")

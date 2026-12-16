@@ -81,7 +81,6 @@ fun FilesScreen(
         value = withContext(Dispatchers.IO) { runCatching { runtime.phoneFolders.folders() }.getOrDefault(emptyList()) }
     }
     var asked by remember(startPath) { mutableStateOf(fs.normalize(startPath)) }
-    // /sdcard's view of a granted folder has only what Linux saved there.
     val path = FilesFs.viaGrant(asked, phoneFolders.mapNotNull { f -> f.storagePath?.let { it to f.name } }) ?: asked
     val history = remember(startPath) { mutableStateListOf<String>() }
     var showHidden by remember { mutableStateOf(true) }
@@ -154,7 +153,6 @@ fun FilesScreen(
     }
 
     fun openWithAndroid(file: File, share: Boolean = false) {
-        // A file outside the folders in file_paths.xml (a link out of them) has no uri.
         val uri =
             try {
                 FileProvider.getUriForFile(context, context.packageName + ".files", file)
@@ -166,7 +164,6 @@ fun FilesScreen(
 
     fun edit(entry: GuestEntry) = runtime.edit(entry.path)
 
-    /** Null for a link out of Linux, like one into /proc, which Linux sees and Files doesn't. */
     fun hostFile(entry: GuestEntry): File? =
         try {
             fs.host(entry.path).also { if (!it.exists()) throw IOException(resources.getString(R.string.files_leads_to_nothing)) }

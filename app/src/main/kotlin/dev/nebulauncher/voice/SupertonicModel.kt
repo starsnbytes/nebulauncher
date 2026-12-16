@@ -23,11 +23,9 @@ internal object SupertonicModel {
 
     val LANGUAGES = setOf("en", "ko", "ja", "ar", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hi", "hr", "hu", "id", "it", "lt", "lv", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "tr", "uk", "vi")
 
-    /** Its voices: female 1-5, then male 1-5 (sherpa-onnx merges F1..F5, M1..M5 in name order). */
     const val VOICES = 10
     const val FEMALE = 5
 
-    /** How a voice is saved in the voice settings, beside the phone engine's voice names. */
     private const val PREFIX = "supertonic:"
 
     fun voiceName(sid: Int) = "$PREFIX$sid"
@@ -36,7 +34,6 @@ internal object SupertonicModel {
 
     fun dir(context: Context) = File(files.dir(context), MODEL)
 
-    /** [language] as Supertonic names it: Android still says "in" for Indonesian. */
     fun code(language: String) = if (language == "in") "id" else language
 
     fun speaks(language: String) = code(language) in LANGUAGES
