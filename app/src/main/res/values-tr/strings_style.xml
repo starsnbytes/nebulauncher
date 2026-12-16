@@ -168,4 +168,26 @@
     <string name="style_wallpaper_like_home">ana ekranla aynı</string>
     <string name="style_wallpaper_image">resim</string>
     <string name="style_wallpaper_lock_use">kilit ekranında göster</string>
+    <string name="style_prompt_bar">giriş çubuğu</string>
+    <string name="style_bar_on_home">ana ekranda</string>
+    <string name="style_bar_position">konum</string>
+    <string name="style_bar_bottom">altta</string>
+    <string name="style_bar_top">üstte</string>
+    <string name="style_bar_hint">ipucu</string>
+    <string name="style_bar_hint_own">başlatıcının kendi</string>
+    <string name="style_bar_hint_title">boş çubukta görünen yazı</string>
+    <string name="style_bar_hint_message">boş: başlatıcının ipucu</string>
+    <string name="style_bar_height">yükseklik</string>
+    <string name="style_text_size">yazı boyutu</string>
+    <string name="style_bar_agent">ajana sor</string>
+    <string name="style_bar_voice">ses</string>
+    <string name="style_border">kenarlık rengi</string>
+    <string name="style_color_theme">tema</string>
+    <string name="style_bar_follows">opaklık, buzlu cam, kenarlık ve köşeler burada değiştirilene kadar widget’ları izler</string>
+    <string name="style_bar_contents">içerik</string>
+    <string name="style_bar_built_in">yerleşik</string>
+    <string name="gestures_bar_until_fixed">düzeltilene kadar giriş çubuğu yerleşik olandır: %1$s</string>
+    <string name="gestures_bar_missing">giriş çubuğu yerleşik olandır: bar.file var olmayan bir dosyayı gösteriyor</string>
+    <string name="gestures_bar_not_a_bar">giriş çubuğu yerleşik olandır: bu dosya bir bar \"…\" { } dosyası değil</string>
+    <string name="gestures_bar_needs_linux">Linux çalışmadığı sürece giriş çubuğu yerleşik olandır: bu dosyanın ona ihtiyacı var</string>
 </resources>

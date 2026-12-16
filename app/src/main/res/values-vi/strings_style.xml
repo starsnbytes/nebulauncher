@@ -200,4 +200,26 @@
     <string name="style_wallpaper_like_home">giống màn hình chính</string>
     <string name="style_wallpaper_image">hình ảnh</string>
     <string name="style_wallpaper_lock_use">hiện trên màn hình khóa</string>
+    <string name="style_prompt_bar">thanh nhập</string>
+    <string name="style_bar_on_home">trên màn hình chính</string>
+    <string name="style_bar_position">vị trí</string>
+    <string name="style_bar_bottom">dưới</string>
+    <string name="style_bar_top">trên</string>
+    <string name="style_bar_hint">gợi ý</string>
+    <string name="style_bar_hint_own">mặc định của trình khởi chạy</string>
+    <string name="style_bar_hint_title">chữ hiện khi thanh trống</string>
+    <string name="style_bar_hint_message">để trống: gợi ý mặc định</string>
+    <string name="style_bar_height">chiều cao</string>
+    <string name="style_text_size">cỡ chữ</string>
+    <string name="style_bar_agent">hỏi tác nhân</string>
+    <string name="style_bar_voice">giọng nói</string>
+    <string name="style_border">màu viền</string>
+    <string name="style_color_theme">chủ đề</string>
+    <string name="style_bar_follows">độ đục, kính mờ, viền và góc theo tiện ích cho đến khi đổi ở đây</string>
+    <string name="style_bar_contents">nội dung</string>
+    <string name="style_bar_built_in">tích hợp sẵn</string>
+    <string name="gestures_bar_until_fixed">thanh nhập là thanh tích hợp sẵn cho đến khi được sửa: %1$s</string>
+    <string name="gestures_bar_missing">thanh nhập là thanh tích hợp sẵn: bar.file trỏ tới một tệp không tồn tại</string>
+    <string name="gestures_bar_not_a_bar">thanh nhập là thanh tích hợp sẵn: tệp này không phải tệp bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">thanh nhập là thanh tích hợp sẵn khi Linux chưa chạy: tệp này cần nó</string>
 </resources>

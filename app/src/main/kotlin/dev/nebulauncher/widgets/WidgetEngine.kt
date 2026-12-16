@@ -82,6 +82,22 @@ class WidgetSpec(
 
 fun List<WidgetSpec>.app(file: String) = firstOrNull { it.file.name == file && it.kind == OwlKind.App }
 
+enum class BarFile { BuiltIn, Shown, Missing, NotABar, Broken, NeedsLinux }
+
+fun List<WidgetSpec>.barFile(
+    file: String?,
+    linux: Boolean,
+): Pair<BarFile, WidgetSpec?> {
+    if (file == null) return BarFile.BuiltIn to null
+    val spec = firstOrNull { it.file.name == file } ?: return BarFile.Missing to null
+    return when {
+        spec.kind != OwlKind.Bar -> BarFile.NotABar
+        spec.program == null -> BarFile.Broken
+        !linux && spec.program.needsLinux -> BarFile.NeedsLinux
+        else -> BarFile.Shown
+    } to spec
+}
+
 class WidgetEngine(
     private val context: Context,
     private val proot: Proot,
@@ -277,6 +293,12 @@ class WidgetEngine(
         listOf(LauncherStyle.style[Style.STRIP_FILE], STRIP, STOCK_STRIP).distinct().firstNotNullOfOrNull { name -> specs.firstOrNull { it.file.name == name && it.kind == OwlKind.Strip && it.program != null } }
 
     fun stripInstance(): WidgetInstance? = stripSpec()?.let(::instance)
+
+    fun barFile(): Pair<BarFile, WidgetSpec?> = specs.barFile(LauncherStyle.style[Style.BAR_FILE], linux)
+
+    fun barSpec(): WidgetSpec? = barFile().takeIf { it.first == BarFile.Shown }?.second
+
+    fun barInstance(): WidgetInstance? = barSpec()?.let(::instance)
 
     var stripVertical by mutableStateOf(false)
 
@@ -963,6 +985,7 @@ class WidgetEngine(
                     OwlKind.Panel -> "a panel has no tile"
                     OwlKind.Keybar -> "the terminal key bar has no tile"
                     OwlKind.Strip -> "the strip has no tile"
+                    OwlKind.Bar -> "the prompt bar has no tile"
                     OwlKind.Wallpaper -> "a wallpaper has no tile"
                     else -> "an app has no tile"
                 }
@@ -981,6 +1004,7 @@ class WidgetEngine(
         if (spec.kind == OwlKind.Keybar) return keybarShown > 0
         if (!visible) return false
         if (spec.kind == OwlKind.Strip) return LauncherStyle.recentApps && stripSpec()?.file?.name == spec.file.name
+        if (spec.kind == OwlKind.Bar) return barSpec()?.file?.name == spec.file.name
         if (spec.file.name == openScreen) return true
         if (spec.kind == OwlKind.Panel) return spec.file.name in shownPanels || spec.file.name in gesturePanels()
         if (!onHome(spec)) return false
@@ -1243,7 +1267,9 @@ class WidgetEngine(
             keyboard while typing in a terminal, and .stock-keybar.owl the bar as shipped; strip.owl (`strip "name" { }`)
             is the strip of recent apps above home's prompt bar, and .stock-strip.owl the strip as shipped. home.strip and
             keybar.file in ~/${StyleStore.GUEST_DIR}/${StyleStore.FILE} name other files to show as the strip and the key bar;
-            one that's gone falls back to strip.owl or keybar.owl, then to the stock one.
+            one that's gone falls back to strip.owl or keybar.owl, then to the stock one. What home's prompt bar holds can be
+            a `bar "name" { }` file too (docs/bar.md), once bar.file there names it; unset, or while that file is broken,
+            the launcher's own field, agent and microphone show. examples/bar.owl is the launcher's own bar written in owl.
 
             An animated wallpaper for the lock screen or home is a `wallpaper "name" { }` file there (docs/wallpapers.md),
             picked in ${StyleStore.FILE} with wallpaper for home and lock-wallpaper for the lock screen. When the user asks for a
@@ -1272,8 +1298,8 @@ class WidgetEngine(
             palette, Omarchy's format), backgrounds/ (its pictures), optional Omarchy theme files for Linux apps
             (btop.theme and the like) and preview.png, and its setup: style.toml (every setting in ${StyleStore.FILE} but
             preset and this device's terminal, keyboard, foldable and app-animation ones), layout.toml (home's layout),
-            widgets/ (its widgets, faces, panels, strip and key bar; home.strip and keybar.file in style.toml pick the
-            strip and key bar) and Linux's starship.toml, fastfetch.jsonc and about.txt. `default` ships with the launcher
+            widgets/ (its widgets, faces, panels, strip, key bar and prompt bar; home.strip, keybar.file and bar.file in
+            style.toml pick them) and Linux's starship.toml, fastfetch.jsonc and about.txt. `default` ships with the launcher
             and can't be renamed or removed; whatever another preset lacks comes from it, file by file, but backgrounds/
             and widgets/ whole. Owl apps, animated wallpapers and the values widgets remember are shared by all presets.
 

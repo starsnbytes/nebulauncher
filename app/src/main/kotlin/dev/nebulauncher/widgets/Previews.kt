@@ -31,6 +31,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import dev.nebulauncher.ui.LauncherDirection
 import dev.nebulauncher.ui.KeybarPreview
 import dev.nebulauncher.ui.home.StripPreview
+import dev.nebulauncher.ui.home.BarPreview
 import dev.nebulauncher.ui.home.LocalOffscreen
 import dev.nebulauncher.ui.home.OwlAppWindow
 import dev.nebulauncher.ui.home.PanelPreview
@@ -99,6 +100,7 @@ internal class Previews(
                 OwlKind.Panel -> PanelPreview(instance)
                 OwlKind.Keybar -> KeybarPreview(instance)
                 OwlKind.Strip -> StripPreview(instance)
+                OwlKind.Bar -> BarPreview(instance)
                 OwlKind.Wallpaper -> WallpaperContent(instance)
                 else -> WidgetScreenPanel(spec, instance, onDismiss = {})
             }

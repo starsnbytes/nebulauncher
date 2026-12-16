@@ -163,4 +163,26 @@
     <string name="style_wallpaper_like_home">stejná jako na ploše</string>
     <string name="style_wallpaper_image">obrázek</string>
     <string name="style_wallpaper_lock_use">zobrazit na obrazovce uzamčení</string>
+    <string name="style_prompt_bar">příkazový řádek</string>
+    <string name="style_bar_on_home">na ploše</string>
+    <string name="style_bar_position">umístění</string>
+    <string name="style_bar_bottom">dole</string>
+    <string name="style_bar_top">nahoře</string>
+    <string name="style_bar_hint">nápověda</string>
+    <string name="style_bar_hint_own">výchozí launcheru</string>
+    <string name="style_bar_hint_title">co ukazuje prázdný řádek</string>
+    <string name="style_bar_hint_message">prázdné: nápověda launcheru</string>
+    <string name="style_bar_height">výška</string>
+    <string name="style_text_size">velikost textu</string>
+    <string name="style_bar_agent">ptát se agenta</string>
+    <string name="style_bar_voice">hlas</string>
+    <string name="style_border">barva rámečku</string>
+    <string name="style_color_theme">motiv</string>
+    <string name="style_bar_follows">krytí, matné sklo, rámeček a rohy se řídí widgety, dokud je tu nezměníš</string>
+    <string name="style_bar_contents">obsah</string>
+    <string name="style_bar_built_in">vestavěný</string>
+    <string name="gestures_bar_until_fixed">příkazový řádek je vestavěný, dokud se to neopraví: %1$s</string>
+    <string name="gestures_bar_missing">příkazový řádek je vestavěný: bar.file uvádí soubor, který neexistuje</string>
+    <string name="gestures_bar_not_a_bar">příkazový řádek je vestavěný: tento soubor není soubor bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">dokud Linux neběží, příkazový řádek je vestavěný: tento soubor ho potřebuje</string>
 </resources>

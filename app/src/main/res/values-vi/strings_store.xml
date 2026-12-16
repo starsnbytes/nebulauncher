@@ -220,4 +220,7 @@
     <string name="store_kind_wallpapers">hình nền động</string>
     <string name="store_kind_wallpaper">hình nền động</string>
     <string name="store_pick_wallpaper">chọn một hình nền động để xem nó đọc gì</string>
+    <string name="store_kind_bars">thanh nhập</string>
+    <string name="store_kind_bar">thanh nhập</string>
+    <string name="store_pick_bar">chọn một thanh nhập để xem nó cài gì và chạy gì</string>
 </resources>

@@ -318,7 +318,13 @@ fun HomeScreen(
     val focusManager = LocalFocusManager.current
     val turned = homeTurned()
     val sideRoom = sideWidth(runtime)
-    val barRoom = with(density) { state.barHeight.takeIf { it > 0 }?.toDp() ?: (PromptBarHeight + HomeGap + EdgeGap) }
+    val barRoom = with(density) { state.barHeight.takeIf { it > 0 }?.toDp() ?: (LauncherStyle.promptHeight + HomeGap + EdgeGap) }
+    val (barTop, barBottom) =
+        if (side != null) {
+            0 to 0
+        } else {
+            with(density) { barClearance(barRoom.roundToPx(), HomeGap.roundToPx(), EdgeGap.roundToPx(), LauncherStyle.promptShown, LauncherStyle.promptOnTop, LauncherStyle.recentApps) }
+        }
     LaunchedEffect(extraKeys) { if (!extraKeys) terminals.extraKeys = null }
     Box(
         modifier
@@ -371,9 +377,9 @@ fun HomeScreen(
             with(density) {
                 GridPad(
                     left = bars.getLeft(density, direction) + if (side == HomeSide.Left) sideRoom.roundToPx() else 0,
-                    top = bars.getTop(density),
+                    top = bars.getTop(density) + barTop,
                     right = bars.getRight(density, direction) + if (side == HomeSide.Right) sideRoom.roundToPx() else 0,
-                    bottom = bars.getBottom(density) + if (side != null) 0 else barRoom.roundToPx(),
+                    bottom = bars.getBottom(density) + barBottom,
                 )
             }
         val doubleTapChoice = runtime.gestures.doubleTap
@@ -430,7 +436,7 @@ fun HomeScreen(
                     EditBar {
                         val spec = if (item is WidgetItem) item.spec else (item as? Shortcut)?.owl?.let(engine.specs::app)
                         if (spec != null) EditAction(stringResource(R.string.home_edit)) { edit(spec) }
-                        if (spec != null && runtime.voice.canTalk) VoiceEditAction { editByVoice(spec) }
+                        if (spec != null && LauncherStyle.promptVoice && runtime.voice.canTalk) VoiceEditAction { editByVoice(spec) }
                         if (spec != null && !engine.isAgentWidget(spec)) {
                             EditAction(stringResource(R.string.home_share)) {
                                 state.editing = null
@@ -554,6 +560,22 @@ private fun PageInvite(
 @Composable
 internal fun createWithLabel(agent: String?): String =
     agent?.let { stringResource(R.string.home_create_with, it.lowercase()) } ?: stringResource(R.string.home_create_with_an_agent)
+
+internal fun barClearance(
+    bar: Int,
+    gap: Int,
+    edge: Int,
+    shown: Boolean,
+    top: Boolean,
+    strip: Boolean,
+): Pair<Int, Int> {
+    val bottomEdge = if (strip) edge else edge - gap
+    return when {
+        !shown -> 0 to bottomEdge
+        top -> bar - edge + gap to bottomEdge
+        else -> 0 to bar
+    }
+}
 
 internal fun pagerPages(
     pages: List<Int>,

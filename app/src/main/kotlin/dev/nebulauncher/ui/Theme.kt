@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import dev.nebulauncher.system.AppLanguage
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.nebulauncher.R
@@ -148,7 +149,34 @@ object LauncherStyle {
 
     val cornerScale get() = style[Style.CORNER_SCALE].toFloat()
 
-    fun shape(radius: Dp = 16.dp): Shape = cornerScale.let { if (it == 0f) RectangleShape else RoundedCornerShape(radius * it) }
+    fun shape(
+        radius: Dp = 16.dp,
+        scale: Float = cornerScale,
+    ): Shape = if (scale == 0f) RectangleShape else RoundedCornerShape(radius * scale)
+
+    val promptShown get() = style[Style.BAR_SHOWN]
+
+    val promptOnTop get() = style[Style.BAR_POSITION] == "top"
+
+    val promptHint get() = style[Style.BAR_HINT]
+
+    val promptHeight: Dp get() = style[Style.BAR_HEIGHT].toFloat().dp
+
+    val promptTextSize: TextUnit get() = style[Style.BAR_TEXT_SIZE].toFloat().sp
+
+    val promptAgent get() = style[Style.BAR_AGENT]
+
+    val promptVoice get() = style[Style.BAR_VOICE]
+
+    val promptFrost get() = style.resolved(Style.BAR_FROST)
+
+    val promptGlass: Color get() = Palette.background.copy(alpha = style.resolved(Style.BAR_OPACITY).toFloat())
+
+    val promptBorder: Color get() = color(style.resolved(Style.BAR_BORDER), Palette.border)
+
+    val promptBorderWidth: Dp get() = style.resolved(Style.BAR_BORDER_WIDTH).toFloat().dp
+
+    val promptCorners get() = style.resolved(Style.BAR_CORNERS).toFloat()
 
     fun barFill(bar: Style.Bar): Color? {
         if (!style[bar.framed]) return null
@@ -189,8 +217,9 @@ fun Modifier.frame(
     color: Color,
     fill: Color = Color.Transparent,
     radius: Dp = 16.dp,
+    scale: Float = LauncherStyle.cornerScale,
 ): Modifier {
-    val shape = LauncherStyle.shape(radius)
+    val shape = LauncherStyle.shape(radius, scale)
     // 0.dp is Compose's hairline, which border() still draws.
     return clip(shape).background(fill, shape).then(if (width > 0.dp) Modifier.border(width, color, shape) else Modifier)
 }
@@ -206,10 +235,26 @@ val ReadingWidth = 640.dp
 
 @Composable
 fun Modifier.tile(focused: Boolean = false): Modifier =
-    frost(if (LauncherStyle.style[Style.TILE_FROST]) Style.TILE_FROST_DP else 0.0) { 16f * LauncherStyle.cornerScale }.frame(
-        if (focused) LauncherStyle.focusWidth else LauncherStyle.borderWidth,
-        if (focused) LauncherStyle.focusBorder else LauncherStyle.tileBorder,
-        Palette.glass,
+    glass(focused, LauncherStyle.style[Style.TILE_FROST], LauncherStyle.borderWidth, LauncherStyle.tileBorder, Palette.glass, LauncherStyle.cornerScale)
+
+@Composable
+fun Modifier.promptTile(focused: Boolean = false): Modifier =
+    glass(focused, LauncherStyle.promptFrost, LauncherStyle.promptBorderWidth, LauncherStyle.promptBorder, LauncherStyle.promptGlass, LauncherStyle.promptCorners)
+
+@Composable
+private fun Modifier.glass(
+    focused: Boolean,
+    frost: Boolean,
+    width: Dp,
+    border: Color,
+    fill: Color,
+    corners: Float,
+): Modifier =
+    frost(if (frost) Style.TILE_FROST_DP else 0.0) { 16f * corners }.frame(
+        if (focused) maxOf(width, 2.dp) else width,
+        if (focused) LauncherStyle.focusBorder else border,
+        fill,
+        scale = corners,
     )
 
 /**

@@ -199,11 +199,16 @@ internal fun InputNode(
     val inputMode = LocalInputModeManager.current
     val claim = LocalLongPressClaim.current?.takeIf { LocalLongPress.current }
     val want = LocalInputFocus.current && p.observe("focus")?.truthy == true
-    val requester = remember { FocusRequester() }
+    val bar = LocalBarField.current
+    val requester = remember(bar) { bar?.requester ?: FocusRequester() }
     LaunchedEffect(want) { if (want) requester.requestFocus() }
 
     var field by remember(p.el, p.env) { mutableStateOf(TextFieldValue(given.orEmpty())) }
     var focused by remember { mutableStateOf(false) }
+    DisposableEffect(bar) {
+        bar?.attach()
+        onDispose { bar?.detach(focused) }
+    }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val tiles = LocalHomeTiles.current
     val tile = remember(tiles, p.inst) { tiles?.let { TileField(p.inst) { focus.clearFocus() } } }
@@ -219,7 +224,7 @@ internal fun InputNode(
     fun submit() {
         onSubmit?.run(p.env, listOf(Str(field.text)))
         if (clear) edit(TextFieldValue(""))
-        if (inputMode.inputMode != InputMode.Keyboard) focus.clearFocus()
+        if (bar == null && inputMode.inputMode != InputMode.Keyboard) focus.clearFocus()
     }
 
     key(multiLine) {
@@ -264,6 +269,7 @@ internal fun InputNode(
                     }
                     .focusRequester(requester)
                     .onFocusChanged {
+                        if (it.isFocused != focused) bar?.focusChanged(it.isFocused)
                         focused = it.isFocused
                         tile?.let { t -> if (focused) tiles?.focused(t) else tiles?.unfocused(t) }
                     }

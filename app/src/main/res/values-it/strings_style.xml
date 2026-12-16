@@ -170,4 +170,26 @@
     <string name="style_wallpaper_like_home">come la home</string>
     <string name="style_wallpaper_image">immagine</string>
     <string name="style_wallpaper_lock_use">mostra nella schermata di blocco</string>
+    <string name="style_prompt_bar">barra di input</string>
+    <string name="style_bar_on_home">nella home</string>
+    <string name="style_bar_position">posizione</string>
+    <string name="style_bar_bottom">in basso</string>
+    <string name="style_bar_top">in alto</string>
+    <string name="style_bar_hint">suggerimento</string>
+    <string name="style_bar_hint_own">quello del launcher</string>
+    <string name="style_bar_hint_title">cosa mostra la barra vuota</string>
+    <string name="style_bar_hint_message">vuoto: quello del launcher</string>
+    <string name="style_bar_height">altezza</string>
+    <string name="style_text_size">dimensione testo</string>
+    <string name="style_bar_agent">chiedi all’agente</string>
+    <string name="style_bar_voice">voce</string>
+    <string name="style_border">colore bordo</string>
+    <string name="style_color_theme">tema</string>
+    <string name="style_bar_follows">opacità, smerigliato, bordo e angoli seguono i widget finché non li cambi qui</string>
+    <string name="style_bar_contents">contenuto</string>
+    <string name="style_bar_built_in">integrata</string>
+    <string name="gestures_bar_until_fixed">la barra di input è quella integrata finché non viene corretto: %1$s</string>
+    <string name="gestures_bar_missing">la barra di input è quella integrata: bar.file indica un file che non c’è</string>
+    <string name="gestures_bar_not_a_bar">la barra di input è quella integrata: questo file non è un file bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">la barra di input è quella integrata finché Linux non è in esecuzione: questo file ne ha bisogno</string>
 </resources>

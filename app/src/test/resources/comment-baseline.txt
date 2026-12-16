@@ -96,7 +96,7 @@
 2 app/src/main/kotlin/dev/nebulauncher/ui/home/PagesScreen.kt
 1 app/src/main/kotlin/dev/nebulauncher/ui/home/Panels.kt
 1 app/src/main/kotlin/dev/nebulauncher/ui/home/PinShortcutDialog.kt
-5 app/src/main/kotlin/dev/nebulauncher/ui/home/PromptBar.kt
+4 app/src/main/kotlin/dev/nebulauncher/ui/home/PromptBar.kt
 2 app/src/main/kotlin/dev/nebulauncher/ui/home/ShortcutMenu.kt
 9 app/src/main/kotlin/dev/nebulauncher/ui/home/SideRail.kt
 13 app/src/main/kotlin/dev/nebulauncher/ui/home/TerminalTiles.kt

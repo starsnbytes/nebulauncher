@@ -202,4 +202,26 @@
     <string name="style_wallpaper_like_home">مثل صفحه اصلی</string>
     <string name="style_wallpaper_image">تصویر</string>
     <string name="style_wallpaper_lock_use">نمایش در صفحه قفل</string>
+    <string name="style_prompt_bar">نوار ورودی</string>
+    <string name="style_bar_on_home">در صفحه اصلی</string>
+    <string name="style_bar_position">موقعیت</string>
+    <string name="style_bar_bottom">پایین</string>
+    <string name="style_bar_top">بالا</string>
+    <string name="style_bar_hint">راهنما</string>
+    <string name="style_bar_hint_own">پیش‌فرض لانچر</string>
+    <string name="style_bar_hint_title">آنچه نوار خالی نشان می‌دهد</string>
+    <string name="style_bar_hint_message">خالی: راهنمای لانچر</string>
+    <string name="style_bar_height">ارتفاع</string>
+    <string name="style_text_size">اندازه متن</string>
+    <string name="style_bar_agent">پرسیدن از عامل</string>
+    <string name="style_bar_voice">صدا</string>
+    <string name="style_border">رنگ حاشیه</string>
+    <string name="style_color_theme">پوسته</string>
+    <string name="style_bar_follows">ماتی، شیشه مات، حاشیه و گوشه‌ها تا وقتی اینجا تغییر نکنند از ابزارک‌ها پیروی می‌کنند</string>
+    <string name="style_bar_contents">محتوا</string>
+    <string name="style_bar_built_in">داخلی</string>
+    <string name="gestures_bar_until_fixed">تا وقتی درست نشود، نوار ورودی همان داخلی است: %1$s</string>
+    <string name="gestures_bar_missing">نوار ورودی همان داخلی است: bar.file به فایلی اشاره می‌کند که وجود ندارد</string>
+    <string name="gestures_bar_not_a_bar">نوار ورودی همان داخلی است: این فایل یک فایل bar \"…\" { } نیست</string>
+    <string name="gestures_bar_needs_linux">تا وقتی Linux اجرا نشده، نوار ورودی همان داخلی است: این فایل به آن نیاز دارد</string>
 </resources>

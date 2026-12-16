@@ -155,4 +155,7 @@
     <string name="store_kind_wallpapers">วอลเปเปอร์เคลื่อนไหว</string>
     <string name="store_kind_wallpaper">วอลเปเปอร์เคลื่อนไหว</string>
     <string name="store_pick_wallpaper">เลือกวอลเปเปอร์เคลื่อนไหวเพื่อดูว่าอ่านอะไรบ้าง</string>
+    <string name="store_kind_bars">แถบพรอมต์</string>
+    <string name="store_kind_bar">แถบพรอมต์</string>
+    <string name="store_pick_bar">เลือกแถบพรอมต์เพื่อดูว่าติดตั้งและเรียกใช้อะไรบ้าง</string>
 </resources>

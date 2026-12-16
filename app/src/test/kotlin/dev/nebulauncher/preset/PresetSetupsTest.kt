@@ -322,6 +322,19 @@ class PresetSetupsTest {
         assertEquals("frieren-keys.owl", Style().withSetupKeys(style("keybar.file" to "frieren-keys.owl"))[Style.KEYBAR_FILE])
     }
 
+    @Test fun thePromptBarFileIsUnsetOrABareWidgetFileName() {
+        assertNull(Style()[Style.BAR_FILE])
+        assertTrue(Style.BAR_FILE in StyleFile.PER_PRESET)
+        assertEquals("bar.owl", Style().withSetupKeys(style("bar.file" to "bar.owl"))[Style.BAR_FILE])
+        for (bad in listOf("../x.owl", ".x.owl", "x.txt", "")) {
+            val decoded = StyleFile.decode(style("bar.file" to bad))
+            assertNull(bad, decoded.style[Style.BAR_FILE])
+            assertEquals(bad, listOf("bar.file"), decoded.problems.map { it.substringBefore(':') })
+        }
+        assertTrue(SetupFiles.owned("bar.owl", "bar \"mine\" {\n Text { text: 1 } }".toByteArray()))
+        assertTrue("\n# file = \"bar.owl\"\n" in StyleFile.defaultsText().substringAfter("\n[bar]\n"))
+    }
+
     private fun styleOf(path: String) = Toml.parse(read(path)!!)
 
     @Test fun aPresetHoldingOnlyItsPicturesIsTheSameAsDefault() {

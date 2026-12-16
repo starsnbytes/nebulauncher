@@ -38,7 +38,7 @@ object SetupFiles {
 
     val ALWAYS = listOf("drawer.owl", "keybar.owl", "strip.owl")
 
-    private val OWNED = setOf(OwlKind.Widget, OwlKind.Face, OwlKind.Panel, OwlKind.Strip, OwlKind.Keybar)
+    private val OWNED = setOf(OwlKind.Widget, OwlKind.Face, OwlKind.Panel, OwlKind.Strip, OwlKind.Keybar, OwlKind.Bar)
 
     private const val VERSION = 1
     private const val STOCK = "stock"

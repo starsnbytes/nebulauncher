@@ -185,4 +185,7 @@
     <string name="store_kind_wallpapers">анимированные обои</string>
     <string name="store_kind_wallpaper">анимированные обои</string>
     <string name="store_pick_wallpaper">выберите анимированные обои, чтобы увидеть, что они считывают</string>
+    <string name="store_kind_bars">строки ввода</string>
+    <string name="store_kind_bar">строка ввода</string>
+    <string name="store_pick_bar">выберите строку ввода, чтобы увидеть, что она устанавливает и запускает</string>
 </resources>

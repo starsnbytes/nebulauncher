@@ -168,4 +168,26 @@
     <string name="style_wallpaper_like_home">wie home</string>
     <string name="style_wallpaper_image">bild</string>
     <string name="style_wallpaper_lock_use">auf dem sperrbildschirm zeigen</string>
+    <string name="style_prompt_bar">eingabeleiste</string>
+    <string name="style_bar_on_home">auf dem startbildschirm</string>
+    <string name="style_bar_position">position</string>
+    <string name="style_bar_bottom">unten</string>
+    <string name="style_bar_top">oben</string>
+    <string name="style_bar_hint">hinweis</string>
+    <string name="style_bar_hint_own">die des launchers</string>
+    <string name="style_bar_hint_title">was die leere leiste zeigt</string>
+    <string name="style_bar_hint_message">leer: der hinweis des launchers</string>
+    <string name="style_bar_height">höhe</string>
+    <string name="style_text_size">textgröße</string>
+    <string name="style_bar_agent">agent fragen</string>
+    <string name="style_bar_voice">sprache</string>
+    <string name="style_border">rahmenfarbe</string>
+    <string name="style_color_theme">theme</string>
+    <string name="style_bar_follows">deckkraft, milchglas, rahmen und ecken folgen den widgets, bis du sie hier änderst</string>
+    <string name="style_bar_contents">inhalt</string>
+    <string name="style_bar_built_in">eingebaut</string>
+    <string name="gestures_bar_until_fixed">die eingabeleiste ist die eingebaute, bis der fehler behoben ist: %1$s</string>
+    <string name="gestures_bar_missing">die eingabeleiste ist die eingebaute: bar.file nennt eine datei, die es nicht gibt</string>
+    <string name="gestures_bar_not_a_bar">die eingabeleiste ist die eingebaute: diese datei ist keine bar \"…\" { }-datei</string>
+    <string name="gestures_bar_needs_linux">solange Linux nicht läuft, ist die eingabeleiste die eingebaute: diese datei braucht es</string>
 </resources>

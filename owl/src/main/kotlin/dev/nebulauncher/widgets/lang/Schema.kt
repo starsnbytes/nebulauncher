@@ -144,7 +144,8 @@ internal val SINCE =
         mapOf("launcher(\"lock\")" to 30) +
         listOf("screenRadius", RADIUS_SCREEN).associateWith { 31 } +
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
-        mapOf(STORE_ACTION to 32, WALLPAPER_FILE to 32)
+        mapOf(STORE_ACTION to 32, WALLPAPER_FILE to 32) +
+        listOf(BAR_FILE, "android.bar", "bar").associateWith { 33 }
 
 const val STORE_APP = "launcher:store"
 
@@ -191,6 +192,8 @@ internal const val PANEL_KEYBOARD = "panel keyboard"
 internal const val KEYBAR_FILE = "keybar \"…\" { }"
 
 internal const val STRIP_FILE = "strip \"…\" { }"
+
+internal const val BAR_FILE = "bar \"…\" { }"
 
 internal const val WALLPAPER_FILE = "wallpaper \"…\" { }"
 
@@ -266,10 +269,14 @@ internal val TRIGGER_PARAMS = mapOf("on" to listOf("value", "old"))
 /** The compiler and WidgetInstance both check that only these work from anywhere, not only from onTap. */
 val SPEECH_ANYWHERE = setOf("stop", "cancel")
 
+val BAR_ANYWHERE = setOf("set", "clear", "release", "cancel")
+
+internal val BAR_PRESS = setOf("submit", "focus")
+
 /** Asked for only from a tap, never a press or a trigger: the compiler and WidgetInstance both check. */
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar")
 
 internal class Words(
     val words: Set<String>,
@@ -378,6 +385,14 @@ internal val ACTION_WORDS =
                     ),
             ),
         "web" to setOf("back", "forward", "reload", "stop").let { Words(it, "web takes ${it.joinToString()}") },
+        "bar" to
+            setOf("submit", "clear", "focus", "listen", "hold", "release", "cancel", "agents", "voice").let { plain ->
+                Words(
+                    plain + "set",
+                    "bar takes set, ${plain.joinToString()}; what it shows is in source b = android.bar and query",
+                    forms = plain.associateWith { 1..1 to "bar(\"$it\")" } + ("set" to (2..2 to "bar(\"set\", text), like onChange: bar(\"set\", value)")),
+                )
+            },
         "airpods" to
             Words(
                 AIRPODS_MODES + setOf("next", "request", "connect", "conversation", "oneBud", "earDetection", "adaptiveLevel"),

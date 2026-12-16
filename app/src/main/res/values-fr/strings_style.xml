@@ -170,4 +170,26 @@
     <string name="style_wallpaper_like_home">comme l’accueil</string>
     <string name="style_wallpaper_image">image</string>
     <string name="style_wallpaper_lock_use">afficher sur l’écran de verrouillage</string>
+    <string name="style_prompt_bar">barre de saisie</string>
+    <string name="style_bar_on_home">sur l’accueil</string>
+    <string name="style_bar_position">position</string>
+    <string name="style_bar_bottom">en bas</string>
+    <string name="style_bar_top">en haut</string>
+    <string name="style_bar_hint">indication</string>
+    <string name="style_bar_hint_own">celle du lanceur</string>
+    <string name="style_bar_hint_title">ce qu’affiche la barre vide</string>
+    <string name="style_bar_hint_message">vide : celle du lanceur</string>
+    <string name="style_bar_height">hauteur</string>
+    <string name="style_text_size">taille du texte</string>
+    <string name="style_bar_agent">demander à l’agent</string>
+    <string name="style_bar_voice">voix</string>
+    <string name="style_border">couleur de bordure</string>
+    <string name="style_color_theme">thème</string>
+    <string name="style_bar_follows">l’opacité, le verre dépoli, la bordure et les coins suivent les widgets tant qu’ils ne sont pas changés ici</string>
+    <string name="style_bar_contents">contenu</string>
+    <string name="style_bar_built_in">intégrée</string>
+    <string name="gestures_bar_until_fixed">la barre de saisie est celle intégrée jusqu’à ce que ce soit corrigé : %1$s</string>
+    <string name="gestures_bar_missing">la barre de saisie est celle intégrée : bar.file désigne un fichier qui n’existe pas</string>
+    <string name="gestures_bar_not_a_bar">la barre de saisie est celle intégrée : ce fichier n’est pas un fichier bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">la barre de saisie est celle intégrée tant que Linux ne tourne pas : ce fichier en a besoin</string>
 </resources>

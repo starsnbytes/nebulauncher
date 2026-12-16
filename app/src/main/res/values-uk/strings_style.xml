@@ -172,4 +172,26 @@
     <string name="style_wallpaper_like_home">як на головному</string>
     <string name="style_wallpaper_image">зображення</string>
     <string name="style_wallpaper_lock_use">показати на екрані блокування</string>
+    <string name="style_prompt_bar">рядок запиту</string>
+    <string name="style_bar_on_home">на головному екрані</string>
+    <string name="style_bar_position">розташування</string>
+    <string name="style_bar_bottom">внизу</string>
+    <string name="style_bar_top">вгорі</string>
+    <string name="style_bar_hint">підказка</string>
+    <string name="style_bar_hint_own">як у лаунчері</string>
+    <string name="style_bar_hint_title">що показує порожній рядок</string>
+    <string name="style_bar_hint_message">порожньо: підказка лаунчера</string>
+    <string name="style_bar_height">висота</string>
+    <string name="style_text_size">розмір тексту</string>
+    <string name="style_bar_agent">питати агента</string>
+    <string name="style_bar_voice">голос</string>
+    <string name="style_border">колір рамки</string>
+    <string name="style_color_theme">тема</string>
+    <string name="style_bar_follows">щільність, матове скло, рамка й кути як у віджетів, доки їх тут не змінено</string>
+    <string name="style_bar_contents">вміст</string>
+    <string name="style_bar_built_in">вбудований</string>
+    <string name="gestures_bar_until_fixed">рядок запиту буде вбудованим, доки це не виправлено: %1$s</string>
+    <string name="gestures_bar_missing">рядок запиту вбудований: у bar.file вказано файл, якого немає</string>
+    <string name="gestures_bar_not_a_bar">рядок запиту вбудований: цей файл не є файлом bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">поки Linux не запущено, рядок запиту вбудований: цьому файлу він потрібен</string>
 </resources>

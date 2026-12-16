@@ -170,4 +170,26 @@
     <string name="style_wallpaper_like_home">igual à inicial</string>
     <string name="style_wallpaper_image">imagem</string>
     <string name="style_wallpaper_lock_use">mostrar na tela de bloqueio</string>
+    <string name="style_prompt_bar">barra de prompt</string>
+    <string name="style_bar_on_home">na tela inicial</string>
+    <string name="style_bar_position">posição</string>
+    <string name="style_bar_bottom">embaixo</string>
+    <string name="style_bar_top">em cima</string>
+    <string name="style_bar_hint">dica</string>
+    <string name="style_bar_hint_own">a do launcher</string>
+    <string name="style_bar_hint_title">o que a barra vazia mostra</string>
+    <string name="style_bar_hint_message">vazio: a do launcher</string>
+    <string name="style_bar_height">altura</string>
+    <string name="style_text_size">tamanho do texto</string>
+    <string name="style_bar_agent">perguntar ao agente</string>
+    <string name="style_bar_voice">voz</string>
+    <string name="style_border">cor da borda</string>
+    <string name="style_color_theme">tema</string>
+    <string name="style_bar_follows">opacidade, vidro fosco, borda e cantos seguem os widgets até serem alterados aqui</string>
+    <string name="style_bar_contents">conteúdo</string>
+    <string name="style_bar_built_in">integrada</string>
+    <string name="gestures_bar_until_fixed">a barra de prompt é a integrada até que seja corrigido: %1$s</string>
+    <string name="gestures_bar_missing">a barra de prompt é a integrada: bar.file indica um arquivo que não existe</string>
+    <string name="gestures_bar_not_a_bar">a barra de prompt é a integrada: este arquivo não é um arquivo bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">a barra de prompt é a integrada enquanto o Linux não estiver rodando: este arquivo precisa dele</string>
 </resources>

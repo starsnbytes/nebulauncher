@@ -53,6 +53,7 @@ import dev.nebulauncher.widgets.lang.FALSE
 import dev.nebulauncher.widgets.lang.Program
 import dev.nebulauncher.widgets.lang.ASKS
 import dev.nebulauncher.widgets.lang.SPEECH_ANYWHERE
+import dev.nebulauncher.widgets.lang.BAR_ANYWHERE
 import dev.nebulauncher.widgets.lang.Sprite
 import dev.nebulauncher.widgets.lang.Str
 import dev.nebulauncher.widgets.lang.text
@@ -193,6 +194,15 @@ interface Services {
         js: Boolean,
         zoom: Double,
     ): EmbeddedBrowser
+}
+
+interface BarHost {
+    fun value(): Value
+
+    fun act(
+        word: String,
+        value: Value?,
+    )
 }
 
 class WidgetInstance(
@@ -473,6 +483,8 @@ class WidgetInstance(
 
     var query by mutableStateOf<() -> String>({ "" })
 
+    var bar by mutableStateOf<BarHost?>(null)
+
     override fun tile(name: String): Value {
         if (name == "query") return Str(query())
         val v =
@@ -616,6 +628,8 @@ class WidgetInstance(
         if (name in ASKS && key == "request" && inTrigger) return report("$name(\"request\") works in onTap, not in a trigger")
         if (name == "speech" && inTrigger && key !in SPEECH_ANYWHERE) return report("speech(\"$key\") works in onTap, not in a trigger")
         if (name == "speech") return key?.let { services.speech(this, it) } ?: Unit
+        if (name == "bar" && inTrigger && key !in BAR_ANYWHERE) return report("bar(\"$key\") works in a handler like onTap or onSubmit, not in a trigger")
+        if (name == "bar") return key?.let { bar?.act(it, args.getOrNull(1)) } ?: Unit
         if (name == "pressKey" && key != null && KeyNames.combo(key) == null) return report("pressKey(\"$key\") names no key; ${KeyNames.help}")
         if (name == "latch" && key != null && key !in KeyNames.latches) return report("latch(\"$key\"): latch takes ${KeyNames.latches.joinToString()}")
         val how = args.getOrNull(1).textOrNull()
@@ -823,6 +837,7 @@ class WidgetInstance(
                         val pushed =
                             when {
                                 g.kind == "android.speech" -> services.speechUpdates(this@WidgetInstance)
+                                g.kind == "android.bar" -> snapshotFlow { bar?.value() ?: Null }
                                 g.kind == "android.motion" && program.kind == OwlKind.Wallpaper -> services.androidUpdates("motion")?.let(::unlessStill)
                                 g.kind == "android.media" && program.kind == OwlKind.Wallpaper -> services.androidUpdates("media")?.map(::onlyWhetherPlaying)?.distinctUntilChanged()
                                 g.kind.startsWith("android.") -> services.androidUpdates(g.kind.removePrefix("android."))

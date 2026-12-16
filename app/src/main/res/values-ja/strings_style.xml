@@ -166,4 +166,26 @@
     <string name="style_wallpaper_like_home">ホームと同じ</string>
     <string name="style_wallpaper_image">画像</string>
     <string name="style_wallpaper_lock_use">ロック画面に表示</string>
+    <string name="style_prompt_bar">プロンプトバー</string>
+    <string name="style_bar_on_home">ホーム画面</string>
+    <string name="style_bar_position">位置</string>
+    <string name="style_bar_bottom">下</string>
+    <string name="style_bar_top">上</string>
+    <string name="style_bar_hint">ヒント</string>
+    <string name="style_bar_hint_own">ランチャーの標準</string>
+    <string name="style_bar_hint_title">空のバーに表示する文字</string>
+    <string name="style_bar_hint_message">空欄：ランチャーの標準ヒント</string>
+    <string name="style_bar_height">高さ</string>
+    <string name="style_text_size">文字サイズ</string>
+    <string name="style_bar_agent">エージェントに質問</string>
+    <string name="style_bar_voice">音声</string>
+    <string name="style_border">枠線の色</string>
+    <string name="style_color_theme">テーマ</string>
+    <string name="style_bar_follows">不透明度、すりガラス、枠線、角はここで変えるまでウィジェットと同じ</string>
+    <string name="style_bar_contents">中身</string>
+    <string name="style_bar_built_in">組み込み</string>
+    <string name="gestures_bar_until_fixed">修正されるまで、プロンプトバーは組み込みのものになります：%1$s</string>
+    <string name="gestures_bar_missing">プロンプトバーは組み込みのものです：bar.file のファイルがありません</string>
+    <string name="gestures_bar_not_a_bar">プロンプトバーは組み込みのものです：このファイルは bar \"…\" { } ファイルではありません</string>
+    <string name="gestures_bar_needs_linux">Linux が動いていない間、プロンプトバーは組み込みのものです：このファイルには Linux が必要です</string>
 </resources>

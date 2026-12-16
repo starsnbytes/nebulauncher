@@ -200,4 +200,26 @@
     <string name="style_wallpaper_like_home">홈과 동일</string>
     <string name="style_wallpaper_image">이미지</string>
     <string name="style_wallpaper_lock_use">잠금 화면에 표시</string>
+    <string name="style_prompt_bar">프롬프트 바</string>
+    <string name="style_bar_on_home">홈 화면</string>
+    <string name="style_bar_position">위치</string>
+    <string name="style_bar_bottom">아래</string>
+    <string name="style_bar_top">위</string>
+    <string name="style_bar_hint">힌트</string>
+    <string name="style_bar_hint_own">런처 기본값</string>
+    <string name="style_bar_hint_title">빈 바에 표시할 문구</string>
+    <string name="style_bar_hint_message">비워 두면: 런처 기본 힌트</string>
+    <string name="style_bar_height">높이</string>
+    <string name="style_text_size">글자 크기</string>
+    <string name="style_bar_agent">에이전트에게 묻기</string>
+    <string name="style_bar_voice">음성</string>
+    <string name="style_border">테두리 색</string>
+    <string name="style_color_theme">테마</string>
+    <string name="style_bar_follows">불투명도, 반투명 유리, 테두리, 모서리는 여기서 바꾸기 전까지 위젯을 따릅니다</string>
+    <string name="style_bar_contents">내용</string>
+    <string name="style_bar_built_in">기본 제공</string>
+    <string name="gestures_bar_until_fixed">고칠 때까지 프롬프트 바는 기본 제공 바입니다: %1$s</string>
+    <string name="gestures_bar_missing">프롬프트 바는 기본 제공 바입니다: bar.file에 지정한 파일이 없습니다</string>
+    <string name="gestures_bar_not_a_bar">프롬프트 바는 기본 제공 바입니다: 이 파일은 bar \"…\" { } 파일이 아닙니다</string>
+    <string name="gestures_bar_needs_linux">Linux가 실행되지 않는 동안 프롬프트 바는 기본 제공 바입니다: 이 파일에는 Linux가 필요합니다</string>
 </resources>

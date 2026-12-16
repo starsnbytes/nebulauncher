@@ -61,6 +61,7 @@ import dev.nebulauncher.apps.AndroidApp
 import dev.nebulauncher.apps.AndroidShortcut
 import dev.nebulauncher.Runtime
 import dev.nebulauncher.linux.LinuxApp
+import dev.nebulauncher.linux.VOICE_COMMAND
 import dev.nebulauncher.widgets.lang.STORE_APP
 import dev.nebulauncher.widgets.WidgetSpec
 import dev.nebulauncher.widgets.runtime.NotificationDots
@@ -135,7 +136,10 @@ internal sealed interface AppHit {
     }
 }
 
-internal fun linuxHits(runtime: Runtime): List<AppHit.Linux> = runtime.linuxApps.let { linux -> linux.apps.map { AppHit.Linux(it, linux.removals[it.id]) } }
+internal fun linuxHits(runtime: Runtime): List<AppHit.Linux> =
+    runtime.linuxApps.let { linux -> linux.apps.filter(::offered).map { AppHit.Linux(it, linux.removals[it.id]) } }
+
+private fun offered(app: LinuxApp) = app.exec != VOICE_COMMAND || LauncherStyle.promptVoice
 
 internal fun allApps(runtime: Runtime): List<AppHit> =
     runtime.widgets.apps().map { AppHit.Owl(it) } + linuxHits(runtime) + runtime.androidApps.apps.map { AppHit.Android(it) } +
@@ -326,7 +330,7 @@ internal fun RecentStrip(
 @Composable
 internal fun StripPreview(inst: WidgetInstance) {
     Box(
-        Modifier.fillMaxSize().background(Palette.background).safeDrawingPadding().padding(bottom = PromptBarHeight + HomeGap + EdgeGap),
+        Modifier.fillMaxSize().background(Palette.background).safeDrawingPadding().padding(bottom = LauncherStyle.promptHeight + HomeGap + EdgeGap),
         contentAlignment = Alignment.BottomCenter,
     ) {
         WidgetStrip(inst, vertical = false, Modifier.padding(horizontal = EdgeGap).fillMaxWidth())
@@ -351,7 +355,7 @@ internal fun recentApps(
             when (key.substringBefore(':')) {
                 "a" -> android.byKey[id]?.let(AppHit::Android)
                 "s" -> android.shortcuts.lastOrNull { it.key == id }?.let(AppHit::Shortcut)
-                "l" -> runtime.linuxApps.apps.lastOrNull { it.id == id }?.let { AppHit.Linux(it, runtime.linuxApps.removals[id]) }
+                "l" -> runtime.linuxApps.apps.lastOrNull { it.id == id }?.takeIf(::offered)?.let { AppHit.Linux(it, runtime.linuxApps.removals[id]) }
                 "o" -> owl.lastOrNull { it.file.name == id }?.let(AppHit::Owl)
                 else -> null
             }

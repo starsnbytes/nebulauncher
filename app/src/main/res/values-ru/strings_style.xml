@@ -172,4 +172,26 @@
     <string name="style_wallpaper_like_home">как на главном</string>
     <string name="style_wallpaper_image">изображение</string>
     <string name="style_wallpaper_lock_use">показать на экране блокировки</string>
+    <string name="style_prompt_bar">строка ввода</string>
+    <string name="style_bar_on_home">на главном экране</string>
+    <string name="style_bar_position">положение</string>
+    <string name="style_bar_bottom">внизу</string>
+    <string name="style_bar_top">вверху</string>
+    <string name="style_bar_hint">подсказка</string>
+    <string name="style_bar_hint_own">как в лаунчере</string>
+    <string name="style_bar_hint_title">что показывает пустая строка</string>
+    <string name="style_bar_hint_message">пусто: подсказка лаунчера</string>
+    <string name="style_bar_height">высота</string>
+    <string name="style_text_size">размер текста</string>
+    <string name="style_bar_agent">спрашивать агента</string>
+    <string name="style_bar_voice">голос</string>
+    <string name="style_border">цвет рамки</string>
+    <string name="style_color_theme">тема</string>
+    <string name="style_bar_follows">плотность, матовое стекло, рамка и углы как у виджетов, пока их здесь не изменить</string>
+    <string name="style_bar_contents">содержимое</string>
+    <string name="style_bar_built_in">встроенная</string>
+    <string name="gestures_bar_until_fixed">строка ввода будет встроенной, пока это не исправлено: %1$s</string>
+    <string name="gestures_bar_missing">строка ввода встроенная: в bar.file указан файл, которого нет</string>
+    <string name="gestures_bar_not_a_bar">строка ввода встроенная: этот файл не файл bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">пока Linux не запущен, строка ввода встроенная: этому файлу он нужен</string>
 </resources>

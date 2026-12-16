@@ -37,6 +37,8 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.util.fastAny
 import dev.nebulauncher.ui.RepeatDelay
 import dev.nebulauncher.ui.RepeatInterval
 import androidx.compose.foundation.lazy.LazyColumn
@@ -60,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -111,6 +114,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
 import dev.nebulauncher.ui.activateKeys
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -184,6 +188,44 @@ val LocalInputFocus = staticCompositionLocalOf { false }
 val LocalMenuOpened = staticCompositionLocalOf<() -> Unit> { {} }
 
 val LocalHomeTiles = staticCompositionLocalOf<TerminalTiles?> { null }
+
+class BarField {
+    val requester = FocusRequester()
+    private var attached = 0
+    private var pending = false
+    private var focusedInputs by mutableIntStateOf(0)
+    val focused get() = focusedInputs > 0
+
+    fun focus(): Boolean {
+        if (attached == 0) {
+            pending = true
+            return false
+        }
+        pending = false
+        requester.requestFocus()
+        return true
+    }
+
+    fun attach() {
+        attached++
+        if (pending) focus()
+    }
+
+    fun cancel() {
+        pending = false
+    }
+
+    fun detach(focused: Boolean) {
+        attached--
+        if (focused) focusedInputs--
+    }
+
+    fun focusChanged(focused: Boolean) {
+        focusedInputs += if (focused) 1 else -1
+    }
+}
+
+val LocalBarField = staticCompositionLocalOf<BarField?> { null }
 
 @Composable
 fun WidgetContent(
@@ -292,6 +334,12 @@ fun WidgetStrip(
     vertical: Boolean,
     modifier: Modifier = Modifier,
 ) = ScreenNodes(inst, modifier, if (vertical) Modifier.fillMaxHeight() else Modifier.fillMaxWidth(), ripple = true)
+
+@Composable
+fun WidgetBar(
+    inst: WidgetInstance,
+    modifier: Modifier = Modifier,
+) = ScreenNodes(inst, modifier, Modifier.fillMaxWidth(), ripple = true)
 
 @Composable
 private fun ScreenNodes(
@@ -1001,6 +1049,7 @@ private fun handlers(
     val long = el.handlers["onLongPress"]?.takeIf { LocalLongPress.current }
     val haptics = LocalHapticFeedback.current
     val claim = LocalLongPressClaim.current
+    val longHeld = remember { mutableStateOf(false) }
     if (tap != null || long != null) {
         val presses = remember { MutableInteractionSource() }
         val ripple = LocalRipple.current && p.observe("ripple")?.truthy != false
@@ -1013,6 +1062,7 @@ private fun handlers(
                         long?.let { a ->
                             { o ->
                                 claim?.claim()
+                                longHeld.value = true
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 fire(a, o.x, o.y)
                             }
@@ -1098,6 +1148,7 @@ private fun handlers(
                     val scope = this
                     awaitEachGesture {
                         val at = awaitFirstDown(requireUnconsumed = false).position
+                        longHeld.value = false
                         val repeating =
                             press?.let { a ->
                                 fun run(n: Int) = a.run(p.env, listOf(Num((at.x / density).toDouble()), Num((at.y / density).toDouble()), Num(n.toDouble())))
@@ -1113,7 +1164,9 @@ private fun handlers(
                                 }
                             }
                         try {
-                            waitForUpOrCancellation()
+                            if (waitForUpOrCancellation() == null && longHeld.value) {
+                                while (currentEvent.changes.fastAny { it.pressed }) awaitPointerEvent(PointerEventPass.Final)
+                            }
                         } finally {
                             repeating?.cancel()
                             release?.run(p.env, emptyList())

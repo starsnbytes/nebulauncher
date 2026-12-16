@@ -66,8 +66,10 @@ panel "my drawer" {
 
 The launcher keeps what's around a panel: the backdrop, the panel following the finger as it opens, closing it by
 pulling down past the top of its list (pushing up past the end, for one from the top), a tap on its empty space or
-Back. The drawer sits above the prompt bar, which stays with its microphone and agent menu: `query` is the bar's text
-as it's typed, and `onSubmit` runs on Enter with it as `value`; without `onSubmit`, Enter asks the agent. Only a
+Back. The drawer sits above the prompt bar (below it with `bar.position = "top"` in style.toml), which stays with its
+microphone and agent menu: `query` is the bar's text as it's typed, and `onSubmit` runs on Enter with it as `value`;
+without `onSubmit`, Enter asks the agent. With `bar.agent = false` the bar asks no agent, Enter does only what
+`onSubmit` does, and `android.drawer`'s `ask` is false (owl 33), so a drawer can drop its ask row. A `bar "…" { }` file (docs/bar.md) can replace what the bar holds; its `bar("submit")` and keys reach the drawer the same way. Only a
 panel opened by swiping up has the bar: in one from the top, `query` stays "" and `onSubmit`, `enter` and `onKey` never run. `enter` is what the bar shows it does, like
 `enter: opens ? "▸ open" : "⏎ ask"` ("" shows nothing). With a keyboard attached, the bar's Up, Down, Tab and
 Shift+Tab go to `onKey` with `value` set to `up`, `down`, `tab` or `shift-tab`, so a panel can move its own

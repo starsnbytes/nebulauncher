@@ -163,6 +163,24 @@ private const val FILE_RETRY_MS = 60_000L
 private const val FILE_CACHE_BYTES = 64L shl 20
 private const val NOTIFY_CHANNEL = "widgets"
 
+fun agentValue(
+    context: Context,
+    a: Agent,
+): Value {
+    // The drawer entry AgentStore.managed() writes for it.
+    val key = "l:agent-${a.bin}"
+    return Obj(
+        mapOf(
+            "bin" to Str(a.bin),
+            "name" to Str(a.name),
+            "description" to Str(context.getString(a.description)),
+            "command" to Str(a.command),
+            "key" to Str(key),
+            "icon" to Str("icon:$key"),
+        ),
+    )
+}
+
 class WidgetServices(
     private val context: Context,
     private val proot: Proot,
@@ -457,22 +475,8 @@ class WidgetServices(
         )
 
     private fun agents(): Value {
-        fun agent(a: Agent): Value {
-            // The drawer entry AgentStore.managed() writes for it.
-            val key = "l:agent-${a.bin}"
-            return Obj(
-                mapOf(
-                    "bin" to Str(a.bin),
-                    "name" to Str(a.name),
-                    "description" to Str(context.getString(a.description)),
-                    "command" to Str(a.command),
-                    "key" to Str(key),
-                    "icon" to Str("icon:$key"),
-                ),
-            )
-        }
         val store = runtime.agents
-        return Obj(mapOf("default" to (store.default?.let(::agent) ?: Null), "installed" to Lst(store.installed.map(::agent))))
+        return Obj(mapOf("default" to (store.default?.let { agentValue(context, it) } ?: Null), "installed" to Lst(store.installed.map { agentValue(context, it) })))
     }
 
     private fun recent(): Value =
@@ -524,7 +528,7 @@ class WidgetServices(
 
     private fun strip(): Value {
         val apps = if (runtime.appsListed) recentApps(runtime, STRIP_APPS) else emptyList()
-        val voice = runtime.voice.canTalk
+        val voice = LauncherStyle.promptVoice && runtime.voice.canTalk
         return Obj(
             mapOf(
                 "apps" to Lst(apps.map { appValue(it, voice) }),
@@ -542,10 +546,10 @@ class WidgetServices(
             runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + linuxHits(runtime) +
                 apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { !it.work }.map { AppHit.Android(it) } +
                 apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { it.work }.map { AppHit.Android(it) }
-        val voice = runtime.voice.canTalk
+        val voice = LauncherStyle.promptVoice && runtime.voice.canTalk
         val list = hits.take(Builtins.MAX_LIST).map { appValue(it, voice) }
         val work = if (apps.workProfiles.isEmpty()) Null else Obj(mapOf("paused" to bool(apps.workProfiles.any { apps.paused(it) })))
-        return Obj(mapOf("apps" to Lst(list), "linux" to Str(linuxWord(runtime.bootstrap.state.value)), "monochrome" to bool(LauncherStyle.monochromeIcons), "work" to work, "updates" to Num((runtime.updates.pending?.count ?: 0).toDouble())))
+        return Obj(mapOf("apps" to Lst(list), "linux" to Str(linuxWord(runtime.bootstrap.state.value)), "monochrome" to bool(LauncherStyle.monochromeIcons), "work" to work, "updates" to Num((runtime.updates.pending?.count ?: 0).toDouble()), "ask" to bool(LauncherStyle.promptAgent)))
     }
 
     /** Android sends no broadcast when the battery's current changes, and phones disagree on its units and sign. */

@@ -14,6 +14,8 @@ sealed class Setting<T>(
 ) {
     abstract fun decode(value: Any): T
 
+    open val unsetExample: String get() = "\"…\""
+
     class Flag(
         key: String,
         default: Boolean,
@@ -60,7 +62,18 @@ sealed class Setting<T>(
         default: String,
         doc: String,
     ) : Setting<String>(key, default, doc) {
-        override fun decode(value: Any): String = nonBlank(value, "takes text in quotes")
+        override fun decode(value: Any): String =
+            if (default.isEmpty()) (value as? String)?.trim() ?: throw IllegalArgumentException("takes text in quotes") else nonBlank(value, "takes text in quotes")
+    }
+
+    class Follows<T : Any, S : Setting<T>>(
+        key: String,
+        val follows: S,
+        doc: String,
+    ) : Setting<T?>(key, null, doc) {
+        override fun decode(value: Any): T = follows.decode(value)
+
+        override val unsetExample: String get() = Toml.format(follows.default)
     }
 
     class WidgetFile(
@@ -68,8 +81,17 @@ sealed class Setting<T>(
         default: String,
         doc: String,
     ) : Setting<String>(key, default, doc) {
-        override fun decode(value: Any): String =
-            nonBlank(value, "takes a widget's file name in quotes").also { require(SetupFiles.isWidgetName(it)) { "takes a file name in the widgets folder ending in .owl, like \"$default\"" } }
+        override fun decode(value: Any): String = widgetFile(value, default)
+    }
+
+    class OptionalWidgetFile(
+        key: String,
+        private val example: String,
+        doc: String,
+    ) : Setting<String?>(key, null, doc) {
+        override fun decode(value: Any): String = widgetFile(value, example)
+
+        override val unsetExample: String get() = Toml.format(example)
     }
 
     class Choice(
@@ -103,6 +125,11 @@ sealed class Setting<T>(
         value: Any,
         takes: String,
     ): String = (value as? String)?.trim()?.takeIf { it.isNotEmpty() } ?: throw IllegalArgumentException(takes)
+
+    protected fun widgetFile(
+        value: Any,
+        example: String,
+    ): String = nonBlank(value, "takes a widget's file name in quotes").also { require(SetupFiles.isWidgetName(it)) { "takes a file name in the widgets folder ending in .owl, like \"$example\"" } }
 
     class Color(
         key: String,
@@ -161,6 +188,8 @@ class Style(
     ) = settings.fold(this) { acc, s -> acc.with(s, value(s)) }
 
     fun <T : Any> common(settings: List<Setting<T>>): T? = settings.map { this[it] }.distinct().singleOrNull()
+
+    fun <T : Any> resolved(setting: Setting.Follows<T, *>): T = this[setting] ?: this[setting.follows]
 
     override fun equals(other: Any?) = other is Style && StyleFile.ALL.all { this[it] == other[it] }
 
@@ -248,6 +277,46 @@ class Style(
         val ICON_PACK = Setting.Name("icons.pack", "An installed icon pack's package name (Arcticons: \"com.donnnno.arcticons\") whose icons Android apps take; apps it doesn't cover keep their own. Unset: apps' own icons. Works with icons.monochrome.")
 
         val CORNER_SCALE = Setting.Number("corners.scale", 0.0, 0.0..2.0, "Multiplies every frame's corner radius: 0 square (Omarchy), 0.5 soft, 1 round like stock Android.")
+
+        val BAR_SHOWN =
+            Setting.Flag(
+                "bar.shown",
+                true,
+                "The prompt bar on home; false hides it there, and it shows only while the app drawer is open, for search. Swiping up still opens the drawer, and home's pages take the bar's room.",
+            )
+        val BAR_POSITION =
+            Setting.Choice(
+                "bar.position",
+                "bottom",
+                listOf("bottom", "top"),
+                "Where the prompt bar sits: \"bottom\" above the strip of recent apps, \"top\" under the status bar, with the drawer opening below it and the strip staying at the bottom. A phone in landscape keeps it in the rail at the side.",
+            )
+        val BAR_HINT = Setting.Text("bar.hint", "", "What the empty prompt bar says: \"\" says \"open an app or ask <agent>…\", or \"open an app…\" with bar.agent off.")
+        val BAR_HEIGHT = Setting.Number("bar.height", 48.0, 32.0..96.0, "The prompt bar's height in dp, the rail's width in landscape; longer text makes it taller.")
+        val BAR_FILE =
+            Setting.OptionalWidgetFile(
+                "bar.file",
+                "bar.owl",
+                "What the prompt bar holds: a bar's file name in ~/.config/nebulauncher/widgets (a bar \"…\" { } file; docs/bar.md there). Unset: the launcher's own field, agent and microphone; it shows too while the file is gone, isn't a bar, doesn't compile or needs Linux while it isn't running.",
+            )
+        val BAR_TEXT_SIZE = Setting.Number("bar.text-size", 15.0, 10.0..28.0, "The size of what's typed in the prompt bar and its hint, in sp.")
+        val BAR_OPACITY = Setting.Follows("bar.opacity", TILE_OPACITY, "How much the prompt bar and the rail cover the wallpaper: 0 clear, 1 solid. Unset: widgets.opacity, and it changes with it.")
+        val BAR_FROST = Setting.Follows("bar.frost", TILE_FROST, "The wallpaper behind the prompt bar and the rail blurred, like frosted glass. Unset: widgets.frost, and it changes with it.")
+        val BAR_BORDER = Setting.Follows("bar.border", TILE_BORDER, "The prompt bar's and the rail's outline: \"theme\" is the theme's border color, or a theme color (accent, red, color4, …) or \"#rrggbb\". Unset: widgets.border, and it changes with it.")
+        val BAR_BORDER_WIDTH = Setting.Follows("bar.border-width", TILE_BORDER_WIDTH, "How thick the prompt bar's and the rail's outline is, in dp from 0 to 8; 0 draws none but while the bar is in use. Unset: widgets.border-width, and it changes with it.")
+        val BAR_CORNERS = Setting.Follows("bar.corners", CORNER_SCALE, "Multiplies the prompt bar's and the rail's corner radius, from 0 square to 2: 0.5 soft, 1 round. Unset: corners.scale, and it changes with it.")
+        val BAR_AGENT =
+            Setting.Flag(
+                "bar.agent",
+                true,
+                "The prompt bar asks the default agent: its name and menu at the bar's start, Enter sending what doesn't open an app, and the drawer's ask row. false makes the bar only find apps: Enter opens the highlighted one, the microphone only types, and nothing sends the bar's text to an agent. The agents stay installed for Linux.",
+            )
+        val BAR_VOICE =
+            Setting.Flag(
+                "bar.voice",
+                true,
+                "The microphone in the prompt bar and the rail, Voice in the drawer and the strip, and edit by voice; false removes them all. omarchy-voice in Linux still opens Voice.",
+            )
 
         val STATUS_BAR = Bar("status-bar", "Android's status bar at the top of home")
         val STATUS_BAR_SHOWN = Setting.Flag("status-bar.shown", true, "Android's status bar on home; false hides it until a swipe down from the top edge.")
@@ -343,11 +412,14 @@ object StyleFile {
      */
     val MIGRATIONS: List<(MutableMap<String, Any>) -> Unit> = emptyList()
 
+    val PROMPT_BAR: List<Setting<*>> =
+        with(Style) { listOf(BAR_SHOWN, BAR_POSITION, BAR_FILE, BAR_HINT, BAR_HEIGHT, BAR_TEXT_SIZE, BAR_OPACITY, BAR_FROST, BAR_BORDER, BAR_BORDER_WIDTH, BAR_CORNERS, BAR_AGENT, BAR_VOICE) }
+
     val ALL: List<Setting<*>> =
         with(Style) {
             listOf(PRESET, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, STRIP_FILE, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, KEYBAR_FILE, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
+                PROMPT_BAR + listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
         }
 
     val DEVICE: List<Setting<*>> =
@@ -359,7 +431,7 @@ object StyleFile {
         with(Style) {
             listOf(BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, STRIP_FILE, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, KEYBAR_FILE, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_FONT, TERMINAL_SPLASH, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
+                PROMPT_BAR + listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_FONT, TERMINAL_SPLASH, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
         }
 
     private val byKey = ALL.associateBy { it.key }
@@ -455,7 +527,7 @@ object StyleFile {
                 append("# ").append(setting.doc).append('\n')
                 val name = setting.key.substringAfter('.')
                 val default = setting.default
-                if (default == null) append("# ").append(name).append(" = \"…\"\n") else append(name).append(" = ").append(Toml.format(default)).append('\n')
+                if (default == null) append("# ").append(name).append(" = ").append(setting.unsetExample).append('\n') else append(name).append(" = ").append(Toml.format(default)).append('\n')
             }
         }
 }

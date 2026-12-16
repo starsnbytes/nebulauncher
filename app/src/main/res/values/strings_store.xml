@@ -225,4 +225,7 @@
     <string name="store_kind_wallpapers">animated wallpapers</string>
     <string name="store_kind_wallpaper">animated wallpaper</string>
     <string name="store_pick_wallpaper">pick an animated wallpaper to see what it reads</string>
+    <string name="store_kind_bars">prompt bars</string>
+    <string name="store_kind_bar">prompt bar</string>
+    <string name="store_pick_bar">pick a prompt bar to see what it installs and runs</string>
 </resources>

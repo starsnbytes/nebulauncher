@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -224,6 +225,20 @@ private fun DesktopScreen(
     val locked = runtime.terminals.locked
     val side = homeSide()
     val railShown = side != null && !panelShown
+    val barOnTop = side == null && LauncherStyle.promptOnTop
+    val bottomShown = !railShown && (!runtime.terminals.typing || runtime.terminals.keyboardLeaving)
+    val barShown = bottomShown && (LauncherStyle.promptShown || panelShown)
+    val barHidden = bottomShown && !barShown
+    LaunchedEffect(state.promptRequest, barHidden) {
+        if (!barHidden || state.promptRequest == null) return@LaunchedEffect
+        if (state.promptRequest == PromptRequest.Type) state.open() else state.promptRequest = null
+    }
+    val shifted = Modifier.graphicsLayer { if (!panelShown) translationX = state.barShift() * size.width }
+    val bar = @Composable { top: Boolean ->
+        CompositionLocalProvider(LocalBackdrop provides backdrop) {
+            PromptBar(runtime, state, top, shifted.homeSwipe(runtime, state, enabled = !locked).lockedTaps(locked))
+        }
+    }
     if (side != null && railShown && !runtime.terminals.typing) {
         CompositionLocalProvider(LocalBackdrop provides backdrop) {
             LeftToRight {
@@ -238,6 +253,7 @@ private fun DesktopScreen(
             .imePadding()
             .then(if (side != null) Modifier.wrapContentWidth().widthIn(max = ReadingWidth) else Modifier),
     ) {
+        if (barShown && barOnTop) bar(true)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             val slide =
                 Modifier.graphicsLayer {
@@ -265,25 +281,24 @@ private fun DesktopScreen(
                 }
             }
         }
-        if (!railShown && (!runtime.terminals.typing || runtime.terminals.keyboardLeaving)) {
-            Column(Modifier.graphicsLayer { if (!panelShown) translationX = state.barShift() * size.width }) {
+        if (bottomShown) {
+            val stripShown = LauncherStyle.recentApps && !drawerOpen
+            if (stripShown) {
                 CompositionLocalProvider(LocalBackdrop provides backdrop) {
                     // Compose's focus search doesn't go between the strip and home's tiles.
-                    if (LauncherStyle.recentApps && !drawerOpen) {
-                        RecentStrip(
-                            runtime,
-                            Modifier
-                                .leavesWith(state)
-                                .homeSwipe(runtime, state, enabled = !locked)
-                                .lockedTaps(locked)
-                                .focusRequester(state.stripEntry)
-                                .focusGroup(),
-                            home = state.homeEntry,
-                        )
-                    }
-                    PromptBar(runtime, state, modifier = Modifier.homeSwipe(runtime, state, enabled = !locked).lockedTaps(locked))
+                    RecentStrip(
+                        runtime,
+                        shifted
+                            .leavesWith(state)
+                            .homeSwipe(runtime, state, enabled = !locked)
+                            .lockedTaps(locked)
+                            .focusRequester(state.stripEntry)
+                            .focusGroup(),
+                        home = state.homeEntry,
+                    )
                 }
             }
+            if (barShown && !barOnTop) bar(false) else if (stripShown) Spacer(Modifier.leavesWith(state).height(EdgeGap))
         }
     }
 

@@ -35,6 +35,9 @@ private fun OwlKind.what() =
         OwlKind.Strip ->
             "the app strip (strip \"name\" { }: the strip of recent apps above the prompt bar on my home screen, as docs/strip.md " +
                 "says). The launcher shows ${LauncherStyle.style[Style.STRIP_FILE]} (home.strip in ~/${StyleStore.GUEST_DIR}/${StyleStore.FILE}), so change that file rather than making a new one"
+        OwlKind.Bar ->
+            "a prompt bar (bar \"name\" { }: what the bar on my home screen holds, the field I type into with its agent and microphone, as docs/bar.md " +
+                "says; examples/bar.owl is the launcher's own bar to start from). Once it works, show it by setting bar.file to its file name in ~/${StyleStore.GUEST_DIR}/${StyleStore.FILE}"
         OwlKind.Wallpaper ->
             "an animated wallpaper (wallpaper \"name\" { }: it fills the screen behind Android's lock screen or my home screen and can't be touched, " +
                 "as docs/wallpapers.md says). Once it works, ask me whether it's for home, the lock screen or both, and pick it by setting " +
@@ -79,6 +82,7 @@ private fun OwlKind.noun() =
         OwlKind.Panel -> "panel"
         OwlKind.Keybar -> "terminal key bar"
         OwlKind.Strip -> "app strip"
+        OwlKind.Bar -> "prompt bar"
         OwlKind.Wallpaper -> "animated wallpaper"
     }
 
@@ -109,6 +113,7 @@ fun publishWidgetCommand(
             OwlKind.Panel -> "panel" to "the panel as panels/<my GitHub username in lowercase>/<a short name>/panel.owl, with the screen picture owl-check points to next to it as preview.png"
             OwlKind.Keybar -> "terminal key bar" to "the keys as keybars/<my GitHub username in lowercase>/<a short name>/keybar.owl, with the screen picture owl-check points to next to it as preview.png"
             OwlKind.Strip -> "app strip" to "the strip as strips/<my GitHub username in lowercase>/<a short name>/strip.owl, with the screen picture owl-check points to next to it as preview.png"
+            OwlKind.Bar -> "prompt bar" to "the bar as bars/<my GitHub username in lowercase>/<a short name>/bar.owl, with the screen picture owl-check points to next to it as preview.png"
             OwlKind.Wallpaper -> "animated wallpaper" to "the wallpaper as wallpapers/<my GitHub username in lowercase>/<a short name>/wallpaper.owl, with the screen picture owl-check points to next to it as preview.png"
         }
     val prompt =

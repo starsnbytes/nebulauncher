@@ -728,7 +728,7 @@ class Runtime(
     fun launch(app: LinuxApp) {
         if (app.exec == FILES_COMMAND) return openFiles()
         if (app.exec == EDIT_COMMAND) return edit()
-        if (app.exec == VOICE_COMMAND) return openVoice()
+        if (app.exec == VOICE_COMMAND) return if (style.style[Style.BAR_VOICE]) openVoice() else Unit
         if (app.exec == OMATERMINAL_COMMAND) return openOmaterminal()
         if (app.terminal) return terminal(app.exec, app.name)
         if (app.exec == TERMINAL_COMMAND && builtInTerminal) return terminal(null, app.name)
@@ -791,6 +791,7 @@ class Runtime(
     }
 
     fun editByVoice(spec: WidgetSpec) {
+        if (!style.style[Style.BAR_VOICE]) return
         InstantActivity.startInstantly(context, VoiceActivity.edit(context, spec.file.name))
     }
 

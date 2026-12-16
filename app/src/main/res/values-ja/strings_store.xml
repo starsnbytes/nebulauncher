@@ -170,4 +170,7 @@
     <string name="store_kind_wallpapers">アニメーション壁紙</string>
     <string name="store_kind_wallpaper">アニメーション壁紙</string>
     <string name="store_pick_wallpaper">アニメーション壁紙を選ぶと、読み取るものを確認できます</string>
+    <string name="store_kind_bars">プロンプトバー</string>
+    <string name="store_kind_bar">プロンプトバー</string>
+    <string name="store_pick_bar">プロンプトバーを選ぶと、インストールされるものと実行されるコマンドを確認できます</string>
 </resources>

@@ -166,4 +166,26 @@
     <string name="style_wallpaper_like_home">与主屏幕相同</string>
     <string name="style_wallpaper_image">图片</string>
     <string name="style_wallpaper_lock_use">在锁屏上显示</string>
+    <string name="style_prompt_bar">输入栏</string>
+    <string name="style_bar_on_home">主屏幕上</string>
+    <string name="style_bar_position">位置</string>
+    <string name="style_bar_bottom">底部</string>
+    <string name="style_bar_top">顶部</string>
+    <string name="style_bar_hint">提示文字</string>
+    <string name="style_bar_hint_own">启动器默认</string>
+    <string name="style_bar_hint_title">空输入栏显示的文字</string>
+    <string name="style_bar_hint_message">留空：启动器的提示</string>
+    <string name="style_bar_height">高度</string>
+    <string name="style_text_size">字号</string>
+    <string name="style_bar_agent">询问智能体</string>
+    <string name="style_bar_voice">语音</string>
+    <string name="style_border">边框颜色</string>
+    <string name="style_color_theme">主题</string>
+    <string name="style_bar_follows">不透明度、毛玻璃、边框和圆角沿用小组件的设置，除非在这里更改</string>
+    <string name="style_bar_contents">内容</string>
+    <string name="style_bar_built_in">内置</string>
+    <string name="gestures_bar_until_fixed">修复之前，输入栏使用内置的：%1$s</string>
+    <string name="gestures_bar_missing">输入栏使用内置的：bar.file 指定的文件不存在</string>
+    <string name="gestures_bar_not_a_bar">输入栏使用内置的：这个文件不是 bar \"…\" { } 文件</string>
+    <string name="gestures_bar_needs_linux">Linux 未运行时，输入栏使用内置的：这个文件需要 Linux</string>
 </resources>

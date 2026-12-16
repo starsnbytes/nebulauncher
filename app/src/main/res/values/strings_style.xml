@@ -208,4 +208,26 @@
     <string name="style_wallpaper_image">image</string>
     <!-- Opens Android\'s wallpaper picker, where the user confirms it. -->
     <string name="style_wallpaper_lock_use">show on the lock screen</string>
+    <string name="style_prompt_bar">prompt bar</string>
+    <string name="style_bar_on_home">on home</string>
+    <string name="style_bar_position">position</string>
+    <string name="style_bar_bottom">bottom</string>
+    <string name="style_bar_top">top</string>
+    <string name="style_bar_hint">hint</string>
+    <string name="style_bar_hint_own">the launcher\'s own</string>
+    <string name="style_bar_hint_title">what the empty bar says</string>
+    <string name="style_bar_hint_message">empty: the launcher\'s own hint</string>
+    <string name="style_bar_height">height</string>
+    <string name="style_text_size">text size</string>
+    <string name="style_bar_agent">ask agent</string>
+    <string name="style_bar_voice">voice</string>
+    <string name="style_border">border color</string>
+    <string name="style_color_theme">theme</string>
+    <string name="style_bar_follows">opacity, frost, border and corners follow the widgets until changed here</string>
+    <string name="style_bar_contents">contents</string>
+    <string name="style_bar_built_in">built-in</string>
+    <string name="gestures_bar_until_fixed">the prompt bar is the built-in one until it\'s fixed: %1$s</string>
+    <string name="gestures_bar_missing">the prompt bar is the built-in one: bar.file names a file that isn\'t there</string>
+    <string name="gestures_bar_not_a_bar">the prompt bar is the built-in one: this file isn\'t a bar \"…\" { } file</string>
+    <string name="gestures_bar_needs_linux">the prompt bar is the built-in one while Linux isn\'t running: this file needs it</string>
 </resources>

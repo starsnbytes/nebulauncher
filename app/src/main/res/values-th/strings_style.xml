@@ -157,4 +157,26 @@
     <string name="style_wallpaper_like_home">เหมือนหน้าจอหลัก</string>
     <string name="style_wallpaper_image">รูปภาพ</string>
     <string name="style_wallpaper_lock_use">แสดงบนหน้าจอล็อก</string>
+    <string name="style_prompt_bar">แถบพรอมต์</string>
+    <string name="style_bar_on_home">บนหน้าจอหลัก</string>
+    <string name="style_bar_position">ตำแหน่ง</string>
+    <string name="style_bar_bottom">ด้านล่าง</string>
+    <string name="style_bar_top">ด้านบน</string>
+    <string name="style_bar_hint">คำแนะนำ</string>
+    <string name="style_bar_hint_own">ค่าเริ่มต้นของลอนเชอร์</string>
+    <string name="style_bar_hint_title">ข้อความเมื่อแถบว่าง</string>
+    <string name="style_bar_hint_message">เว้นว่าง: คำแนะนำของลอนเชอร์</string>
+    <string name="style_bar_height">ความสูง</string>
+    <string name="style_text_size">ขนาดตัวอักษร</string>
+    <string name="style_bar_agent">ถามเอเจนต์</string>
+    <string name="style_bar_voice">เสียง</string>
+    <string name="style_border">สีขอบ</string>
+    <string name="style_color_theme">ธีม</string>
+    <string name="style_bar_follows">ความทึบ กระจกฝ้า ขอบ และมุม จะตามวิดเจ็ตจนกว่าจะเปลี่ยนที่นี่</string>
+    <string name="style_bar_contents">เนื้อหา</string>
+    <string name="style_bar_built_in">ในตัว</string>
+    <string name="gestures_bar_until_fixed">แถบพรอมต์จะเป็นแบบในตัวจนกว่าจะแก้ไข: %1$s</string>
+    <string name="gestures_bar_missing">แถบพรอมต์เป็นแบบในตัว: bar.file ระบุไฟล์ที่ไม่มีอยู่</string>
+    <string name="gestures_bar_not_a_bar">แถบพรอมต์เป็นแบบในตัว: ไฟล์นี้ไม่ใช่ไฟล์ bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">แถบพรอมต์เป็นแบบในตัวระหว่างที่ Linux ไม่ได้ทำงาน: ไฟล์นี้ต้องใช้</string>
 </resources>

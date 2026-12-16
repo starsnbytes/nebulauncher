@@ -53,8 +53,7 @@ import dev.nebulauncher.ui.HomeGap
 import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.ui.Mono
 import dev.nebulauncher.ui.Palette
-import dev.nebulauncher.ui.TextSize
-import dev.nebulauncher.ui.tile
+import dev.nebulauncher.ui.promptTile
 
 enum class HomeSide { Left, Right }
 
@@ -207,7 +206,8 @@ internal fun sideWidth(runtime: Runtime): Dp {
     val strip = stripRoom(runtime, vertical = true)
     return with(LocalDensity.current) {
         val gap = HomeGap.roundToPx()
-        ((if (LauncherStyle.recentApps) strip.roundToPx() + gap else 0) + PromptBarHeight.roundToPx() + EdgeGap.roundToPx()).toDp()
+        val bar = if (LauncherStyle.promptShown) LauncherStyle.promptHeight.roundToPx() else 0
+        ((if (LauncherStyle.recentApps) strip.roundToPx() + gap else 0) + bar + EdgeGap.roundToPx()).toDp()
     }
 }
 
@@ -235,15 +235,20 @@ internal fun SideRail(
                 )
             }
         }
+        val bar = LauncherStyle.promptShown
         if (side == HomeSide.Left) {
             Spacer(Modifier.width(EdgeGap))
-            PromptRail(runtime, state, side, alone)
-            Spacer(Modifier.width(HomeGap))
+            if (bar) {
+                PromptRail(runtime, state, side, alone)
+                Spacer(Modifier.width(HomeGap))
+            }
             strip()
         } else {
             strip()
-            Spacer(Modifier.width(HomeGap))
-            PromptRail(runtime, state, side, alone)
+            if (bar) {
+                Spacer(Modifier.width(HomeGap))
+                PromptRail(runtime, state, side, alone)
+            }
             Spacer(Modifier.width(EdgeGap))
         }
     }
@@ -258,20 +263,23 @@ private fun PromptRail(
 ) {
     val linux = linuxPhase(runtime) == LinuxPhase.Installed
     val agent = runtime.agents.default
-    val opensVoice = rememberOpensVoice(runtime, agent, linux)
+    val asks = LauncherStyle.promptAgent
+    val opensVoice = rememberOpensVoice(runtime, agent, linux) && asks
+    val height = LauncherStyle.promptHeight
     val hints =
         listOfNotNull(
-            agent?.takeIf { linux }?.let { stringResource(R.string.home_prompt_hint_agent, it.bin) },
+            LauncherStyle.promptHint.takeIf { it.isNotEmpty() },
+            agent?.takeIf { linux && asks }?.let { stringResource(R.string.home_prompt_hint_agent, it.bin) },
             stringResource(R.string.home_prompt_hint),
             stringResource(R.string.home_prompt_hint_short),
         )
-    val style = Mono.copy(fontSize = TextSize.Item, color = Palette.muted)
+    val style = Mono.copy(fontSize = LauncherStyle.promptTextSize, color = Palette.muted)
     Column(
         Modifier
             .then(if (alone) Modifier.focusRequester(state.stripEntry) else Modifier)
-            .width(PromptBarHeight)
+            .width(height)
             .fillMaxHeight()
-            .tile()
+            .promptTile()
             .focusProperties { if (alone) toHome(side, state.homeEntry) }
             .clickable { state.open() },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -293,14 +301,16 @@ private fun PromptRail(
                 Box(Modifier.padding(top = 2.dp).size(10.dp, line * 0.8f).background(Palette.accent))
             }
         }
-        Box(
-            Modifier
-                .size(PromptBarHeight)
-                .clickable {
-                    state.promptRequest = PromptRequest.Listen
-                    state.open()
-                },
-            contentAlignment = Alignment.Center,
-        ) { if (opensVoice) VoiceIcon(Palette.foreground) else MicIcon(Palette.foreground) }
+        if (LauncherStyle.promptVoice) {
+            Box(
+                Modifier
+                    .size(height)
+                    .clickable {
+                        state.promptRequest = PromptRequest.Listen
+                        state.open()
+                    },
+                contentAlignment = Alignment.Center,
+            ) { if (opensVoice) VoiceIcon(Palette.foreground) else MicIcon(Palette.foreground) }
+        }
     }
 }

@@ -181,4 +181,7 @@
     <string name="store_kind_wallpapers">fondos animados</string>
     <string name="store_kind_wallpaper">fondo animado</string>
     <string name="store_pick_wallpaper">elige un fondo animado para ver qué lee</string>
+    <string name="store_kind_bars">barras de prompt</string>
+    <string name="store_kind_bar">barra de prompt</string>
+    <string name="store_pick_bar">elige una barra de prompt para ver qué instala y ejecuta</string>
 </resources>

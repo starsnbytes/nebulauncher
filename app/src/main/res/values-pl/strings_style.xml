@@ -206,4 +206,26 @@
     <string name="style_wallpaper_like_home">jak na ekranie głównym</string>
     <string name="style_wallpaper_image">obraz</string>
     <string name="style_wallpaper_lock_use">pokaż na ekranie blokady</string>
+    <string name="style_prompt_bar">pasek poleceń</string>
+    <string name="style_bar_on_home">na ekranie głównym</string>
+    <string name="style_bar_position">położenie</string>
+    <string name="style_bar_bottom">na dole</string>
+    <string name="style_bar_top">na górze</string>
+    <string name="style_bar_hint">podpowiedź</string>
+    <string name="style_bar_hint_own">domyślna launchera</string>
+    <string name="style_bar_hint_title">co pokazuje pusty pasek</string>
+    <string name="style_bar_hint_message">puste: podpowiedź launchera</string>
+    <string name="style_bar_height">wysokość</string>
+    <string name="style_text_size">rozmiar tekstu</string>
+    <string name="style_bar_agent">pytaj agenta</string>
+    <string name="style_bar_voice">głos</string>
+    <string name="style_border">kolor ramki</string>
+    <string name="style_color_theme">motyw</string>
+    <string name="style_bar_follows">nieprzezroczystość, matowe szkło, ramka i rogi są jak w widżetach, dopóki ich tu nie zmienisz</string>
+    <string name="style_bar_contents">zawartość</string>
+    <string name="style_bar_built_in">wbudowany</string>
+    <string name="gestures_bar_until_fixed">pasek poleceń jest wbudowany, dopóki tego nie naprawisz: %1$s</string>
+    <string name="gestures_bar_missing">pasek poleceń jest wbudowany: bar.file wskazuje plik, którego nie ma</string>
+    <string name="gestures_bar_not_a_bar">pasek poleceń jest wbudowany: ten plik nie jest plikiem bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">dopóki Linux nie działa, pasek poleceń jest wbudowany: ten plik go potrzebuje</string>
 </resources>

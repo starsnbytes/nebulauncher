@@ -210,4 +210,26 @@
     <string name="style_wallpaper_like_home">مثل الشاشة الرئيسية</string>
     <string name="style_wallpaper_image">صورة</string>
     <string name="style_wallpaper_lock_use">عرضها على شاشة القفل</string>
+    <string name="style_prompt_bar">شريط الإدخال</string>
+    <string name="style_bar_on_home">على الشاشة الرئيسية</string>
+    <string name="style_bar_position">الموضع</string>
+    <string name="style_bar_bottom">أسفل</string>
+    <string name="style_bar_top">أعلى</string>
+    <string name="style_bar_hint">التلميح</string>
+    <string name="style_bar_hint_own">الافتراضي للمشغّل</string>
+    <string name="style_bar_hint_title">ما يعرضه الشريط الفارغ</string>
+    <string name="style_bar_hint_message">فارغ: تلميح المشغّل</string>
+    <string name="style_bar_height">الارتفاع</string>
+    <string name="style_text_size">حجم النص</string>
+    <string name="style_bar_agent">سؤال الوكيل</string>
+    <string name="style_bar_voice">الصوت</string>
+    <string name="style_border">لون الإطار</string>
+    <string name="style_color_theme">السمة</string>
+    <string name="style_bar_follows">تتبع العتامة والزجاج المصنفر والإطار والزوايا الأدوات ما لم تُغيَّر هنا</string>
+    <string name="style_bar_contents">المحتوى</string>
+    <string name="style_bar_built_in">المدمج</string>
+    <string name="gestures_bar_until_fixed">شريط الإدخال هو المدمج حتى يتم إصلاحه: %1$s</string>
+    <string name="gestures_bar_missing">شريط الإدخال هو المدمج: يشير bar.file إلى ملف غير موجود</string>
+    <string name="gestures_bar_not_a_bar">شريط الإدخال هو المدمج: هذا الملف ليس ملف bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">شريط الإدخال هو المدمج ما دام Linux لا يعمل: هذا الملف يحتاجه</string>
 </resources>

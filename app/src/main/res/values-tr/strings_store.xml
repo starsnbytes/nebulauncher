@@ -175,4 +175,7 @@
     <string name="store_kind_wallpapers">hareketli duvar kâğıtları</string>
     <string name="store_kind_wallpaper">hareketli duvar kâğıdı</string>
     <string name="store_pick_wallpaper">ne okuduğunu görmek için hareketli bir duvar kâğıdı seç</string>
+    <string name="store_kind_bars">giriş çubukları</string>
+    <string name="store_kind_bar">giriş çubuğu</string>
+    <string name="store_pick_bar">ne yüklediğini ve çalıştırdığını görmek için bir giriş çubuğu seç</string>
 </resources>

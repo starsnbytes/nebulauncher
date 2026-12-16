@@ -35,6 +35,7 @@ import dev.nebulauncher.preset.Style
 import dev.nebulauncher.preset.StyleStore
 import dev.nebulauncher.widgets.WidgetEngine
 import dev.nebulauncher.widgets.WidgetSpec
+import dev.nebulauncher.widgets.BarFile
 import dev.nebulauncher.widgets.editWidgetCommand
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -132,8 +133,18 @@ internal fun Runtime.gestureProblems(): List<Pair<String, List<String>>> {
     val strip =
         widgets.specs.firstOrNull { it.file.name == LauncherStyle.style[Style.STRIP_FILE] && it.error != null && LauncherStyle.recentApps }
             ?.let { it.file.name to listOf(context.getString(R.string.gestures_strip_until_fixed, it.error!!.lineSequence().first())) }
-    return panels + listOfNotNull(keys, strip)
+    val bar = LauncherStyle.style[Style.BAR_FILE]?.takeIf { widgets.loaded }?.let { name -> context.barProblem(widgets.barFile())?.let { name to listOf(it) } }
+    return panels + listOfNotNull(keys, strip, bar)
 }
+
+internal fun Context.barProblem(file: Pair<BarFile, WidgetSpec?>): String? =
+    when (file.first) {
+        BarFile.BuiltIn, BarFile.Shown -> null
+        BarFile.Missing -> getString(R.string.gestures_bar_missing)
+        BarFile.NotABar -> getString(R.string.gestures_bar_not_a_bar)
+        BarFile.NeedsLinux -> getString(R.string.gestures_bar_needs_linux)
+        BarFile.Broken -> getString(R.string.gestures_bar_until_fixed, file.second?.error.orEmpty().lineSequence().first())
+    }
 
 @Composable
 internal fun Modifier.drawerSwipe(

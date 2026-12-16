@@ -166,4 +166,26 @@
     <string name="style_wallpaper_like_home">與主畫面相同</string>
     <string name="style_wallpaper_image">圖片</string>
     <string name="style_wallpaper_lock_use">在鎖定畫面上顯示</string>
+    <string name="style_prompt_bar">輸入列</string>
+    <string name="style_bar_on_home">主畫面上</string>
+    <string name="style_bar_position">位置</string>
+    <string name="style_bar_bottom">底部</string>
+    <string name="style_bar_top">頂部</string>
+    <string name="style_bar_hint">提示文字</string>
+    <string name="style_bar_hint_own">啟動器預設</string>
+    <string name="style_bar_hint_title">空白輸入列顯示的文字</string>
+    <string name="style_bar_hint_message">留空：啟動器的提示</string>
+    <string name="style_bar_height">高度</string>
+    <string name="style_text_size">字級</string>
+    <string name="style_bar_agent">詢問 AI 代理</string>
+    <string name="style_bar_voice">語音</string>
+    <string name="style_border">邊框顏色</string>
+    <string name="style_color_theme">主題</string>
+    <string name="style_bar_follows">不透明度、毛玻璃、邊框和圓角沿用小工具的設定，除非在這裡更改</string>
+    <string name="style_bar_contents">內容</string>
+    <string name="style_bar_built_in">內建</string>
+    <string name="gestures_bar_until_fixed">修正之前，輸入列會使用內建的：%1$s</string>
+    <string name="gestures_bar_missing">輸入列使用內建的：bar.file 指定的檔案不存在</string>
+    <string name="gestures_bar_not_a_bar">輸入列使用內建的：這個檔案不是 bar \"…\" { } 檔案</string>
+    <string name="gestures_bar_needs_linux">Linux 未執行時，輸入列使用內建的：這個檔案需要 Linux</string>
 </resources>

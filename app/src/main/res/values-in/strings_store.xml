@@ -171,4 +171,7 @@
     <string name="store_kind_wallpapers">wallpaper animasi</string>
     <string name="store_kind_wallpaper">wallpaper animasi</string>
     <string name="store_pick_wallpaper">pilih wallpaper animasi untuk melihat apa yang dibacanya</string>
+    <string name="store_kind_bars">bilah prompt</string>
+    <string name="store_kind_bar">bilah prompt</string>
+    <string name="store_pick_bar">pilih bilah prompt untuk melihat apa yang diinstal dan dijalankannya</string>
 </resources>

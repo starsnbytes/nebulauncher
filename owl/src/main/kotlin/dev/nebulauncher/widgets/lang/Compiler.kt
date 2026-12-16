@@ -13,7 +13,7 @@ class Compiler private constructor(
 
         const val MAX_SCREEN_NODES = 1000
 
-        const val LEVEL = 32
+        const val LEVEL = 33
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         private const val MAX_PAGE = 1000
@@ -284,7 +284,7 @@ class Compiler private constructor(
         val requires = requires(body.decls.filterIsInstance<Decl.Requires>().flatMap { it.fields })
         if (ast.kind == OwlKind.App) return app(body, meta, level, requires, globals.map { it!! }, triggers)
         if (ast.kind == OwlKind.Panel) return panel(body, meta, level, requires, globals.map { it!! }, triggers)
-        if (ast.kind == OwlKind.Keybar || ast.kind == OwlKind.Strip) return bar(body, meta, level, requires, globals.map { it!! }, triggers)
+        if (ast.kind == OwlKind.Keybar || ast.kind == OwlKind.Strip || ast.kind == OwlKind.Bar) return bar(body, meta, level, requires, globals.map { it!! }, triggers)
         if (ast.kind == OwlKind.Wallpaper) return wallpaper(body, meta, level, globals.map { it!! }, triggers)
         val allowed = if (isFace) FACE_PROPS else WIDGET_PROPS
         for (p in body.props) {
@@ -521,22 +521,66 @@ class Compiler private constructor(
         globals: List<Global>,
         triggers: List<Trigger>,
     ): Program {
-        val keys = ast.kind == OwlKind.Keybar
-        since(if (keys) KEYBAR_FILE else STRIP_FILE, 0)
+        val kind = ast.kind
+        since(
+            when (kind) {
+                OwlKind.Keybar -> KEYBAR_FILE
+                OwlKind.Strip -> STRIP_FILE
+                else -> BAR_FILE
+            },
+            0,
+        )
         body.props.firstOrNull()?.let {
-            fail(if (keys) "a key bar takes no properties; the launcher puts it over the keyboard, as tall as its nodes" else "a strip takes no properties; the launcher puts it above the prompt bar, as tall as its nodes", it.pos)
+            fail(
+                when (kind) {
+                    OwlKind.Keybar -> "a key bar takes no properties; the launcher puts it over the keyboard, as tall as its nodes"
+                    OwlKind.Strip -> "a strip takes no properties; the launcher puts it above the prompt bar, as tall as its nodes"
+                    else -> "a bar takes no properties; the launcher frames it, and bar.height and the other bar.* settings in style.toml size and style the frame"
+                },
+                it.pos,
+            )
         }
-        body.handlers.firstOrNull()?.let { fail(if (keys) "handlers go on the keys inside, like onPress: pressKey(\"esc\")" else "handlers go on the nodes inside, like onTap: open(a.key)", it.pos) }
-        body.items.firstOrNull { it is Item.Node && it.type == "screen" }?.let { fail("a ${if (keys) "key bar" else "strip"} has no screen { }: its nodes are the bar", it.pos) }
+        body.handlers.firstOrNull()?.let {
+            fail(
+                when (kind) {
+                    OwlKind.Keybar -> "handlers go on the keys inside, like onPress: pressKey(\"esc\")"
+                    OwlKind.Strip -> "handlers go on the nodes inside, like onTap: open(a.key)"
+                    else -> "handlers go on the nodes inside, like Input { onSubmit: bar(\"submit\") }"
+                },
+                it.pos,
+            )
+        }
+        val noun =
+            when (kind) {
+                OwlKind.Keybar -> "key bar"
+                OwlKind.Strip -> "strip"
+                else -> "bar"
+            }
+        body.items.firstOrNull { it is Item.Node && it.type == "screen" }?.let { fail("a $noun has no screen { }: its nodes are the bar", it.pos) }
         nodes = 0
         maxNodes = MAX_SCREEN_NODES
         inScreen = true
         val tree = items(body.items, root, Children.UI)
         if (tree.isEmpty()) {
-            fail(if (keys) "a key bar needs at least one node, like Button { text: \"esc\"; onPress: pressKey(\"esc\") }" else "a strip needs at least one node, like Row { for a in s.apps key a.key { Image { src: a.icon; size: 40; onTap: open(a.key) } } }", 0)
+            fail(
+                when (kind) {
+                    OwlKind.Keybar -> "a key bar needs at least one node, like Button { text: \"esc\"; onPress: pressKey(\"esc\") }"
+                    OwlKind.Strip -> "a strip needs at least one node, like Row { for a in s.apps key a.key { Image { src: a.icon; size: 40; onTap: open(a.key) } } }"
+                    else -> "a bar needs at least one node, like Input { text: query; onChange: bar(\"set\", value); onSubmit: bar(\"submit\") }"
+                },
+                0,
+            )
         }
         (screenAction ?: openScreen)?.let {
-            fail("screen() and close() open and close a widget's screen { }; " + if (keys) "the key bar comes and goes with the keyboard" else "the strip stays on home", it)
+            fail(
+                "screen() and close() open and close a widget's screen { }; " +
+                    when (kind) {
+                        OwlKind.Keybar -> "the key bar comes and goes with the keyboard"
+                        OwlKind.Strip -> "the strip stays on home"
+                        else -> "the bar stays on home, and Back or bar(\"clear\") empties it"
+                    },
+                it,
+            )
         }
         finish(level)
         return Program(
@@ -871,6 +915,7 @@ class Compiler private constructor(
             e is Expr.Member && (e.e as? Expr.Name)?.name == "android" -> {
                 if (e.name !in ANDROID) fail("unknown android source '${e.name}' (${ANDROID.joinToString()})", e.pos)
                 since("android.${e.name}", e.pos)
+                if (e.name == "bar" && ast.kind != OwlKind.Bar) fail("android.bar is the prompt bar's own: only a bar \"…\" { } file reads it", e.pos)
                 if (e.name == "notifications") commands += "read Android notifications (apps, titles and text)"
                 if (e.name == "apps") commands += "read installed Android apps (names, packages and icons)"
                 if (e.name == "recent" || e.name == "strip") commands += "read the recently opened apps"
@@ -1204,7 +1249,7 @@ class Compiler private constructor(
             browser = true
             if (repeated > 0) fail("a Browser can't go inside a for or a component: its page is the node's, so each copy would close the others'; write it out, two at most", n.pos)
             if (inScreen != false || (ast.kind != OwlKind.Widget && ast.kind != OwlKind.Face)) {
-                fail("a Browser goes on a widget's tile or a face, not in a screen { }, an app, a panel, the key bar or the strip", n.pos)
+                fail("a Browser goes on a widget's tile or a face, not in a screen { }, an app, a panel, the key bar, the strip or the prompt bar", n.pos)
             }
             if (++browsers > MAX_BROWSERS) {
                 fail("a widget has room for $MAX_BROWSERS Browsers, each a web view of its own: show another page by setting a Browser's url instead", n.pos)
@@ -1446,6 +1491,16 @@ class Compiler private constructor(
                         fail("speech(\"${word ?: "…"}\") may ask for the microphone over the widget before the finger lifts: start it in onTap", call.pos)
                     }
                     if (TriggerKind.entries.any { it.word == handlerName } && word != null && word !in SPEECH_ANYWHERE) fail("speech(\"$word\") works in onTap, not in a trigger; stop and cancel work anywhere", call.pos)
+                }
+                if (call.name == "bar") {
+                    if (ast.kind != OwlKind.Bar) fail("bar(...) acts on the prompt bar, so it works only in a bar \"…\" { } file", call.pos)
+                    val word = (args[0].const as? Str)?.v
+                    if ((handlerName == "onPress" || handlerName == "onRelease") && word !in BAR_ANYWHERE && word !in BAR_PRESS) {
+                        fail("bar(\"${word ?: "…"}\") may ask for the microphone or open a menu before the finger lifts: put it in onTap or onLongPress", call.pos)
+                    }
+                    if (TriggerKind.entries.any { it.word == handlerName } && word !in BAR_ANYWHERE) {
+                        fail("bar(\"${word ?: "…"}\") works in a handler like onTap or onSubmit, not in a trigger; ${BAR_ANYWHERE.joinToString()} work anywhere", call.pos)
+                    }
                 }
                 if (call.name == "airpods") commands += AIRPODS_COMMAND
                 if (call.name == "calls" && (args[0].const as? Str)?.v.let { it == "call" || it == null }) {
@@ -1837,7 +1892,7 @@ class Compiler private constructor(
             return Ev(null) { env -> env.host.tile(e.name) }
         }
         if (e.name == QUERY) {
-            if (ast.kind != OwlKind.Panel) fail("query is the prompt bar's text, which only a panel has", e.pos)
+            if (ast.kind != OwlKind.Panel && ast.kind != OwlKind.Bar) fail("query is the prompt bar's text, which only a panel or the bar has", e.pos)
             since(QUERY, e.pos)
             return Ev(null) { env -> env.host.tile(QUERY) }
         }

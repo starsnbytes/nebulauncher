@@ -5,7 +5,7 @@ written in OWL, a small declarative language in the spirit of QML. Its first
 word says what it is: `widget "name" { }` is a home-screen tile, `face "name" { }` a face, a whole home page
 left of your first one (docs/faces.md), and `app "name" { }` an app in the app drawer that opens full screen
 (docs/apps.md). `panel "name" { }` is a view a swipe on home opens (docs/panels.md), and `keybar "name" { }` the terminal key bar
-over the keyboard while typing in a terminal (docs/keybar.md), `strip "name" { }` the strip of recent apps above home's prompt bar (docs/strip.md), and `wallpaper "name" { }` an animated wallpaper for the lock screen or home (docs/wallpapers.md). Everything here and in docs/ is about widgets unless it says otherwise; the others are written
+over the keyboard while typing in a terminal (docs/keybar.md), `strip "name" { }` the strip of recent apps above home's prompt bar (docs/strip.md), `bar "name" { }` what the prompt bar holds (docs/bar.md), and `wallpaper "name" { }` an animated wallpaper for the lock screen or home (docs/wallpapers.md). Everything here and in docs/ is about widgets unless it says otherwise; the others are written
 the same way. Save a file and it appears within a second. Then run `owl-check <file>`:
 
 ```
@@ -86,7 +86,7 @@ A file holds declarations, then the nodes it shows:
   while a is null. Lists have `map`, `filter`, `sortBy` and the rest. Colors are theme color names (`accent`,
   `foreground`, `muted`, `red`, ...), so widgets follow the preset when it changes.
 - `meta { owl: 12 }` says which version of the language the file needs. Declare the highest it uses; without it,
-  it's 1. This launcher has 32.
+  it's 1. This launcher has 33.
 - Text is written in the language of whoever uses the widget. One meant for the store keeps its text in
   `strings { en { ... } id { ... } }` and shows `str.name`, the phone's language's (owl 16, see Text in more
   languages in docs/declarations.md).
@@ -94,14 +94,14 @@ A file holds declarations, then the nodes it shows:
 ## The docs
 
 The rest is in `docs/`. Read the ones for what you're making before you write: a widget usually needs
-declarations.md, nodes.md, expressions.md and handlers.md; a face, an app, a panel, a key bar, the strip or a wallpaper their own file too.
+declarations.md, nodes.md, expressions.md and handlers.md; a face, an app, a panel, a key bar, the strip, the prompt bar or a wallpaper their own file too.
 A snippet there that doesn't start with `widget "…" {` is a part of one: it goes inside a file's braces, with the
 sources and states it reads (`load`, `cpu`) declared there.
 
 | read | for |
 |---|---|
 | docs/declarations.md | sources (`cmd`, `http`, `ws`, `stream`, `file`, `clock`), state, lets, triggers (`every`, `every frame`, `at`, `when`, `on`, `on … each`), putting values into commands and URLs, `requires` and working without Linux |
-| docs/android.md | the phone's data: battery, power, the device and system, network, SIM, media, notifications, volume, the next alarm, modes, apps, recent apps, the drawer, the strip, agents, key bar modifiers, speech, location, calendar, motion, AirPods, calls and contacts, text messages |
+| docs/android.md | the phone's data: battery, power, the device and system, network, SIM, media, notifications, volume, the next alarm, modes, apps, recent apps, the drawer, the strip, the prompt bar, agents, key bar modifiers, speech, location, calendar, motion, AirPods, calls and contacts, text messages |
 | docs/expressions.md | operators and every function, dates and times, numbers, changing lists and maps, chance |
 | docs/nodes.md | every node and its properties, the tile's size, text in pieces, fonts, gradients, frosted glass, images from the web, components, Terminal, Browser |
 | docs/handlers.md | handlers, every action, sending to web APIs with `post`, tokens and passwords, sounds |
@@ -113,6 +113,7 @@ sources and states it reads (`load`, `cpu`) declared there.
 | docs/panels.md | panels a swipe opens, the app drawer among them |
 | docs/keybar.md | the terminal key bar over the keyboard |
 | docs/strip.md | the strip of recent apps above home's prompt bar |
+| docs/bar.md | the prompt bar's contents, a file of your own |
 | docs/wallpapers.md | animated wallpapers for the lock screen and home |
 | docs/home.md | home's layout.toml, presets, and reaching a running widget from scripts with `owl-send` |
 | docs/sharing.md | the widget store, and sharing a file as a link or QR code |
@@ -154,7 +155,7 @@ docs say what's current.
 | drawing | `examples/90-analog-clock` (Canvas), `50-koi` (pixel art, taps), `60-owl` (sprites, a pet that keeps its state), `examples/92-aurora` and `examples/89-lava` (Shader) |
 | a game | `examples/space-bounce` (an app: `every frame` moving things by their speed, steering by tilting with `android.motion`, aiming with a finger, a Shader grid behind a Canvas), `examples/sky-raid` (a pixel-art scrolling shooter: sprites in one palette, a pixel font drawn with `sprite`, scrolling ground from a Shader, stages and a boss, keeping under 2000 drawing calls, the limit before owl 28), `examples/canyon-run` (3D: a Canvas `scene` of terrain tiles laid end to end, models spawned ahead and dropped behind, hits as distances, a camera following the ship, `project` for a sun behind the scene) |
 | faces, a whole page | `examples/00-start` (frost, Grid, spans), `examples/01-minimal`, `examples/02-pixel`, `examples/03-matrix`, `examples/photo-panels` (photos picked on the phone with `pickImage`, kept in a persisted list) |
-| panels and the prompt bar | `drawer.owl` (lazy lists, search with rank, Popup), `controls.owl` (the phone's switches, volume, media and notifications), `examples/65-ai-bar` (android.agents, ask, open) |
+| panels and the prompt bar | `drawer.owl` (lazy lists, search with rank, Popup), `controls.owl` (the phone's switches, volume, media and notifications), `examples/65-ai-bar` (android.agents, ask, open), `examples/bar` (the prompt bar itself: android.bar, bar, push to talk) |
 | an animated wallpaper, for the lock screen or home | `wallpaper-aurora` (Shader, tilt), `wallpaper-horizon` (the time of day, pixel art), `wallpaper-jellyfish` (a living thing, darker at night), `wallpaper-digital-eye` (drawn in digits, looks around at random), a Canvas one in docs/wallpapers.md |
 | the strip above the prompt bar | `strip.owl` (android.strip, a Row that scrolls, a long-press menu), `examples/strip-pinned` (apps kept in place, sized to fit) |
 | the terminal key bar | `keybar.owl`, `examples/keybar-layers` (latch, layers), `examples/keybar-vim`, `examples/keybar-gamepad`, `examples/keybar-commands` (typeText) |
@@ -164,7 +165,7 @@ docs say what's current.
 
 ## Limits
 
-A widget's tile has at most 500 nodes (a face, an app, a panel, a key bar, the strip or a widget's `screen { }` 1000), 4000 drawing calls per frame, lists of 1000
+A widget's tile has at most 500 nodes (a face, an app, a panel, a key bar, the strip, the prompt bar or a widget's `screen { }` 1000), 4000 drawing calls per frame, lists of 1000
 items, 64 images and 128 SVGs on show at once (a view with more draws only those, and says so
 in `.errors/`), and a step budget per update. Launchers before owl 28 stop at 2000 drawing calls
 and 32 images: a file that needs more declares `owl: 28`. A widget that draws slowly animates at

@@ -1340,8 +1340,8 @@ class LangTest {
         assertNotNull(keys.onKey)
         assertTrue(compileError("panel {\n meta { owl: 11 }\n Text { text: 1; onKey: close() } }").contains("onKey goes at the top of a panel"))
         assertTrue(compileError("panel {\n meta { owl: 11 }\n screen { Text { text: 1 } } }").contains("a panel is a screen already"))
-        assertTrue(compileError("app {\n meta { owl: 11 }\n Text { text: query } }").contains("only a panel has"))
-        assertTrue(compileError("widget {\n meta { owl: 11 }\n Text { text: query } }").contains("only a panel has"))
+        assertTrue(compileError("app {\n meta { owl: 11 }\n Text { text: query } }").contains("only a panel or the bar has"))
+        assertTrue(compileError("widget {\n meta { owl: 11 }\n Text { text: query } }").contains("only a panel or the bar has"))
         Compiler.compile("panel {\n meta { owl: 11 }\n state query = 1\n Text { text: query } }")
     }
 
@@ -1440,11 +1440,52 @@ class LangTest {
         assertTrue(compileError("strip {\n meta { owl: 24 }\n screen { Text { text: 1 } } }").contains("a strip has no screen { }"))
         assertTrue(compileError("strip {\n meta { owl: 24 }\n Text { text: 1; onTap: close() } }").contains("the strip stays on home"))
         assertTrue(compileError("strip {\n meta { owl: 24 }\n}").contains("a strip needs at least one node"))
-        assertTrue(compileError("strip {\n meta { owl: 24 }\n Browser { url: \"https://example.com\" } }").contains("or the strip"))
+        assertTrue(compileError("strip {\n meta { owl: 24 }\n Browser { url: \"https://example.com\" } }").contains("the strip or the prompt bar"))
         assertTrue(compileError("widget {\n meta { owl: 23 }\n source s = android.strip\n Text { text: 1 } }").contains("needs owl 24"))
         assertTrue(compileError("widget {\n meta { owl: 23 }\n Row { scroll: true; Text { text: 1 } } }").contains("needs owl 24"))
         Compiler.compile("widget {\n meta { owl: 24 }\n Row { scroll: true; Text { text: 1 } } }")
         assertTrue(compileError("widget {\n meta { owl: 24 }\n Row { scroll: true; wrap: true; Text { text: 1 } } }").contains("drop scroll or wrap"))
+    }
+
+    @Test fun thePromptBarIsAFileOfItsOwn() {
+        val p =
+            Compiler.compile(
+                "bar \"mine\" {\n meta { owl: 33 }\n source b = android.bar\n" +
+                    " Row { Input { text: b.listening ? b.heard : query; placeholder: b.hint; onChange: bar(\"set\", value); onSubmit: bar(\"submit\") }\n" +
+                    " Box { onTap: bar(\"listen\"); onLongPress: bar(\"hold\"); onRelease: bar(\"release\"); Text { text: b.agent.bin } } } }",
+            )
+        assertEquals(OwlKind.Bar, p.kind)
+        assertEquals("mine", p.name)
+        assertTrue(p.root.isEmpty())
+        assertEquals(1, p.screen!!.size)
+        assertFalse(p.needsLinux)
+        assertEquals(OwlKind.Bar, OwlKind.of("// mine\nbar \"x\" { }"))
+        val host = TestHost(p)
+        val env = Env.root(host)
+        val row = (p.screen.single() as WNode.Element).children.map { it as WNode.Element }
+        row[0].handlers["onChange"]!!.run(env, listOf(Str("hi")))
+        row[0].handlers["onSubmit"]!!.run(env, listOf(Str("hi")))
+        row[1].handlers["onTap"]!!.run(env, listOf(Num(0.0), Num(0.0)))
+        row[1].handlers["onLongPress"]!!.run(env, listOf(Num(0.0), Num(0.0)))
+        row[1].handlers["onRelease"]!!.run(env, emptyList())
+        assertEquals(listOf("bar set, hi", "bar submit", "bar listen", "bar hold", "bar release"), host.actions)
+
+        val node = " Text { text: 1 }"
+        assertTrue(compileError("bar {\n meta { owl: 32 }\n$node }").contains("needs owl 33"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n size: 2x2\n$node }").contains("the launcher frames it"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n onTap: bar(\"clear\")\n$node }").contains("handlers go on the nodes inside"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n screen {$node } }").contains("a bar has no screen { }"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n}").contains("a bar needs at least one node"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n Text { text: 1; onTap: close() } }").contains("the bar stays on home"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n Browser { url: \"https://example.com\" } }").contains("or the prompt bar"))
+        assertTrue(compileError("widget {\n meta { owl: 33 }\n Text { text: 1; onTap: bar(\"clear\") } }").contains("only in a bar"))
+        assertTrue(compileError("panel {\n meta { owl: 33 }\n source b = android.bar\n$node }").contains("only a bar"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n Text { text: 1; onPress: bar(\"listen\") } }").contains("put it in onTap"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n every 5s { bar(\"submit\") }\n$node }").contains("not in a trigger"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n Text { text: 1; onTap: bar(\"set\") } }").contains("bar(\"set\", text)"))
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n Text { text: 1; onTap: bar(\"open\") } }").contains("bar takes set"))
+        assertTrue(compileError("strip {\n meta { owl: 33 }\n Text { text: query } }").contains("only a panel or the bar has"))
+        Compiler.compile("bar {\n meta { owl: 33 }\n every 5s { bar(\"cancel\") }\n Text { text: 1; onPress: bar(\"submit\"); onRelease: bar(\"release\") } }")
     }
 
     @Test fun extraKeysAreAFileOfTheirOwn() {

@@ -166,4 +166,26 @@
     <string name="style_wallpaper_like_home">sama seperti layar utama</string>
     <string name="style_wallpaper_image">gambar</string>
     <string name="style_wallpaper_lock_use">tampilkan di layar kunci</string>
+    <string name="style_prompt_bar">bilah prompt</string>
+    <string name="style_bar_on_home">di layar utama</string>
+    <string name="style_bar_position">posisi</string>
+    <string name="style_bar_bottom">bawah</string>
+    <string name="style_bar_top">atas</string>
+    <string name="style_bar_hint">petunjuk</string>
+    <string name="style_bar_hint_own">bawaan launcher</string>
+    <string name="style_bar_hint_title">teks saat bilah kosong</string>
+    <string name="style_bar_hint_message">kosong: petunjuk bawaan launcher</string>
+    <string name="style_bar_height">tinggi</string>
+    <string name="style_text_size">ukuran teks</string>
+    <string name="style_bar_agent">tanya agen</string>
+    <string name="style_bar_voice">suara</string>
+    <string name="style_border">warna bingkai</string>
+    <string name="style_color_theme">tema</string>
+    <string name="style_bar_follows">opasitas, kaca buram, bingkai, dan sudut mengikuti widget sampai diubah di sini</string>
+    <string name="style_bar_contents">isi</string>
+    <string name="style_bar_built_in">bawaan</string>
+    <string name="gestures_bar_until_fixed">bilah prompt memakai bawaan sampai ini diperbaiki: %1$s</string>
+    <string name="gestures_bar_missing">bilah prompt memakai bawaan: bar.file menyebut file yang tidak ada</string>
+    <string name="gestures_bar_not_a_bar">bilah prompt memakai bawaan: file ini bukan file bar \"…\" { }</string>
+    <string name="gestures_bar_needs_linux">bilah prompt memakai bawaan selama Linux tidak berjalan: file ini membutuhkannya</string>
 </resources>

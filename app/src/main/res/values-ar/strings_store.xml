@@ -244,4 +244,7 @@
     <string name="store_kind_wallpapers">خلفيات متحركة</string>
     <string name="store_kind_wallpaper">خلفية متحركة</string>
     <string name="store_pick_wallpaper">اختر خلفية متحركة لترى ما تقرؤه</string>
+    <string name="store_kind_bars">أشرطة إدخال</string>
+    <string name="store_kind_bar">شريط إدخال</string>
+    <string name="store_pick_bar">اختر شريط إدخال لترى ما يثبّته وما يشغّله</string>
 </resources>

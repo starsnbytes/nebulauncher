@@ -160,4 +160,7 @@
     <string name="store_kind_wallpapers">animált háttérképek</string>
     <string name="store_kind_wallpaper">animált háttérkép</string>
     <string name="store_pick_wallpaper">válasszon egy animált háttérképet, hogy lássa, mit olvas</string>
+    <string name="store_kind_bars">parancssorok</string>
+    <string name="store_kind_bar">parancssor</string>
+    <string name="store_pick_bar">válasszon egy parancssort, hogy lássa, mit telepít és futtat</string>
 </resources>

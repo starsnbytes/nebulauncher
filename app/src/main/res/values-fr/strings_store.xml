@@ -180,4 +180,7 @@
     <string name="store_kind_wallpapers">fonds d’écran animés</string>
     <string name="store_kind_wallpaper">fond d’écran animé</string>
     <string name="store_pick_wallpaper">choisis un fond d’écran animé pour voir ce qu’il lit</string>
+    <string name="store_kind_bars">barres de saisie</string>
+    <string name="store_kind_bar">barre de saisie</string>
+    <string name="store_pick_bar">choisis une barre de saisie pour voir ce qu’elle installe et exécute</string>
 </resources>

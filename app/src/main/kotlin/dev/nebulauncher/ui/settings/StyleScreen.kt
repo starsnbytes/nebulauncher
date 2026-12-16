@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.rememberCoroutineScope
@@ -91,6 +92,7 @@ import dev.nebulauncher.terminal.TerminalLibrary
 import dev.nebulauncher.preset.Preset
 import dev.nebulauncher.preset.PresetDirs
 import dev.nebulauncher.preset.PresetStore
+import dev.nebulauncher.preset.ColorSpec
 import dev.nebulauncher.preset.Setting
 import dev.nebulauncher.preset.Style
 import dev.nebulauncher.preset.StyleStore
@@ -137,9 +139,13 @@ import dev.nebulauncher.ui.home.initials
 import dev.nebulauncher.ui.home.showsLabel
 import dev.nebulauncher.ui.home.tileFrame
 import dev.nebulauncher.ui.home.tileIconSize
+import dev.nebulauncher.ui.home.barProblem
+import dev.nebulauncher.widgets.lang.OwlKind
+import dev.nebulauncher.widgets.newOwlCommand
 import dev.nebulauncher.ui.keyStepped
 import dev.nebulauncher.ui.menuLongPresses
 import dev.nebulauncher.ui.passesKeys
+import dev.nebulauncher.ui.promptTile
 import dev.nebulauncher.ui.tile
 
 @Composable
@@ -182,6 +188,7 @@ fun StyleScreen(
             NumberSlider(R.string.style_opacity, style, Style.TILE_OPACITY)
             Flag(R.string.style_frosted_glass, R.string.style_on, R.string.style_off, style, Style.TILE_FROST)
             WidgetPreview()
+            PromptBarSection(runtime, onAgent)
             Heading(R.string.style_screens)
             Flag(R.string.style_screens_frame, R.string.style_screens_wrap, R.string.style_screens_inset, style, Style.SCREEN_WRAP)
             if (!style.style[Style.SCREEN_WRAP]) Stepper(R.string.style_gaps_out, style, Style.SCREEN_GAPS_OUT)
@@ -527,6 +534,7 @@ private fun HomePreview(runtime: Runtime) {
     val mono = LauncherStyle.monochromeIcons
     val bare = LauncherStyle.bareAppIcons
     PreviewScreen {
+        if (LauncherStyle.promptShown && LauncherStyle.promptOnTop) Box(Modifier.fillMaxWidth().height(32.dp).promptTile())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(HomeGap)) {
             for (i in 0 until columns) {
                 val app = apps.getOrNull(i)
@@ -549,7 +557,154 @@ private fun HomePreview(runtime: Runtime) {
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().height(32.dp).tile())
+        if (LauncherStyle.promptShown && !LauncherStyle.promptOnTop) Box(Modifier.fillMaxWidth().height(32.dp).promptTile())
+    }
+}
+
+@Composable
+private fun PromptBarSection(
+    runtime: Runtime,
+    onAgent: (title: String, command: (bin: String) -> String) -> Unit,
+) {
+    val style = runtime.style
+    Heading(R.string.style_prompt_bar)
+    Flag(R.string.style_bar_on_home, R.string.style_shown, R.string.style_hidden, style, Style.BAR_SHOWN)
+    ChoiceOption(R.string.style_bar_position, listOf(R.string.style_bar_bottom to "bottom", R.string.style_bar_top to "top"), Style.BAR_POSITION, style)
+    BarContentsOption(runtime, onAgent)
+    HintOption(style)
+    Stepper(R.string.style_bar_height, style, Style.BAR_HEIGHT)
+    Stepper(R.string.style_text_size, style, Style.BAR_TEXT_SIZE, unit = " sp")
+    Flag(R.string.style_bar_agent, R.string.style_on, R.string.style_off, style, Style.BAR_AGENT)
+    Flag(R.string.style_bar_voice, R.string.style_on, R.string.style_off, style, Style.BAR_VOICE)
+    SliderRow(stringResource(R.string.style_opacity), style.style.resolved(Style.BAR_OPACITY), Style.BAR_OPACITY.follows.range, { v -> style.update { it.with(Style.BAR_OPACITY, v) } }) {
+        style.update { it.with(Style.BAR_OPACITY, null) }
+    }
+    val frost = style.style.resolved(Style.BAR_FROST)
+    StyleOption(
+        R.string.style_frosted_glass,
+        listOf(stringResource(R.string.style_on), stringResource(R.string.style_off)),
+        if (frost) 0 else 1,
+        reset = unsetter(style, Style.BAR_FROST),
+    ) { i -> style.update { it.with(Style.BAR_FROST, i == 0) } }
+    BorderColorOption(style, Style.BAR_BORDER)
+    val width = Style.BAR_BORDER_WIDTH
+    StepperRow(
+        stringResource(R.string.style_border_width),
+        style.style.resolved(width),
+        width.follows.range,
+        " dp",
+        set = { v -> style.update { it.with(width, v.coerceIn(width.follows.range)) } },
+        reset = unsetter(style, width),
+    )
+    val corners = style.style.resolved(Style.BAR_CORNERS)
+    StyleOption(
+        R.string.style_corners,
+        Corners.entries.map { stringResource(it.label) },
+        Corners.entries.indexOfFirst { it.scale.toDouble() == corners },
+        Toml.format(corners),
+        reset = unsetter(style, Style.BAR_CORNERS),
+    ) { i -> style.update { it.with(Style.BAR_CORNERS, Corners.entries[i].scale.toDouble()) } }
+    OptionHint(stringResource(R.string.style_bar_follows), Modifier.padding(bottom = 4.dp))
+    PreviewScreen {
+        Box(Modifier.fillMaxWidth().height(LauncherStyle.promptHeight).promptTile(), contentAlignment = Alignment.CenterStart) {
+            val hint = LauncherStyle.promptHint
+            BasicText(
+                if (hint.isEmpty()) stringResource(R.string.prompt_hint_apps) else hint,
+                Modifier.padding(horizontal = 12.dp),
+                style = Mono.copy(color = Palette.muted, fontSize = LauncherStyle.promptTextSize),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BarContentsOption(
+    runtime: Runtime,
+    onAgent: (title: String, command: (bin: String) -> String) -> Unit,
+) {
+    val style = runtime.style
+    val name = style.style[Style.BAR_FILE]
+    val files = (runtime.widgets.specs.filter { it.kind == OwlKind.Bar }.map { it.file.name } + listOfNotNull(name)).distinct().sorted()
+    val builtIn = stringResource(R.string.style_bar_built_in)
+    DropdownOption(
+        stringResource(R.string.style_bar_contents),
+        value = { BasicText(name ?: builtIn, Modifier.weight(1f, fill = false), style = Mono, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+    ) { close ->
+        ChoicePopup(listOf(null) + files, name, BelowAnchorStart, onDismiss = close, onPick = { file -> style.update { it.with(Style.BAR_FILE, file) } }, label = { it ?: builtIn })
+    }
+    val shown = runtime.widgets.barFile()
+    LocalContext.current.barProblem(shown)?.let {
+        BasicText(it, Modifier.padding(start = LabelWidth), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+    }
+    Row(Modifier.padding(start = LabelWidth)) {
+        shown.second?.let { spec ->
+            BracketAction(stringResource(R.string.style_keybar_edit), Palette.accent) { onAgent("Edit ${spec.name}") { bin -> editWidgetCommand(bin, spec) } }
+        }
+        BracketAction(stringResource(R.string.home_create_with_an_agent), Palette.accent) { onAgent("New prompt bar") { bin -> newOwlCommand(bin, OwlKind.Bar) } }
+    }
+}
+
+private fun <T : Any> unsetter(
+    style: StyleStore,
+    setting: Setting.Follows<T, *>,
+): (() -> Unit)? = if (style.style[setting] == null) null else { { style.update { it.with(setting, null) } } }
+
+@Composable
+private fun HintOption(style: StyleStore) {
+    val hint = style.style[Style.BAR_HINT]
+    var editing by remember { mutableStateOf(false) }
+    val shown = if (hint.isEmpty()) stringResource(R.string.style_bar_hint_own) else hint
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        OptionLabel(stringResource(R.string.style_bar_hint))
+        BasicText(
+            shown,
+            Modifier
+                .weight(1f, fill = false)
+                .frame(1.dp, Palette.border, radius = 12.dp)
+                .clickable { editing = true }
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            style = Mono.copy(color = if (hint.isEmpty()) Palette.muted else Palette.foreground),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (hint.isNotEmpty()) BracketAction(stringResource(R.string.style_reset), Palette.muted) { style.update { it.with(Style.BAR_HINT, "") } }
+    }
+    if (editing) {
+        TextDialog(
+            stringResource(R.string.style_bar_hint_title),
+            hint,
+            stringResource(R.string.editor_save),
+            hint = stringResource(R.string.style_bar_hint_message),
+            onDismiss = { editing = false },
+        ) { text ->
+            editing = false
+            style.update { it.with(Style.BAR_HINT, text.trim()) }
+        }
+    }
+}
+
+private val BORDER_COLORS = listOf(ColorSpec.THEME, "accent", "foreground", "muted", "red", "green", "yellow", "blue", "magenta", "cyan", "orange")
+
+@Composable
+private fun BorderColorOption(
+    style: StyleStore,
+    setting: Setting.Follows<String, Setting.Color>,
+) {
+    val selected = style.style.resolved(setting)
+    val theme = stringResource(R.string.style_color_theme)
+    val label = { spec: String -> if (spec == ColorSpec.THEME) theme else spec }
+    DropdownOption(
+        stringResource(R.string.style_border),
+        value = {
+            Box(Modifier.padding(end = 8.dp).size(12.dp).background(LauncherStyle.promptBorder))
+            BasicText(label(selected), Modifier.weight(1f, fill = false), style = Mono.copy(color = Palette.foreground), maxLines = 1)
+        },
+        trailing = { unsetter(style, setting)?.let { BracketAction(stringResource(R.string.style_reset), Palette.muted, onClick = it) } },
+    ) { close ->
+        val options = BORDER_COLORS + listOfNotNull(selected.takeIf { it !in BORDER_COLORS })
+        ChoicePopup(options, selected, BelowAnchorStart, onDismiss = close, onPick = { spec -> style.update { it.with(setting, spec) } }, label = label)
     }
 }
 
@@ -721,6 +876,7 @@ private fun FontOption(
 private fun DropdownOption(
     label: String,
     value: @Composable RowScope.() -> Unit,
+    trailing: @Composable RowScope.() -> Unit = {},
     popup: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -739,6 +895,7 @@ private fun DropdownOption(
             }
             if (open) popup { open = false }
         }
+        trailing()
     }
 }
 
@@ -761,19 +918,38 @@ private fun Stepper(
     @StringRes label: Int,
     style: StyleStore,
     vararg settings: Setting.Number,
+    unit: String = " dp",
 ) {
     val all = settings.toList()
     val setting = all.first()
-    val value = style.style[setting]
-    fun set(v: Double) = style.update { it.with(all) { s -> v.coerceIn(s.range) } }
+    StepperRow(
+        stringResource(label),
+        style.style[setting],
+        setting.range,
+        unit,
+        set = { v -> style.update { it.with(all) { s -> v.coerceIn(s.range) } } },
+        reset = if (all.any { style.style[it] != it.default }) ({ style.update { it.with(all) { s -> s.default } } }) else null,
+    )
+    if (style.style.common(all) == null) OptionHint(stringResource(R.string.style_differ_step), Modifier.padding(bottom = 4.dp))
+}
+
+@Composable
+private fun StepperRow(
+    label: String,
+    value: Double,
+    range: ClosedFloatingPointRange<Double>,
+    unit: String,
+    set: (Double) -> Unit,
+    reset: (() -> Unit)?,
+) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        OptionLabel(stringResource(label))
+        OptionLabel(label)
         val minus = remember { FocusRequester() }
         val plus = remember { FocusRequester() }
         LeftToRight {
             Row(Modifier.frame(1.dp, Palette.border, radius = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                val down = value > setting.range.start
-                val up = value < setting.range.endInclusive
+                val down = value > range.start
+                val up = value < range.endInclusive
                 BasicText(
                     "−",
                     Modifier
@@ -783,7 +959,7 @@ private fun Stepper(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     style = Mono.copy(color = if (down) Palette.foreground else Palette.muted),
                 )
-                BasicText(Toml.format(value) + " dp", Modifier.widthIn(min = 64.dp), style = Mono.copy(textAlign = TextAlign.Center), softWrap = false)
+                BasicText(Toml.format(value) + unit, Modifier.widthIn(min = 64.dp), style = Mono.copy(textAlign = TextAlign.Center), softWrap = false)
                 BasicText(
                     "+",
                     Modifier
@@ -795,11 +971,10 @@ private fun Stepper(
                 )
             }
         }
-        if (all.any { style.style[it] != it.default }) {
-            BracketAction(stringResource(R.string.style_reset), Palette.muted, Modifier.passesKeys(minus, plus)) { style.update { it.with(all) { s -> s.default } } }
+        if (reset != null) {
+            BracketAction(stringResource(R.string.style_reset), Palette.muted, Modifier.passesKeys(minus, plus), onClick = reset)
         }
     }
-    if (style.style.common(all) == null) OptionHint(stringResource(R.string.style_differ_step), Modifier.padding(bottom = 4.dp))
 }
 
 @Composable
@@ -807,21 +982,30 @@ private fun NumberSlider(
     @StringRes label: Int,
     style: StyleStore,
     setting: Setting.Number,
+) = SliderRow(stringResource(label), style.style[setting], setting.range, { v -> style.update { it.with(setting, v) } }) {
+    style.update { it.with(setting, setting.default) }
+}
+
+@Composable
+private fun SliderRow(
+    label: String,
+    value: Double,
+    range: ClosedFloatingPointRange<Double>,
+    onChange: (Double) -> Unit,
+    onReset: () -> Unit,
 ) {
-    val value = style.style[setting]
-    val range = setting.range
+    val update by rememberUpdatedState(onChange)
     fun set(
         x: Float,
         width: Int,
     ) {
         val f = (x / width.coerceAtLeast(1)).coerceIn(0f, 1f)
-        val v = Math.round((range.start + f * (range.endInclusive - range.start)) * 100) / 100.0
-        style.update { it.with(setting, v) }
+        update(Math.round((range.start + f * (range.endInclusive - range.start)) * 100) / 100.0)
     }
     val accent = Palette.accent
     val track = Palette.surface
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        OptionLabel(stringResource(label))
+        OptionLabel(label)
         Spacer(
             Modifier
                 .weight(1f)
@@ -830,10 +1014,10 @@ private fun NumberSlider(
                     val span = range.endInclusive - range.start
                     val v = Math.round((value + by * span / (if (fine) 100 else 20)).coerceIn(range.start, range.endInclusive) * 100) / 100.0
                     if (v == value) return@keyStepped false
-                    style.update { it.with(setting, v) }
+                    update(v)
                     true
-                }.pointerInput(setting) { detectTapGestures { set(it.x, size.width) } }
-                .pointerInput(setting) {
+                }.pointerInput(label) { detectTapGestures { set(it.x, size.width) } }
+                .pointerInput(label) {
                     detectHorizontalDragGestures { change, _ ->
                         change.consume()
                         set(change.position.x, size.width)
@@ -850,7 +1034,7 @@ private fun NumberSlider(
                 },
         )
         BasicText(Toml.format(value), Modifier.widthIn(min = 56.dp).padding(start = 12.dp), style = Mono.copy(textAlign = TextAlignEnd), softWrap = false)
-        BracketAction(stringResource(R.string.style_reset), Palette.muted) { style.update { it.with(setting, setting.default) } }
+        BracketAction(stringResource(R.string.style_reset), Palette.muted, onClick = onReset)
     }
 }
 
@@ -915,11 +1099,17 @@ private fun StyleOption(
     options: List<String>,
     selected: Int,
     custom: String? = null,
+    reset: (() -> Unit)? = null,
     onSelect: (Int) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OptionLabel(stringResource(label))
-        Segments(options, selected, onSelect)
+        if (reset == null) {
+            Segments(options, selected, onSelect)
+        } else {
+            Box(Modifier.weight(1f, fill = false)) { Segments(options, selected, onSelect) }
+            BracketAction(stringResource(R.string.style_reset), Palette.muted, onClick = reset)
+        }
     }
     if (selected < 0 && custom != null) OptionHint(stringResource(R.string.style_custom, custom), Modifier.padding(bottom = 4.dp))
 }

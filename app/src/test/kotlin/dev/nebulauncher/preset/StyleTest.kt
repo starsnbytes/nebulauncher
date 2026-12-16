@@ -233,6 +233,70 @@ class StyleTest {
         assertTrue("# preset = \"…\"\n" in text)
     }
 
+    @Test fun barLookFollowsTheWidgetsUntilSet() {
+        val widgets = Style().with(Style.TILE_OPACITY, 0.5).with(Style.TILE_FROST, true).with(Style.TILE_BORDER, "red").with(Style.TILE_BORDER_WIDTH, 3.0).with(Style.CORNER_SCALE, 1.0)
+        assertEquals(0.5, widgets.resolved(Style.BAR_OPACITY), 0.0)
+        assertTrue(widgets.resolved(Style.BAR_FROST))
+        assertEquals("red", widgets.resolved(Style.BAR_BORDER))
+        assertEquals(3.0, widgets.resolved(Style.BAR_BORDER_WIDTH), 0.0)
+        assertEquals(1.0, widgets.resolved(Style.BAR_CORNERS), 0.0)
+        val t = Toml.parse("[bar]\nopacity = 1\nfrost = false\nborder = \"#00ff00\"\nborder-width = 0\ncorners = 0.5\n")
+        val decoded = StyleFile.decode(t, widgets)
+        assertEquals(emptyList<String>(), decoded.problems)
+        val own = decoded.style.with(Style.TILE_OPACITY, 0.5).with(Style.TILE_FROST, true).with(Style.CORNER_SCALE, 1.0)
+        assertEquals(1.0, own.resolved(Style.BAR_OPACITY), 0.0)
+        assertFalse(own.resolved(Style.BAR_FROST))
+        assertEquals("#00ff00", own.resolved(Style.BAR_BORDER))
+        assertEquals(0.0, own.resolved(Style.BAR_BORDER_WIDTH), 0.0)
+        assertEquals(0.5, own.resolved(Style.BAR_CORNERS), 0.0)
+        assertEquals(t, StyleFile.encode(emptyMap(), decoded.style).filterKeys { it != "version" })
+        assertEquals(Style(), decoded.style.with(Style.BAR_OPACITY, null).with(Style.BAR_FROST, null).with(Style.BAR_BORDER, null).with(Style.BAR_BORDER_WIDTH, null).with(Style.BAR_CORNERS, null))
+    }
+
+    @Test fun badBarValuesKeepThePreviousOne() {
+        val previous = Style().with(Style.BAR_OPACITY, 0.4).with(Style.BAR_HEIGHT, 56.0)
+        val t = mapOf("bar.opacity" to 2.0, "bar.height" to 20.0, "bar.position" to "middle", "bar.border" to "none", "bar.hint" to 3.0, "bar.agent" to "no")
+        val decoded = StyleFile.decode(t, previous)
+        assertEquals(0.4, decoded.style[Style.BAR_OPACITY])
+        assertEquals(56.0, decoded.style[Style.BAR_HEIGHT], 0.0)
+        assertEquals("bottom", decoded.style[Style.BAR_POSITION])
+        assertEquals(null, decoded.style[Style.BAR_BORDER])
+        assertEquals(t.keys.toList(), decoded.problems.map { it.substringBefore(':') })
+        assertTrue(decoded.problems.first(), decoded.problems.first().startsWith("bar.opacity: takes a number from 0 to 1; keeping 0.4"))
+        assertTrue(decoded.problems[3], decoded.problems[3].endsWith("keeping it unset"))
+    }
+
+    @Test fun anEmptyHintIsTheLaunchersOwn() {
+        assertEquals("", Style()[Style.BAR_HINT])
+        val empty = StyleFile.decode(mapOf("bar.hint" to " "))
+        assertEquals(emptyList<String>(), empty.problems)
+        assertEquals(Style(), empty.style)
+        val own = StyleFile.decode(mapOf("bar.hint" to " search… "))
+        assertEquals("search…", own.style[Style.BAR_HINT])
+        assertEquals(1, StyleFile.decode(mapOf("font" to " ")).problems.size)
+    }
+
+    @Test fun barSettingsArePerPreset() {
+        val t = mapOf<String, Any>("bar.shown" to false, "bar.position" to "top", "bar.agent" to false, "bar.voice" to false, "bar.frost" to true, "bar.text-size" to 18.0)
+        val style = StyleFile.perPreset(t)
+        assertFalse(style[Style.BAR_SHOWN])
+        assertEquals("top", style[Style.BAR_POSITION])
+        assertFalse(style[Style.BAR_AGENT])
+        assertFalse(style[Style.BAR_VOICE])
+        assertEquals(true, style[Style.BAR_FROST])
+        assertEquals(t, StyleFile.encodePerPreset(style).filterKeys { it != "version" })
+        assertTrue(StyleFile.samePerPreset(Style(), StyleFile.perPreset(emptyMap())))
+    }
+
+    @Test fun defaultsTextShowsWhatTheBarFollows() {
+        val bar = StyleFile.defaultsText().substringAfter("\n[bar]\n").substringBefore("\n[")
+        assertTrue(bar, "\n# opacity = 0.88\n" in bar)
+        assertTrue(bar, "\n# frost = false\n" in bar)
+        assertTrue(bar, "\n# border = \"theme\"\n" in bar)
+        assertTrue(bar, "\nhint = \"\"\n" in bar)
+        assertTrue(bar, "\nheight = 48\n" in bar)
+    }
+
     @Test fun aMigrationPerVersion() {
         assertEquals(StyleFile.VERSION - StyleFile.OLDEST, StyleFile.MIGRATIONS.size)
     }

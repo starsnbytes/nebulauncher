@@ -159,4 +159,26 @@
     <string name="style_wallpaper_like_home">mint a kezdőképernyőn</string>
     <string name="style_wallpaper_image">kép</string>
     <string name="style_wallpaper_lock_use">megjelenítés a lezárási képernyőn</string>
+    <string name="style_prompt_bar">parancssor</string>
+    <string name="style_bar_on_home">a kezdőképernyőn</string>
+    <string name="style_bar_position">helyzet</string>
+    <string name="style_bar_bottom">lent</string>
+    <string name="style_bar_top">fent</string>
+    <string name="style_bar_hint">tipp</string>
+    <string name="style_bar_hint_own">a launcheré</string>
+    <string name="style_bar_hint_title">amit az üres sor mutat</string>
+    <string name="style_bar_hint_message">üresen: a launcher tippje</string>
+    <string name="style_bar_height">magasság</string>
+    <string name="style_text_size">betűméret</string>
+    <string name="style_bar_agent">ügynök kérdezése</string>
+    <string name="style_bar_voice">hang</string>
+    <string name="style_border">keret színe</string>
+    <string name="style_color_theme">téma</string>
+    <string name="style_bar_follows">a fedettség, a tejüveg, a keret és a sarkok a widgeteket követik, amíg itt meg nem változtatod</string>
+    <string name="style_bar_contents">tartalom</string>
+    <string name="style_bar_built_in">beépített</string>
+    <string name="gestures_bar_until_fixed">a parancssor a beépített, amíg ki nem javítod: %1$s</string>
+    <string name="gestures_bar_missing">a parancssor a beépített: a bar.file nem létező fájlt ad meg</string>
+    <string name="gestures_bar_not_a_bar">a parancssor a beépített: ez a fájl nem bar \"…\" { } fájl</string>
+    <string name="gestures_bar_needs_linux">amíg a Linux nem fut, a parancssor a beépített: ennek a fájlnak kell</string>
 </resources>
