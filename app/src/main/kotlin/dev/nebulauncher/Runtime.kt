@@ -702,7 +702,7 @@ class Runtime(
         wm.appWindows.firstOrNull { it.appId == appId }?.let { if (bringToFront(it)) return }
         launchedNames[appId] = name
         if (agent != null) launchedAgents[appId] = agent
-        val args = command?.let { " -e bash -c " + shellQuote(it) }.orEmpty()
+        val args = command?.let { " -e bash -c " + shellQuote(it) } ?: " --working-directory=${Proot.GUEST_CONFIG}"
         launch("foot --app-id=$appId${terminalFont.optionFor(appId, command)}$args")
     }
 
@@ -725,7 +725,7 @@ class Runtime(
         if (app.exec == EDIT_COMMAND) return edit()
         if (app.exec == VOICE_COMMAND) return if (style.style[Style.BAR_VOICE]) openVoice() else Unit
         if (app.terminal) return terminal(app.exec, app.name)
-        if (app.exec == TERMINAL_COMMAND && builtInTerminal) return terminal(null, app.name)
+        if (app.exec == TERMINAL_COMMAND) return terminal(null, app.name)
         // Single-instance apps exit on a second launch, showing nothing. Quickshell apps (App Finder) all share the
         // app_id org.quickshell; their window title is their name.
         wm.appWindows

@@ -138,7 +138,7 @@ class TerminalSessionTest {
 
     @Test fun guestScript() {
         assertEquals(
-            "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); exec env COLORTERM=truecolor setsid -c \"\${shell:-/bin/bash}\"",
+            "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); cd /root/.config/nebulauncher 2>/dev/null; exec env COLORTERM=truecolor setsid -c \"\${shell:-/bin/bash}\"",
             TerminalSession.guestScript(null),
         )
         assertEquals(

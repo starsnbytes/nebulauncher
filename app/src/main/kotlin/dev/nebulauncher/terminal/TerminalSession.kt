@@ -160,7 +160,8 @@ class TerminalSession(
         /** foot also sets COLORTERM. */
         fun guestScript(command: String?): String {
             val program = command?.let { "bash -c ${shellQuote(it)}" } ?: "\"\${shell:-/bin/bash}\""
-            return "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); exec env COLORTERM=truecolor setsid -c $program"
+            val start = if (command == null) "cd ${Proot.GUEST_CONFIG} 2>/dev/null; " else ""
+            return "shell=\$(getent passwd \"\$(id -u)\" | cut -d: -f7); ${start}exec env COLORTERM=truecolor setsid -c $program"
         }
     }
 }

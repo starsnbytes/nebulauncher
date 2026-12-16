@@ -285,6 +285,8 @@ class Proot(
 
         const val GUEST_DOWNLOADS = "$GUEST_HOME/Downloads"
 
+        const val GUEST_CONFIG = "$GUEST_HOME/.config/nebulauncher"
+
         const val GUEST_RUNTIME_DIR = "/run/user/0"
 
         private const val FAST_LANE = "/usr/local/lib/libfastpath.so"
