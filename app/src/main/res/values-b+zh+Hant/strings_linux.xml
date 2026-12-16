@@ -182,4 +182,8 @@
     <string name="linux_welcome_intro">一次換掉整體外觀的預設組、你的 Android 應用程式，以及主畫面小工具。Arch Linux 再帶來終端機應用程式和程式開發代理，現在安裝，或之後在設定裡安裝都可以。</string>
     <string name="licenses_use_omarchy_preset">預設預設組的顏色和桌布，以及 Linux 應用程式的顏色範本</string>
     <string name="licenses_use_upstream">本應用程式分支自的啟動器</string>
+    <string name="linux_step_verify">檢查下載內容的簽章</string>
+    <string name="linux_error_signature">下載內容與 Arch Linux ARM 的簽章不符，因此沒有安裝任何東西</string>
+    <string name="linux_error_no_signature">請把封存檔的簽章 %1$s 放在它旁邊</string>
+    <string name="licenses_use_bouncycastle">檢查 Linux 下載內容的簽章</string>
 </resources>

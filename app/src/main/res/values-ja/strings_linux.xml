@@ -182,4 +182,8 @@
     <string name="linux_welcome_intro">見た目をまるごと切り替えるプリセット、Android アプリ、そしてホーム画面のウィジェット。Arch Linux を追加すると、ターミナルアプリとコーディングエージェントも使えます。追加は今すぐでも、あとから設定でもできます。</string>
     <string name="licenses_use_omarchy_preset">デフォルトのプリセットの色と壁紙、Linux アプリの色テンプレート</string>
     <string name="licenses_use_upstream">このアプリのフォーク元のランチャー</string>
+    <string name="linux_step_verify">ダウンロードの署名の確認</string>
+    <string name="linux_error_signature">ダウンロードが Arch Linux ARM の署名と一致しないため、何もインストールしていません</string>
+    <string name="linux_error_no_signature">アーカイブの署名 %1$s を同じ場所に置いてください</string>
+    <string name="licenses_use_bouncycastle">Linux のダウンロードの署名の確認</string>
 </resources>

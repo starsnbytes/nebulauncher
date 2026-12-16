@@ -167,4 +167,8 @@
     <string name="linux_welcome_intro">พรีเซ็ตสำหรับหน้าตาทั้งหมด แอป Android ของคุณ และวิดเจ็ตอยู่ด้วยกันบนหน้าจอหลัก ส่วน Arch Linux จะเพิ่มแอปเทอร์มินัลและเอเจนต์เขียนโค้ด ติดตั้งตอนนี้หรือภายหลังในการตั้งค่าก็ได้</string>
     <string name="licenses_use_omarchy_preset">สีและวอลเปเปอร์ของพรีเซ็ตเริ่มต้น และเทมเพลตสีสำหรับแอป Linux</string>
     <string name="licenses_use_upstream">ลันเชอร์ต้นทางที่แอปนี้ฟอร์กมา</string>
+    <string name="linux_step_verify">กำลังตรวจสอบลายเซ็นของไฟล์ที่ดาวน์โหลด</string>
+    <string name="linux_error_signature">ไฟล์ที่ดาวน์โหลดไม่ตรงกับลายเซ็นของ Arch Linux ARM จึงไม่ได้ติดตั้งอะไร</string>
+    <string name="linux_error_no_signature">วางลายเซ็นของไฟล์เก็บถาวร %1$s ไว้ข้างกัน</string>
+    <string name="licenses_use_bouncycastle">ตรวจสอบลายเซ็นของไฟล์ Linux ที่ดาวน์โหลด</string>
 </resources>

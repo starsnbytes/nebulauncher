@@ -245,4 +245,8 @@
     <string name="linux_welcome_intro">إعدادات مسبقة للمظهر كله، وتطبيقات Android التي لديك، وأدوات على الشاشة الرئيسية. ويضيف Arch Linux تطبيقات الطرفية ووكلاء البرمجة، الآن أو لاحقا من الإعدادات.</string>
     <string name="licenses_use_omarchy_preset">ألوان الإعداد المسبق الافتراضي وخلفيته، وقوالب الألوان لتطبيقات Linux</string>
     <string name="licenses_use_upstream">المشغّل الذي يُعد هذا التطبيق نسخة متفرعة منه</string>
+    <string name="linux_step_verify">التحقق من توقيع التنزيل</string>
+    <string name="linux_error_signature">التنزيل لا يطابق توقيع Arch Linux ARM، لذا لم يُثبَّت شيء</string>
+    <string name="linux_error_no_signature">ضع توقيع الأرشيف، %1$s، بجانبه</string>
+    <string name="licenses_use_bouncycastle">يتحقق من توقيع تنزيل Linux</string>
 </resources>

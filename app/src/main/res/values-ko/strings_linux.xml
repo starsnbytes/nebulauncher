@@ -230,4 +230,8 @@
     <string name="linux_welcome_intro">전체 모습을 바꾸는 프리셋, Android 앱, 홈 화면 위젯을 제공합니다. Arch Linux를 설치하면 터미널 앱과 코딩 에이전트도 쓸 수 있으며, 지금 또는 나중에 설정에서 설치할 수 있습니다.</string>
     <string name="licenses_use_omarchy_preset">기본 프리셋의 색상과 배경화면, Linux 앱용 색상 템플릿</string>
     <string name="licenses_use_upstream">이 앱이 포크한 원본 런처</string>
+    <string name="linux_step_verify">다운로드 서명 확인</string>
+    <string name="linux_error_signature">다운로드가 Arch Linux ARM의 서명과 일치하지 않아 아무것도 설치하지 않았습니다</string>
+    <string name="linux_error_no_signature">아카이브의 서명 %1$s 파일을 그 옆에 두세요</string>
+    <string name="licenses_use_bouncycastle">Linux 다운로드의 서명 확인</string>
 </resources>

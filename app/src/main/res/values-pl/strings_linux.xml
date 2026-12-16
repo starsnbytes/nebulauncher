@@ -239,4 +239,8 @@
     <string name="linux_welcome_intro">Presety całego wyglądu, twoje aplikacje na Androida i widżety na ekranie głównym. Arch Linux dodaje aplikacje terminalowe i agentów kodujących, teraz lub później w ustawieniach.</string>
     <string name="licenses_use_omarchy_preset">kolory i tapeta domyślnego presetu oraz szablony kolorów dla aplikacji Linuksa</string>
     <string name="licenses_use_upstream">launcher, którego forkiem jest ta aplikacja</string>
+    <string name="linux_step_verify">Sprawdzanie podpisu pobranego pliku</string>
+    <string name="linux_error_signature">pobrany plik nie zgadza się z podpisem Arch Linux ARM, więc nic nie zostało zainstalowane</string>
+    <string name="linux_error_no_signature">połóż obok archiwum jego podpis, %1$s</string>
+    <string name="licenses_use_bouncycastle">sprawdza podpis pobranego Linuksa</string>
 </resources>

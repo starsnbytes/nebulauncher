@@ -10,6 +10,7 @@ import dev.nebulauncher.R
 import dev.nebulauncher.system.CountingInputStream
 import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.net.openHttp
+import dev.nebulauncher.system.readUpTo
 import dev.nebulauncher.upgrade.Provisioner
 import dev.nebulauncher.upgrade.StepJournal
 import dev.nebulauncher.upgrade.writeAtomically
@@ -29,8 +30,10 @@ import java.util.zip.GZIPInputStream
 import kotlin.concurrent.thread
 
 private const val TAG = "bootstrap"
-private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
+private val ROOTFS_MIRRORS = listOf("de3", "fl.us", "mi.us", "ca.us").map { "https://$it.mirror.archlinuxarm.org/os/" }
 private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
+private const val ROOTFS_KEY = "security/archlinuxarm.asc"
+private const val SIGNATURE_BYTES = 16 * 1024
 
 private const val NETWORK_TRIES = 3
 
@@ -220,6 +223,10 @@ class Bootstrap(
 
     @Volatile private var connection: HttpURLConnection? = null
 
+    private var mirror = 0
+
+    private val rootfsUrl get() = ROOTFS_MIRRORS[mirror % ROOTFS_MIRRORS.size] + TARBALL
+
     val cancellable get() = !journal.setupComplete && !cancelled
 
     /**
@@ -363,6 +370,7 @@ class Bootstrap(
             } catch (e: Exception) {
                 throw if (e.outOfSpace()) outOfSpace(e) else e
             }
+        verify(tarball)
         try {
             extract(tarball)
         } catch (e: Exception) {
@@ -370,10 +378,45 @@ class Bootstrap(
                 runCatching { LauncherData.deleteTree(proot.rootfs) }
                 throw if (e is NoRetry || e is CancellationException) e else outOfSpace(e)
             }
-            if (tarball.parentFile == context.cacheDir) tarball.delete()
             throw e
         }
         tarball.delete()
+    }
+
+    private fun verify(tarball: File) {
+        report(Stage.Download, text(R.string.linux_step_verify))
+        val supplied = tarball.parentFile != context.cacheDir
+        val signature =
+            if (supplied) {
+                File("${tarball.path}.sig").takeIf { it.isFile && it.length() <= SIGNATURE_BYTES }?.readBytes()
+                    ?: throw NoRetry(text(R.string.linux_error_no_signature, "$TARBALL.sig"))
+            } else {
+                fetchSignature()
+            }
+        try {
+            context.assets.open(ROOTFS_KEY).use { RootfsSignature.verify(tarball, signature, it) }
+        } catch (e: Exception) {
+            Log.w(TAG, "rootfs signature", e)
+            if (supplied) throw NoRetry(text(R.string.linux_error_signature), e)
+            tarball.delete()
+            throw IOException(text(R.string.linux_error_signature), e)
+        }
+    }
+
+    private fun fetchSignature(): ByteArray {
+        val conn = openHttp("$rootfsUrl.sig")
+        connection = conn
+        try {
+            checkCancelled()
+            if (conn.responseCode != 200) error(text(R.string.linux_error_http, conn.responseCode))
+            return conn.inputStream.use { it.readUpTo(SIGNATURE_BYTES + 1) }.also { check(it.size <= SIGNATURE_BYTES) { text(R.string.linux_error_signature) } }
+        } catch (e: Exception) {
+            mirror++
+            throw e
+        } finally {
+            connection = null
+            conn.disconnect()
+        }
     }
 
     private fun requireSpace(bytes: Long) {
@@ -396,11 +439,15 @@ class Bootstrap(
         val validator = File(context.cacheDir, "$TARBALL.version")
         requireSpace(TARBALL_SPACE - (if (partial.exists()) partial.length() else 0L) + SYSTEM_SPACE)
         report(Stage.Download, text(R.string.linux_step_download), 0f)
-        val conn = openHttp(ROOTFS_URL)
+        val had = partial.length()
+        val conn = openHttp(rootfsUrl)
         connection = conn
         try {
             checkCancelled()
             download(conn, partial, validator)
+        } catch (e: Exception) {
+            if (partial.length() == had) mirror++
+            throw e
         } finally {
             connection = null
             conn.disconnect()

@@ -237,4 +237,10 @@
     <string name="linux_welcome_intro">Presets for the whole look, your Android apps, and home-screen widgets. Arch Linux adds terminal apps and coding agents, now or later in settings.</string>
     <string name="licenses_use_omarchy_preset">the default preset\'s colors and wallpaper, and the color templates for Linux apps</string>
     <string name="licenses_use_upstream">the launcher this app is a fork of</string>
+    <!-- Setup checks the downloaded Arch Linux ARM archive against its signature before unpacking it. -->
+    <string name="linux_step_verify">Checking the download\'s signature</string>
+    <string name="linux_error_signature">the download doesn\'t match Arch Linux ARM\'s signature, so nothing was installed</string>
+    <!-- Setup found an Arch Linux ARM archive put on the phone by hand, without its signature file. %1$s: the signature\'s file name. -->
+    <string name="linux_error_no_signature">put the archive\'s signature, %1$s, next to it</string>
+    <string name="licenses_use_bouncycastle">checks the Linux download\'s signature</string>
 </resources>

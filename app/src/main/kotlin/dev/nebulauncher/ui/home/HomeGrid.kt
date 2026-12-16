@@ -102,7 +102,9 @@ private class Grid(
     private val across = width - pad.left - pad.right + gap
     private val down = height - pad.top - pad.bottom + gap
 
-    val rows = maxOf(if (turned) portraitRows ?: squareRows(down, across, cols) else squareRows(across, down, cols), used)
+    fun rowsFor(columns: Int) = if (turned) squareRows(down, across, columns) else squareRows(across, down, columns)
+
+    val rows = maxOf((if (turned) portraitRows else null) ?: rowsFor(cols), used)
 
     val cellW = across / (if (turned) rows else cols).toFloat()
     val cellH = down / (if (turned) cols else rows).toFloat()
@@ -360,6 +362,7 @@ internal fun HomeGrid(
             layout.geometry = Triple(grid.cellW, grid.cellH, gap)
             layout.pageSize = wide.width to wide.height
             layout.turned = turned
+            layout.rowsFor = layout.screen to grid::rowsFor
         }
         val grab = with(density) { 20.dp.roundToPx() }
         val sideGrab = with(density) { 36.dp.roundToPx() }

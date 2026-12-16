@@ -185,4 +185,8 @@
     <string name="linux_welcome_intro">Tüm görünüm için ön ayarlar, Android uygulamaların ve ana ekran widget’ları. Arch Linux terminal uygulamaları ve kodlama ajanları ekler; şimdi ya da daha sonra ayarlardan.</string>
     <string name="licenses_use_omarchy_preset">varsayılan ön ayarın renkleri ve duvar kâğıdı, Linux uygulamaları için renk şablonları</string>
     <string name="licenses_use_upstream">bu uygulamanın çatallandığı başlatıcı</string>
+    <string name="linux_step_verify">İndirmenin imzası denetleniyor</string>
+    <string name="linux_error_signature">indirilen dosya Arch Linux ARM imzasıyla eşleşmiyor, bu yüzden hiçbir şey kurulmadı</string>
+    <string name="linux_error_no_signature">arşivin imzasını, %1$s, yanına koyun</string>
+    <string name="licenses_use_bouncycastle">Linux indirmesinin imzasını denetler</string>
 </resources>

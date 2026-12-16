@@ -170,4 +170,8 @@
     <string name="linux_welcome_intro">Előbeállítások a teljes megjelenéshez, az androidos alkalmazásai és widgetek a kezdőképernyőn. Az Arch Linux terminálos alkalmazásokat és kódolóügynököket ad hozzá, most vagy később a beállításokban.</string>
     <string name="licenses_use_omarchy_preset">az alapértelmezett előbeállítás színei és háttérképe, valamint a linuxos alkalmazások színsablonjai</string>
     <string name="licenses_use_upstream">az indító, amelynek ez az alkalmazás egy forkja</string>
+    <string name="linux_step_verify">A letöltés aláírásának ellenőrzése</string>
+    <string name="linux_error_signature">a letöltés nem egyezik az Arch Linux ARM aláírásával, ezért semmi sem települt</string>
+    <string name="linux_error_no_signature">tedd mellé az archívum aláírását, a %1$s fájlt</string>
+    <string name="licenses_use_bouncycastle">ellenőrzi a Linux-letöltés aláírását</string>
 </resources>

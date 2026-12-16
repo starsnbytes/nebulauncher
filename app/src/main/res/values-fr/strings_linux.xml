@@ -188,4 +188,8 @@
     <string name="linux_welcome_intro">Des préréglages pour tout le look, tes applis Android et des widgets pour l’écran d’accueil. Arch Linux ajoute des applis de terminal et des agents de code, maintenant ou plus tard dans les paramètres.</string>
     <string name="licenses_use_omarchy_preset">les couleurs et le fond d\'écran du préréglage par défaut, et les modèles de couleurs pour les applis Linux</string>
     <string name="licenses_use_upstream">le launcher dont cette app est un fork</string>
+    <string name="linux_step_verify">Vérification de la signature du téléchargement</string>
+    <string name="linux_error_signature">le téléchargement ne correspond pas à la signature d’Arch Linux ARM ; rien n’a été installé</string>
+    <string name="linux_error_no_signature">place la signature de l’archive, %1$s, à côté d’elle</string>
+    <string name="licenses_use_bouncycastle">vérifie la signature du téléchargement de Linux</string>
 </resources>

@@ -233,4 +233,8 @@
     <string name="linux_welcome_intro">پیش‌تنظیم‌هایی برای کل ظاهر، برنامه‌های Android شما و ابزارک‌های صفحه اصلی. Arch Linux برنامه‌های ترمینال و عامل‌های برنامه‌نویسی را هم اضافه می‌کند؛ همین حالا یا بعداً در تنظیمات.</string>
     <string name="licenses_use_omarchy_preset">رنگ‌ها و پس‌زمینهٔ پیش‌تنظیم پیش‌فرض، و الگوهای رنگ برای برنامه‌های Linux</string>
     <string name="licenses_use_upstream">لانچری که این برنامه یک انشعاب از آن است</string>
+    <string name="linux_step_verify">بررسی امضای فایل دانلودشده</string>
+    <string name="linux_error_signature">فایل دانلودشده با امضای Arch Linux ARM مطابقت ندارد، پس چیزی نصب نشد</string>
+    <string name="linux_error_no_signature">امضای بایگانی، %1$s، را کنارش بگذارید</string>
+    <string name="licenses_use_bouncycastle">امضای دانلود Linux را بررسی می‌کند</string>
 </resources>

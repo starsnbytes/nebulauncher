@@ -186,4 +186,8 @@
     <string name="linux_welcome_intro">Presets für den ganzen Look, deine Android-Apps und Widgets für den Startbildschirm. Arch Linux bringt Terminal-Apps und Coding-Agenten dazu, jetzt oder später in den Einstellungen.</string>
     <string name="licenses_use_omarchy_preset">farben und hintergrund des standard-presets und die farbvorlagen für linux-apps</string>
     <string name="licenses_use_upstream">der launcher, von dem diese app ein fork ist</string>
+    <string name="linux_step_verify">Signatur des Downloads wird geprüft</string>
+    <string name="linux_error_signature">der download passt nicht zur signatur von Arch Linux ARM; es wurde nichts installiert</string>
+    <string name="linux_error_no_signature">leg die signatur des archivs, %1$s, daneben</string>
+    <string name="licenses_use_bouncycastle">prüft die signatur des Linux-downloads</string>
 </resources>

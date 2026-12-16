@@ -176,4 +176,8 @@
     <string name="linux_welcome_intro">Předvolby pro celý vzhled, vaše aplikace pro Android a widgety na ploše. Arch Linux přidá terminálové aplikace a programovací agenty, hned nebo později v nastavení.</string>
     <string name="licenses_use_omarchy_preset">barvy a tapeta výchozí předvolby a šablony barev pro linuxové aplikace</string>
     <string name="licenses_use_upstream">spouštěč, ze kterého tato aplikace vychází jako fork</string>
+    <string name="linux_step_verify">Kontrola podpisu staženého souboru</string>
+    <string name="linux_error_signature">stažený soubor neodpovídá podpisu Arch Linux ARM, nic se nenainstalovalo</string>
+    <string name="linux_error_no_signature">vedle archivu dejte jeho podpis, %1$s</string>
+    <string name="licenses_use_bouncycastle">kontroluje podpis staženého Linuxu</string>
 </resources>

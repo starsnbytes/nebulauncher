@@ -191,4 +191,8 @@
     <string name="linux_welcome_intro">Пресети для всього оформлення, ваші Android-додатки та віджети на головному екрані. Arch Linux додасть термінальні додатки та ШІ-агентів — зараз або пізніше в налаштуваннях.</string>
     <string name="licenses_use_omarchy_preset">кольори й шпалери типового пресета та шаблони кольорів для застосунків Linux</string>
     <string name="licenses_use_upstream">лаунчер, форком якого є цей застосунок</string>
+    <string name="linux_step_verify">Перевірка підпису завантаження</string>
+    <string name="linux_error_signature">завантаження не збігається з підписом Arch Linux ARM, тож нічого не встановлено</string>
+    <string name="linux_error_no_signature">покладіть поруч з архівом його підпис, %1$s</string>
+    <string name="licenses_use_bouncycastle">перевіряє підпис завантаження Linux</string>
 </resources>

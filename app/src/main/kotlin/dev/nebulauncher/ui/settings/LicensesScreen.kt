@@ -197,6 +197,7 @@ private val COMPONENTS =
         ),
         Component("AndroidSVG", R.string.licenses_use_androidsvg, APACHE, "Copyright 2013 Paul LeBeau, Cave Rock Software Ltd.", "https://bigbadaboom.github.io/androidsvg/"),
         Component("ZXing", R.string.licenses_use_zxing, APACHE, "Copyright 2007-2025 ZXing authors", "https://github.com/zxing/zxing"),
+        Component("Bouncy Castle", R.string.licenses_use_bouncycastle, "mit", "Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org)", "https://www.bouncycastle.org"),
     )
 
 @Composable

@@ -183,4 +183,8 @@
     <string name="linux_welcome_intro">一键切换整体外观的预设、你的 Android 应用，以及主屏幕小组件。Arch Linux 再带来终端应用和编程智能体，现在装或以后在设置里装都行。</string>
     <string name="licenses_use_omarchy_preset">默认预设的颜色和壁纸，以及 Linux 应用的颜色模板</string>
     <string name="licenses_use_upstream">本应用分叉自的启动器</string>
+    <string name="linux_step_verify">检查下载内容的签名</string>
+    <string name="linux_error_signature">下载内容与 Arch Linux ARM 的签名不符，因此没有安装任何东西</string>
+    <string name="linux_error_no_signature">请把归档的签名 %1$s 放在它旁边</string>
+    <string name="licenses_use_bouncycastle">检查 Linux 下载内容的签名</string>
 </resources>

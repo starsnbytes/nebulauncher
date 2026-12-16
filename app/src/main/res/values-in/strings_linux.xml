@@ -183,4 +183,8 @@
     <string name="linux_welcome_intro">Preset untuk seluruh tampilan, aplikasi Android-mu, dan widget layar utama. Arch Linux menambahkan aplikasi terminal dan agen coding, sekarang atau nanti di setelan.</string>
     <string name="licenses_use_omarchy_preset">warna dan wallpaper preset bawaan, serta templat warna untuk aplikasi Linux</string>
     <string name="licenses_use_upstream">launcher yang menjadi asal fork aplikasi ini</string>
+    <string name="linux_step_verify">Memeriksa tanda tangan unduhan</string>
+    <string name="linux_error_signature">unduhan tidak cocok dengan tanda tangan Arch Linux ARM, jadi tidak ada yang dipasang</string>
+    <string name="linux_error_no_signature">taruh tanda tangan arsipnya, %1$s, di sebelahnya</string>
+    <string name="licenses_use_bouncycastle">memeriksa tanda tangan unduhan Linux</string>
 </resources>

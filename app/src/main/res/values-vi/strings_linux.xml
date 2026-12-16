@@ -197,4 +197,8 @@
     <string name="linux_welcome_intro">Cài đặt sẵn cho toàn bộ giao diện, ứng dụng Android của bạn và tiện ích trên màn hình chính. Arch Linux bổ sung ứng dụng terminal và tác nhân lập trình, ngay bây giờ hoặc sau này trong cài đặt.</string>
     <string name="licenses_use_omarchy_preset">màu và hình nền của cài đặt sẵn mặc định, cùng các mẫu màu cho ứng dụng Linux</string>
     <string name="licenses_use_upstream">trình khởi chạy mà ứng dụng này được fork từ đó</string>
+    <string name="linux_step_verify">Đang kiểm tra chữ ký của bản tải xuống</string>
+    <string name="linux_error_signature">bản tải xuống không khớp với chữ ký của Arch Linux ARM nên không có gì được cài đặt</string>
+    <string name="linux_error_no_signature">đặt chữ ký của tệp lưu trữ, %1$s, cạnh nó</string>
+    <string name="licenses_use_bouncycastle">kiểm tra chữ ký của bản tải xuống Linux</string>
 </resources>

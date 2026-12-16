@@ -33,6 +33,7 @@ android {
     }
 
     packaging {
+        resources.pickFirsts += "META-INF/LICENSE.md"
         jniLibs {
             // Extract .so files to nativeLibraryDir: proot is exec'd from there.
             useLegacyPackaging = true
@@ -124,6 +125,7 @@ dependencies {
     implementation(libs.commons.compress)
     implementation(libs.androidsvg)
     implementation(libs.zxing.core)
+    implementation(libs.bcpg)
     implementation(project(":owl"))
     implementation(files(sherpaAar))
     testImplementation(libs.junit)
