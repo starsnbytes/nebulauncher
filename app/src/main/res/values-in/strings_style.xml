@@ -95,7 +95,6 @@
     <string name="style_keyboard_button">tombol keyboard</string>
     <string name="style_keyboard_button_hint">⌨ di sudut terminal dan aplikasi Linux · tanpanya, ketuk baris kursor untuk membuka keyboard</string>
     <string name="style_terminal_opens_in">dibuka di</string>
-    <string name="style_terminal_built_in_hint">omaterminal: terminal milik Nebulauncher, dengan keyboard ponsel seperti di aplikasi lain · untuk terminal yang dibuka mulai sekarang</string>
     <plurals name="style_terminal_size">
         <item quantity="other">%1$s pt · %2$d kolom saat potret</item>
     </plurals>
@@ -188,4 +187,6 @@
     <string name="gestures_bar_missing">bilah prompt memakai bawaan: bar.file menyebut file yang tidak ada</string>
     <string name="gestures_bar_not_a_bar">bilah prompt memakai bawaan: file ini bukan file bar \"…\" { }</string>
     <string name="gestures_bar_needs_linux">bilah prompt memakai bawaan selama Linux tidak berjalan: file ini membutuhkannya</string>
+    <string name="style_terminal_built_in">bawaan</string>
+    <string name="style_terminal_built_in_hint">bawaan: terminal milik Nebulauncher, dengan keyboard ponsel seperti di aplikasi lain · untuk terminal yang dibuka mulai sekarang</string>
 </resources>

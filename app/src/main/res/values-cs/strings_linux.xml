@@ -166,8 +166,6 @@
     <string name="licenses_use_commons_compress">rozbaluje stažené soubory</string>
     <string name="licenses_use_androidsvg">kreslí ikony SVG</string>
     <string name="licenses_use_zxing">kreslí QR kódy pro sdílení widgetů</string>
-    <string name="licenses_use_ghostty">jádro omaterminalu</string>
-    <string name="licenses_use_ghostty_part">součást jádra omaterminalu</string>
     <string name="linux_app_removes_package">Odebere balíček %1$s a vše, co potřeboval jen on.</string>
     <string name="linux_app_deletes_file">Smaže %1$s.</string>
     <string name="linux_app_uninstall_failed">%1$s se nepodařilo odinstalovat</string>
@@ -180,4 +178,6 @@
     <string name="linux_error_signature">stažený soubor neodpovídá podpisu Arch Linux ARM, nic se nenainstalovalo</string>
     <string name="linux_error_no_signature">vedle archivu dejte jeho podpis, %1$s</string>
     <string name="licenses_use_bouncycastle">kontroluje podpis staženého Linuxu</string>
+    <string name="licenses_use_ghostty">jádro vestavěného terminálu</string>
+    <string name="licenses_use_ghostty_part">součást jádra vestavěného terminálu</string>
 </resources>

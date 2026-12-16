@@ -186,8 +186,6 @@
     <string name="licenses_use_commons_compress">giải nén tệp tải xuống</string>
     <string name="licenses_use_androidsvg">vẽ biểu tượng SVG</string>
     <string name="licenses_use_zxing">vẽ mã QR dùng để chia sẻ tiện ích</string>
-    <string name="licenses_use_ghostty">lõi của omaterminal</string>
-    <string name="licenses_use_ghostty_part">một phần lõi của omaterminal</string>
 
     <string name="linux_app_removes_package">Xóa gói %1$s và những gì chỉ gói này cần.</string>
     <string name="linux_app_deletes_file">Xóa %1$s.</string>
@@ -201,4 +199,6 @@
     <string name="linux_error_signature">bản tải xuống không khớp với chữ ký của Arch Linux ARM nên không có gì được cài đặt</string>
     <string name="linux_error_no_signature">đặt chữ ký của tệp lưu trữ, %1$s, cạnh nó</string>
     <string name="licenses_use_bouncycastle">kiểm tra chữ ký của bản tải xuống Linux</string>
+    <string name="licenses_use_ghostty">lõi của terminal tích hợp</string>
+    <string name="licenses_use_ghostty_part">một phần lõi của terminal tích hợp</string>
 </resources>

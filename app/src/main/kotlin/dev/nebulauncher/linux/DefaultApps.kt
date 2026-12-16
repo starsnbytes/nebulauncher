@@ -35,8 +35,6 @@ private val CURATED =
         "cliamp" to entry("Cliamp", "cliamp", icon = bundledIcon("cliamp")),
     )
 
-private val OMATERMINAL = OMATERMINAL_COMMAND to entry("omaterminal", OMATERMINAL_COMMAND, terminal = false, icon = bundledIcon("omaterminal"))
-
 private val HIDDEN = listOf("avahi-discover", "bssh", "bvnc", "footclient", "foot-server", "vim", "nvim", "yazi")
 
 /**
@@ -53,11 +51,7 @@ private val ROOT_FLAGS =
 
 fun rootFlags(home: File): List<Managed> = ROOT_FLAGS.map { (name, content) -> Managed.text(File(home, ".config/$name"), Policy.Seeded) { content } }
 
-fun defaultApps(
-    applications: File,
-    omaterminal: Boolean,
-): List<Managed> {
+fun defaultApps(applications: File): List<Managed> {
     val hidden = HIDDEN.associateWith { "[Desktop Entry]\nType=Application\nName=$it\nNoDisplay=true\n" }
-    val curated = if (omaterminal) CURATED + OMATERMINAL else CURATED
-    return (curated + hidden).map { (id, content) -> Managed.text(File(applications, "$id.desktop"), Policy.Seeded) { content } }
+    return (CURATED + hidden).map { (id, content) -> Managed.text(File(applications, "$id.desktop"), Policy.Seeded) { content } }
 }

@@ -419,7 +419,7 @@ private fun TerminalSection(
     Heading(R.string.style_terminal)
     if (TerminalLibrary.available) {
         val foot = stringResource(R.string.style_terminal_foot)
-        val own = stringResource(R.string.style_terminal_omaterminal)
+        val own = stringResource(R.string.style_terminal_built_in)
         val selected = if (style.style[Style.TERMINAL_BUILT_IN]) own else foot
         DropdownOption(
             stringResource(R.string.style_terminal_opens_in),

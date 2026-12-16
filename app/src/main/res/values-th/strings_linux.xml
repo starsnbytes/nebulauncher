@@ -157,8 +157,6 @@
     <string name="licenses_use_commons_compress">แตกไฟล์ที่ดาวน์โหลด</string>
     <string name="licenses_use_androidsvg">วาดไอคอน SVG</string>
     <string name="licenses_use_zxing">วาดคิวอาร์โค้ดที่ใช้แชร์วิดเจ็ต</string>
-    <string name="licenses_use_ghostty">เอนจินของ omaterminal</string>
-    <string name="licenses_use_ghostty_part">ส่วนหนึ่งของเอนจินของ omaterminal</string>
     <string name="linux_app_removes_package">นำแพ็กเกจ %1$s และสิ่งที่มีเพียงแพ็กเกจนี้ต้องใช้ออก</string>
     <string name="linux_app_deletes_file">ลบ %1$s</string>
     <string name="linux_app_uninstall_failed">ถอนการติดตั้ง %1$s ไม่ได้</string>
@@ -171,4 +169,6 @@
     <string name="linux_error_signature">ไฟล์ที่ดาวน์โหลดไม่ตรงกับลายเซ็นของ Arch Linux ARM จึงไม่ได้ติดตั้งอะไร</string>
     <string name="linux_error_no_signature">วางลายเซ็นของไฟล์เก็บถาวร %1$s ไว้ข้างกัน</string>
     <string name="licenses_use_bouncycastle">ตรวจสอบลายเซ็นของไฟล์ Linux ที่ดาวน์โหลด</string>
+    <string name="licenses_use_ghostty">เอนจินของเทอร์มินัลในตัว</string>
+    <string name="licenses_use_ghostty_part">ส่วนหนึ่งของเอนจินของเทอร์มินัลในตัว</string>
 </resources>

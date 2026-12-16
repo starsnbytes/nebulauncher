@@ -28,7 +28,6 @@ import dev.nebulauncher.linux.AudioBridge
 import dev.nebulauncher.linux.Bootstrap
 import dev.nebulauncher.linux.EDIT_COMMAND
 import dev.nebulauncher.linux.FILES_COMMAND
-import dev.nebulauncher.linux.OMATERMINAL_COMMAND
 import dev.nebulauncher.linux.TERMINAL_COMMAND
 import dev.nebulauncher.linux.VOICE_COMMAND
 import dev.nebulauncher.linux.Gpu
@@ -137,7 +136,7 @@ class Runtime(
             proot,
             onOpenFiles = ::openFiles,
             onOpenVoice = ::openVoice,
-            onOpenTerminal = { scope.launch { openOmaterminal() } },
+            onOpenTerminal = { scope.launch { terminal(null, "Terminal") } },
             onEdit = ::edit,
         )
     val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
@@ -178,7 +177,7 @@ class Runtime(
             proot.filesDir,
             LauncherData.GUEST_MANIFEST,
             listOf(
-                { defaultApps(proot.applications, omaterminal = TerminalLibrary.available) },
+                { defaultApps(proot.applications) },
                 { rootFlags(proot.home) },
                 { bundledIcons(context, proot.home) },
                 { guestSymbolFont(context, proot.rootfs) },
@@ -313,7 +312,6 @@ class Runtime(
         val activity =
             when (name) {
                 "Terminal" -> "TerminalWindow"
-                OMATERMINAL_COMMAND -> "OmaterminalWindow"
                 "btop" -> "BtopWindow"
                 else -> agent?.windowAlias ?: "LinuxWindowActivity"
             }
@@ -712,10 +710,7 @@ class Runtime(
 
     val linuxWindowShown = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    fun opensBuiltInTerminal(app: LinuxApp) =
-        linux && if (app.exec == OMATERMINAL_COMMAND) TerminalLibrary.available else builtInTerminal && (app.terminal || app.exec == TERMINAL_COMMAND)
-
-    private fun openOmaterminal() = terminal(null, OMATERMINAL_COMMAND, builtIn = TerminalLibrary.available)
+    fun opensBuiltInTerminal(app: LinuxApp) = linux && builtInTerminal && (app.terminal || app.exec == TERMINAL_COMMAND)
 
     fun open(shortcut: Shortcut) {
         shortcut.linux?.let { pinned -> launch(linuxApps.apps.firstOrNull { it.id == pinned.id } ?: pinned) }
@@ -729,7 +724,6 @@ class Runtime(
         if (app.exec == FILES_COMMAND) return openFiles()
         if (app.exec == EDIT_COMMAND) return edit()
         if (app.exec == VOICE_COMMAND) return if (style.style[Style.BAR_VOICE]) openVoice() else Unit
-        if (app.exec == OMATERMINAL_COMMAND) return openOmaterminal()
         if (app.terminal) return terminal(app.exec, app.name)
         if (app.exec == TERMINAL_COMMAND && builtInTerminal) return terminal(null, app.name)
         // Single-instance apps exit on a second launch, showing nothing. Quickshell apps (App Finder) all share the

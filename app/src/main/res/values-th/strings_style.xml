@@ -89,7 +89,6 @@
     <string name="style_keyboard_button">ปุ่มแป้นพิมพ์</string>
     <string name="style_keyboard_button_hint">ปุ่ม ⌨ ที่มุมของเทอร์มินัลและแอป Linux · หากไม่มี ให้แตะบรรทัดของเคอร์เซอร์เพื่อเปิดแป้นพิมพ์</string>
     <string name="style_terminal_opens_in">เปิดใน</string>
-    <string name="style_terminal_built_in_hint">omaterminal: เทอร์มินัลของ Nebulauncher เอง ใช้แป้นพิมพ์ของโทรศัพท์ได้เหมือนแอปอื่นๆ · มีผลกับเทอร์มินัลที่เปิดตั้งแต่นี้ไป</string>
     <plurals name="style_terminal_size">
         <item quantity="other">%1$s pt · %2$d คอลัมน์ในแนวตั้ง</item>
     </plurals>
@@ -179,4 +178,6 @@
     <string name="gestures_bar_missing">แถบพรอมต์เป็นแบบในตัว: bar.file ระบุไฟล์ที่ไม่มีอยู่</string>
     <string name="gestures_bar_not_a_bar">แถบพรอมต์เป็นแบบในตัว: ไฟล์นี้ไม่ใช่ไฟล์ bar \"…\" { }</string>
     <string name="gestures_bar_needs_linux">แถบพรอมต์เป็นแบบในตัวระหว่างที่ Linux ไม่ได้ทำงาน: ไฟล์นี้ต้องใช้</string>
+    <string name="style_terminal_built_in">ในตัว</string>
+    <string name="style_terminal_built_in_hint">ในตัว: เทอร์มินัลของ Nebulauncher เอง ใช้แป้นพิมพ์ของโทรศัพท์ได้เหมือนแอปอื่นๆ · มีผลกับเทอร์มินัลที่เปิดตั้งแต่นี้ไป</string>
 </resources>

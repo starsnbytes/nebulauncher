@@ -175,8 +175,6 @@
     <string name="licenses_use_commons_compress">entpackt downloads</string>
     <string name="licenses_use_androidsvg">zeichnet SVG-icons</string>
     <string name="licenses_use_zxing">zeichnet die QR-codes, mit denen widgets geteilt werden</string>
-    <string name="licenses_use_ghostty">engine von omaterminal</string>
-    <string name="licenses_use_ghostty_part">teil der engine von omaterminal</string>
 
     <string name="linux_app_removes_package">Entfernt das Paket %1$s und alles, was nur dafür nötig war.</string>
     <string name="linux_app_deletes_file">Löscht %1$s.</string>
@@ -190,4 +188,6 @@
     <string name="linux_error_signature">der download passt nicht zur signatur von Arch Linux ARM; es wurde nichts installiert</string>
     <string name="linux_error_no_signature">leg die signatur des archivs, %1$s, daneben</string>
     <string name="licenses_use_bouncycastle">prüft die signatur des Linux-downloads</string>
+    <string name="licenses_use_ghostty">engine des eingebauten terminals</string>
+    <string name="licenses_use_ghostty_part">teil der engine des eingebauten terminals</string>
 </resources>

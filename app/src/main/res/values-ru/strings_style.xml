@@ -95,7 +95,6 @@
     <string name="style_keyboard_button">кнопка клавиатуры</string>
     <string name="style_keyboard_button_hint">⌨ в углу терминалов и приложений Linux · без неё клавиатуру открывает касание строки с курсором</string>
     <string name="style_terminal_opens_in">открывать в</string>
-    <string name="style_terminal_built_in_hint">omaterminal: собственный терминал Nebulauncher, с клавиатурой телефона, как в любом приложении · для терминалов, открытых после этого</string>
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s пт · %2$d столбец в книжной ориентации</item>
         <item quantity="few">%1$s пт · %2$d столбца в книжной ориентации</item>
@@ -194,4 +193,6 @@
     <string name="gestures_bar_missing">строка ввода встроенная: в bar.file указан файл, которого нет</string>
     <string name="gestures_bar_not_a_bar">строка ввода встроенная: этот файл не файл bar \"…\" { }</string>
     <string name="gestures_bar_needs_linux">пока Linux не запущен, строка ввода встроенная: этому файлу он нужен</string>
+    <string name="style_terminal_built_in">встроенный</string>
+    <string name="style_terminal_built_in_hint">встроенный: собственный терминал Nebulauncher, с клавиатурой телефона, как в любом приложении · для терминалов, открытых после этого</string>
 </resources>

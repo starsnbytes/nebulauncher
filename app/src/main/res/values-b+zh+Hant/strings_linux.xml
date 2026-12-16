@@ -171,8 +171,6 @@
     <string name="licenses_use_commons_compress">解壓縮下載內容</string>
     <string name="licenses_use_androidsvg">繪製 SVG 圖示</string>
     <string name="licenses_use_zxing">繪製分享小工具用的 QR 碼</string>
-    <string name="licenses_use_ghostty">omaterminal 的引擎</string>
-    <string name="licenses_use_ghostty_part">omaterminal 引擎的一部分</string>
 
     <string name="linux_app_removes_package">會移除套件 %1$s 以及只有它需要的內容。</string>
     <string name="linux_app_deletes_file">會刪除 %1$s。</string>
@@ -186,4 +184,6 @@
     <string name="linux_error_signature">下載內容與 Arch Linux ARM 的簽章不符，因此沒有安裝任何東西</string>
     <string name="linux_error_no_signature">請把封存檔的簽章 %1$s 放在它旁邊</string>
     <string name="licenses_use_bouncycastle">檢查 Linux 下載內容的簽章</string>
+    <string name="licenses_use_ghostty">內建終端機的引擎</string>
+    <string name="licenses_use_ghostty_part">內建終端機引擎的一部分</string>
 </resources>

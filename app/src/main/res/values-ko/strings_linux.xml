@@ -219,8 +219,6 @@
     <string name="licenses_use_commons_compress">다운로드 압축 해제</string>
     <string name="licenses_use_androidsvg">SVG 아이콘 그리기</string>
     <string name="licenses_use_zxing">위젯 공유에 쓰는 QR 코드 그리기</string>
-    <string name="licenses_use_ghostty">omaterminal의 엔진</string>
-    <string name="licenses_use_ghostty_part">omaterminal 엔진의 일부</string>
 
     <string name="linux_app_removes_package">%1$s 패키지와 이 패키지에만 필요했던 항목을 삭제합니다.</string>
     <string name="linux_app_deletes_file">%1$s 파일을 삭제합니다.</string>
@@ -234,4 +232,6 @@
     <string name="linux_error_signature">다운로드가 Arch Linux ARM의 서명과 일치하지 않아 아무것도 설치하지 않았습니다</string>
     <string name="linux_error_no_signature">아카이브의 서명 %1$s 파일을 그 옆에 두세요</string>
     <string name="licenses_use_bouncycastle">Linux 다운로드의 서명 확인</string>
+    <string name="licenses_use_ghostty">내장 터미널의 엔진</string>
+    <string name="licenses_use_ghostty_part">내장 터미널 엔진의 일부</string>
 </resources>

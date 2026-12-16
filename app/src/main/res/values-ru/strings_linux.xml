@@ -181,8 +181,6 @@
     <string name="licenses_use_commons_compress">распаковывает загрузки</string>
     <string name="licenses_use_androidsvg">рисует значки SVG</string>
     <string name="licenses_use_zxing">рисует QR-коды, через которые делятся виджетами</string>
-    <string name="licenses_use_ghostty">движок omaterminal</string>
-    <string name="licenses_use_ghostty_part">часть движка omaterminal</string>
 
     <string name="linux_app_removes_package">Будет удалён пакет %1$s и всё, что было нужно только ему.</string>
     <string name="linux_app_deletes_file">Будет удалён файл %1$s.</string>
@@ -196,4 +194,6 @@
     <string name="linux_error_signature">загрузка не совпадает с подписью Arch Linux ARM, поэтому ничего не установлено</string>
     <string name="linux_error_no_signature">положите рядом с архивом его подпись, %1$s</string>
     <string name="licenses_use_bouncycastle">проверяет подпись загрузки Linux</string>
+    <string name="licenses_use_ghostty">движок встроенного терминала</string>
+    <string name="licenses_use_ghostty_part">часть движка встроенного терминала</string>
 </resources>

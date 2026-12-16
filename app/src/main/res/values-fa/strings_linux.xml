@@ -222,8 +222,6 @@
     <string name="licenses_use_commons_compress">فایل‌های بارگیری‌شده را استخراج می‌کند</string>
     <string name="licenses_use_androidsvg">نمادهای SVG را رسم می‌کند</string>
     <string name="licenses_use_zxing">کدهای QR هم‌رسانی ابزارک‌ها را رسم می‌کند</string>
-    <string name="licenses_use_ghostty">موتور omaterminal</string>
-    <string name="licenses_use_ghostty_part">بخشی از موتور omaterminal</string>
 
     <string name="linux_app_removes_package">بستهٔ ⁨%1$s⁩ و هر چه فقط برای آن لازم بود حذف می‌شود.</string>
     <string name="linux_app_deletes_file">⁨%1$s⁩ حذف می‌شود.</string>
@@ -237,4 +235,6 @@
     <string name="linux_error_signature">فایل دانلودشده با امضای Arch Linux ARM مطابقت ندارد، پس چیزی نصب نشد</string>
     <string name="linux_error_no_signature">امضای بایگانی، %1$s، را کنارش بگذارید</string>
     <string name="licenses_use_bouncycastle">امضای دانلود Linux را بررسی می‌کند</string>
+    <string name="licenses_use_ghostty">موتور ترمینال داخلی</string>
+    <string name="licenses_use_ghostty_part">بخشی از موتور ترمینال داخلی</string>
 </resources>

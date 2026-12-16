@@ -160,8 +160,6 @@
     <string name="licenses_use_commons_compress">a letöltések kicsomagolása</string>
     <string name="licenses_use_androidsvg">SVG-ikonok rajzolása</string>
     <string name="licenses_use_zxing">a widgetek megosztására szolgáló QR-kódok rajzolása</string>
-    <string name="licenses_use_ghostty">az omaterminal motorja</string>
-    <string name="licenses_use_ghostty_part">az omaterminal motorjának része</string>
     <string name="linux_app_removes_package">Eltávolítja ezt a csomagot: %1$s, és mindazt, amire csak ennek volt szüksége.</string>
     <string name="linux_app_deletes_file">Törli ezt: %1$s.</string>
     <string name="linux_app_uninstall_failed">nem sikerült eltávolítani: %1$s</string>
@@ -174,4 +172,6 @@
     <string name="linux_error_signature">a letöltés nem egyezik az Arch Linux ARM aláírásával, ezért semmi sem települt</string>
     <string name="linux_error_no_signature">tedd mellé az archívum aláírását, a %1$s fájlt</string>
     <string name="licenses_use_bouncycastle">ellenőrzi a Linux-letöltés aláírását</string>
+    <string name="licenses_use_ghostty">a beépített terminál motorja</string>
+    <string name="licenses_use_ghostty_part">a beépített terminál motorjának része</string>
 </resources>

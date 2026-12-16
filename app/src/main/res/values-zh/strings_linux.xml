@@ -172,8 +172,6 @@
     <string name="licenses_use_commons_compress">解压下载内容</string>
     <string name="licenses_use_androidsvg">绘制 SVG 图标</string>
     <string name="licenses_use_zxing">绘制分享小组件用的二维码</string>
-    <string name="licenses_use_ghostty">omaterminal 的引擎</string>
-    <string name="licenses_use_ghostty_part">omaterminal 引擎的一部分</string>
 
     <string name="linux_app_removes_package">会移除软件包 %1$s 以及只有它需要的内容。</string>
     <string name="linux_app_deletes_file">会删除 %1$s。</string>
@@ -187,4 +185,6 @@
     <string name="linux_error_signature">下载内容与 Arch Linux ARM 的签名不符，因此没有安装任何东西</string>
     <string name="linux_error_no_signature">请把归档的签名 %1$s 放在它旁边</string>
     <string name="licenses_use_bouncycastle">检查 Linux 下载内容的签名</string>
+    <string name="licenses_use_ghostty">内置终端的引擎</string>
+    <string name="licenses_use_ghostty_part">内置终端引擎的一部分</string>
 </resources>

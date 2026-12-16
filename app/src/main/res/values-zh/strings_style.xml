@@ -95,7 +95,6 @@
     <string name="style_keyboard_button">键盘按钮</string>
     <string name="style_keyboard_button_hint">终端和 Linux 应用角落的 ⌨ · 隐藏后，轻点光标所在的行即可打开键盘</string>
     <string name="style_terminal_opens_in">打开方式</string>
-    <string name="style_terminal_built_in_hint">omaterminal：Nebulauncher 自带的终端，像在其他应用中一样使用手机键盘 · 对之后打开的终端生效</string>
     <plurals name="style_terminal_size">
         <item quantity="other">%1$s pt · 竖屏 %2$d 列</item>
     </plurals>
@@ -188,4 +187,6 @@
     <string name="gestures_bar_missing">输入栏使用内置的：bar.file 指定的文件不存在</string>
     <string name="gestures_bar_not_a_bar">输入栏使用内置的：这个文件不是 bar \"…\" { } 文件</string>
     <string name="gestures_bar_needs_linux">Linux 未运行时，输入栏使用内置的：这个文件需要 Linux</string>
+    <string name="style_terminal_built_in">内置</string>
+    <string name="style_terminal_built_in_hint">内置：Nebulauncher 自带的终端，像在其他应用中一样使用手机键盘 · 对之后打开的终端生效</string>
 </resources>

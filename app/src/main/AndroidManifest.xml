@@ -186,13 +186,6 @@
             android:targetActivity=".LinuxWindowActivity" />
 
         <activity-alias
-            android:name=".OmaterminalWindow"
-            android:exported="false"
-            android:icon="@drawable/omaterminal"
-            android:label="omaterminal"
-            android:targetActivity=".LinuxWindowActivity" />
-
-        <activity-alias
             android:name=".BtopWindow"
             android:exported="false"
             android:label="btop"

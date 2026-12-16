@@ -222,8 +222,6 @@
     <string name="licenses_use_commons_compress">unpacks downloads</string>
     <string name="licenses_use_androidsvg">draws SVG icons</string>
     <string name="licenses_use_zxing">draws the QR codes widgets are shared with</string>
-    <string name="licenses_use_ghostty">omaterminal’s engine</string>
-    <string name="licenses_use_ghostty_part">part of omaterminal’s engine</string>
 
     <!-- %1$s: a pacman package name, like btop. -->
     <string name="linux_app_removes_package">Removes the package %1$s and whatever only it needed.</string>
@@ -243,4 +241,6 @@
     <!-- Setup found an Arch Linux ARM archive put on the phone by hand, without its signature file. %1$s: the signature\'s file name. -->
     <string name="linux_error_no_signature">put the archive\'s signature, %1$s, next to it</string>
     <string name="licenses_use_bouncycastle">checks the Linux download\'s signature</string>
+    <string name="licenses_use_ghostty">the built-in terminal’s engine</string>
+    <string name="licenses_use_ghostty_part">part of the built-in terminal’s engine</string>
 </resources>

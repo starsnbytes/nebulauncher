@@ -89,7 +89,6 @@
     <string name="style_keyboard_button">tlačítko klávesnice</string>
     <string name="style_keyboard_button_hint">⌨ v rohu terminálů a linuxových aplikací · bez něj otevřete klávesnici klepnutím na řádek s kurzorem</string>
     <string name="style_terminal_opens_in">otevírat v</string>
-    <string name="style_terminal_built_in_hint">omaterminal: vlastní terminál Nebulauncheru, s klávesnicí telefonu jako v každé jiné aplikaci · pro nově otevřené terminály</string>
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s b. · %2$d sloupec na výšku</item>
         <item quantity="few">%1$s b. · %2$d sloupce na výšku</item>
@@ -185,4 +184,6 @@
     <string name="gestures_bar_missing">příkazový řádek je vestavěný: bar.file uvádí soubor, který neexistuje</string>
     <string name="gestures_bar_not_a_bar">příkazový řádek je vestavěný: tento soubor není soubor bar \"…\" { }</string>
     <string name="gestures_bar_needs_linux">dokud Linux neběží, příkazový řádek je vestavěný: tento soubor ho potřebuje</string>
+    <string name="style_terminal_built_in">vestavěný</string>
+    <string name="style_terminal_built_in_hint">vestavěný: vlastní terminál Nebulauncheru, s klávesnicí telefonu jako v každé jiné aplikaci · pro nově otevřené terminály</string>
 </resources>

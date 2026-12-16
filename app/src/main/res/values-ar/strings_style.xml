@@ -113,7 +113,6 @@
     <string name="style_keyboard_button">زر لوحة المفاتيح</string>
     <string name="style_keyboard_button_hint">الزر ⌨ في زاوية الطرفيات وتطبيقات Linux · بدونه، انقر على سطر المؤشر لفتح لوحة المفاتيح</string>
     <string name="style_terminal_opens_in">تُفتح في</string>
-    <string name="style_terminal_built_in_hint">omaterminal: طرفية Nebulauncher نفسه، بلوحة مفاتيح الهاتف كما في أي تطبيق · للطرفيات التي تُفتح من الآن</string>
     <!-- %1$s is the terminal's font size in points, like "10.5"; %2$d how many characters fit across the phone in portrait. -->
     <plurals name="style_terminal_size">
         <item quantity="zero">⁨%1$s pt⁩ · بلا أعمدة في الوضع العمودي</item>
@@ -232,4 +231,6 @@
     <string name="gestures_bar_missing">شريط الإدخال هو المدمج: يشير bar.file إلى ملف غير موجود</string>
     <string name="gestures_bar_not_a_bar">شريط الإدخال هو المدمج: هذا الملف ليس ملف bar \"…\" { }</string>
     <string name="gestures_bar_needs_linux">شريط الإدخال هو المدمج ما دام Linux لا يعمل: هذا الملف يحتاجه</string>
+    <string name="style_terminal_built_in">المدمجة</string>
+    <string name="style_terminal_built_in_hint">المدمجة: طرفية Nebulauncher نفسه، بلوحة مفاتيح الهاتف كما في أي تطبيق · للطرفيات التي تُفتح من الآن</string>
 </resources>

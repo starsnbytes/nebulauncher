@@ -95,7 +95,6 @@
     <string name="style_keyboard_button">klavye düğmesi</string>
     <string name="style_keyboard_button_hint">terminallerin ve Linux uygulamalarının köşesindeki ⌨ · o olmadan, klavyeyi açmak için imlecin satırına dokun</string>
     <string name="style_terminal_opens_in">açıldığı yer</string>
-    <string name="style_terminal_built_in_hint">omaterminal: Nebulauncher’ın kendi terminali, her uygulamadaki gibi telefonun klavyesiyle · bundan sonra açılan terminaller</string>
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s pt · dikeyde %2$d sütun</item>
         <item quantity="other">%1$s pt · dikeyde %2$d sütun</item>
@@ -190,4 +189,6 @@
     <string name="gestures_bar_missing">giriş çubuğu yerleşik olandır: bar.file var olmayan bir dosyayı gösteriyor</string>
     <string name="gestures_bar_not_a_bar">giriş çubuğu yerleşik olandır: bu dosya bir bar \"…\" { } dosyası değil</string>
     <string name="gestures_bar_needs_linux">Linux çalışmadığı sürece giriş çubuğu yerleşik olandır: bu dosyanın ona ihtiyacı var</string>
+    <string name="style_terminal_built_in">yerleşik</string>
+    <string name="style_terminal_built_in_hint">yerleşik: Nebulauncher’ın kendi terminali, her uygulamadaki gibi telefonun klavyesiyle · bundan sonra açılan terminaller</string>
 </resources>

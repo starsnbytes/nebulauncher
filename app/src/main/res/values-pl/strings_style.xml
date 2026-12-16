@@ -113,7 +113,6 @@
     <string name="style_keyboard_button">przycisk klawiatury</string>
     <string name="style_keyboard_button_hint">⌨ w rogu terminali i aplikacji Linux · bez niego dotknij wiersza z kursorem, aby otworzyć klawiaturę</string>
     <string name="style_terminal_opens_in">otwieraj w</string>
-    <string name="style_terminal_built_in_hint">omaterminal: własny terminal Nebulaunchera, z klawiaturą telefonu jak w każdej aplikacji · dla terminali otwieranych od teraz</string>
     <!-- %1$s is the terminal's font size in points, like "10.5"; %2$d how many characters fit across the phone in portrait. -->
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s pt · %2$d kolumna w pionie</item>
@@ -228,4 +227,6 @@
     <string name="gestures_bar_missing">pasek poleceń jest wbudowany: bar.file wskazuje plik, którego nie ma</string>
     <string name="gestures_bar_not_a_bar">pasek poleceń jest wbudowany: ten plik nie jest plikiem bar \"…\" { }</string>
     <string name="gestures_bar_needs_linux">dopóki Linux nie działa, pasek poleceń jest wbudowany: ten plik go potrzebuje</string>
+    <string name="style_terminal_built_in">wbudowany</string>
+    <string name="style_terminal_built_in_hint">wbudowany: własny terminal Nebulaunchera, z klawiaturą telefonu jak w każdej aplikacji · dla terminali otwieranych od teraz</string>
 </resources>

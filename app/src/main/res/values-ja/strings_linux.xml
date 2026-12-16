@@ -171,8 +171,6 @@
     <string name="licenses_use_commons_compress">ダウンロードの展開</string>
     <string name="licenses_use_androidsvg">SVG アイコンの描画</string>
     <string name="licenses_use_zxing">ウィジェット共有用 QR コードの描画</string>
-    <string name="licenses_use_ghostty">omaterminal のエンジン</string>
-    <string name="licenses_use_ghostty_part">omaterminal のエンジンの一部</string>
 
     <string name="linux_app_removes_package">パッケージ %1$s と、それだけが必要としていたものを削除します。</string>
     <string name="linux_app_deletes_file">%1$s を削除します。</string>
@@ -186,4 +184,6 @@
     <string name="linux_error_signature">ダウンロードが Arch Linux ARM の署名と一致しないため、何もインストールしていません</string>
     <string name="linux_error_no_signature">アーカイブの署名 %1$s を同じ場所に置いてください</string>
     <string name="licenses_use_bouncycastle">Linux のダウンロードの署名の確認</string>
+    <string name="licenses_use_ghostty">内蔵ターミナルのエンジン</string>
+    <string name="licenses_use_ghostty_part">内蔵ターミナルのエンジンの一部</string>
 </resources>

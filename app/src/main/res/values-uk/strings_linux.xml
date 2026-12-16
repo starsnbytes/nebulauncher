@@ -175,8 +175,6 @@
     <string name="licenses_use_commons_compress">розпаковує завантаження</string>
     <string name="licenses_use_androidsvg">малює значки SVG</string>
     <string name="licenses_use_zxing">малює QR-коди, якими діляться віджетами</string>
-    <string name="licenses_use_ghostty">рушій omaterminal</string>
-    <string name="licenses_use_ghostty_part">частина рушія omaterminal</string>
 
     <string name="share_in_saving">зберігаємо в linux…</string>
     <string name="share_in_saved">збережено в ~/Downloads</string>
@@ -195,4 +193,6 @@
     <string name="linux_error_signature">завантаження не збігається з підписом Arch Linux ARM, тож нічого не встановлено</string>
     <string name="linux_error_no_signature">покладіть поруч з архівом його підпис, %1$s</string>
     <string name="licenses_use_bouncycastle">перевіряє підпис завантаження Linux</string>
+    <string name="licenses_use_ghostty">рушій вбудованого термінала</string>
+    <string name="licenses_use_ghostty_part">частина рушія вбудованого термінала</string>
 </resources>

@@ -95,7 +95,6 @@
     <string name="style_keyboard_button">botão do teclado</string>
     <string name="style_keyboard_button_hint">o ⌨ no canto dos terminais e apps Linux · sem ele, toque na linha do cursor para abrir o teclado</string>
     <string name="style_terminal_opens_in">abre no</string>
-    <string name="style_terminal_built_in_hint">omaterminal: o terminal do próprio Nebulauncher, com o teclado do celular como em qualquer app · terminais abertos a partir de agora</string>
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s pt · %2$d coluna na vertical</item>
         <item quantity="many">%1$s pt · %2$d colunas na vertical</item>
@@ -192,4 +191,6 @@
     <string name="gestures_bar_missing">a barra de prompt é a integrada: bar.file indica um arquivo que não existe</string>
     <string name="gestures_bar_not_a_bar">a barra de prompt é a integrada: este arquivo não é um arquivo bar \"…\" { }</string>
     <string name="gestures_bar_needs_linux">a barra de prompt é a integrada enquanto o Linux não estiver rodando: este arquivo precisa dele</string>
+    <string name="style_terminal_built_in">integrado</string>
+    <string name="style_terminal_built_in_hint">integrado: o terminal do próprio Nebulauncher, com o teclado do celular como em qualquer app · terminais abertos a partir de agora</string>
 </resources>

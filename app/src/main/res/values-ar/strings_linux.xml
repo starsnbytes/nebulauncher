@@ -234,8 +234,6 @@
     <string name="licenses_use_commons_compress">يفك ضغط التنزيلات</string>
     <string name="licenses_use_androidsvg">يرسم أيقونات SVG</string>
     <string name="licenses_use_zxing">يرسم رموز QR التي تُشارَك بها الأدوات</string>
-    <string name="licenses_use_ghostty">محرك omaterminal</string>
-    <string name="licenses_use_ghostty_part">جزء من محرك omaterminal</string>
 
     <string name="linux_app_removes_package">يحذف الحزمة ⁨%1$s⁩ وما كانت تحتاجه وحدها.</string>
     <string name="linux_app_deletes_file">يحذف ⁨%1$s⁩.</string>
@@ -249,4 +247,6 @@
     <string name="linux_error_signature">التنزيل لا يطابق توقيع Arch Linux ARM، لذا لم يُثبَّت شيء</string>
     <string name="linux_error_no_signature">ضع توقيع الأرشيف، %1$s، بجانبه</string>
     <string name="licenses_use_bouncycastle">يتحقق من توقيع تنزيل Linux</string>
+    <string name="licenses_use_ghostty">محرك الطرفية المدمجة</string>
+    <string name="licenses_use_ghostty_part">جزء من محرك الطرفية المدمجة</string>
 </resources>

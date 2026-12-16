@@ -105,7 +105,7 @@ class OpenBridge(
             Managed.text(File(bin, OMATERMINAL_COMMAND), Policy.Owned, executable = true) {
                 """
                 #!/bin/sh
-                # nebulauncher: opens a new window of the launcher's own terminal (see OpenBridge.kt)
+                # nebulauncher: opens a terminal window, the one settings › style › terminal picks (see OpenBridge.kt)
                 timeout 2 sh -c 'printf "%s\n" "${'$'}1" > $guestFifo' sh "$TERMINAL_PREFIX"
                 """.trimIndent() + "\n"
             },

@@ -115,8 +115,6 @@
     <!-- The terminal foot, a program's name. -->
     <string name="style_terminal_foot" translatable="false">foot</string>
     <string name="style_terminal_opens_in">opens in</string>
-    <string name="style_terminal_omaterminal" translatable="false">omaterminal</string>
-    <string name="style_terminal_built_in_hint">omaterminal: Nebulauncher’s own terminal, with the phone’s keyboard as in any app · for terminals opened from now on</string>
     <!-- %1$s is the terminal's font size in points, like "10.5"; %2$d how many characters fit across the phone in portrait. -->
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s pt · %2$d column in portrait</item>
@@ -230,4 +228,7 @@
     <string name="gestures_bar_missing">the prompt bar is the built-in one: bar.file names a file that isn\'t there</string>
     <string name="gestures_bar_not_a_bar">the prompt bar is the built-in one: this file isn\'t a bar \"…\" { } file</string>
     <string name="gestures_bar_needs_linux">the prompt bar is the built-in one while Linux isn\'t running: this file needs it</string>
+    <!-- The launcher\'s own terminal, one of the two terminals new terminal windows can open in; the other is foot, a program\'s name. -->
+    <string name="style_terminal_built_in">built-in</string>
+    <string name="style_terminal_built_in_hint">built-in: Nebulauncher’s own terminal, with the phone’s keyboard as in any app · for terminals opened from now on</string>
 </resources>

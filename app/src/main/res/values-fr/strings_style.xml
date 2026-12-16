@@ -95,7 +95,6 @@
     <string name="style_keyboard_button">bouton du clavier</string>
     <string name="style_keyboard_button_hint">le ⌨ dans le coin des terminaux et des apps Linux · sans lui, touche la ligne du curseur pour ouvrir le clavier</string>
     <string name="style_terminal_opens_in">s’ouvre dans</string>
-    <string name="style_terminal_built_in_hint">omaterminal : le terminal d’Nebulauncher, avec le clavier du téléphone comme dans toute app · terminaux ouverts à partir de maintenant</string>
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s pt · %2$d colonne en portrait</item>
         <item quantity="many">%1$s pt · %2$d colonnes en portrait</item>
@@ -192,4 +191,6 @@
     <string name="gestures_bar_missing">la barre de saisie est celle intégrée : bar.file désigne un fichier qui n’existe pas</string>
     <string name="gestures_bar_not_a_bar">la barre de saisie est celle intégrée : ce fichier n’est pas un fichier bar \"…\" { }</string>
     <string name="gestures_bar_needs_linux">la barre de saisie est celle intégrée tant que Linux ne tourne pas : ce fichier en a besoin</string>
+    <string name="style_terminal_built_in">intégré</string>
+    <string name="style_terminal_built_in_hint">intégré : le terminal de Nebulauncher, avec le clavier du téléphone comme dans toute app · terminaux ouverts à partir de maintenant</string>
 </resources>
