@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">przywróć domyślny</string>
+    <string name="preset_make_default">ustaw jako domyślny</string>
+    <string name="preset_heading">presety</string>
+    <string name="preset_label">preset</string>
+    <string name="preset_same_as_default">jak domyślny</string>
+    <string name="preset_duplicate">duplikuj</string>
+    <string name="preset_rename">zmień nazwę</string>
+    <string name="preset_duplicate_title">duplikuj %1$s</string>
+    <string name="preset_rename_title">zmień nazwę %1$s</string>
+    <string name="preset_name_hint">Małe litery, cyfry i . _ + -</string>
+    <string name="preset_name_invalid">Tylko małe litery, cyfry i . _ + -, bez . + ani - na początku.</string>
+    <string name="preset_name_taken">Preset o tej nazwie już istnieje.</string>
+</resources>

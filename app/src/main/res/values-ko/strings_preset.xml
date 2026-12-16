@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">기본으로 되돌리기</string>
+    <string name="preset_make_default">기본으로 만들기</string>
+    <string name="preset_heading">프리셋</string>
+    <string name="preset_label">프리셋</string>
+    <string name="preset_same_as_default">기본과 같음</string>
+    <string name="preset_duplicate">복제</string>
+    <string name="preset_rename">이름 바꾸기</string>
+    <string name="preset_duplicate_title">%1$s 복제</string>
+    <string name="preset_rename_title">%1$s 이름 바꾸기</string>
+    <string name="preset_name_hint">영문 소문자, 숫자와 . _ + -</string>
+    <string name="preset_name_invalid">영문 소문자, 숫자와 . _ + -만 쓸 수 있고 . + -로 시작할 수 없어요.</string>
+    <string name="preset_name_taken">같은 이름의 프리셋이 이미 있어요.</string>
+</resources>

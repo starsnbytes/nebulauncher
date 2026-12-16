@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">varsayılana sıfırla</string>
+    <string name="preset_make_default">varsayılan yap</string>
+    <string name="preset_heading">ön ayarlar</string>
+    <string name="preset_label">ön ayar</string>
+    <string name="preset_same_as_default">varsayılanla aynı</string>
+    <string name="preset_duplicate">çoğalt</string>
+    <string name="preset_rename">yeniden adlandır</string>
+    <string name="preset_duplicate_title">%1$s çoğalt</string>
+    <string name="preset_rename_title">%1$s yeniden adlandır</string>
+    <string name="preset_name_hint">Küçük harf, rakam ve . _ + -</string>
+    <string name="preset_name_invalid">Yalnızca küçük harf, rakam ve . _ + -; başta . + veya - olamaz.</string>
+    <string name="preset_name_taken">Bu adda bir ön ayar zaten var.</string>
+</resources>

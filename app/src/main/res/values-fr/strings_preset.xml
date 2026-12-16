@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">revenir au défaut</string>
+    <string name="preset_make_default">définir par défaut</string>
+    <string name="preset_heading">préréglages</string>
+    <string name="preset_label">préréglage</string>
+    <string name="preset_same_as_default">comme par défaut</string>
+    <string name="preset_duplicate">dupliquer</string>
+    <string name="preset_rename">renommer</string>
+    <string name="preset_duplicate_title">dupliquer %1$s</string>
+    <string name="preset_rename_title">renommer %1$s</string>
+    <string name="preset_name_hint">Minuscules, chiffres et . _ + -</string>
+    <string name="preset_name_invalid">Uniquement des minuscules, des chiffres et . _ + -, sans . + ou - au début.</string>
+    <string name="preset_name_taken">Un préréglage porte déjà ce nom.</string>
+</resources>

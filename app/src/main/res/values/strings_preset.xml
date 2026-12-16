@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">reset to default</string>
+    <string name="preset_make_default">make default</string>
+    <string name="preset_heading">presets</string>
+    <string name="preset_label">preset</string>
+    <string name="preset_same_as_default">same as default</string>
+    <string name="preset_duplicate">duplicate</string>
+    <string name="preset_rename">rename</string>
+    <!-- %1$s is the preset's name. -->
+    <string name="preset_duplicate_title">duplicate %1$s</string>
+    <!-- %1$s is the preset's name. -->
+    <string name="preset_rename_title">rename %1$s</string>
+    <string name="preset_name_hint">Lower case letters, digits and . _ + -</string>
+    <string name="preset_name_invalid">Only lower case letters, digits and . _ + -, and not . + or - first.</string>
+    <string name="preset_name_taken">There\'s a preset of that name already.</string>
+</resources>

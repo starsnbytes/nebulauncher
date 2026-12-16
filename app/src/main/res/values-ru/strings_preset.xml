@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">сбросить к стандартному</string>
+    <string name="preset_make_default">сделать стандартным</string>
+    <string name="preset_heading">пресеты</string>
+    <string name="preset_label">пресет</string>
+    <string name="preset_same_as_default">как по умолчанию</string>
+    <string name="preset_duplicate">дублировать</string>
+    <string name="preset_rename">переименовать</string>
+    <string name="preset_duplicate_title">дублировать %1$s</string>
+    <string name="preset_rename_title">переименовать %1$s</string>
+    <string name="preset_name_hint">Строчные латинские буквы, цифры и . _ + -</string>
+    <string name="preset_name_invalid">Только строчные латинские буквы, цифры и . _ + -, и не . + или - в начале.</string>
+    <string name="preset_name_taken">Пресет с таким именем уже есть.</string>
+</resources>

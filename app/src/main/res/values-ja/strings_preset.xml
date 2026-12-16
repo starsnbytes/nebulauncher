@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">デフォルトに戻す</string>
+    <string name="preset_make_default">デフォルトにする</string>
+    <string name="preset_heading">プリセット</string>
+    <string name="preset_label">プリセット</string>
+    <string name="preset_same_as_default">デフォルトと同じ</string>
+    <string name="preset_duplicate">複製</string>
+    <string name="preset_rename">名前を変更</string>
+    <string name="preset_duplicate_title">%1$s を複製</string>
+    <string name="preset_rename_title">%1$s の名前を変更</string>
+    <string name="preset_name_hint">半角小文字・数字と . _ + -</string>
+    <string name="preset_name_invalid">半角小文字・数字と . _ + - のみで、先頭に . + - は使えません。</string>
+    <string name="preset_name_taken">同じ名前のプリセットがすでにあります。</string>
+</resources>

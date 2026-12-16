@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">auf standard zurücksetzen</string>
+    <string name="preset_make_default">als standard nehmen</string>
+    <string name="preset_heading">presets</string>
+    <string name="preset_label">preset</string>
+    <string name="preset_same_as_default">wie standard</string>
+    <string name="preset_duplicate">duplizieren</string>
+    <string name="preset_rename">umbenennen</string>
+    <string name="preset_duplicate_title">%1$s duplizieren</string>
+    <string name="preset_rename_title">%1$s umbenennen</string>
+    <string name="preset_name_hint">Kleinbuchstaben, Ziffern und . _ + -</string>
+    <string name="preset_name_invalid">Nur Kleinbuchstaben, Ziffern und . _ + -, und nicht . + oder - am Anfang.</string>
+    <string name="preset_name_taken">Es gibt schon ein Preset mit dem Namen.</string>
+</resources>

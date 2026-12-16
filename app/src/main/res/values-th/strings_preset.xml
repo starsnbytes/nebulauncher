@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">รีเซ็ตเป็นค่าเริ่มต้น</string>
+    <string name="preset_make_default">ตั้งเป็นค่าเริ่มต้น</string>
+    <string name="preset_heading">พรีเซ็ต</string>
+    <string name="preset_label">พรีเซ็ต</string>
+    <string name="preset_same_as_default">เหมือนค่าเริ่มต้น</string>
+    <string name="preset_duplicate">ทำสำเนา</string>
+    <string name="preset_rename">เปลี่ยนชื่อ</string>
+    <string name="preset_duplicate_title">ทำสำเนา %1$s</string>
+    <string name="preset_rename_title">เปลี่ยนชื่อ %1$s</string>
+    <string name="preset_name_hint">ตัวพิมพ์เล็ก ตัวเลข และ . _ + -</string>
+    <string name="preset_name_invalid">ใช้ได้เฉพาะตัวพิมพ์เล็ก ตัวเลข และ . _ + - และขึ้นต้นด้วย . + หรือ - ไม่ได้</string>
+    <string name="preset_name_taken">มีพรีเซ็ตชื่อนี้อยู่แล้ว</string>
+</resources>

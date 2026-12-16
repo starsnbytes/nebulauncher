@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">visszaállítás alapértelmezettre</string>
+    <string name="preset_make_default">legyen alapértelmezett</string>
+    <string name="preset_heading">előbeállítások</string>
+    <string name="preset_label">előbeállítás</string>
+    <string name="preset_same_as_default">mint az alapértelmezett</string>
+    <string name="preset_duplicate">másolat</string>
+    <string name="preset_rename">átnevezés</string>
+    <string name="preset_duplicate_title">%1$s másolása</string>
+    <string name="preset_rename_title">%1$s átnevezése</string>
+    <string name="preset_name_hint">Kisbetűk, számjegyek és . _ + -</string>
+    <string name="preset_name_invalid">Csak kisbetűk, számjegyek és . _ + -, és nem kezdődhet . + vagy - jellel.</string>
+    <string name="preset_name_taken">Már van ilyen nevű előbeállítás.</string>
+</resources>

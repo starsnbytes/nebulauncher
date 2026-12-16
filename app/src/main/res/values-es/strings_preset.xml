@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">restablecer al predeterminado</string>
+    <string name="preset_make_default">hacer predeterminado</string>
+    <string name="preset_heading">preajustes</string>
+    <string name="preset_label">preajuste</string>
+    <string name="preset_same_as_default">igual que el predeterminado</string>
+    <string name="preset_duplicate">duplicar</string>
+    <string name="preset_rename">renombrar</string>
+    <string name="preset_duplicate_title">duplicar %1$s</string>
+    <string name="preset_rename_title">renombrar %1$s</string>
+    <string name="preset_name_hint">Minúsculas, dígitos y . _ + -</string>
+    <string name="preset_name_invalid">Solo minúsculas, dígitos y . _ + -, sin empezar por . + o -.</string>
+    <string name="preset_name_taken">Ya hay un preajuste con ese nombre.</string>
+</resources>

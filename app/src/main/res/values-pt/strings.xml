@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nebulauncher</string>
+    <string name="wallpaper_label">Omarchy</string>
+    <string name="wallpaper_description">O fundo da predefinição atual. As cores do sistema seguem a predefinição.</string>
+    <string name="activity_linux">Linux</string>
+    <string name="activity_terminal">Terminal</string>
+    <string name="activity_app">App</string>
+    <string name="activity_files">Arquivos</string>
+    <string name="activity_voice">Voz</string>
+    <string name="activity_settings">Configurações</string>
+    <string name="notification_listener">Widgets do Nebulauncher</string>
+</resources>

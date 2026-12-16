@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">obnovit výchozí</string>
+    <string name="preset_make_default">nastavit jako výchozí</string>
+    <string name="preset_heading">předvolby</string>
+    <string name="preset_label">předvolba</string>
+    <string name="preset_same_as_default">stejná jako výchozí</string>
+    <string name="preset_duplicate">duplikovat</string>
+    <string name="preset_rename">přejmenovat</string>
+    <string name="preset_duplicate_title">duplikovat %1$s</string>
+    <string name="preset_rename_title">přejmenovat %1$s</string>
+    <string name="preset_name_hint">Malá písmena, číslice a . _ + -</string>
+    <string name="preset_name_invalid">Jen malá písmena, číslice a . _ + -, na začátku ne . + ani -.</string>
+    <string name="preset_name_taken">Předvolba s tímto názvem už existuje.</string>
+</resources>

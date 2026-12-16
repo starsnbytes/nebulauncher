@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">đặt lại về mặc định</string>
+    <string name="preset_make_default">đặt làm mặc định</string>
+    <string name="preset_heading">cài đặt sẵn</string>
+    <string name="preset_label">cài đặt sẵn</string>
+    <string name="preset_same_as_default">giống mặc định</string>
+    <string name="preset_duplicate">nhân bản</string>
+    <string name="preset_rename">đổi tên</string>
+    <string name="preset_duplicate_title">nhân bản %1$s</string>
+    <string name="preset_rename_title">đổi tên %1$s</string>
+    <string name="preset_name_hint">Chữ thường, chữ số và . _ + -</string>
+    <string name="preset_name_invalid">Chỉ chữ thường, chữ số và . _ + -, không bắt đầu bằng . + hoặc -.</string>
+    <string name="preset_name_taken">Đã có cài đặt sẵn với tên này.</string>
+</resources>

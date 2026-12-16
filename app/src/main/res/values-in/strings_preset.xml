@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">kembalikan ke bawaan</string>
+    <string name="preset_make_default">jadikan bawaan</string>
+    <string name="preset_heading">preset</string>
+    <string name="preset_label">preset</string>
+    <string name="preset_same_as_default">sama dengan bawaan</string>
+    <string name="preset_duplicate">duplikat</string>
+    <string name="preset_rename">ganti nama</string>
+    <string name="preset_duplicate_title">duplikat %1$s</string>
+    <string name="preset_rename_title">ganti nama %1$s</string>
+    <string name="preset_name_hint">Huruf kecil, angka, dan . _ + -</string>
+    <string name="preset_name_invalid">Hanya huruf kecil, angka, dan . _ + -, dan tidak diawali . + atau -.</string>
+    <string name="preset_name_taken">Sudah ada preset dengan nama itu.</string>
+</resources>

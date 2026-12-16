@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">скинути до типового</string>
+    <string name="preset_make_default">зробити типовим</string>
+    <string name="preset_heading">пресети</string>
+    <string name="preset_label">пресет</string>
+    <string name="preset_same_as_default">як типовий</string>
+    <string name="preset_duplicate">дублювати</string>
+    <string name="preset_rename">перейменувати</string>
+    <string name="preset_duplicate_title">дублювати %1$s</string>
+    <string name="preset_rename_title">перейменувати %1$s</string>
+    <string name="preset_name_hint">Малі латинські літери, цифри та . _ + -</string>
+    <string name="preset_name_invalid">Лише малі латинські літери, цифри та . _ + -, і не . + чи - на початку.</string>
+    <string name="preset_name_taken">Пресет із такою назвою вже є.</string>
+</resources>

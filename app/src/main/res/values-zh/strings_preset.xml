@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preset_reset">重置为默认</string>
+    <string name="preset_make_default">设为默认</string>
+    <string name="preset_heading">预设</string>
+    <string name="preset_label">预设</string>
+    <string name="preset_same_as_default">与默认相同</string>
+    <string name="preset_duplicate">复制</string>
+    <string name="preset_rename">重命名</string>
+    <string name="preset_duplicate_title">复制 %1$s</string>
+    <string name="preset_rename_title">重命名 %1$s</string>
+    <string name="preset_name_hint">小写英文字母、数字和 . _ + -</string>
+    <string name="preset_name_invalid">只能用小写英文字母、数字和 . _ + -，且不能以 . + - 开头。</string>
+    <string name="preset_name_taken">已有同名的预设。</string>
+</resources>
