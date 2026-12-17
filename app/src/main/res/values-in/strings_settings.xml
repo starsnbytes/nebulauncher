@@ -50,6 +50,8 @@
     <string name="permissions_location_uses">perkiraan · widget seperti cuaca, saat tampil di layar · agen dengan nebulauncher location</string>
     <string name="permissions_calendar">kalender</string>
     <string name="permissions_calendar_uses">acaramu, hanya dibaca · widget kalender · agen dengan nebulauncher calendar</string>
+    <string name="permissions_steps">aktivitas fisik</string>
+    <string name="permissions_steps_uses">langkahmu hari ini, dari penghitung langkah · widget langkah · agen dengan nebulauncher steps</string>
     <string name="permissions_call_log">riwayat panggilan</string>
     <string name="permissions_call_log_uses">panggilanmu, dan menghapus yang kamu geser · aplikasi telepon</string>
     <string name="permissions_sms">SMS</string>
@@ -80,16 +82,12 @@
     <string name="settings_system_update_failed">pembaruan sistem tidak selesai</string>
     <string name="settings_retry">coba lagi</string>
     <string name="settings_system_updates">pembaruan sistem</string>
-    <string name="settings_widget_updates">widget</string>
-    <string name="settings_update_all">perbarui semua</string>
     <string name="settings_check">periksa</string>
     <string name="settings_update">perbarui</string>
     <string name="settings_updating">memperbarui…</string>
     <string name="settings_checking">memeriksa…</string>
     <string name="settings_not_checked">belum diperiksa</string>
     <string name="settings_up_to_date">terbaru · diperiksa %1$s</string>
-    <string name="settings_store_unreachable">tidak dapat terhubung ke toko</string>
-    <string name="settings_updates_held">sudah diedit, jadi tidak diperbarui di sini: %1$s · memperbarui di toko akan menimpa perubahanmu</string>
     <string name="settings_more_lines">+%1$d lagi</string>
     <string name="settings_just_now">baru saja</string>
     <string name="settings_minutes_ago">%1$d mnt lalu</string>

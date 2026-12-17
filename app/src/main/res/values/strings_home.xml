@@ -11,7 +11,6 @@
     <!-- %1$s is a coding agent's name in lower case, like "claude code". -->
     <string name="home_create_with">create with %1$s</string>
     <string name="home_create_with_an_agent">create with an agent</string>
-    <string name="home_browse_store">browse store</string>
     <!-- After "create with …" in home's long-press menu: what the agent builds. -->
     <string name="home_create_widget">widget</string>
     <string name="home_create_app">app</string>

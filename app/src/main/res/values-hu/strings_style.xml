@@ -141,7 +141,6 @@
     <string name="agents_still_running">%1$s még fut: zárja be, majd távolítsa el újra</string>
     <string name="agents_install">telepítés</string>
     <string name="style_parallax">háttér parallaxisa</string>
-    <string name="gestures_store">további panelek az áruházban</string>
     <string name="style_app_animation">appnyitási animáció</string>
     <string name="gestures_share">megosztás</string>
     <string name="gestures_app_drawer">alkalmazásfiók</string>

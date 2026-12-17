@@ -18,6 +18,12 @@ usage: nebulauncher location      {lat, lon, accuracy (metres), time}, approxima
                                   adaptiveLevel <0-100>
        nebulauncher battery       {level, charging, status, plugged, saver,
                                   temp, voltage, health, technology, cycles}
+       nebulauncher environment   {pressure (hPa), altitude (m, from the
+                                  pressure), light (lux), temp (°C), humidity
+                                  (%)}, null where the phone has no such sensor
+       nebulauncher steps         {today, since}: the steps walked today, counted
+                                  from since, in Unix seconds (midnight, or when
+                                  the launcher started counting that day)
        nebulauncher notify <title> [text]
                                   a notification on the phone (tapped, it opens
                                   the home screen); prints nothing
@@ -90,7 +96,7 @@ while [ $# -gt 0 ]; do
 done
 set -- "$cmd" ${words[@]+"${words[@]}"}
 case $1 in
-  location | battery | version | folders) [ $# -eq 1 ] || usage ;;
+  location | battery | environment | steps | version | folders) [ $# -eq 1 ] || usage ;;
   ls) [ $# -le 2 ] || usage ;;
   calendar) [ $# -le 2 ] || usage ;;
   airpods) [ $# -le 3 ] || usage ;;

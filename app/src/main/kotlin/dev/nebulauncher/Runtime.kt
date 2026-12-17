@@ -1,6 +1,5 @@
 package dev.nebulauncher
 
-import androidx.annotation.MainThread
 import android.app.ActivityManager
 import android.content.ComponentCallbacks
 import android.content.Context
@@ -67,12 +66,10 @@ import dev.nebulauncher.ui.home.TerminalTiles
 import dev.nebulauncher.ui.terminal.TerminalWindows
 import dev.nebulauncher.terminal.TerminalLibrary
 import dev.nebulauncher.ui.WindowManager
-import dev.nebulauncher.ui.STORE_BAG_SVG
 import dev.nebulauncher.ui.bitmapMask
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.decodeImageIcon
 import dev.nebulauncher.ui.decodeSvgIcon
-import dev.nebulauncher.ui.storeSvg
 import dev.nebulauncher.upgrade.Provisioner
 import dev.nebulauncher.wayland.AndroidClipboard
 import dev.nebulauncher.wayland.GuestImages
@@ -88,6 +85,7 @@ import dev.nebulauncher.widgets.app
 import dev.nebulauncher.widgets.lang.Program
 import dev.nebulauncher.widgets.runtime.Dictation
 import dev.nebulauncher.widgets.runtime.PhoneLocation
+import dev.nebulauncher.widgets.runtime.StepCounter
 import dev.nebulauncher.widgets.runtime.PhoneCalendar
 import dev.nebulauncher.widgets.runtime.NotificationDots
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -153,9 +151,13 @@ class Runtime(
 
     val calendar = PhoneCalendar(context)
 
+    val steps = StepCounter(context)
+
     val phoneFolders = PhoneFolders(context)
 
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, { widgets.visible }, calendar, { widgets.airpods }, phoneFolders, scope) }
+    private val phoneBridge by lazy {
+        PhoneBridge(context, proot, location, { widgets.visible }, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, scope)
+    }
 
     val speaker = Speaker(context)
 
@@ -597,29 +599,10 @@ class Runtime(
         shortcut: Shortcut,
         mono: Boolean,
     ): ImageBitmap? {
-        if (shortcut.isStore) return storeIcon(mono)
         androidKeyOf(shortcut)?.let { return if (mono) androidApps.masks[it] else androidApps.icons[it] }
         shortcut.owl?.let { file -> return widgets.specs.app(file)?.let { owlIcon(it, mono) } }
         val id = shortcut.linux?.id ?: return null
         return if (mono) linuxApps.masks[id] else linuxApps.icons[id]
-    }
-
-    val storeLabel get() = context.getString(R.string.store_apps_title)
-
-    private var storeIcons: Triple<Int, Int, Pair<ImageBitmap, ImageBitmap>>? = null
-
-    @MainThread
-    fun storeIcon(mono: Boolean): ImageBitmap? {
-        val accent = Palette.accent.toArgb()
-        val plate = Palette.surface.toArgb()
-        val icons =
-            storeIcons?.takeIf { it.first == accent && it.second == plate }?.third ?: run {
-                val size = (52 * context.resources.displayMetrics.density).toInt()
-                val icon = decodeSvgIcon(storeSvg(plate), size, accent) ?: return null
-                val bag = decodeSvgIcon(STORE_BAG_SVG, size, accent) ?: return null
-                (icon.asImageBitmap() to bitmapMask(bag).asImageBitmap()).also { storeIcons = Triple(accent, plate, it) }
-            }
-        return if (mono) icons.second else icons.first
     }
 
     private val owlIcons = mutableStateMapOf<Pair<String, Int>, Pair<ImageBitmap, ImageBitmap>>()
@@ -666,8 +649,7 @@ class Runtime(
     }
 
     fun shortcutLabel(shortcut: Shortcut) =
-        storeLabel.takeIf { shortcut.isStore }
-            ?: androidKeyOf(shortcut)?.let { androidApps.labels[it] }
+        androidKeyOf(shortcut)?.let { androidApps.labels[it] }
             ?: shortcut.owl?.let { widgets.specs.app(it)?.name }
             ?: shortcut.label
 
@@ -729,7 +711,6 @@ class Runtime(
         shortcut.component?.let { c -> androidApps.pinned(c, shortcut.profile)?.let(androidApps::open) ?: androidApps.open(c, shortcut.profile) }
         shortcut.androidShortcut?.let { androidApps.open(it, shortcut.profile) }
         shortcut.owl?.let(::openOwlApp)
-        if (shortcut.isStore) openAppStore()
     }
 
     fun launch(app: LinuxApp) {
@@ -779,12 +760,9 @@ class Runtime(
 
     fun openSettings(
         page: SettingsPage = SettingsPage.Settings,
-        homePage: Int? = null,
     ) {
-        InstantActivity.startInstantly(context, SettingsActivity.intent(context, page, homePage))
+        InstantActivity.startInstantly(context, SettingsActivity.intent(context, page))
     }
-
-    fun openAppStore() = openSettings(SettingsPage.AppStore, widgets.activePage)
 
     fun openOwlApp(name: String) {
         if (widgets.isApp(name)) InstantActivity.startInstantly(context, OwlAppActivity.intent(context, name))

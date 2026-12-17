@@ -1,88 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/ShareWidgetScreen.kt), adding one shared
+     with you (ui/SharedWidgetScreen.kt) and adding an app's shortcut (ui/PinShortcutDialog.kt). -->
 <resources>
-    <string name="store_widgets_title">toko widget</string>
-    <string name="store_apps_title">toko aplikasi</string>
-    <string name="store_featured">unggulan</string>
 
-    <string name="store_kind_widgets">widget</string>
-    <string name="store_kind_faces">widget layar penuh</string>
-    <string name="store_kind_apps">aplikasi</string>
-    <string name="store_kind_panels">panel</string>
-    <string name="store_kind_keybars">keybar</string>
     <string name="store_kind_widget">widget</string>
     <string name="store_kind_face">widget layar penuh</string>
     <string name="store_kind_app">aplikasi</string>
     <string name="store_kind_panel">panel</string>
     <string name="store_kind_keybar">keybar</string>
 
-    <string name="store_pick_widget">pilih widget untuk melihat apa yang diinstal dan dijalankannya</string>
-    <string name="store_pick_face">pilih widget layar penuh untuk melihat apa yang diinstal dan dijalankannya</string>
-    <string name="store_pick_app">pilih aplikasi untuk melihat apa yang diinstal dan dijalankannya</string>
-    <string name="store_pick_panel">pilih panel untuk melihat apa yang diinstal dan dijalankannya</string>
-    <string name="store_pick_keybar">pilih keybar untuk melihat apa yang diinstal dan dijalankannya</string>
-    <string name="store_kind_strips">bilah aplikasi</string>
     <string name="store_kind_strip">bilah aplikasi</string>
-    <string name="store_pick_strip">pilih bilah aplikasi untuk melihat apa yang diinstal dan dijalankannya</string>
 
-    <string name="store_search">cari %1$d %2$s</string>
-    <string name="store_tab_all">semua</string>
-    <string name="store_tab_new">baru</string>
-    <string name="store_tab_installed">terinstal</string>
-    <string name="store_category_other">lainnya</string>
-    <string name="store_tab">%1$s %2$d</string>
-    <string name="store_tab_updates">%1$s %2$d · %3$d↑</string>
-
-    <string name="store_builtin">bawaan</string>
-
-    <string name="store_terminal">terminal</string>
-    <string name="store_terminal_details">6x4 · shell</string>
-    <string name="store_agent_details">6x6 · menjalankan %1$s</string>
-    <string name="store_on_home">✓ di layar utama</string>
-    <string name="store_tap_to_add">ketuk untuk menambahkan ke halaman %1$d</string>
-
-    <string name="store_reviewed">%1$s yang sudah ditinjau dari github.com/%2$s</string>
-    <string name="store_loading">memuat…</string>
-    <string name="store_empty">belum ada %1$s</string>
-    <string name="store_no_new">tidak ada %1$s baru</string>
-    <string name="store_none_installed">belum ada %1$s yang diinstal dari toko</string>
-    <string name="store_no_match">tidak ada yang cocok dengan \"%1$s\"</string>
-
-    <string name="store_update_available">pembaruan tersedia</string>
-    <string name="store_installed">✓ terinstal</string>
-    <string name="store_needs_newer">perlu launcher yang lebih baru</string>
-    <string name="store_needs_linux">perlu linux</string>
-    <string name="store_full_screen">layar penuh</string>
-    <plurals name="store_pages">
-        <item quantity="other">%1$d halaman</item>
-    </plurals>
-    <string name="store_badge_new">baru</string>
-
-    <string name="store_needs_newer_detail">perlu launcher yang lebih baru (owl %1$d); perbarui launcher untuk menginstalnya</string>
-    <string name="store_ai_rating">rating AI</string>
-    <string name="store_ai_rating_how">Bukan ulasan dari orang. Setiap model AI di bawah ditunjukkan ini berdampingan dengan yang lain dari toko berkali-kali, dan setiap kali memilih mana yang tampak lebih rapi dan mana yang lebih ingin kamu pakai terus. Pilihan itu mengurutkan seluruh toko, dan bintangnya adalah rata-rata nilai mereka.</string>
-    <string name="store_ai_rating_close">tutup</string>
-    <string name="store_ai_rating_by">diurutkan oleh</string>
-    <string name="store_rating_claude">Claude</string>
-    <string name="store_rating_grok">Grok</string>
-    <string name="store_ai_stars">rating AI: %1$s dari 5 bintang</string>
-    <string name="store_may_have_changes">mungkin berisi perubahanmu, dan memperbarui akan menimpanya</string>
-    <string name="store_you_changed">kamu sudah mengubahnya, dan memperbarui akan menimpa perubahanmu</string>
-    <string name="store_update_anyway">tetap perbarui %1$s → %2$s</string>
-    <string name="store_update">perbarui %1$s → %2$s</string>
-    <string name="store_open">buka</string>
-    <plurals name="store_add_missing_pages">
-        <item quantity="other">tambahkan %1$d halaman yang belum ada</item>
-    </plurals>
     <string name="store_add_to_page">tambah ke halaman %1$d</string>
     <string name="store_add_as_face">tambah sebagai widget layar penuh</string>
-    <string name="store_install">instal</string>
     <string name="store_uninstall">uninstal</string>
     <string name="store_remove">hapus</string>
     <string name="store_uninstall_confirm">uninstal %1$s?</string>
     <string name="store_remove_confirm">hapus %1$s?</string>
-    <string name="store_remove_file">File-nya dipindahkan ke .removed/ di folder widget.</string>
-    <string name="store_remove_files">File-filenya dipindahkan ke .removed/ di folder widget.</string>
-    <string name="store_changed_since_approval">perintah atau paketnya berubah sejak versi yang kamu setujui</string>
 
     <string name="store_added_widget">✓ di layar utamamu</string>
     <string name="store_added_face">✓ di kiri halaman pertamamu</string>
@@ -97,13 +31,6 @@
     <string name="store_packages_none">tidak ada</string>
     <string name="store_runs_no_commands">tidak menjalankan perintah</string>
     <string name="store_runs_commands">menjalankan perintah berikut di Arch:</string>
-
-    <string name="store_installing">menginstal…</string>
-    <string name="store_updating">memperbarui…</string>
-    <string name="store_adding_pages">menambah halaman…</string>
-    <string name="store_load_failed">tidak dapat memuat toko: %1$s</string>
-    <string name="store_download_mismatch">unduhan tidak cocok dengan versi yang ditinjau; coba lagi nanti</string>
-    <string name="store_install_failed">penginstalan gagal: %1$s</string>
 
     <string name="store_shared_title">%1$s yang dibagikan</string>
     <string name="store_shared_fetching">mengambil dari %1$s…</string>
@@ -148,30 +75,12 @@
     <string name="store_share_subject">widget %1$s</string>
     <string name="store_share_code_clip">kode QR %1$s</string>
     <string name="store_share_chooser">Bagikan %1$s</string>
-    <string name="store_in_store">di toko</string>
-    <string name="store_issue_info">Sebuah issue di github.com/%1$s; setelah ditinjau, siapa pun bisa menginstalnya.</string>
-    <string name="store_pr_info">Atau pull request dari agenmu, yang juga bisa menambahkan pratinjau:</string>
-    <string name="store_create_pr">buat pull request dengan agen</string>
-    <string name="store_open_issue">buka issue GitHub</string>
-    <string name="store_no_browser">tidak ada browser untuk membuka %1$s</string>
-    <string name="store_issue_uploads">mengunggahnya secara publik ke %1$s untuk ditinjau</string>
-    <string name="store_upload_failed">✗ gagal mengunggah: %1$s</string>
 
     <string name="store_pin_title">tambah ke layar utama?</string>
     <string name="store_pin_from">dari %1$s</string>
     <string name="store_cancel">batal</string>
     <string name="store_add">tambah</string>
 
-    <string name="store_panels_title">toko panel</string>
-    <string name="store_panel_gesture_title">buka %1$s dengan</string>
-    <string name="store_panel_instead">menggantikan %1$s</string>
-    <string name="store_panel_not_now">nanti saja</string>
-    <string name="store_panel_on">✓ terbuka dengan: %1$s</string>
-    <string name="store_panel_pick">pilih gestur</string>
-    <string name="store_kind_wallpapers">wallpaper animasi</string>
     <string name="store_kind_wallpaper">wallpaper animasi</string>
-    <string name="store_pick_wallpaper">pilih wallpaper animasi untuk melihat apa yang dibacanya</string>
-    <string name="store_kind_bars">bilah prompt</string>
     <string name="store_kind_bar">bilah prompt</string>
-    <string name="store_pick_bar">pilih bilah prompt untuk melihat apa yang diinstal dan dijalankannya</string>
 </resources>

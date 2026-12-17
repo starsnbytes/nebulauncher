@@ -1,6 +1,7 @@
 package dev.nebulauncher.ui.store
 
 import dev.nebulauncher.ui.LocalPanelScrollEnd
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,7 @@ import dev.nebulauncher.ui.OverlayPanel
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.ReadingWidth
 import dev.nebulauncher.ui.TextSize
+import dev.nebulauncher.ui.keyScrolled
 
 @Composable
 fun SharedWidgetScreen(
@@ -146,4 +148,56 @@ fun SharedWidgetScreen(
             )
         }
     }
+}
+
+@StringRes
+private fun kindName(kind: OwlKind) =
+    when (kind) {
+        OwlKind.Widget -> R.string.store_kind_widget
+        OwlKind.Face -> R.string.store_kind_face
+        OwlKind.App -> R.string.store_kind_app
+        OwlKind.Panel -> R.string.store_kind_panel
+        OwlKind.Keybar -> R.string.store_kind_keybar
+        OwlKind.Strip -> R.string.store_kind_strip
+        OwlKind.Bar -> R.string.store_kind_bar
+        OwlKind.Wallpaper -> R.string.store_kind_wallpaper
+    }
+
+@Composable
+private fun AddedMark(kind: OwlKind) =
+    BasicText(
+        when (kind) {
+            OwlKind.Widget -> stringResource(R.string.store_added_widget)
+            OwlKind.Face -> stringResource(R.string.store_added_face)
+            OwlKind.App -> stringResource(R.string.store_added_app)
+            OwlKind.Panel -> stringResource(R.string.store_added_panel)
+            OwlKind.Keybar, OwlKind.Strip, OwlKind.Bar, OwlKind.Wallpaper -> stringResource(R.string.store_added_keybar)
+        },
+        style = Mono.copy(color = Palette.green),
+    )
+
+@Composable
+private fun NeedsLinuxNote(app: Boolean) =
+    BasicText(
+        if (app) {
+            stringResource(R.string.store_needs_linux_app)
+        } else {
+            stringResource(R.string.store_needs_linux_widget)
+        },
+        style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+    )
+
+@Composable
+private fun InstallDisclosure(
+    requires: Map<String, List<String>>,
+    commands: List<String>,
+    notice: @Composable () -> Unit = {},
+) {
+    val packages = requires.entries.joinToString("; ") { (m, l) -> "$m: ${l.joinToString(", ")}" }.ifEmpty { stringResource(R.string.store_packages_none) }
+    Column(Modifier.keyScrolled(around = true), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        BasicText(stringResource(R.string.store_installs_packages, packages), style = Mono.copy(fontSize = TextSize.Small))
+        notice()
+        BasicText(stringResource(if (commands.isEmpty()) R.string.store_runs_no_commands else R.string.store_runs_commands), style = Mono.copy(fontSize = TextSize.Small))
+    }
+    for (c in commands) CodeBlock(c.trimEnd())
 }

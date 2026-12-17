@@ -139,7 +139,6 @@
     <string name="agents_still_running">%1$s ยังทำงานอยู่: ปิดก่อน แล้วนำออกอีกครั้ง</string>
     <string name="agents_install">ติดตั้ง</string>
     <string name="style_parallax">พารัลแลกซ์ของวอลเปเปอร์</string>
-    <string name="gestures_store">แผงเพิ่มเติมในร้าน</string>
     <string name="style_app_animation">ภาพเคลื่อนไหวเมื่อเปิดแอป</string>
     <string name="gestures_share">แชร์</string>
     <string name="gestures_app_drawer">ลิ้นชักแอป</string>

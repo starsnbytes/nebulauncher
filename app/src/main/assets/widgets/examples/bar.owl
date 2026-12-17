@@ -2,7 +2,7 @@ bar "prompt bar" {
   // The launcher's own prompt bar written in owl, to start a bar of your own from: the agent's name with its menu, the
   // field with its hint, a clear button, what Enter does, and the microphone (tap to listen, hold to talk and send).
   // Move it up into the widgets folder and set bar.file = "bar.owl" in style.toml to use it.
-  meta { description: "The launcher's prompt bar written in owl: the agent and its menu, the field, clear, Enter and the microphone"; version: "1.0"; license: "MIT"; category: "system"; owl: 33 }
+  meta { description: "The launcher's prompt bar written in owl: the agent and its menu, the field, clear, Enter and the microphone"; version: "1.0"; license: "MIT"; category: "system"; owl: 34 }
   // The hint, the agent, whether there's a microphone, and what's heard while listening.
   source b = android.bar
   // While listening, the field shows what's heard so far.

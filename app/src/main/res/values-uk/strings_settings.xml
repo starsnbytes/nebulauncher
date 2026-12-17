@@ -53,6 +53,8 @@
     <string name="permissions_location_uses">приблизне · віджети на кшталт погоди, поки вони на екрані · агенти через nebulauncher location</string>
     <string name="permissions_calendar">календар</string>
     <string name="permissions_calendar_uses">ваші події, лише читання · віджети календаря · агенти через nebulauncher calendar</string>
+    <string name="permissions_steps">фізична активність</string>
+    <string name="permissions_steps_uses">ваші кроки за сьогодні, з лічильника кроків · віджети кроків · агенти через nebulauncher steps</string>
     <string name="permissions_call_log">журнал дзвінків</string>
     <string name="permissions_call_log_uses">ваші дзвінки та видалення змахнутих · застосунки-телефони</string>
     <string name="permissions_sms">SMS</string>
@@ -83,16 +85,12 @@
     <string name="settings_system_update_failed">оновлення системи не завершилося</string>
     <string name="settings_retry">ще раз</string>
     <string name="settings_system_updates">оновлення системи</string>
-    <string name="settings_widget_updates">віджети</string>
-    <string name="settings_update_all">оновити все</string>
     <string name="settings_check">перевірити</string>
     <string name="settings_update">оновити</string>
     <string name="settings_updating">оновлення…</string>
     <string name="settings_checking">перевірка…</string>
     <string name="settings_not_checked">ще не перевірено</string>
     <string name="settings_up_to_date">усе оновлено · перевірено %1$s</string>
-    <string name="settings_store_unreachable">не вдалося зв\'язатися з магазином</string>
-    <string name="settings_updates_held">змінені вами, тож тут не оновлюються: %1$s · оновлення в магазині замінить ваші зміни</string>
     <string name="settings_more_lines">ще %1$d</string>
     <string name="settings_just_now">щойно</string>
     <string name="settings_minutes_ago">%1$d хв тому</string>

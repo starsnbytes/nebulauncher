@@ -49,7 +49,6 @@ app "sky raid" {
   state bombAt = -10
   state clearAt = 0
   state overAt = 0
-  // set by the store's screenshots (screens.txt) to hold a scene still while it's drawn in each theme
   state still = false
 
   let W = screenWidth ?? 400

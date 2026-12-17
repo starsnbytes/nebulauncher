@@ -7,7 +7,6 @@ import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,11 +39,6 @@ import dev.nebulauncher.R
 import dev.nebulauncher.Runtime
 import dev.nebulauncher.linux.JobState
 import dev.nebulauncher.linux.LinuxState
-import dev.nebulauncher.widgets.Market
-import dev.nebulauncher.widgets.WidgetEngine
-import dev.nebulauncher.widgets.market.CatalogEntry
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import dev.nebulauncher.ui.BelowAnchorEnd
 import dev.nebulauncher.ui.BracketAction
 import dev.nebulauncher.ui.ChoicePopup
@@ -229,44 +223,26 @@ private fun UpdatesBox(
     runtime: Runtime,
     linux: Boolean,
 ) {
+    if (!linux) return
     val updates = runtime.updates
-    val engine = runtime.widgets
-    val markets = engine.markets
-    if (linux) LaunchedEffect(Unit) { updates.check() }
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) { markets.forEach { it.load() } }
-        markets.forEach { it.refreshIfStale() }
-    }
-    val linuxPending = linux && (updates.pending?.count ?: 0) > 0
-    val pending = markets.flatMap { m -> m.updates.map { m to it } }
-    val (held, ready) = pending.partition { (m, e) -> m.edited(e) }
-    val busy = updates.job is JobState.Working || updates.checking || engine.updating || markets.any { it.loading }
-    val widgets = pending.isNotEmpty() || engine.updating || engine.updateError != null
-    if (!linux && !widgets) return
+    LaunchedEffect(Unit) { updates.check() }
+    val pending = (updates.pending?.count ?: 0) > 0
+    val busy = updates.job is JobState.Working || updates.checking
     Column(
         Modifier.padding(bottom = 8.dp).card(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val title = if (linux) R.string.settings_system_updates else R.string.settings_widget_updates
-            BasicText(stringResource(title), Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item))
+            BasicText(stringResource(R.string.settings_system_updates), Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item))
             when {
                 busy -> {}
-                linuxPending && ready.isNotEmpty() ->
-                    BracketAction(stringResource(R.string.settings_update_all), Palette.accent) {
-                        runtime.updateSystem()
-                        engine.updateAll()
-                    }
-                linuxPending || ready.isNotEmpty() -> {}
+                pending -> {}
                 else ->
                     BracketAction(stringResource(R.string.settings_check), Palette.muted) {
                         runtime.checkUpdates()
-                        engine.checkUpdates()
                     }
             }
         }
-        if (linux) LinuxUpdatesRows(runtime)
-        if (linux && widgets) BasicText(stringResource(R.string.settings_widget_updates), Modifier.padding(top = 8.dp), style = Mono.copy(fontSize = TextSize.Item))
-        if (widgets) WidgetUpdatesRows(engine, markets, ready, held)
+        LinuxUpdatesRows(runtime)
     }
 }
 
@@ -288,31 +264,6 @@ private fun LinuxUpdatesRows(runtime: Runtime) {
     val ready = (pending?.count ?: 0) > 0 && !working && !updates.checking
     UpdateLines(lines, ready) { runtime.updateSystem() }
     JobLog(job)
-}
-
-@Composable
-private fun WidgetUpdatesRows(
-    engine: WidgetEngine,
-    markets: List<Market>,
-    ready: List<Pair<Market, CatalogEntry>>,
-    held: List<Pair<Market, CatalogEntry>>,
-) {
-    val checking = markets.any { it.loading }
-    val lines =
-        when {
-            engine.updating -> listOf(stringResource(R.string.settings_updating))
-            checking -> listOf(stringResource(R.string.settings_checking))
-            ready.isNotEmpty() || held.isNotEmpty() -> ready.map { (m, e) -> "${e.name} ${m.installedVersion(e)?.version} → ${e.version}" }
-            markets.any { it.error != null } -> listOf(stringResource(R.string.settings_store_unreachable))
-            markets.any { it.refreshedAt == 0L } -> listOf(stringResource(R.string.settings_not_checked))
-            else -> listOf(stringResource(R.string.settings_up_to_date, ago(markets.minOf { it.refreshedAt })))
-        }
-    UpdateLines(lines, ready.isNotEmpty() && !engine.updating && !checking, engine::updateAll)
-    if (!engine.updating && !checking && held.isNotEmpty()) {
-        val names = held.joinToString { (m, e) -> "${e.name} ${m.installedVersion(e)?.version} → ${e.version}" }
-        BasicText(stringResource(R.string.settings_updates_held, names), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-    }
-    engine.updateError?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small), maxLines = 3) }
 }
 
 @Composable
@@ -343,4 +294,3 @@ private fun ago(millis: Long): String {
         else -> stringResource(R.string.settings_days_ago, minutes / (24 * 60))
     }
 }
-

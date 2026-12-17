@@ -17,11 +17,10 @@ class AppActionsTest {
     private fun handlers(
         edited: MutableList<String>,
         voiced: MutableList<String>,
-        pinned: MutableList<String> = mutableListOf(),
         uninstalled: MutableList<String> = mutableListOf(),
     ) = AppHandlers(
         launch = {},
-        pin = { pinned += it.key },
+        pin = {},
         info = {},
         uninstall = {},
         uninstallLinux = { app, _ -> uninstalled += app.id },
@@ -45,14 +44,6 @@ class AppActionsTest {
         hit.act("edit", handlers(edited, voiced))
         assertEquals(listOf("notes"), voiced)
         assertEquals(listOf("notes"), edited)
-    }
-
-    @Test fun theAppStoreIsOnlyPinned() {
-        val store = AppHit.Store("app store")
-        val pinned = mutableListOf<String>()
-        assertEquals(listOf("pin"), store.actionWords())
-        for (word in listOf("pin", "remove", "edit")) store.act(word, handlers(mutableListOf(), mutableListOf(), pinned))
-        assertEquals(listOf("launcher:store"), pinned)
     }
 
     @Test fun aLinuxAppIsUninstalledOnlyWhenSomethingCanBeRemoved() {

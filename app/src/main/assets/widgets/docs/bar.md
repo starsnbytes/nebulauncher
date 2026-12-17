@@ -3,7 +3,7 @@
 Part of the widget docs: README.md, one folder up, comes first, and paths here are from the widgets folder.
 
 The prompt bar on home is where you type to find an app or ask the agent. What it holds can be a file of your own: a
-`bar "…" { }` file (owl 33) in this folder, shown once `bar.file` in ../style/style.toml names it (a bare name ending
+`bar "…" { }` file (owl 34) in this folder, shown once `bar.file` in ../style/style.toml names it (a bare name ending
 in `.owl`). Unset, the bar is the launcher's own: the agent's name and menu, the field with its hint, a clear button,
 what Enter does and the microphone. The launcher's own also shows while the file is gone, isn't a `bar` file, doesn't
 compile, or needs Linux while it isn't running; home's banner and settings › style › prompt bar say why. Settings ›
@@ -12,7 +12,7 @@ up into this folder and set `bar.file = "bar.owl"` to start from it.
 
 ```owl
 bar "plain" {
-  meta { owl: 33 }
+  meta { owl: 34 }
   source b = android.bar
   Row {
     fill: width

@@ -13,9 +13,7 @@ class Compiler private constructor(
 
         const val MAX_SCREEN_NODES = 1000
 
-        const val LEVEL = 33
-
-        const val STORE_LEVEL = 32
+        const val LEVEL = 34
 
         private const val MAX_ASSET_BYTES = 2 shl 20
 
@@ -225,6 +223,8 @@ class Compiler private constructor(
     private var reviewing = false
 
     private var needs: Triple<Int, String, Int>? = null
+
+    private var watched: String? = null
 
     private fun since(
         feature: String,
@@ -936,6 +936,10 @@ class Compiler private constructor(
                 if (e.name == "sms") commands += SMS_COMMAND
                 if (e.name == "airpods") commands += AIRPODS_COMMAND
                 if (e.name == "motion") commands += "read how the phone is tilted while it shows"
+                if (e.name == "acceleration") commands += "read how the phone is moved and shaken while it shows"
+                if (e.name == "compass") commands += "read which way the phone points while it shows"
+                if (e.name == "steps") commands += "read how many steps you walked today, once you allow it"
+                if (e.name == "environment") commands += "read the phone's air pressure, light, temperature and humidity sensors while it shows"
                 Global.Source(d.name, "android.${e.name}", null, (every ?: 60.0).coerceAtLeast(1.0), false, 0)
             }
             else -> fail("a source is cmd(\"...\"), stream(\"...\"), http(\"...\"), file(\"...\"), clock, or android.${ANDROID.joinToString("/")}", e.pos)
@@ -1052,7 +1056,29 @@ class Compiler private constructor(
                 null
             }
         val dictation = d.kind == "on" && (d.expr as? Expr.Member)?.let { m -> m.name == "final" && (m.e as? Expr.Name)?.name in speechSources } == true
-        return Trigger(TriggerKind.of(d.kind), expr, handler(Handler(d.kind, d.stmts, d.pos), root, TRIGGER_PARAMS[d.kind].orEmpty()), d.pos, d.first, dictation, each)
+        watched = if (d.kind == "on") androidSource(d.expr, root) else null
+        val action =
+            try {
+                handler(Handler(d.kind, d.stmts, d.pos), root, TRIGGER_PARAMS[d.kind].orEmpty())
+            } finally {
+                watched = null
+            }
+        return Trigger(TriggerKind.of(d.kind), expr, action, d.pos, d.first, dictation, each)
+    }
+
+    private fun androidSource(
+        e: Expr,
+        s: Scope,
+    ): String? {
+        val name = (e as? Expr.Name)?.name ?: return null
+        var scope: Scope? = s
+        while (scope != null) {
+            val here = scope
+            if (name in here.names.subList(0, here.visible)) return watched.takeIf { here.parent === root && here.names.take(2) == TRIGGER_PARAMS["on"] }
+            scope = here.parent
+        }
+        val source = ast.body.decls.firstOrNull { it is Decl.Source && it.name == name } as Decl.Source? ?: return null
+        return (source.expr as? Expr.Member)?.takeIf { (it.e as? Expr.Name)?.name == "android" }?.let { "android.${it.name}" }
     }
 
     private val speechSources by lazy { androidSources("speech") }
@@ -1544,7 +1570,6 @@ class Compiler private constructor(
                 if (call.name == "latch") (args.getOrNull(1)?.const as? Str)?.v?.let { if (it !in KeyNames.hows) fail("latch's second value is ${KeyNames.hows.joinToString()}", call.args[1].pos) }
                 if (call.name == "screen" || call.name == "close") screenAction = screenAction ?: call.pos
                 if (call.name == "screen") openScreen = openScreen ?: call.pos
-                if (call.name == "appAction" && (args[1].const as? Str)?.v == STORE_APP) since(STORE_ACTION, call.pos)
                 if (call.name == "appAction") commands += "act on an app from the drawer's menu: " + ((args[0].const as? Str)?.v ?: "any of its entries")
                 if (call.name == "ask") commands += (args[0].const as? Str)?.v?.let { "ask the agent: $it" } ?: "ask the agent something built from widget values"
                 if (call.name in setOf("run", "terminal", "app")) {
@@ -1670,7 +1695,7 @@ class Compiler private constructor(
         if (value != null) {
             val code = snippet(value.pos)
             if (whole) {
-                return "this URL is all a value ($code), so the store's review can't show where it goes: write it out here, " +
+                return "this URL is all a value ($code), so it can't be checked: write it out here, " +
                     "\"https://host/path?q=\${enc(v)}\", with only its values from state or a source" to value.pos
             }
             val inText = e is Expr.Interp && e.parts.any { it === value } || e is Expr.Cond
@@ -1681,11 +1706,11 @@ class Compiler private constructor(
                     inText -> "\${enc($code)}"
                     else -> "enc($code)"
                 }
-            return "a value in this URL isn't put through enc(), so the store's review can't show where it goes: write $fix (a number can go through int(n) or fixed(n, 4) instead; a path with / in it can't, so write its fixed parts out and enc() only the values between them)" to value.pos
+            return "a value in this URL isn't put through enc(), so it can't be checked: write $fix (a number can go through int(n) or fixed(n, 4) instead; a path with / in it can't, so write its fixed parts out and enc() only the values between them)" to value.pos
         }
         fun fixed(p: Expr): Boolean = if (p is Expr.Cond) fixed(p.a) && fixed(p.b) else reviewed(p, s) == Null || server(p, s) != null
         if (fixed(e)) {
-            return "this URL can turn out more than $MAX_SHAPES ways, more than the store's review lists: write fewer ternaries into it, " +
+            return "this URL can turn out more than $MAX_SHAPES ways: write fewer ternaries into it, " +
                 "or pass the parts that vary through enc() as one value" to e.pos
         }
         return "the server in this URL comes from a value: keep \"https://host/\" fixed text and put values after it" to e.pos
@@ -1825,6 +1850,7 @@ class Compiler private constructor(
                     val n = (text(e.name, e.pos) as Expr.Lambda).params.size
                     fail("str.${e.name} takes $n value${if (n == 1) "" else "s"}: str.${e.name}(…)", e.pos)
                 }
+                androidSource(e.e, s)?.let { since("$it.${e.name}", e.pos) }
                 val o = ex(e.e, s)
                 fold(listOf(o)) { env -> Builtins.member(o(env), e.name) }
             }

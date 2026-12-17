@@ -1,91 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/ShareWidgetScreen.kt), adding one shared
+     with you (ui/SharedWidgetScreen.kt) and adding an app's shortcut (ui/PinShortcutDialog.kt). -->
 <resources>
-    <string name="store_widgets_title">boutique de widgets</string>
-    <string name="store_apps_title">boutique d’applis</string>
-    <string name="store_featured">à la une</string>
 
-    <string name="store_kind_widgets">widgets</string>
-    <string name="store_kind_faces">widgets plein écran</string>
-    <string name="store_kind_apps">applis</string>
-    <string name="store_kind_panels">panneaux</string>
-    <string name="store_kind_keybars">barres de touches</string>
     <string name="store_kind_widget">widget</string>
     <string name="store_kind_face">widget plein écran</string>
     <string name="store_kind_app">appli</string>
     <string name="store_kind_panel">panneau</string>
     <string name="store_kind_keybar">barre de touches</string>
 
-    <string name="store_pick_widget">choisis un widget pour voir ce qu’il installe et exécute</string>
-    <string name="store_pick_face">choisis un widget plein écran pour voir ce qu’il installe et exécute</string>
-    <string name="store_pick_app">choisis une appli pour voir ce qu’elle installe et exécute</string>
-    <string name="store_pick_panel">choisis un panneau pour voir ce qu’il installe et exécute</string>
-    <string name="store_pick_keybar">choisis une barre de touches pour voir ce qu’elle installe et exécute</string>
-    <string name="store_kind_strips">barres d’applis</string>
     <string name="store_kind_strip">barre d’applis</string>
-    <string name="store_pick_strip">choisis une barre d’applis pour voir ce qu’elle installe et exécute</string>
 
-    <string name="store_search">rechercher parmi %1$d %2$s</string>
-    <string name="store_tab_all">tous</string>
-    <string name="store_tab_new">nouveautés</string>
-    <string name="store_tab_installed">installés</string>
-    <string name="store_category_other">autres</string>
-    <string name="store_tab">%1$s %2$d</string>
-    <string name="store_tab_updates">%1$s %2$d · %3$d↑</string>
-
-    <string name="store_builtin">intégré</string>
-    <string name="store_terminal">terminal</string>
-    <string name="store_terminal_details">6x4 · un shell</string>
-    <string name="store_agent_details">6x6 · lance %1$s</string>
-    <string name="store_on_home">✓ sur l’accueil</string>
-    <string name="store_tap_to_add">ajouter à la page %1$d</string>
-
-    <string name="store_reviewed">%1$s de github.com/%2$s, après vérification</string>
-    <string name="store_loading">chargement…</string>
-    <string name="store_empty">%1$s : rien pour l’instant</string>
-    <string name="store_no_new">%1$s : rien de nouveau</string>
-    <string name="store_none_installed">%1$s : rien d’installé depuis la boutique</string>
-    <string name="store_no_match">aucun résultat pour « %1$s »</string>
-
-    <string name="store_update_available">mise à jour dispo</string>
-    <string name="store_installed">✓ installé</string>
-    <string name="store_needs_newer">launcher trop ancien</string>
-    <string name="store_needs_linux">nécessite linux</string>
-    <string name="store_full_screen">plein écran</string>
-    <plurals name="store_pages">
-        <item quantity="one">%1$d page</item>
-        <item quantity="many">%1$d pages</item>
-        <item quantity="other">%1$d pages</item>
-    </plurals>
-    <string name="store_badge_new">nouveau</string>
-
-    <string name="store_needs_newer_detail">nécessite un launcher plus récent (owl %1$d) ; mets à jour le launcher pour l’installer</string>
-    <string name="store_ai_rating">note IA</string>
-    <string name="store_ai_rating_how">Ce ne sont pas des avis de personnes. Chaque modèle d\'IA ci-dessous l\'a vu à côté d\'autres éléments du store de nombreuses fois et a choisi à chaque fois lequel semble le plus soigné et lequel tu préférerais continuer à utiliser. Ces choix classent tout le store, et les étoiles sont la moyenne de leurs notes.</string>
-    <string name="store_ai_rating_close">fermer</string>
-    <string name="store_ai_rating_by">classé par</string>
-    <string name="store_rating_claude">Claude</string>
-    <string name="store_rating_grok">Grok</string>
-    <string name="store_ai_stars">note IA : %1$s étoiles sur 5</string>
-    <string name="store_may_have_changes">peut contenir tes modifications ; la mise à jour les remplace</string>
-    <string name="store_you_changed">tu as fait des modifications ; la mise à jour les remplace</string>
-    <string name="store_update_anyway">mettre à jour quand même %1$s → %2$s</string>
-    <string name="store_update">mettre à jour %1$s → %2$s</string>
-    <string name="store_open">ouvrir</string>
-    <plurals name="store_add_missing_pages">
-        <item quantity="one">ajouter %1$d page manquante</item>
-        <item quantity="many">ajouter ses %1$d pages manquantes</item>
-        <item quantity="other">ajouter ses %1$d pages manquantes</item>
-    </plurals>
     <string name="store_add_to_page">ajouter à la page %1$d</string>
     <string name="store_add_as_face">ajouter en widget plein écran</string>
-    <string name="store_install">installer</string>
     <string name="store_uninstall">désinstaller</string>
     <string name="store_remove">retirer</string>
     <string name="store_uninstall_confirm">désinstaller %1$s ?</string>
     <string name="store_remove_confirm">retirer %1$s ?</string>
-    <string name="store_remove_file">Son fichier va dans .removed/ du dossier widgets.</string>
-    <string name="store_remove_files">Ses fichiers vont dans .removed/ du dossier widgets.</string>
-    <string name="store_changed_since_approval">ses commandes ou paquets ont changé depuis la version que tu as approuvée</string>
 
     <string name="store_added_widget">✓ sur ton écran d’accueil</string>
     <string name="store_added_face">✓ à gauche de ta première page</string>
@@ -100,13 +31,6 @@
     <string name="store_packages_none">aucun</string>
     <string name="store_runs_no_commands">n’exécute aucune commande</string>
     <string name="store_runs_commands">exécute ces commandes dans Arch :</string>
-
-    <string name="store_installing">installation…</string>
-    <string name="store_updating">mise à jour…</string>
-    <string name="store_adding_pages">ajout des pages…</string>
-    <string name="store_load_failed">impossible de charger la boutique : %1$s</string>
-    <string name="store_download_mismatch">le téléchargement ne correspond pas à la version vérifiée ; réessaie plus tard</string>
-    <string name="store_install_failed">l’installation n’a pas marché : %1$s</string>
 
     <string name="store_shared_title">partagé : %1$s</string>
     <string name="store_shared_fetching">récupération depuis %1$s…</string>
@@ -157,30 +81,12 @@
     <string name="store_share_subject">widget %1$s</string>
     <string name="store_share_code_clip">QR code de %1$s</string>
     <string name="store_share_chooser">Partager %1$s</string>
-    <string name="store_in_store">dans la boutique</string>
-    <string name="store_issue_info">Une issue sur github.com/%1$s ; après vérification, tout le monde peut l’installer.</string>
-    <string name="store_pr_info">Ou une pull request de ton agent, qui peut aussi ajouter un aperçu :</string>
-    <string name="store_create_pr">créer une pull request avec l’agent</string>
-    <string name="store_open_issue">ouvrir une issue GitHub</string>
-    <string name="store_no_browser">aucun navigateur pour ouvrir %1$s</string>
-    <string name="store_issue_uploads">l’envoie, en public, sur %1$s pour vérification</string>
-    <string name="store_upload_failed">✗ l’envoi n’a pas marché : %1$s</string>
 
     <string name="store_pin_title">ajouter à l’écran d’accueil ?</string>
     <string name="store_pin_from">de %1$s</string>
     <string name="store_cancel">annuler</string>
     <string name="store_add">ajouter</string>
 
-    <string name="store_panels_title">boutique de panneaux</string>
-    <string name="store_panel_gesture_title">ouvrir %1$s par</string>
-    <string name="store_panel_instead">à la place de %1$s</string>
-    <string name="store_panel_not_now">pas maintenant</string>
-    <string name="store_panel_on">✓ s’ouvre par : %1$s</string>
-    <string name="store_panel_pick">choisir un geste</string>
-    <string name="store_kind_wallpapers">fonds d’écran animés</string>
     <string name="store_kind_wallpaper">fond d’écran animé</string>
-    <string name="store_pick_wallpaper">choisis un fond d’écran animé pour voir ce qu’il lit</string>
-    <string name="store_kind_bars">barres de saisie</string>
     <string name="store_kind_bar">barre de saisie</string>
-    <string name="store_pick_bar">choisis une barre de saisie pour voir ce qu’elle installe et exécute</string>
 </resources>

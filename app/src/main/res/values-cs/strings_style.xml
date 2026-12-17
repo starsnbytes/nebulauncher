@@ -145,7 +145,6 @@
     <string name="agents_still_running">%1$s stále běží: zavřete ho a odeberte znovu</string>
     <string name="agents_install">nainstalovat</string>
     <string name="style_parallax">paralaxa tapety</string>
-    <string name="gestures_store">další panely v obchodě</string>
     <string name="style_app_animation">animace otevření aplikace</string>
     <string name="gestures_share">sdílet</string>
     <string name="gestures_app_drawer">zásuvka aplikací</string>

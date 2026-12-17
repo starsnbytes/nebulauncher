@@ -50,6 +50,8 @@
     <string name="permissions_location_uses">大致位置 · 天氣等小工具，僅在顯示時 · AI 代理用 nebulauncher location</string>
     <string name="permissions_calendar">日曆</string>
     <string name="permissions_calendar_uses">你的行程，唯讀 · 日曆小工具 · AI 代理用 nebulauncher calendar</string>
+    <string name="permissions_steps">體能活動</string>
+    <string name="permissions_steps_uses">你今天的步數，來自計步器 · 步數小工具 · AI 代理用 nebulauncher steps</string>
     <string name="permissions_call_log">通話記錄</string>
     <string name="permissions_call_log_uses">你的通話，以及刪除你滑掉的通話 · 電話應用程式</string>
     <string name="permissions_sms">簡訊</string>
@@ -80,16 +82,12 @@
     <string name="settings_system_update_failed">系統更新沒有完成</string>
     <string name="settings_retry">重試</string>
     <string name="settings_system_updates">系統更新</string>
-    <string name="settings_widget_updates">小工具</string>
-    <string name="settings_update_all">全部更新</string>
     <string name="settings_check">檢查</string>
     <string name="settings_update">更新</string>
     <string name="settings_updating">正在更新…</string>
     <string name="settings_checking">正在檢查…</string>
     <string name="settings_not_checked">尚未檢查</string>
     <string name="settings_up_to_date">已是最新 · %1$s檢查</string>
-    <string name="settings_store_unreachable">無法連線到商店</string>
-    <string name="settings_updates_held">已修改，因此這裡不更新：%1$s · 在商店裡更新會覆蓋你的修改</string>
     <string name="settings_more_lines">還有 %1$d 條</string>
     <string name="settings_just_now">剛剛</string>
     <string name="settings_minutes_ago">%1$d 分鐘前</string>

@@ -172,8 +172,6 @@ fun HomeScreen(
             when (action) {
                 "style", "themes" -> state.show(SettingsPage.Style)
                 "agents" -> state.show(SettingsPage.Agents)
-                "store" -> state.show(SettingsPage.Store)
-                "store:apps" -> state.show(SettingsPage.AppStore)
                 "linux" -> state.show(SettingsPage.Linux)
                 "drawer" -> state.open()
                 "settings" -> state.show()
@@ -457,7 +455,6 @@ fun HomeScreen(
                     stringResource(R.string.home_face_invite_title),
                     agent?.let { stringResource(R.string.home_face_invite_text, it) } ?: stringResource(R.string.home_face_invite_text_no_agent),
                     agent,
-                    onBrowse = { state.show(SettingsPage.FaceStore) },
                 ) {
                     if (linuxState == LinuxPhase.Installed) {
                         state.withAgent(runtime, "New face") { newOwlCommand(it, OwlKind.Face, page) }
@@ -474,7 +471,6 @@ fun HomeScreen(
                     stringResource(R.string.home_widget_invite_title),
                     agent?.let { stringResource(R.string.home_widget_invite_text, it) } ?: stringResource(R.string.home_widget_invite_text_no_agent),
                     agent,
-                    onBrowse = { state.show(SettingsPage.Store) },
                 ) {
                     if (linuxState == LinuxPhase.Installed) {
                         state.withAgent(runtime, "New widget") { newOwlCommand(it, OwlKind.Widget) }
@@ -531,7 +527,6 @@ private fun PageInvite(
     title: String,
     text: String,
     agent: String?,
-    onBrowse: () -> Unit,
     onCreate: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -546,7 +541,6 @@ private fun PageInvite(
             BasicText(text, style = Mono)
             Column(Modifier.offset(x = (-8).dp)) {
                 BracketAction(createWithLabel(agent), Palette.accent, onClick = onCreate)
-                BracketAction(stringResource(R.string.home_browse_store), Palette.accent, onClick = onBrowse)
             }
         }
     }

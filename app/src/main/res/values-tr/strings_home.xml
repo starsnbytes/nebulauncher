@@ -7,7 +7,6 @@
 
     <string name="home_create_with">%1$s ile oluştur</string>
     <string name="home_create_with_an_agent">bir ajanla oluştur</string>
-    <string name="home_browse_store">mağazaya göz at</string>
     <string name="home_create_widget">widget</string>
     <string name="home_create_app">uygulama</string>
     <string name="home_create_panel">panel</string>

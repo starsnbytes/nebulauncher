@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
         }
         applySystemBars(this, Palette.isLight)
         runtime.start()
-        state.onSettings = { page, homePage -> runtime.openSettings(page, homePage) }
+        state.onSettings = { page -> runtime.openSettings(page) }
         setContent {
             KeyIndicated { LauncherDirection { LauncherRoot(runtime, state) } }
             SystemBarsEffect(this@MainActivity)

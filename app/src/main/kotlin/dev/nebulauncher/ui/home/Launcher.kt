@@ -63,7 +63,6 @@ import dev.nebulauncher.preset.StyleStore
 import dev.nebulauncher.widgets.HomeStore
 import dev.nebulauncher.widgets.checkSecretsCommand
 import dev.nebulauncher.widgets.editWidgetCommand
-import dev.nebulauncher.widgets.publishWidgetCommand
 import dev.nebulauncher.widgets.reviewSharedWidgetCommand
 import dev.nebulauncher.widgets.render.Backdrop
 import androidx.compose.ui.res.pluralStringResource
@@ -167,7 +166,6 @@ private fun DesktopScreen(
                         is AppHit.Android -> runtime.widgets.shortcuts.addAndroid(hit.app, state.currentPage)
                         is AppHit.Shortcut -> runtime.widgets.shortcuts.addAndroidShortcut(hit.shortcut, state.currentPage)
                         is AppHit.Owl -> runtime.widgets.shortcuts.addOwl(hit.spec, state.currentPage)
-                        is AppHit.Store -> runtime.widgets.shortcuts.addStore(hit.label, state.currentPage)
                     }
                     state.close()
                 },
@@ -372,15 +370,6 @@ private fun Overlays(
     state.sharing?.let { spec ->
         ShareWidgetScreen(
             spec,
-            onPublish =
-                if (!runtime.widgets.isOwnWidget(spec)) {
-                    null
-                } else {
-                    {
-                        state.sharing = null
-                        state.withAgent(runtime, "Publish ${spec.name}") { publishWidgetCommand(it, spec) }
-                    }
-                },
             onCheck = {
                 state.sharing = null
                 state.withAgent(runtime, "Check ${spec.name}") { checkSecretsCommand(it, spec) }

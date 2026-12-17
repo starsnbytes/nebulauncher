@@ -12,8 +12,6 @@ object Paste {
     const val HOST = "dpaste.com"
     const val DAYS = 7
 
-    const val STORE_DAYS = 365
-
     fun upload(
         text: String,
         userAgent: String,

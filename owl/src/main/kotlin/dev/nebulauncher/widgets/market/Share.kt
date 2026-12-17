@@ -3,10 +3,13 @@ package dev.nebulauncher.widgets.market
 import dev.nebulauncher.widgets.lang.CompileError
 import dev.nebulauncher.widgets.lang.Compiler
 import dev.nebulauncher.widgets.lang.Lexer
+import dev.nebulauncher.widgets.lang.Num
 import dev.nebulauncher.widgets.lang.Program
 import dev.nebulauncher.widgets.lang.Source
+import dev.nebulauncher.widgets.lang.Str
 import dev.nebulauncher.widgets.lang.T
 import dev.nebulauncher.widgets.lang.Token
+import dev.nebulauncher.widgets.lang.Value
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 import java.util.zip.DataFormatException
@@ -29,6 +32,15 @@ object Share {
     const val PATH = "/omarchy-widgets/w"
 
     const val MAX_LINK = 2953
+
+    fun slug(name: String): String =
+        name
+            .lowercase()
+            .replace(Regex("[^a-z0-9]+"), "-")
+            .trim('-')
+            .take(39)
+            .trimEnd('-')
+            .ifEmpty { "widget" }
 
     fun link(text: String) = LINK + encode(text)
 
@@ -235,8 +247,8 @@ class Shared(
     }
 
     val name get() = program?.name.orEmpty()
-    val description get() = Catalog.metaText(program?.meta?.get("description")).orEmpty()
-    val version get() = Catalog.metaText(program?.meta?.get("version")).orEmpty()
+    val description get() = metaText(program?.meta?.get("description")).orEmpty()
+    val version get() = metaText(program?.meta?.get("version")).orEmpty()
     val commands get() = program?.commands.orEmpty()
     val requires get() = program?.requires.orEmpty()
 
@@ -245,9 +257,16 @@ class Shared(
     val risks get() = Review.risks(commands)
 
     val fileName: String
-        get() = "$FILE_PREFIX${Submit.slug(name)}.owl"
+        get() = "$FILE_PREFIX${Share.slug(name)}.owl"
 
     companion object {
         const val FILE_PREFIX = "shared-"
     }
 }
+
+private fun metaText(v: Value?): String? =
+    when (v) {
+        is Str -> v.v.trim()
+        is Num -> v.toString()
+        else -> null
+    }

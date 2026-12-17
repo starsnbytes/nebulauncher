@@ -145,6 +145,8 @@ class WidgetEngine(
 
     val airpods get() = services.airpods
 
+    val surroundings get() = services.surroundings
+
     val volume get() = services.volume
 
     val calls get() = services.calls
@@ -152,42 +154,6 @@ class WidgetEngine(
     val sms get() = services.sms
 
     val media get() = services.media
-
-    val market = Market(this, OwlKind.Widget)
-    val faceMarket = Market(this, OwlKind.Face)
-    val appMarket = Market(this, OwlKind.App)
-    val panelMarket = Market(this, OwlKind.Panel)
-
-    val markets get() = listOf(market, faceMarket, appMarket, panelMarket)
-
-    fun market(kind: OwlKind) = markets.firstOrNull { it.kind == kind } ?: market
-
-    var updating by mutableStateOf(false)
-        private set
-
-    var updateError by mutableStateOf<String?>(null)
-        private set
-
-    fun checkUpdates() {
-        scope.launch { for (m in markets) m.refresh() }
-    }
-
-    fun updateAll() {
-        if (updating) return
-        updating = true
-        updateError = null
-        scope.launch {
-            try {
-                for (m in markets) {
-                    for (e in m.updates.filterNot(m::edited)) {
-                        m.install(e, page = 0)?.let { updateError = "${e.name}: $it" }
-                    }
-                }
-            } finally {
-                updating = false
-            }
-        }
-    }
 
     private val autoInstall = HashSet<String>()
 
@@ -422,16 +388,6 @@ class WidgetEngine(
     private fun agentWidgetFile(agent: Agent) = "$AGENT_PREFIX${agent.bin}.owl"
 
     fun isAgentWidget(spec: WidgetSpec) = spec.file.name.startsWith(AGENT_PREFIX)
-
-    private val bundledFiles by lazy {
-        listOf("widgets", "widgets/examples").flatMap { context.assets.list(it).orEmpty().filter { n -> n.endsWith(".owl") } }.toSet()
-    }
-
-    fun isOwnWidget(spec: WidgetSpec): Boolean {
-        val name = spec.file.name
-        return name !in bundledFiles && !isAgentWidget(spec) && !name.startsWith(TERMINAL_PREFIX) && !name.startsWith(Shared.FILE_PREFIX) &&
-            markets.none { m -> m.installed.values.any { i -> i.files.any { it.file == name } } }
-    }
 
     fun hasAgentWidget(agent: Agent) = specs.any { it.file.name == agentWidgetFile(agent) }
 
@@ -670,7 +626,6 @@ class WidgetEngine(
                 folderWithoutLink(checkDir)
                 runCatching { LauncherData.deleteTree(inboxDir) }
                 inboxDir.mkdirs()
-                markets.forEach { it.load() }
                 retired.load()
             }
             checkObserver =
@@ -1314,8 +1269,10 @@ class WidgetEngine(
 
             ## The phone
 
-            The phone's approximate location, its calendar, the AirPods connected to it and its battery are
-            `nebulauncher location`, `nebulauncher calendar [days]`, `nebulauncher airpods` and `nebulauncher battery`
+            The phone's approximate location, its calendar, the AirPods connected to it, its battery, what its
+            air pressure, light, temperature and humidity sensors read and the steps walked today are
+            `nebulauncher location`, `nebulauncher calendar [days]`, `nebulauncher airpods`, `nebulauncher battery`,
+            `nebulauncher environment` and `nebulauncher steps`
             (JSON; `nebulauncher --help` says more), where the launcher was allowed them.
             `nebulauncher notify <title> [text]` puts a notification on the phone, to tell the user something they should
             know while away, such as a long task being done; `nebulauncher share <file>...` opens Android's share sheet for files, to send them on

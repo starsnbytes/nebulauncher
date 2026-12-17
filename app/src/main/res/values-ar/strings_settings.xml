@@ -64,6 +64,8 @@
     <string name="permissions_location_uses">تقريبي · أدوات مثل الطقس، أثناء ظهورها على الشاشة · الوكلاء عبر nebulauncher location</string>
     <string name="permissions_calendar">التقويم</string>
     <string name="permissions_calendar_uses">أحداثك، للقراءة فقط · أدوات التقويم · الوكلاء عبر nebulauncher calendar</string>
+    <string name="permissions_steps">النشاط البدني</string>
+    <string name="permissions_steps_uses">خطواتك اليوم من عدّاد الخطوات · أدوات الخطوات · الوكلاء عبر nebulauncher steps</string>
     <string name="permissions_call_log">سجل المكالمات</string>
     <string name="permissions_call_log_uses">مكالماتك، وحذف ما تسحبه جانبا · تطبيقات الهاتف</string>
     <string name="permissions_sms">الرسائل النصية</string>
@@ -95,8 +97,6 @@
     <string name="settings_system_update_failed">لم يكتمل أحد تحديثات النظام</string>
     <string name="settings_retry">إعادة المحاولة</string>
     <string name="settings_system_updates">تحديثات النظام</string>
-    <string name="settings_widget_updates">الأدوات</string>
-    <string name="settings_update_all">تحديث الكل</string>
     <string name="settings_check">تحقق</string>
     <string name="settings_update">تحديث</string>
     <string name="settings_updating">جارٍ التحديث…</string>
@@ -104,9 +104,7 @@
     <string name="settings_not_checked">لم يتم التحقق بعد</string>
     <!-- %1$s is how long ago, like "5m ago". -->
     <string name="settings_up_to_date">محدّث · آخر تحقق ⁨%1$s⁩</string>
-    <string name="settings_store_unreachable">تعذر الوصول إلى المتجر</string>
     <!-- %1$s lists the edited widgets with their versions. -->
-    <string name="settings_updates_held">معدّلة، لذلك لا يتم تحديثها هنا: ⁨%1$s⁩ · تحديث إحداها من المتجر يستبدل تعديلاتك</string>
     <!-- Below a list cut short: how many lines are left out. -->
     <string name="settings_more_lines">⁨+%1$d⁩ أخرى</string>
     <string name="settings_just_now">الآن</string>

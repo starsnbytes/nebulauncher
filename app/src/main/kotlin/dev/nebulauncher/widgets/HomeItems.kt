@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableStateListOf
 import dev.nebulauncher.linux.LinuxApp
 import dev.nebulauncher.upgrade.Versioned
 import dev.nebulauncher.upgrade.mapObjects
-import dev.nebulauncher.widgets.lang.STORE_APP
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -51,7 +50,6 @@ data class Shortcut(
     override val minSize get() = 1 to 1
     override val resizable get() = false
 
-    val isStore get() = key == STORE_APP
 }
 
 data class Folder(
@@ -81,7 +79,7 @@ class Shortcuts(
 
     init {
         (Versioned.read(prefs.getString(ITEMS, null), VERSION) as? JSONArray)?.let { array ->
-            items += array.mapObjects(::parse)
+            items += array.mapObjects(::parse).filter { it.key != LEGACY_APP_STORE }
         }
         (Versioned.read(prefs.getString(FOLDERS, null), VERSION) as? JSONArray)?.let { array ->
             folderEntries += array.mapObjects { FolderEntry(it.getString("key"), it.optInt("page", 1), it.optString("name").ifEmpty { null }) }
@@ -241,11 +239,6 @@ class Shortcuts(
         page: Int,
     ) = add(Shortcut(keyOf(spec), page, spec.name, owl = spec.file.name))
 
-    fun addStore(
-        label: String,
-        page: Int,
-    ) = add(Shortcut(STORE_APP, page, label))
-
     fun removeOwl(spec: WidgetSpec) {
         val key = keyOf(spec)
         if (items.none { it.key == key }) return
@@ -370,6 +363,7 @@ class Shortcuts(
     var onSave: () -> Unit = {}
 
     private companion object {
+        const val LEGACY_APP_STORE = "launcher:store"
         const val ITEMS = "items"
         const val FOLDERS = "folders"
         const val VERSION = 1

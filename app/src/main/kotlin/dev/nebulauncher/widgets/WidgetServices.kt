@@ -57,7 +57,6 @@ import dev.nebulauncher.net.openHttp
 import dev.nebulauncher.net.pin
 import dev.nebulauncher.system.openUrl
 import dev.nebulauncher.system.readUpTo
-import dev.nebulauncher.widgets.lang.STORE_APP
 import dev.nebulauncher.widgets.lang.sha256Hex
 import dev.nebulauncher.upgrade.writeAtomically
 import dev.nebulauncher.widgets.lang.Builtins
@@ -95,8 +94,10 @@ import dev.nebulauncher.ui.home.appIconOf
 import dev.nebulauncher.ui.home.open
 import dev.nebulauncher.ui.home.recentApps
 import dev.nebulauncher.widgets.runtime.battery
+import dev.nebulauncher.widgets.runtime.Acceleration
 import dev.nebulauncher.widgets.runtime.AirPods
 import dev.nebulauncher.widgets.runtime.Alarm
+import dev.nebulauncher.widgets.runtime.Compass
 import dev.nebulauncher.widgets.runtime.Media
 import dev.nebulauncher.widgets.runtime.Modes
 import dev.nebulauncher.widgets.runtime.Motion
@@ -109,6 +110,7 @@ import dev.nebulauncher.PickActivity
 import dev.nebulauncher.widgets.runtime.Services
 import dev.nebulauncher.widgets.runtime.Sim
 import dev.nebulauncher.widgets.runtime.Streams
+import dev.nebulauncher.widgets.runtime.Surroundings
 import dev.nebulauncher.widgets.runtime.SystemPanels
 import dev.nebulauncher.widgets.runtime.Volume
 import dev.nebulauncher.widgets.runtime.watchFile
@@ -227,6 +229,9 @@ class WidgetServices(
     private val modes = Modes(context)
     private val sim = Sim(context)
     private val motion = Motion(context)
+    private val acceleration = Acceleration(context)
+    val surroundings = Surroundings(context)
+    private val compass = Compass(context)
     val airpods = AirPods(context, scope)
     val calls = PhoneCalls(context, media)
     val sms = PhoneSms(context)
@@ -296,6 +301,10 @@ class WidgetServices(
             "modes" -> modes.updates()
             "sim" -> sim.updates()
             "motion" -> motion.updates()
+            "acceleration" -> acceleration.updates()
+            "environment" -> surroundings.updates()
+            "compass" -> compass.updates()
+            "steps" -> runtime.steps.updates()
             "location" -> runtime.location.updates()
             "calendar" -> runtime.calendar.updates()
             "calls" -> calls.updates()
@@ -619,6 +628,7 @@ class WidgetServices(
             "latch" -> return runtime.keyboard.latch(arg, args.getOrNull(1).textOrNull())
             "pickImages" -> return runtime.keyboard.pickImages()
             "location" -> return runtime.location.request()
+            "steps" -> return runtime.steps.request()
             "calendar" ->
                 return when {
                     arg == "request" -> runtime.calendar.request()
@@ -937,7 +947,6 @@ class WidgetServices(
         }
 
     private fun hitOf(key: String): AppHit? {
-        if (key == STORE_APP) return AppHit.Store(runtime.storeLabel)
         val apps = allApps(runtime)
         return apps.firstOrNull { it.key == key } ?: apps.firstOrNull { it.key == "a:$key" }
     }

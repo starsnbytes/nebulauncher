@@ -51,6 +51,8 @@
     <string name="permissions_location_uses">přibližná · widgety jako počasí, když jsou na obrazovce · agenti přes nebulauncher location</string>
     <string name="permissions_calendar">kalendář</string>
     <string name="permissions_calendar_uses">vaše události, jen ke čtení · widgety kalendáře · agenti přes nebulauncher calendar</string>
+    <string name="permissions_steps">fyzická aktivita</string>
+    <string name="permissions_steps_uses">vaše dnešní kroky z krokoměru · widgety kroků · agenti přes nebulauncher steps</string>
     <string name="permissions_call_log">historie hovorů</string>
     <string name="permissions_call_log_uses">vaše hovory a mazání těch, které odsunete · telefonní aplikace</string>
     <string name="permissions_sms">textové zprávy</string>
@@ -79,16 +81,12 @@
     <string name="settings_system_update_failed">aktualizace systému se nedokončila</string>
     <string name="settings_retry">zkusit znovu</string>
     <string name="settings_system_updates">aktualizace systému</string>
-    <string name="settings_widget_updates">widgety</string>
-    <string name="settings_update_all">aktualizovat vše</string>
     <string name="settings_check">zkontrolovat</string>
     <string name="settings_update">aktualizovat</string>
     <string name="settings_updating">aktualizuje se…</string>
     <string name="settings_checking">kontroluje se…</string>
     <string name="settings_not_checked">zatím nezkontrolováno</string>
     <string name="settings_up_to_date">aktuální · zkontrolováno %1$s</string>
-    <string name="settings_store_unreachable">obchod není dostupný</string>
-    <string name="settings_updates_held">upraveno, proto se tu neaktualizuje: %1$s · aktualizace v obchodě přepíše vaše změny</string>
     <string name="settings_more_lines">+%1$d dalších</string>
     <string name="settings_just_now">právě teď</string>
     <string name="settings_minutes_ago">před %1$d min</string>

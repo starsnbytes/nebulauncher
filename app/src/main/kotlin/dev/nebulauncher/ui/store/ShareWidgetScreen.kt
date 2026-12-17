@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,16 +52,12 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import dev.nebulauncher.BuildConfig
 import dev.nebulauncher.R
 import dev.nebulauncher.system.copyText
-import dev.nebulauncher.system.openUrl
 import dev.nebulauncher.system.shareText
-import dev.nebulauncher.widgets.Market
 import dev.nebulauncher.widgets.WidgetSpec
-import dev.nebulauncher.widgets.market.Catalog
 import dev.nebulauncher.widgets.market.Review
 import dev.nebulauncher.widgets.market.Paste
 import dev.nebulauncher.widgets.market.Share
 import dev.nebulauncher.widgets.market.ShareError
-import dev.nebulauncher.widgets.market.Submit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,7 +75,6 @@ import dev.nebulauncher.ui.passesKeys
 @Composable
 fun ShareWidgetScreen(
     spec: WidgetSpec,
-    onPublish: (() -> Unit)?,
     onCheck: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -166,7 +160,7 @@ fun ShareWidgetScreen(
                         if (code != null) {
                             BracketAction(stringResource(R.string.store_share_code), Palette.accent, Modifier.focusRequester(shareCode)) {
                                 scope.launch {
-                                    val uri = withContext(Dispatchers.IO) { qrImage(context, code, Submit.slug(name)) }
+                                    val uri = withContext(Dispatchers.IO) { qrImage(context, code, Share.slug(name)) }
                                     val send =
                                         Intent(Intent.ACTION_SEND)
                                             .setType("image/png")
@@ -193,17 +187,6 @@ fun ShareWidgetScreen(
                 }
             }
 
-            if (onPublish != null) {
-                Spacer(Modifier.height(16.dp))
-                BasicText(stringResource(R.string.store_in_store), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
-                BasicText(
-                    stringResource(R.string.store_issue_info, Market.REPO),
-                    style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
-                )
-                if (text != null) StoreIssue(spec, text)
-                BasicText(stringResource(R.string.store_pr_info), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-                BracketAction(stringResource(R.string.store_create_pr), Palette.accent, onClick = onPublish)
-            }
         }
     }
 }
@@ -222,41 +205,6 @@ private fun prepare(file: File): Prepared {
     if (text.toByteArray(Charsets.UTF_8).size > Review.MAX_BYTES) return Prepared(text, null, null, null)
     val link = Share.link(Share.minify(text))
     return if (Share.fits(link)) Prepared(text, link, qrCode(link), null) else Prepared(text, link, null, qrCode(Share.pasteLink("XXXXXXXXX")))
-}
-
-@Composable
-private fun StoreIssue(
-    spec: WidgetSpec,
-    text: String,
-) {
-    val context = LocalContext.current
-    val resources = LocalResources.current
-    val scope = rememberCoroutineScope()
-    val review by produceState<Review?>(null, text) {
-        val kind = spec.kind.word
-        value = withContext(Dispatchers.Default) { Review("${kind}s/you/${Submit.slug(spec.name)}/$kind.owl", text) }
-    }
-    var uploading by remember(text) { mutableStateOf(false) }
-    var error by remember(text) { mutableStateOf<String?>(null) }
-
-    val problems = (review ?: return).errors.filterNot { it.startsWith("widgets go at") }
-    for (p in problems) BasicText("✗ $p", style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
-    if (problems.isNotEmpty()) return
-    BracketAction(stringResource(if (uploading) R.string.store_uploading else R.string.store_open_issue), Palette.accent) {
-        if (uploading) return@BracketAction
-        uploading = true
-        error = null
-        scope.launch {
-            runCatching { withContext(Dispatchers.IO) { Paste.upload(text, userAgent(), Paste.STORE_DAYS) } }
-                .onSuccess { id ->
-                    val url = Submit.issueUrl(Market.REPO, spec.name, Catalog.metaText(spec.program?.meta?.get("description")).orEmpty(), id, spec.kind)
-                    if (!context.openUrl(url)) error = resources.getString(R.string.store_no_browser, url)
-                }.onFailure { error = (it as? ShareError)?.message ?: resources.getString(R.string.store_something_wrong) }
-            uploading = false
-        }
-    }
-    BasicText(stringResource(R.string.store_issue_uploads, Paste.HOST), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-    error?.let { BasicText(stringResource(R.string.store_upload_failed, it), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
 }
 
 internal fun userAgent() = "Nebulauncher/${BuildConfig.VERSION_NAME} (Android)"

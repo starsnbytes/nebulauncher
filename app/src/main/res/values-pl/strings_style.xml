@@ -188,7 +188,6 @@
     <string name="agents_still_running">%1$s nadal działa: zamknij go, a potem usuń ponownie</string>
     <string name="agents_install">zainstaluj</string>
     <string name="style_parallax">paralaksa tapety</string>
-    <string name="gestures_store">więcej paneli w sklepie</string>
     <string name="style_app_animation">animacja otwierania aplikacji</string>
     <string name="gestures_share">udostępnij</string>
     <string name="gestures_app_drawer">szuflada aplikacji</string>

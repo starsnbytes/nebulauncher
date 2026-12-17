@@ -148,7 +148,6 @@
     <string name="agents_still_running">%1$s 仍在執行：請先關閉，再移除一次</string>
     <string name="agents_install">安裝</string>
     <string name="style_parallax">桌布視差</string>
-    <string name="gestures_store">在商店中取得更多面板</string>
     <string name="style_app_animation">應用程式開啟動畫</string>
     <string name="gestures_share">分享</string>
     <string name="gestures_app_drawer">應用程式抽屜</string>

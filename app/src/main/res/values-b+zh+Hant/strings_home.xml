@@ -7,7 +7,6 @@
 
     <string name="home_create_with">用 %1$s 建立</string>
     <string name="home_create_with_an_agent">用 AI 代理建立</string>
-    <string name="home_browse_store">瀏覽商店</string>
     <string name="home_create_widget">小工具</string>
     <string name="home_create_app">應用程式</string>
     <string name="home_create_panel">面板</string>

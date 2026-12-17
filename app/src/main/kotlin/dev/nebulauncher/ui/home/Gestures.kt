@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -43,7 +42,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Velocity
 import dev.nebulauncher.ui.BelowAnchorEnd
-import dev.nebulauncher.ui.BracketAction
 import dev.nebulauncher.ui.ChoicePopup
 import dev.nebulauncher.ui.Glyph
 import dev.nebulauncher.ui.LauncherStyle
@@ -260,7 +258,6 @@ fun GesturesScreen(
     runtime: Runtime,
     onDismiss: () -> Unit,
     onAgent: (title: String, command: (bin: String) -> String) -> Unit,
-    onStore: () -> Unit,
     onShare: (WidgetSpec) -> Unit,
 ) {
     val gestures = runtime.gestures
@@ -278,7 +275,6 @@ fun GesturesScreen(
         if (gestures.doubleTap == Gestures.LOCK) ScreenLockRow(gestures.context)
         EditPanel(runtime, gestures.doubleTap, onAgent, onShare)
         Spacer(Modifier.height(8.dp))
-        BracketAction(stringResource(R.string.gestures_store), Palette.accent, Modifier.padding(start = 6.dp), onStore)
         BasicText(
             stringResource(R.string.gestures_hint),
             Modifier.padding(top = 12.dp, start = 14.dp, end = 14.dp),
@@ -377,4 +373,3 @@ private fun GestureRow(
         }
     }
 }
-

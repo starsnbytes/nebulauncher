@@ -11,7 +11,6 @@
     <!-- %1$s is a coding agent's name in lower case, like "claude code". -->
     <string name="home_create_with">%1$s(으)로 만들기</string>
     <string name="home_create_with_an_agent">에이전트로 만들기</string>
-    <string name="home_browse_store">스토어 둘러보기</string>
     <!-- After "create with …" in home's long-press menu: what the agent builds. -->
     <string name="home_create_widget">위젯</string>
     <string name="home_create_app">앱</string>

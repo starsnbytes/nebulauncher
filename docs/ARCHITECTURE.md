@@ -64,7 +64,7 @@ a module folder; the OWL language is under
   palette, panels and dialogs, icons, key focus, the keyboard); `home/` is the
   home screen, the bar and its app list, folders and tiles; `settings/` the
   settings pages and first-run setup; `files/` Files and the editor;
-  `store/` the widget store and sharing; `voice/` the Voice screen
+  `store/` sharing a widget as a link or QR code and opening shared widgets; `voice/` the Voice screen
 - `voice/`: what Voice runs on: its session with an agent, the agents' links,
   speech to text (the phone's recognizer or Parakeet) and text to speech
 - `apps/`: the phone's Android apps, their shortcuts, usage and icon packs
@@ -75,7 +75,7 @@ a module folder; the OWL language is under
   URLs and sharing, the app language)
 - `widgets/`: the widget engine (`render/` draws nodes, `runtime/` holds a
   running widget and its `android.*` sources); the language itself, its
-  compiler (`lang/`) and the store's checks (`market/`) are in the `owl` module.
+  compiler (`lang/`) and the sharing helpers (`market/`) are in the `owl` module.
   A widget's state and sources live in its `WidgetInstance`, which runs while
   its page or a neighbour is on screen, but the pager composes only the pages
   near the current one (`PAGES_KEPT_EITHER_SIDE`, see Launcher performance): a
@@ -128,11 +128,6 @@ a device with a release build before changing one.
   of its own so does everything around it. One that doesn't is kept in an
   offscreen layer, so its pixels are computed again only when what it draws
   from changes.
-- **The store's list** (`StoreList`, `ui/store/StoreScreen.kt`) takes what's
-  installed and what has updates from `derivedStateOf`. Asking
-  `installedVersion` for each entry while composing checks files on disk with
-  every key typed in the search.
-
 ## Page curl
 
 `home.page-turn = "curl"` turns home's pages like sheets of paper; Android's
@@ -244,10 +239,9 @@ reach existing installs without breaking them. There are four mechanisms:
   `version` and `StyleFile.MIGRATIONS`, which start at version 2
   (`StyleFile.OLDEST`); an older file reads as version 2.
 - **Widgets**: `Compiler.LEVEL` in the owl module is the language version.
-  Widgets that need a newer one declare `meta { owl: N }`, and store entries
-  carry it. An older launcher then shows "needs a newer launcher" instead of
-  failing. Bump the level with every addition a widget could depend on. The
-  store's `index.json` format number only changes for incompatible changes.
+  Widgets that need a newer one declare `meta { owl: N }`. An older launcher
+  then shows "needs a newer launcher" instead of failing. Bump the level with
+  every addition a widget could depend on.
 
 **System updates** (`linux/SystemUpdates.kt`) are the user's own: pacman
 packages and the tools mise installed (the coding agents). The launcher
@@ -333,7 +327,7 @@ they cover, in `owl/src/test` or `app/src/test`.
 - **An `android.*` source for widgets**: a file in `widgets/runtime/`, wired in
   `WidgetServices.kt` and `WidgetInstance.kt`; its name in the compiler as
   above; `assets/widgets/docs/android.md`. If it reads something private, add
-  a warning to `market/Review.kt` so store reviewers check the widget. A new Android
+  a warning to `market/Review.kt` so shared widgets flag it. A new Android
   permission goes in `AndroidManifest.xml`, is asked through
   `ui/AskPermission.kt` and is listed on the permissions screen
   (`ui/settings/PermissionsScreen.kt`).

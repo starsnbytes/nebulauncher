@@ -52,6 +52,8 @@
     <string name="permissions_location_uses">aproximada · widgets como el clima, mientras están en pantalla · agentes con nebulauncher location</string>
     <string name="permissions_calendar">calendario</string>
     <string name="permissions_calendar_uses">tus eventos, solo lectura · widgets de calendario · agentes con nebulauncher calendar</string>
+    <string name="permissions_steps">actividad física</string>
+    <string name="permissions_steps_uses">tus pasos de hoy, del podómetro · widgets de pasos · agentes con nebulauncher steps</string>
     <string name="permissions_call_log">historial de llamadas</string>
     <string name="permissions_call_log_uses">tus llamadas, y borrar las que deslizas · apps de teléfono</string>
     <string name="permissions_sms">mensajes de texto</string>
@@ -82,16 +84,12 @@
     <string name="settings_system_update_failed">una actualización del sistema no terminó</string>
     <string name="settings_retry">reintentar</string>
     <string name="settings_system_updates">actualizaciones del sistema</string>
-    <string name="settings_widget_updates">widgets</string>
-    <string name="settings_update_all">actualizar todo</string>
     <string name="settings_check">comprobar</string>
     <string name="settings_update">actualizar</string>
     <string name="settings_updating">actualizando…</string>
     <string name="settings_checking">comprobando…</string>
     <string name="settings_not_checked">aún sin comprobar</string>
     <string name="settings_up_to_date">al día · comprobado %1$s</string>
-    <string name="settings_store_unreachable">no se pudo conectar con la tienda</string>
-    <string name="settings_updates_held">editados, así que no se actualizan aquí: %1$s · actualizar uno en la tienda reemplaza tus cambios</string>
     <string name="settings_more_lines">+%1$d más</string>
     <string name="settings_just_now">ahora mismo</string>
     <string name="settings_minutes_ago">hace %1$d min</string>

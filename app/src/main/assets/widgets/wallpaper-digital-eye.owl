@@ -1,7 +1,6 @@
 wallpaper "digital eye" {
   // One big eye drawn in digits, in white, red and black, inside a falling digital rain with drifting red patches.
-  // It blinks and glances around on its own. By daniil43ru, from their face of the same name in the store:
-  // github.com/SimonSchubert/omarchy-widgets/tree/main/faces/daniil43ru/digital-eye. Keep this credit in copies.
+  // It blinks and glances around on its own. By daniil43ru. Keep this credit in copies.
 
   meta { owl: 32; description: "A big eye made of digits in a digital rain: it blinks and looks around"; version: "1.0.0"; author: "daniil43ru"; license: "MIT" }
 

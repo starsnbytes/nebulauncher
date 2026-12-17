@@ -2,10 +2,10 @@
 
 Part of the widget docs: README.md, one folder up, comes first, and paths here are from the widgets folder.
 
-`meta { owl: N }` is the language version a file needs; this launcher has 33, and without `meta` it's 1. Declare
+`meta { owl: N }` is the language version a file needs; this launcher has 34, and without `meta` it's 1. Declare
 the highest level of what the file uses: using something from a later level than the file declares is an error,
 and a launcher older than the level says "update the launcher" instead of failing on what it doesn't know. Declaring
-higher than the file needs only shuts out older launchers: a store widget at the lowest level that works reaches the most phones.
+higher than the file needs only shuts out older launchers: a widget at the lowest level that works reaches the most launchers.
 
 - **2**: `Terminal`
 - **3**: `sprite`
@@ -43,12 +43,13 @@ higher than the file needs only shuts out older launchers: a store widget at the
   `project`, `turn`, `dot`, `cross`, `norm` and `dist`; Shader image uniforms (`uniform shader`) and array uniforms
 - **23**: `media("seek", seconds)`, `media("speed", ...)` and `media("action", id)`; `android.media`'s `canSeek`, `speed` and `actions`; `haptic("light")`, `"medium"` and `"strong"`
 - **24**: `strip "…" { }` files and `android.strip`, Row's `scroll`, and `mask` on the apps of `android.drawer` and `android.strip` (`Image { src: "mask:…" }`, an app's silhouette)
-- **25**: `launcher("store:apps")`, the store on its apps alone, which older launchers ignore; `volume("request")` and `android.volume`'s `output.battery` and `output.granted`
+- **25**: `volume("request")` and `android.volume`'s `output.battery` and `output.granted`
 - **26**: `appAction("voice", key)`, an owl app changed by talking to the agent in Voice
 - **27**: a file whose `strings` has a set for a right-to-left language (`ar`, `fa`, `he`, `ur` and the others docs/declarations.md lists) is laid out right to left on a phone in that language; see Right to left in docs/declarations.md
 - **28**: 4000 drawing calls per frame and 64 images on show at once, where launchers before it stop at 2000 and 32 (see Limits in README.md); no new names
 - **29**: Input's `font`, `android.calls` and `calls`; `x = paste()`, the clipboard's text; `android.sms` and `sms`
 - **30**: `launcher("lock")`, which locks the screen and older launchers ignore
 - **31**: an animated GIF or WebP plays in `Image` and Canvas `image(...)` while it's on screen, where launchers before it show its first frame; `radius: screen`, a node's outline following the screen's rounded corners, and `screenRadius`, their radius; `photo = pickImage()` and `photos = pickImages()`, photos picked on Android for a widget to show
-- **32**: a `zht` set in `strings`, shown on a phone in Traditional Chinese, where launchers before it show the `zh` set; a file with one can declare a lower level; `appAction("pin", "launcher:store")`, the app store put on home; `wallpaper "…" { }` files
-- **33**: `ask` on `android.drawer`, false while the prompt bar asks no agent; launchers before it leave it null; `bar "…" { }` files, what the prompt bar holds, with `android.bar`, `bar(...)` and `query` (docs/bar.md)
+- **32**: a `zht` set in `strings`, shown on a phone in Traditional Chinese, where launchers before it show the `zh` set; a file with one can declare a lower level; `wallpaper "…" { }` files
+- **33**: `android.acceleration`, `android.environment`, `android.compass`, `android.steps` and `steps("request")`, and `spin` in `android.motion`
+- **34**: `ask` on `android.drawer`, false while the prompt bar asks no agent; `bar "…" { }` files, what the prompt bar holds, with `android.bar`, `bar(...)` and `query` (docs/bar.md)

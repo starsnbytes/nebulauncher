@@ -50,6 +50,8 @@
     <string name="permissions_location_uses">大致位置 · 天气等小组件，仅在显示时 · 智能体用 nebulauncher location</string>
     <string name="permissions_calendar">日历</string>
     <string name="permissions_calendar_uses">你的日程，只读 · 日历小组件 · 智能体用 nebulauncher calendar</string>
+    <string name="permissions_steps">身体活动</string>
+    <string name="permissions_steps_uses">你今天的步数，来自计步器 · 步数小组件 · 智能体用 nebulauncher steps</string>
     <string name="permissions_call_log">通话记录</string>
     <string name="permissions_call_log_uses">你的通话，以及删除你滑走的通话 · 电话应用</string>
     <string name="permissions_sms">短信</string>
@@ -80,16 +82,12 @@
     <string name="settings_system_update_failed">系统更新没有完成</string>
     <string name="settings_retry">重试</string>
     <string name="settings_system_updates">系统更新</string>
-    <string name="settings_widget_updates">小组件</string>
-    <string name="settings_update_all">全部更新</string>
     <string name="settings_check">检查</string>
     <string name="settings_update">更新</string>
     <string name="settings_updating">正在更新…</string>
     <string name="settings_checking">正在检查…</string>
     <string name="settings_not_checked">尚未检查</string>
     <string name="settings_up_to_date">已是最新 · %1$s检查</string>
-    <string name="settings_store_unreachable">无法连接商店</string>
-    <string name="settings_updates_held">已修改，因此这里不更新：%1$s · 在商店里更新会覆盖你的修改</string>
     <string name="settings_more_lines">还有 %1$d 条</string>
     <string name="settings_just_now">刚刚</string>
     <string name="settings_minutes_ago">%1$d 分钟前</string>

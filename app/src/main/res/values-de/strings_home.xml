@@ -7,7 +7,6 @@
 
     <string name="home_create_with">mit %1$s erstellen</string>
     <string name="home_create_with_an_agent">mit einem agenten erstellen</string>
-    <string name="home_browse_store">store durchsuchen</string>
     <string name="home_create_widget">widget</string>
     <string name="home_create_app">app</string>
     <string name="home_create_panel">panel</string>

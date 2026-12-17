@@ -7,7 +7,6 @@
 
     <string name="home_create_with">создать с помощью %1$s</string>
     <string name="home_create_with_an_agent">создать с помощью агента</string>
-    <string name="home_browse_store">открыть магазин</string>
     <string name="home_create_widget">виджет</string>
     <string name="home_create_app">приложение</string>
     <string name="home_create_panel">панель</string>

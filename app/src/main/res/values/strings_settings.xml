@@ -60,6 +60,8 @@
     <string name="permissions_location_uses">approximate · widgets like the weather, while on screen · agents with nebulauncher location</string>
     <string name="permissions_calendar">calendar</string>
     <string name="permissions_calendar_uses">your events, read only · calendar widgets · agents with nebulauncher calendar</string>
+    <string name="permissions_steps">physical activity</string>
+    <string name="permissions_steps_uses">your steps today, from the step counter · step widgets · agents with nebulauncher steps</string>
     <string name="permissions_call_log">call history</string>
     <string name="permissions_call_log_uses">your calls, and deleting ones you swipe away · phone apps</string>
     <string name="permissions_sms">text messages</string>
@@ -92,8 +94,6 @@
     <string name="settings_system_update_failed">a system update didn\'t finish</string>
     <string name="settings_retry">retry</string>
     <string name="settings_system_updates">system updates</string>
-    <string name="settings_widget_updates">widgets</string>
-    <string name="settings_update_all">update all</string>
     <string name="settings_check">check</string>
     <string name="settings_update">update</string>
     <string name="settings_updating">updating…</string>
@@ -101,9 +101,7 @@
     <string name="settings_not_checked">not checked yet</string>
     <!-- %1$s is how long ago, like "5m ago". -->
     <string name="settings_up_to_date">up to date · checked %1$s</string>
-    <string name="settings_store_unreachable">couldn\'t reach the store</string>
     <!-- %1$s lists the edited widgets with their versions. -->
-    <string name="settings_updates_held">edited, so not updated here: %1$s · updating one in the store replaces your changes</string>
     <!-- Below a list cut short: how many lines are left out. -->
     <string name="settings_more_lines" tools:ignore="PluralsCandidate">+%1$d more</string>
     <string name="settings_just_now">just now</string>

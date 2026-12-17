@@ -102,10 +102,6 @@ fun HomeMenu(
                 state.show()
             }
         }
-        MenuItem(stringResource(R.string.home_browse_store)) {
-            state.homeMenuOpen = false
-            state.show(SettingsPage.Store)
-        }
         Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             PresetStrip(runtime.presets, gutter = 20.dp)
         }

@@ -49,6 +49,8 @@
     <string name="permissions_location_uses">hozzávetőleges · például az időjárás-widgetnek, amíg a képernyőn van · ügynököknek az nebulauncher location paranccsal</string>
     <string name="permissions_calendar">naptár</string>
     <string name="permissions_calendar_uses">az események, csak olvasásra · naptárwidgetek · ügynököknek az nebulauncher calendar paranccsal</string>
+    <string name="permissions_steps">testmozgás</string>
+    <string name="permissions_steps_uses">a mai lépéseid a lépésszámlálóból · lépésszámláló-widgetek · ügynököknek az nebulauncher steps paranccsal</string>
     <string name="permissions_call_log">híváslista</string>
     <string name="permissions_call_log_uses">a hívásai, és az elhúzott hívások törlése · telefonalkalmazások</string>
     <string name="permissions_sms">sms-ek</string>
@@ -77,16 +79,12 @@
     <string name="settings_system_update_failed">egy rendszerfrissítés nem fejeződött be</string>
     <string name="settings_retry">újra</string>
     <string name="settings_system_updates">rendszerfrissítések</string>
-    <string name="settings_widget_updates">widgetek</string>
-    <string name="settings_update_all">összes frissítése</string>
     <string name="settings_check">ellenőrzés</string>
     <string name="settings_update">frissítés</string>
     <string name="settings_updating">frissítés…</string>
     <string name="settings_checking">ellenőrzés…</string>
     <string name="settings_not_checked">még nem volt ellenőrizve</string>
     <string name="settings_up_to_date">naprakész · ellenőrizve: %1$s</string>
-    <string name="settings_store_unreachable">az áruház nem érhető el</string>
-    <string name="settings_updates_held">szerkesztve, ezért itt nem frissül: %1$s · az áruházból való frissítés felülírja a módosításait</string>
     <string name="settings_more_lines">még %1$d</string>
     <string name="settings_just_now">az imént</string>
     <string name="settings_minutes_ago">%1$d perce</string>

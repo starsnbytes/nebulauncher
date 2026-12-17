@@ -6,7 +6,6 @@
     <string name="home_remove">นำออก</string>
     <string name="home_create_with">สร้างด้วย %1$s</string>
     <string name="home_create_with_an_agent">สร้างด้วยเอเจนต์</string>
-    <string name="home_browse_store">ดูในร้าน</string>
     <string name="home_create_widget">วิดเจ็ต</string>
     <string name="home_create_app">แอป</string>
     <string name="home_create_panel">แผง</string>

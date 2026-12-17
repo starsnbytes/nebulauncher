@@ -6,7 +6,6 @@
     <string name="home_remove">eltávolítás</string>
     <string name="home_create_with">létrehozás ezzel: %1$s</string>
     <string name="home_create_with_an_agent">létrehozás ügynökkel</string>
-    <string name="home_browse_store">áruház böngészése</string>
     <string name="home_create_widget">widget</string>
     <string name="home_create_app">alkalmazás</string>
     <string name="home_create_panel">panel</string>

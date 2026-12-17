@@ -24,6 +24,8 @@ Scripts and agents in Linux reach the phone through `nebulauncher`:
 nebulauncher location          # approximate {lat, lon, accuracy, time}
 nebulauncher calendar 7        # the events of the next 7 days (14 if not given)
 nebulauncher battery           # level, charging, temperature, health...
+nebulauncher environment       # air pressure, altitude, light, temperature, humidity, where the phone has the sensor
+nebulauncher steps             # the steps walked today
 nebulauncher airpods anc       # the connected AirPods: read them, or change a mode or setting
 nebulauncher notify "build done" "all tests passed"
 nebulauncher share report.pdf  # Android's share sheet, for you to pick an app

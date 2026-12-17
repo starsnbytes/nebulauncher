@@ -50,7 +50,6 @@ app "space bounce" {
   state overAt = 0
   // the last blast, which ripples the grid: x, y and when
   state shock = [0, 0, -10]
-  // set by the store's screenshots (screens.txt) to hold a scene still while it's drawn in each theme
   state still = false
 
   let W = screenWidth ?? 400

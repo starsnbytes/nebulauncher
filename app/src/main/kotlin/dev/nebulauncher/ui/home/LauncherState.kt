@@ -22,9 +22,9 @@ import dev.nebulauncher.ui.settings.SettingsPage
 class LauncherState {
     val drawer = Animatable(0f)
 
-    var onSettings: (SettingsPage, Int) -> Unit = { _, _ -> }
+    var onSettings: (SettingsPage) -> Unit = { }
 
-    fun show(page: SettingsPage = SettingsPage.Settings) = onSettings(page, currentPage)
+    fun show(page: SettingsPage = SettingsPage.Settings) = onSettings(page)
 
     var uninstalling by mutableStateOf<Pair<dev.nebulauncher.linux.LinuxApp, dev.nebulauncher.linux.AppRemoval>?>(null)
 

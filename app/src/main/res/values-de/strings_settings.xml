@@ -55,6 +55,8 @@
     <string name="permissions_location_uses">ungefähr · widgets wie das wetter, solange sie zu sehen sind · agenten mit nebulauncher location</string>
     <string name="permissions_calendar">kalender</string>
     <string name="permissions_calendar_uses">deine termine, nur lesen · kalender-widgets · agenten mit nebulauncher calendar</string>
+    <string name="permissions_steps">körperliche aktivität</string>
+    <string name="permissions_steps_uses">deine schritte heute, vom schrittzähler · schritt-widgets · agenten mit nebulauncher steps</string>
     <string name="permissions_call_log">anrufliste</string>
     <string name="permissions_call_log_uses">deine anrufe, und löschen, was du wegwischst · telefon-apps</string>
     <string name="permissions_sms">sms</string>
@@ -86,8 +88,6 @@
     <string name="settings_system_update_failed">ein systemupdate ist nicht fertig geworden</string>
     <string name="settings_retry">nochmal versuchen</string>
     <string name="settings_system_updates">systemupdates</string>
-    <string name="settings_widget_updates">widgets</string>
-    <string name="settings_update_all">alle aktualisieren</string>
     <string name="settings_check">prüfen</string>
     <string name="settings_update">aktualisieren</string>
     <string name="settings_updating">wird aktualisiert…</string>
@@ -95,9 +95,7 @@
     <string name="settings_not_checked">noch nicht geprüft</string>
     <!-- %1$s is how long ago, like "5m ago". -->
     <string name="settings_up_to_date">aktuell · geprüft %1$s</string>
-    <string name="settings_store_unreachable">store gerade nicht erreichbar</string>
     <!-- %1$s lists the edited widgets with their versions. -->
-    <string name="settings_updates_held">von dir bearbeitet, also hier nicht aktualisiert: %1$s · ein update im store ersetzt deine änderungen</string>
     <!-- Below a list cut short: how many lines are left out. -->
     <string name="settings_more_lines">+%1$d weitere</string>
     <string name="settings_just_now">gerade eben</string>

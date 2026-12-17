@@ -25,7 +25,7 @@ widget "lobsters" {
   `http://`, `file:`, `content:`, `javascript:` and `data:` don't compile, a value can't be the host, and
   values go through `enc()` as a `http(...)` URL's do. The whole URL cannot come from a state either: write
   out where it starts and put the part that changes through `enc()`. A link in the page that goes to one of
-  those loads nothing; `tel:` and `mailto:` open the app for them, as `url(...)` does. The store lists the
+  those loads nothing; `tel:` and `mailto:` open the app for them, as `url(...)` does. A shared widget lists the
   page as `browser GET https://…`, the way it lists an image.
 - Script is off unless the node says `js: true`, and DOM storage comes with it. Many sites need it: one
   behind a bot check ("making sure you're not a bot") never gets past it without script. A page gets no JavaScript

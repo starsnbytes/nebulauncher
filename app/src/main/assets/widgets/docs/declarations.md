@@ -22,8 +22,8 @@ Part of the widget docs: README.md, one folder up, comes first, and paths here a
 | `asset logo = base64"iVBOR..."` | an embedded image (under 2 MB) for `Image { src: logo }`, or a font for `font: logo` (owl 10, see Fonts in docs/nodes.md), so the widget is one self-contained file |
 | `strings { en { title: "today" } id { title: "hari ini" } }` | the text a person reads, in more than one language: `str.title` is the phone's language's, or en's where it has none. See Text in more languages (owl 16) |
 | `requires { pacman: ["jq", "curl"] }` | packages the widget's commands need; see Dependencies |
-| `meta { description: "..."; version: "1.0"; license: "MIT"; category: "news" }` | needed to publish to the widget store (see docs/sharing.md) |
-| `meta { owl: 12 }` | the language version the file needs (this launcher has 33; the default is 1). Older launchers say "update the launcher" instead of failing on what they don't know. Using what a later level added without declaring it is an error; docs/versions.md lists what came when |
+| `meta { description: "..."; version: "1.0"; license: "MIT"; category: "news" }` | describes the file; the description and version are shown when it is shared |
+| `meta { owl: 12 }` | the language version the file needs (this launcher has 34; the default is 1). Older launchers say "update the launcher" instead of failing on what they don't know. Using what a later level added without declaring it is an error; docs/versions.md lists what came when |
 | `onTap: ...` | runs when the tile (not a button inside it) is tapped |
 | `screen { ... }` | a full-screen view of the widget, opened with `screen()`; see docs/screens.md (owl 5) |
 | `every 10s { ... }`, `at t { ... }`, `when c { ... }`, `on x { ... }` | statements that run without a tap; see Triggers |
@@ -57,12 +57,12 @@ value changes (at most once a second), without waiting for its interval or a `re
 ### Persisting
 
 Persisted values are kept by the launcher (not in the widget file), per file name, and
-must be plain data: numbers, text, lists and maps (not colors). Store times as absolute
+must be plain data: numbers, text, lists and maps (not colors). Keep times as absolute
 Unix seconds (`endsAt = now + 25 * 60`), not countdowns, so they're still right after a restart.
 
 A file that's deleted or renamed away keeps its values, secrets and picked photos for 30 days:
 a file of that name gets them back, and its place on home too where that's still free. Removing
-the widget on home or in the store deletes them. Saving keeps values of names the widget doesn't
+the widget from home deletes them. Saving keeps values of names the widget doesn't
 declare, so two widgets taking turns under one file name (one preset's `strip.owl` and another's)
 keep each their own.
 
@@ -80,8 +80,8 @@ onTap: run("notify-send \"${sh(title)}\"")    // wrong: sh() inside quotes doesn
 
 Work on the value inside `sh()`: `${sh(upper(title))}`. Numbers from `int`, `round`, `floor`,
 `ceil`, `abs`, `fixed`, `len`, `count`, `sum`, `min`, `max` and `clamp` need no `sh()`. A command
-with a heredoc (`<<`) can't take values. The widget store only takes commands built this way;
-one shared as a link shows a warning instead.
+with a heredoc (`<<`) can't take values. Commands built this way are listed when the widget is shared;
+anything else shows a warning.
 
 ## Values in URLs
 
@@ -95,7 +95,7 @@ source coin = http("https://api.example.com/coins/${id}") json                  
 source coin = http("https://${enc(host)}/coins") json                                   // wrong: the host is a value
 ```
 
-The store lists such a URL with `‹value›` where each value goes, and one built any other way as
+A shared widget lists such a URL with `‹value›` where each value goes, and one built any other way as
 fetching "a URL put together while the widget runs". `owl-check` warns about those, with the line and
 the fix to make. A fixed base in a `let` counts as fixed text: `let api = "https://api.example.com"`, then
 `"${api}/coins/${enc(id)}"`. A value that is a path with `/` in it can't go through `enc()` (it would
@@ -187,8 +187,8 @@ widget "kernel" {
 
 ## Text in more languages
 
-A widget only its owner uses can simply be written in their language. One for the store, which people
-read in many languages, keeps the text a person reads in `strings` (owl 16): an `en { }` set with every
+A widget only its owner uses can simply be written in their language. One shared with people who
+read other languages keeps the text a person reads in `strings` (owl 16): an `en { }` set with every
 text in English, and a set for each other language, named by its code (`id`, `de`, `pt`, `es`, ...).
 `str.name` is the text in the phone's language, and en's where that set lacks it or the phone's language
 has none:

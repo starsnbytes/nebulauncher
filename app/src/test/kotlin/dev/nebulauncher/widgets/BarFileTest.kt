@@ -13,8 +13,8 @@ import org.junit.Test
 import java.io.File
 
 class BarFileTest {
-    private val bar = Compiler.compile("bar \"mine\" {\n meta { owl: 33 }\n Input { text: query; onChange: bar(\"set\", value) } }")
-    private val linuxBar = Compiler.compile("bar \"guest\" {\n meta { owl: 33 }\n source d = cmd(\"date\")\n Text { text: d } }")
+    private val bar = Compiler.compile("bar \"mine\" {\n meta { owl: 34 }\n Input { text: query; onChange: bar(\"set\", value) } }")
+    private val linuxBar = Compiler.compile("bar \"guest\" {\n meta { owl: 34 }\n source d = cmd(\"date\")\n Text { text: d } }")
     private val strip = Compiler.compile("strip \"recent\" {\n meta { owl: 24 }\n Text { text: 1 } }")
 
     private fun spec(

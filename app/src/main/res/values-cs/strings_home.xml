@@ -6,7 +6,6 @@
     <string name="home_remove">odebrat</string>
     <string name="home_create_with">vytvořit s agentem %1$s</string>
     <string name="home_create_with_an_agent">vytvořit s agentem</string>
-    <string name="home_browse_store">procházet obchod</string>
     <string name="home_create_widget">widget</string>
     <string name="home_create_app">aplikace</string>
     <string name="home_create_panel">panel</string>

@@ -59,6 +59,8 @@
     <string name="permissions_location_uses">gần đúng · tiện ích như thời tiết, khi đang hiện trên màn hình · tác nhân qua nebulauncher location</string>
     <string name="permissions_calendar">lịch</string>
     <string name="permissions_calendar_uses">sự kiện của bạn, chỉ đọc · tiện ích lịch · tác nhân qua nebulauncher calendar</string>
+    <string name="permissions_steps">hoạt động thể chất</string>
+    <string name="permissions_steps_uses">số bước hôm nay của bạn, từ bộ đếm bước · tiện ích bước chân · tác nhân qua nebulauncher steps</string>
     <string name="permissions_call_log">nhật ký cuộc gọi</string>
     <string name="permissions_call_log_uses">cuộc gọi của bạn, và xóa cuộc gọi bạn vuốt đi · ứng dụng điện thoại</string>
     <string name="permissions_sms">tin nhắn SMS</string>
@@ -90,8 +92,6 @@
     <string name="settings_system_update_failed">một bản cập nhật hệ thống chưa hoàn tất</string>
     <string name="settings_retry">thử lại</string>
     <string name="settings_system_updates">cập nhật hệ thống</string>
-    <string name="settings_widget_updates">tiện ích</string>
-    <string name="settings_update_all">cập nhật tất cả</string>
     <string name="settings_check">kiểm tra</string>
     <string name="settings_update">cập nhật</string>
     <string name="settings_updating">đang cập nhật…</string>
@@ -99,9 +99,7 @@
     <string name="settings_not_checked">chưa kiểm tra</string>
     <!-- %1$s is how long ago, like "5m ago". -->
     <string name="settings_up_to_date">mới nhất · đã kiểm tra %1$s</string>
-    <string name="settings_store_unreachable">không kết nối được cửa hàng</string>
     <!-- %1$s lists the edited widgets with their versions. -->
-    <string name="settings_updates_held">đã chỉnh sửa nên không cập nhật ở đây: %1$s · cập nhật trong cửa hàng sẽ thay thế thay đổi của bạn</string>
     <!-- Below a list cut short: how many lines are left out. -->
     <string name="settings_more_lines">+%1$d nữa</string>
     <string name="settings_just_now">vừa xong</string>

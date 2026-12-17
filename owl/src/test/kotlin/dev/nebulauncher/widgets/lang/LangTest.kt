@@ -1321,10 +1321,10 @@ class LangTest {
         assertTrue(compileError(voice.replace("owl: 26", "owl: 25")).contains("owl 26"))
     }
 
-    @Test fun theAppStoresMenuNeedsOwl32() {
-        val pin = "widget {\n meta { owl: 32 }\n Text { text: 1; onTap: appAction(\"pin\", \"launcher:store\") } }"
-        Compiler.compile(pin)
-        assertTrue(compileError(pin.replace("owl: 32", "owl: 31")).contains("owl 32"))
+    @Test fun drawerAskNeedsOwl34() {
+        val src = "widget {\n meta { owl: 33 }\n source d = android.drawer\n Text { text: d.ask ? \"ask\" : \"no ask\" } }"
+        assertTrue(compileError(src).contains("android.drawer.ask needs owl 34"))
+        Compiler.compile(src.replace("owl: 33", "owl: 34"))
     }
 
     @Test fun lockingTheScreenNeedsOwl30() {
@@ -1487,7 +1487,7 @@ class LangTest {
     @Test fun thePromptBarIsAFileOfItsOwn() {
         val p =
             Compiler.compile(
-                "bar \"mine\" {\n meta { owl: 33 }\n source b = android.bar\n" +
+                "bar \"mine\" {\n meta { owl: 34 }\n source b = android.bar\n" +
                     " Row { Input { text: b.listening ? b.heard : query; placeholder: b.hint; onChange: bar(\"set\", value); onSubmit: bar(\"submit\") }\n" +
                     " Box { onTap: bar(\"listen\"); onLongPress: bar(\"hold\"); onRelease: bar(\"release\"); Text { text: b.agent.bin } } } }",
             )
@@ -1508,21 +1508,21 @@ class LangTest {
         assertEquals(listOf("bar set, hi", "bar submit", "bar listen", "bar hold", "bar release"), host.actions)
 
         val node = " Text { text: 1 }"
-        assertTrue(compileError("bar {\n meta { owl: 32 }\n$node }").contains("needs owl 33"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n size: 2x2\n$node }").contains("the launcher frames it"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n onTap: bar(\"clear\")\n$node }").contains("handlers go on the nodes inside"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n screen {$node } }").contains("a bar has no screen { }"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n}").contains("a bar needs at least one node"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n Text { text: 1; onTap: close() } }").contains("the bar stays on home"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n Browser { url: \"https://example.com\" } }").contains("or the prompt bar"))
-        assertTrue(compileError("widget {\n meta { owl: 33 }\n Text { text: 1; onTap: bar(\"clear\") } }").contains("only in a bar"))
-        assertTrue(compileError("panel {\n meta { owl: 33 }\n source b = android.bar\n$node }").contains("only a bar"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n Text { text: 1; onPress: bar(\"listen\") } }").contains("put it in onTap"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n every 5s { bar(\"submit\") }\n$node }").contains("not in a trigger"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n Text { text: 1; onTap: bar(\"set\") } }").contains("bar(\"set\", text)"))
-        assertTrue(compileError("bar {\n meta { owl: 33 }\n Text { text: 1; onTap: bar(\"open\") } }").contains("bar takes set"))
-        assertTrue(compileError("strip {\n meta { owl: 33 }\n Text { text: query } }").contains("only a panel or the bar has"))
-        Compiler.compile("bar {\n meta { owl: 33 }\n every 5s { bar(\"cancel\") }\n Text { text: 1; onPress: bar(\"submit\"); onRelease: bar(\"release\") } }")
+        assertTrue(compileError("bar {\n meta { owl: 33 }\n$node }").contains("needs owl 34"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n size: 2x2\n$node }").contains("the launcher frames it"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n onTap: bar(\"clear\")\n$node }").contains("handlers go on the nodes inside"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n screen {$node } }").contains("a bar has no screen { }"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n}").contains("a bar needs at least one node"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n Text { text: 1; onTap: close() } }").contains("the bar stays on home"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n Browser { url: \"https://example.com\" } }").contains("or the prompt bar"))
+        assertTrue(compileError("widget {\n meta { owl: 34 }\n Text { text: 1; onTap: bar(\"clear\") } }").contains("only in a bar"))
+        assertTrue(compileError("panel {\n meta { owl: 34 }\n source b = android.bar\n$node }").contains("only a bar"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n Text { text: 1; onPress: bar(\"listen\") } }").contains("put it in onTap"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n every 5s { bar(\"submit\") }\n$node }").contains("not in a trigger"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n Text { text: 1; onTap: bar(\"set\") } }").contains("bar(\"set\", text)"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n Text { text: 1; onTap: bar(\"open\") } }").contains("bar takes set"))
+        assertTrue(compileError("strip {\n meta { owl: 34 }\n Text { text: query } }").contains("only a panel or the bar has"))
+        Compiler.compile("bar {\n meta { owl: 34 }\n every 5s { bar(\"cancel\") }\n Text { text: 1; onPress: bar(\"submit\"); onRelease: bar(\"release\") } }")
     }
 
     @Test fun extraKeysAreAFileOfTheirOwn() {
@@ -1635,6 +1635,42 @@ class LangTest {
         assertTrue(!p.needsLinux)
         assertEquals(listOf("read how the phone is tilted while it shows"), p.commands)
         assertTrue(compileError(src.replace("owl: 21", "owl: 20")).contains("android.motion needs owl 21"))
+    }
+
+    @Test fun motionSpinNeedsItsLevel() {
+        val read = "widget {\n meta { owl: 32 }\n source m = android.motion\n Text { text: \"\${m.spin}\" } }"
+        assertTrue(compileError(read).contains("android.motion.spin needs owl 33"))
+        Compiler.compile(read.replace("owl: 32", "owl: 33"))
+        val watched = "widget {\n meta { owl: 32 }\n source m = android.motion\n state n = 0\n on m { if value.spin > 90 { n = n + 1 } }\n Text { text: \"\$n\" } }"
+        assertTrue(compileError(watched).contains("android.motion.spin needs owl 33"))
+        assertTrue(compileError(watched.replace("on m {", "on m.spin {").replace("value.spin", "value")).contains("android.motion.spin needs owl 33"))
+        Compiler.compile("widget {\n meta { owl: 32 }\n source m = android.motion\n state n = 0\n state spin = 0\n on m.roll { n = n + 1 }\n on n { spin = value }\n Text { text: \"\${m.roll} \$spin\" } }")
+        Compiler.compile("widget {\n meta { owl: 32 }\n state m = { spin: 1 }\n Text { text: \"\${m.spin}\" } }")
+    }
+
+    @Test fun androidCompassAndSteps() {
+        val src = "widget {\n meta { owl: 33 }\n source c = android.compass\n source s = android.steps\n Text { text: s.granted ? \"\${s.today} \${c.heading}\" : \"allow\"; onTap: steps(\"request\") } }"
+        val p = Compiler.compile(src)
+        assertEquals(listOf("android.compass", "android.steps"), p.globals.filterIsInstance<Global.Source>().map { it.kind })
+        assertEquals(listOf("read which way the phone points while it shows", "read how many steps you walked today, once you allow it"), p.commands)
+        assertEquals(listOf("knows how much you walk each day; check where it sends that"), Review.risks(p.commands).map { it.removePrefix("command ").substringBefore(": ") })
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("steps request"), host.actions)
+        assertTrue(compileError(src.replace("owl: 33", "owl: 32")).contains("needs owl 33"))
+        assertTrue(compileError(src.replace("\"request\"", "\"open\"")).contains("steps takes request"))
+        assertTrue(compileError(src.replace(" Text {", " every 1m { steps(\"request\") }\n Text {")).contains("not in a trigger"))
+        assertTrue(compileError("widget {\n meta { owl: 33 }\n Text { text: \"allow\"; onTap: steps(\"request\") } }").contains("declare it"))
+        Compiler.compile("widget {\n meta { owl: 33 }\n let steps = 4\n Text { text: steps } }")
+    }
+
+    @Test fun androidAccelerationAndEnvironment() {
+        val src = "widget {\n meta { owl: 33 }\n source a = android.acceleration\n source e = android.environment\n state n = 0\n on a.shakes { n = n + 1 }\n Text { text: \"\${n} \${e.pressure ?? \"-\"}\" } }"
+        val p = Compiler.compile(src)
+        assertEquals(listOf("android.acceleration", "android.environment"), p.globals.filterIsInstance<Global.Source>().map { it.kind })
+        assertTrue(!p.needsLinux)
+        assertEquals(listOf("read how the phone is moved and shaken while it shows", "read the phone's air pressure, light, temperature and humidity sensors while it shows"), p.commands)
+        assertTrue(compileError(src.replace("owl: 33", "owl: 32")).contains("android.acceleration needs owl 33"))
     }
 
     @Test fun everyFrame() {
@@ -2182,7 +2218,7 @@ class LangTest {
 
     @Test fun urlValuesNotThroughEncAreWarnedAboutWithTheFix() {
         fun warnings(url: String) = Compiler.compile("widget {\n meta { owl: 8 }\n state v = \"x\"\n source s = http($url) json\n Text { text: v } }").warnings
-        assertEquals(listOf("4:35: a value in this URL isn't put through enc(), so the store's review can't show where it goes: write \${enc(lower(v))} (a number can go through int(n) or fixed(n, 4) instead; a path with / in it can't, so write its fixed parts out and enc() only the values between them)"), warnings("\"https://a.b/q=${'$'}{lower(v)}\""))
+        assertEquals(listOf("4:35: a value in this URL isn't put through enc(), so it can't be checked: write \${enc(lower(v))} (a number can go through int(n) or fixed(n, 4) instead; a path with / in it can't, so write its fixed parts out and enc() only the values between them)"), warnings("\"https://a.b/q=${'$'}{lower(v)}\""))
         assertTrue(warnings("\"https://a.b/q=\" + v").single().contains("write enc(v)"))
         assertTrue(warnings("\"https://a.b/${'$'}{sh(v)}\"").single().contains("enc(...) instead of sh(...)"))
         assertTrue(warnings("\"https://${'$'}{enc(v)}/x\"").single().contains("the server in this URL comes from a value"))

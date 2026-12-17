@@ -108,8 +108,7 @@ file rather than an expression, since it's drawn before the app runs, and it's o
 
 Without one, the drawer shows the name's initials. Give every app one, and make it look like an
 app icon from a good phone, not a symbol from an icon font. The launcher draws no plate or frame of
-its own, so the icon brings its tile. That's how the store's apps look, so they sit together in
-the drawer:
+its own, so the icon brings its tile. That way, it sits with the phone's app icons in the drawer:
 
 - A rounded tile filling the canvas: `viewBox="0 0 256 256"` with
   `<rect width="256" height="256" rx="56" fill="…"/>` first. A dark tile (`#1A1B26`, `#24283B`) or a

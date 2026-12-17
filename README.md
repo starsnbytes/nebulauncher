@@ -14,12 +14,15 @@ Arch Linux ARM system next to your phone apps. No root needed.
 - 🧹 **No bundled themes**: Omarchy's themes and the theme catalog are gone. Duplicate `default` in settings › style,
   or drop an Omarchy theme folder into `~/.config/nebulauncher/presets`.
 - 🔕 **Quiet**: no update check, announcements or GitHub chips.
+- 🚫 **No store**: widgets and apps are your own files, not installed from a marketplace; pass widgets on as links or
+  QR codes.
 - 🩹 **Fixes**: a handful of bug fixes and pull requests from Omalauncher's contributors that aren't in Omalauncher yet.
 
 ## 🚀 Features
 
-- 🧩 **Widgets** in OWL, a small language you can edit on the phone, plus Omalauncher's
-  [widget store](https://github.com/SimonSchubert/omarchy-widgets)
+- 🧩 **Widgets** in OWL, a small language you can edit on the phone
+- 🧭 **Phone sensors**: widgets read the compass, steps walked today, barometer, light, temperature, humidity, shakes and
+  spin, and agents in Linux can read the environment sensors and steps too
 - 🐧 **Linux, optional**: pacman and the AUR, Linux apps in their own windows, terminal widgets, a file manager, GPU
   acceleration on Mali and Adreno 6xx+
 - 🤖 **Coding agents**: the bar sends a prompt to Claude Code, Codex, Copilot, opencode and others

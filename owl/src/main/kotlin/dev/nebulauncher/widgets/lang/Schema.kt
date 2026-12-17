@@ -144,12 +144,9 @@ internal val SINCE =
         mapOf("launcher(\"lock\")" to 30) +
         listOf("screenRadius", RADIUS_SCREEN).associateWith { 31 } +
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
-        mapOf(STORE_ACTION to 32, WALLPAPER_FILE to 32) +
-        listOf(BAR_FILE, "android.bar", "bar").associateWith { 33 }
-
-const val STORE_APP = "launcher:store"
-
-internal const val STORE_ACTION = "appAction(…, \"$STORE_APP\")"
+        mapOf(WALLPAPER_FILE to 32) +
+        listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
+        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask").associateWith { 34 }
 
 internal const val RTL_LEVEL = 27
 
@@ -271,9 +268,9 @@ val BAR_ANYWHERE = setOf("set", "clear", "release", "cancel")
 
 internal val BAR_PRESS = setOf("submit", "focus")
 
-val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms")
+val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar", "acceleration", "environment", "compass", "steps")
 
 internal class Words(
     val words: Set<String>,
@@ -349,6 +346,7 @@ internal val ACTION_WORDS =
         "speech" to setOf("start", "stop", "toggle", "cancel").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
         "latch" to KeyNames.latches.toSet().let { Words(it, "latch takes ${it.joinToString()}, and optionally once, locked or off") },
         "location" to setOf("request").let { Words(it, "location takes request; where the phone is is in source x = android.location") },
+        "steps" to setOf("request").let { Words(it, "steps takes request; the steps are in source x = android.steps") },
         "calendar" to
             Words(
                 setOf("request", "open"),

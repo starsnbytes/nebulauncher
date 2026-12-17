@@ -15,10 +15,6 @@ swipe-down = "controls.owl"    # "none" by default: nothing until one is picked
 double-tap = "voice.owl"       # "none" by default; "lock" locks the screen
 ```
 
-The store has a section of panels too (settings › gestures › more panels in the store): installing one asks which
-gesture opens it. A store panel is `market-panel-<author>-<name>.owl`; docs/sharing.md says how to submit one.
-An app drawer goes in the store with `category: "drawer"` in its `meta`.
-
 A double tap counts where no tile takes the taps: empty space, or a face whose touch handlers don't take them.
 
 The drawer is the panel picked for swiping up, else `drawer.owl`, else `.stock-drawer.owl`: the drawer as this
@@ -69,7 +65,7 @@ pulling down past the top of its list (pushing up past the end, for one from the
 Back. The drawer sits above the prompt bar (below it with `bar.position = "top"` in style.toml), which stays with its
 microphone and agent menu: `query` is the bar's text as it's typed, and `onSubmit` runs on Enter with it as `value`;
 without `onSubmit`, Enter asks the agent. With `bar.agent = false` the bar asks no agent, Enter does only what
-`onSubmit` does, and `android.drawer`'s `ask` is false (owl 33), so a drawer can drop its ask row. A `bar "…" { }` file (docs/bar.md) can replace what the bar holds; its `bar("submit")` and keys reach the drawer the same way. Only a
+`onSubmit` does, and `android.drawer`'s `ask` is false (owl 34), so a drawer can drop its ask row. A `bar "…" { }` file (docs/bar.md) can replace what the bar holds; its `bar("submit")` and keys reach the drawer the same way. Only a
 panel opened by swiping up has the bar: in one from the top, `query` stays "" and `onSubmit`, `enter` and `onKey` never run. `enter` is what the bar shows it does, like
 `enter: opens ? "▸ open" : "⏎ ask"` ("" shows nothing). With a keyboard attached, the bar's Up, Down, Tab and
 Shift+Tab go to `onKey` with `value` set to `up`, `down`, `tab` or `shift-tab`, so a panel can move its own

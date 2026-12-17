@@ -36,6 +36,8 @@ import dev.nebulauncher.widgets.runtime.Aap
 import dev.nebulauncher.widgets.runtime.AirPods
 import dev.nebulauncher.widgets.runtime.PhoneCalendar
 import dev.nebulauncher.widgets.runtime.PhoneLocation
+import dev.nebulauncher.widgets.runtime.StepCounter
+import dev.nebulauncher.widgets.runtime.Surroundings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -107,7 +109,9 @@ class PhoneBridge(
     private val location: PhoneLocation,
     private val visible: () -> Boolean,
     private val calendar: PhoneCalendar,
+    private val steps: StepCounter,
     private val airpods: () -> AirPods,
+    private val surroundings: () -> Surroundings,
     private val folders: PhoneFolders,
     private val scope: CoroutineScope,
 ) {
@@ -170,6 +174,8 @@ class PhoneBridge(
                     "location" -> if (allow("location", LOCATION_RATE_MS)) location() else rateLimited("location")
                     "calendar" -> if (allow("calendar", CALENDAR_RATE_MS)) calendar(args.getOrNull(1)) else rateLimited("calendar")
                     "battery" -> battery()
+                    "environment" -> environment()
+                    "steps" -> steps()
                     "share" -> share(args.drop(1).filter { it.isNotEmpty() })
                     "version" -> Answer.Ok(Obj(mapOf("version" to Str(BuildConfig.VERSION_NAME), "versionCode" to Num(BuildConfig.VERSION_CODE.toDouble()), "commands" to Lst(COMMANDS.map(::Str)))))
                     "notify" -> notify(args.getOrNull(1).orEmpty(), args.getOrNull(2)?.takeIf { it.isNotEmpty() })
@@ -262,6 +268,23 @@ class PhoneBridge(
         if (title.isBlank()) return Answer.Usage("notify: a title")
         val posted = context.postLinuxNotification(title, text)
         return if (posted) Answer.Ok(null) else Answer.Denied(NO_NOTIFICATIONS)
+    }
+
+    private suspend fun environment(): Answer {
+        val v = withTimeoutOrNull(ENVIRONMENT_MS) { surroundings().updates().first() } ?: return Answer.Error("the sensors didn't answer")
+        if ((v as Obj).fields.values.all { it == Null }) return Answer.Error("this phone has no air pressure, light, temperature or humidity sensor")
+        return Answer.Ok(v)
+    }
+
+    private fun steps(): Answer {
+        steps.recheck()
+        val v = steps.now() as Obj
+        return when {
+            v.fields["granted"] != bool(true) -> Answer.Denied(NOT_ALLOWED.format("physical activity"))
+            v.fields["available"] != bool(true) -> Answer.Error("this phone has no step counter")
+            v.fields["since"] == Null -> Answer.Error("no steps counted yet; the launcher counts from when it was allowed")
+            else -> Answer.Ok(v.without("granted", "available"))
+        }
     }
 
     private fun battery(): Answer {
@@ -415,7 +438,7 @@ class PhoneBridge(
         const val UPSTREAM_COMMAND = "omalauncher"
         const val SCRIPT = "$COMMAND.sh"
         const val MAX_REQUEST_BYTES = 256 * 1024
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val TOO_SOON = "the %s was just read; wait at least %d seconds and ask again"
@@ -425,6 +448,7 @@ class PhoneBridge(
         const val CALENDAR_EVERY_MS = 60_000L
         const val AIRPODS_MS = 12_000L
         const val CONTROL_MS = 2_000L
+        const val ENVIRONMENT_MS = 3_000L
         const val PICK_MS = 110_000L
         const val DAYS = 14
         const val MAX_DAYS = 366

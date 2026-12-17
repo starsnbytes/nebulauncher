@@ -60,6 +60,8 @@
     <string name="permissions_location_uses">تقریبی · ابزارک‌هایی مثل آب‌وهوا، تا وقتی روی صفحه‌اند · عامل‌ها با ⁨nebulauncher location⁩</string>
     <string name="permissions_calendar">تقویم</string>
     <string name="permissions_calendar_uses">رویدادهای شما، فقط خواندن · ابزارک‌های تقویم · عامل‌ها با ⁨nebulauncher calendar⁩</string>
+    <string name="permissions_steps">فعالیت بدنی</string>
+    <string name="permissions_steps_uses">قدم‌های امروز شما از گام‌شمار · ابزارک‌های قدم · عامل‌ها با ⁨nebulauncher steps⁩</string>
     <string name="permissions_call_log">سابقهٔ تماس‌ها</string>
     <string name="permissions_call_log_uses">تماس‌های شما، و حذف آن‌هایی که کنار می‌زنید · برنامه‌های تلفن</string>
     <string name="permissions_sms">پیامک‌ها</string>
@@ -91,8 +93,6 @@
     <string name="settings_system_update_failed">یک به‌روزرسانی سیستم کامل نشد</string>
     <string name="settings_retry">تلاش دوباره</string>
     <string name="settings_system_updates">به‌روزرسانی‌های سیستم</string>
-    <string name="settings_widget_updates">ابزارک‌ها</string>
-    <string name="settings_update_all">به‌روزرسانی همه</string>
     <string name="settings_check">بررسی</string>
     <string name="settings_update">به‌روزرسانی</string>
     <string name="settings_updating">در حال به‌روزرسانی…</string>
@@ -100,9 +100,7 @@
     <string name="settings_not_checked">هنوز بررسی نشده</string>
     <!-- %1$s is how long ago, like "5m ago". -->
     <string name="settings_up_to_date">به‌روز است · آخرین بررسی: %1$s</string>
-    <string name="settings_store_unreachable">دسترسی به فروشگاه ممکن نشد</string>
     <!-- %1$s lists the edited widgets with their versions. -->
-    <string name="settings_updates_held">ویرایش شده‌اند و اینجا به‌روز نمی‌شوند: ⁨%1$s⁩ · به‌روزرسانی از فروشگاه تغییرهای شما را جایگزین می‌کند</string>
     <!-- Below a list cut short: how many lines are left out. -->
     <string name="settings_more_lines">%1$d مورد دیگر</string>
     <string name="settings_just_now">همین حالا</string>

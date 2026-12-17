@@ -113,7 +113,7 @@ class ShareTest {
         assertFalse(s.fileName.isEmpty())
     }
 
-    @Test fun mostStoreWidgetsFitOneCode() {
+    @Test fun mostWidgetsFitOneCode() {
         assertTrue(Share.fits(Share.link(widget.repeat(4))))
     }
 

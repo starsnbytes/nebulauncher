@@ -1,8 +1,6 @@
 package dev.nebulauncher.ui.settings
 
-import dev.nebulauncher.widgets.lang.OwlKind
 import dev.nebulauncher.widgets.checkSecretsCommand
-import dev.nebulauncher.widgets.publishWidgetCommand
 import dev.nebulauncher.widgets.WidgetSpec
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +23,6 @@ import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.home.GesturesScreen
 import dev.nebulauncher.ui.home.PagesScreen
 import dev.nebulauncher.ui.store.ShareWidgetScreen
-import dev.nebulauncher.ui.store.StoreScreen
 
 enum class SettingsPage {
     Settings,
@@ -34,11 +31,6 @@ enum class SettingsPage {
     Pages,
 
     Agents,
-    Store,
-
-    FaceStore,
-
-    AppStore,
     Packages,
 
     Linux,
@@ -46,8 +38,6 @@ enum class SettingsPage {
     Gestures,
 
     Permissions,
-
-    PanelStore,
 }
 
 fun SnapshotStateList<SettingsPage>.push(page: SettingsPage) {
@@ -64,17 +54,16 @@ fun SnapshotStateList<SettingsPage>.pop(page: SettingsPage) {
 fun SettingsPages(
     runtime: Runtime,
     stack: SnapshotStateList<SettingsPage>,
-    homePage: Int,
     onClose: () -> Unit,
 ) {
     val close = { page: SettingsPage -> if (stack.indexOf(page) == 0) onClose() else stack.pop(page) }
-    // Compose runs the back handlers added later first: the screens' own (a store page, a license).
+    // Compose runs the back handlers added later first: the screens' own (a license).
     BackHandler(enabled = stack.isNotEmpty()) { close(stack.last()) }
     Box(Modifier.fillMaxSize().background(Palette.background)) {
         stack.toList().forEachIndexed { i, page ->
             key(page) {
                 CompositionLocalProvider(LocalPanelBack provides if (i == 0) null else ({ close(page) })) {
-                    SettingsPage(runtime, page, stack, homePage, onDismiss = { close(page) })
+                    SettingsPage(runtime, page, stack, onDismiss = { close(page) })
                 }
             }
         }
@@ -86,7 +75,6 @@ private fun SettingsPage(
     runtime: Runtime,
     page: SettingsPage,
     stack: SnapshotStateList<SettingsPage>,
-    homePage: Int,
     onDismiss: () -> Unit,
 ) {
     val close = onDismiss
@@ -118,7 +106,7 @@ private fun SettingsPage(
         SettingsPage.Pages -> {
             var sharing by remember { mutableStateOf<WidgetSpec?>(null) }
             PagesScreen(runtime, onDismiss = close, onAgent = ::agent, onShare = { sharing = it })
-            sharing?.let { spec -> ShareOwl(runtime, spec, ::agent) { sharing = null } }
+            sharing?.let { spec -> ShareOwl(spec, ::agent) { sharing = null } }
         }
         SettingsPage.Agents ->
             if (!linuxInstalled) {
@@ -133,17 +121,13 @@ private fun SettingsPage(
                     },
                 )
             }
-        SettingsPage.Store -> StoreScreen(runtime.widgets, runtime.agents.installed, homePage, runtime.presets.picked, onDismiss = close, onOpenApp = runtime::openOwlApp, gestures = runtime.gestures)
-        SettingsPage.FaceStore -> StoreScreen(runtime.widgets, runtime.agents.installed, homePage, runtime.presets.picked, onDismiss = close, initialKind = OwlKind.Face, onOpenApp = runtime::openOwlApp, gestures = runtime.gestures)
-        SettingsPage.AppStore -> StoreScreen(runtime.widgets, runtime.agents.installed, homePage, runtime.presets.picked, onDismiss = close, initialKind = OwlKind.App, onOpenApp = runtime::openOwlApp, gestures = runtime.gestures)
-        SettingsPage.PanelStore -> StoreScreen(runtime.widgets, runtime.agents.installed, homePage, runtime.presets.picked, onDismiss = close, initialKind = OwlKind.Panel, onOpenApp = runtime::openOwlApp, gestures = runtime.gestures)
         SettingsPage.Packages -> PackagesScreen(runtime, onDismiss = close)
         SettingsPage.Linux -> LinuxScreen(runtime, onDismiss = close)
         SettingsPage.Licenses -> LicensesScreen(onDismiss = close)
         SettingsPage.Gestures -> {
             var sharing by remember { mutableStateOf<WidgetSpec?>(null) }
-            GesturesScreen(runtime, onDismiss = close, onAgent = ::agent, onStore = { stack.push(SettingsPage.PanelStore) }, onShare = { sharing = it })
-            sharing?.let { spec -> ShareOwl(runtime, spec, ::agent) { sharing = null } }
+            GesturesScreen(runtime, onDismiss = close, onAgent = ::agent, onShare = { sharing = it })
+            sharing?.let { spec -> ShareOwl(spec, ::agent) { sharing = null } }
         }
         SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = close)
     }
@@ -151,22 +135,12 @@ private fun SettingsPage(
 
 @Composable
 private fun ShareOwl(
-    runtime: Runtime,
     spec: WidgetSpec,
     agent: (title: String, command: (String) -> String) -> Unit,
     onDone: () -> Unit,
 ) {
     ShareWidgetScreen(
         spec,
-        onPublish =
-            if (runtime.widgets.isOwnWidget(spec)) {
-                {
-                    onDone()
-                    agent("Publish ${spec.name}") { publishWidgetCommand(it, spec) }
-                }
-            } else {
-                null
-            },
         onCheck = {
             onDone()
             agent("Check ${spec.name}") { checkSecretsCommand(it, spec) }
