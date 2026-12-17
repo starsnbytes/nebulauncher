@@ -192,4 +192,6 @@
     <string name="gestures_bar_needs_linux">a barra de prompt é a integrada enquanto o Linux não estiver rodando: este arquivo precisa dele</string>
     <string name="style_terminal_built_in">integrado</string>
     <string name="style_terminal_built_in_hint">integrado: o terminal do próprio Nebulauncher, com o teclado do celular como em qualquer app · terminais abertos a partir de agora</string>
+    <string name="style_android_widgets">widgets android</string>
+    <string name="style_android_widget_colors">cores material</string>
 </resources>

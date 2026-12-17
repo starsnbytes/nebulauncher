@@ -230,4 +230,6 @@
     <!-- The launcher\'s own terminal, one of the two terminals new terminal windows can open in; the other is foot, a program\'s name. -->
     <string name="style_terminal_built_in">built-in</string>
     <string name="style_terminal_built_in_hint">built-in: Nebulauncher’s own terminal, with the phone’s keyboard as in any app · for terminals opened from now on</string>
+    <string name="style_android_widgets">android widgets</string>
+    <string name="style_android_widget_colors">material colors</string>
 </resources>

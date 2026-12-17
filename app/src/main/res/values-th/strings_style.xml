@@ -179,4 +179,6 @@
     <string name="gestures_bar_needs_linux">แถบพรอมต์เป็นแบบในตัวระหว่างที่ Linux ไม่ได้ทำงาน: ไฟล์นี้ต้องใช้</string>
     <string name="style_terminal_built_in">ในตัว</string>
     <string name="style_terminal_built_in_hint">ในตัว: เทอร์มินัลของ Nebulauncher เอง ใช้แป้นพิมพ์ของโทรศัพท์ได้เหมือนแอปอื่นๆ · มีผลกับเทอร์มินัลที่เปิดตั้งแต่นี้ไป</string>
+    <string name="style_android_widgets">วิดเจ็ต Android</string>
+    <string name="style_android_widget_colors">สี Material</string>
 </resources>

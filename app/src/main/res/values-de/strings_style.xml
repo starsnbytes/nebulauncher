@@ -190,4 +190,6 @@
     <string name="gestures_bar_needs_linux">solange Linux nicht läuft, ist die eingabeleiste die eingebaute: diese datei braucht es</string>
     <string name="style_terminal_built_in">eingebaut</string>
     <string name="style_terminal_built_in_hint">eingebaut: das eigene terminal von Nebulauncher, mit der tastatur des handys wie in jeder app · für ab jetzt geöffnete terminals</string>
+    <string name="style_android_widgets">android-widgets</string>
+    <string name="style_android_widget_colors">materialfarben</string>
 </resources>

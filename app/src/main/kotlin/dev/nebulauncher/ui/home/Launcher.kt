@@ -305,6 +305,16 @@ private fun DesktopScreen(
     }
 
     HomeMenu(runtime, state)
+    state.androidWidgetProviders?.let { providers ->
+        AndroidWidgetPicker(
+            providers = providers,
+            onSelect = { provider ->
+                state.androidWidgetProviders = null
+                state.onSelectAndroidWidget(provider)
+            },
+            onDismiss = { state.androidWidgetProviders = null },
+        )
+    }
     PulledPanel(runtime, state)
     Overlays(runtime, state)
     FileErrors(listOf(StyleStore.FILE to runtime.style.errors, HomeStore.FILE to runtime.widgets.home.errors) + runtime.gestureProblems(linuxPhase(runtime)))

@@ -63,6 +63,37 @@ class HomeStore(
             read(text, atStart = false)
         }
 
+    suspend fun addNativeWidget(
+        slot: String,
+        provider: String,
+        page: Int,
+        screen: Screen,
+    ): Boolean =
+        withContext(Dispatchers.Main.immediate) {
+            if (!ready) return@withContext false
+            synced.flush()
+            val text = runCatching { synced.file.readText() }.getOrNull() ?: return@withContext false
+            val parsed = runCatching { Toml.parse(text) }.getOrNull() ?: return@withContext false
+            if ("page" !in parsed) return@withContext false
+            val decoded = HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout::columnsOf)
+            if (decoded.screens.values.any { l -> l.pages.any { p -> p is TilePage && p.tiles.any { it is NativeWidgetTile && it.slot == slot } } }) return@withContext false
+            val target = if (screen == Screen.MAIN) decoded.layout else decoded.screens[screen] ?: snapshot(screen)
+            val pages = target.pages.toMutableList()
+            val at = HomeFile.numbers(pages).indexOf(page)
+            val tile = NativeWidgetTile(slot, provider)
+            val entry = pages.getOrNull(at)
+            if (entry is TilePage) pages[at] = entry.copy(tiles = entry.tiles + tile) else pages += TilePage(listOf(tile))
+            val updated = target.copy(pages = pages)
+            val screens = decoded.screens.toMutableMap()
+            if (screen == Screen.MAIN) {
+                applyText(Toml.write(HomeFile.encode(parsed, updated, screens), HomeFile.HEADER))
+            } else {
+                screens[screen] = updated
+                applyText(Toml.write(HomeFile.encode(parsed, decoded.layout, screens), HomeFile.HEADER))
+            }
+            true
+        }
+
     fun widgetsLoaded(names: Collection<String>) {
         if (pending.isEmpty()) return
         val placed = HashSet<String>()
@@ -102,6 +133,10 @@ class HomeStore(
             hash(text) == prefs.getString(WRITTEN, null) -> {
                 table = runCatching { Toml.parse(text) }.getOrDefault(emptyMap())
                 synced.setProblems(emptyList())
+                if ("page" in table) {
+                    val decoded = HomeFile.decode(table, layout.columnsOf(Screen.MAIN), layout::columnsOf)
+                    engine.nativeWidgets.sync(engine.nativeWidgets.owner(), decoded.screens, prune = decoded.problems.isEmpty())
+                }
                 synced.save()
             }
             else -> read(text, atStart = true)
@@ -136,6 +171,7 @@ class HomeStore(
         }
         val decoded = HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout::columnsOf)
         val problems = ArrayList(decoded.problems)
+        engine.nativeWidgets.sync(engine.nativeWidgets.owner(), decoded.screens, prune = problems.isEmpty())
         val loaded = engine.specs.mapTo(HashSet()) { it.file.name }
         pending.clear()
         pending[Screen.MAIN] = HomeFile.unresolved(decoded.layout, loaded::contains).toMutableMap()
@@ -167,6 +203,7 @@ class HomeStore(
                             is WidgetItem -> WidgetTile(item.key, cell)
                             is Shortcut -> AppTile(fileKey(item.key), cell)
                             is Folder -> FolderTile(item.name, item.apps.map { fileKey(it.key) }, cell)
+                            is NativeWidgetItem -> NativeWidgetTile(item.slot, item.provider, cell)
                         }
                     }
             if (tiles.isNotEmpty()) pages += TilePage(tiles)
@@ -197,6 +234,7 @@ class HomeStore(
                     is WidgetTile -> tile.file
                     is AppTile -> shortcutKey(tile.app)
                     is FolderTile -> tile.apps.firstNotNullOfOrNull(::shortcutKey)?.let { first -> shortcuts.items.firstOrNull { it.key == first }?.folder }
+                    is NativeWidgetTile -> null
                 }
             val item = key?.let(onHome::get)
             return when {
@@ -218,6 +256,24 @@ class HomeStore(
                     val taken = ArrayList<Cell>()
                     entry.tiles.forEachIndexed { j, tile ->
                         val at = "$where, tile ${j + 1}"
+                        if (tile is NativeWidgetTile) {
+                            val placement = engine.nativeWidgets.placements.firstOrNull { it.screen == screen && it.slot == tile.slot && it.provider == tile.provider }
+                            if (placement == null) {
+                                problems += "$at: ${tile.slot} isn't a native widget of this preset; left out here"
+                                return@forEachIndexed
+                            }
+                            val item = engine.nativeItem(placement, page)
+                            if (!placed.add(item.key)) {
+                                problems += "$at: ${tile.slot} is on this screen already; left out here"
+                                return@forEachIndexed
+                            }
+                            val size = item.size ?: (cols / 2 to 3)
+                            val fitted =
+                                tile.cell?.let { HomeFile.fitted(it, size, section.columns, cols, true) }?.let { clampCellSize(it, item.minSize, item.maxSize, cols) }
+                            moves += item to page
+                            cells[item.key] = cell(fitted, size, section.columns, cols, true, taken, at, problems)
+                            return@forEachIndexed
+                        }
                         val item = item(tile, at) ?: return@forEachIndexed
                         if (item.isFace) {
                             problems += "$at: ${item.key} is a face; write it as a page, face = \"${item.key}\""
@@ -252,6 +308,7 @@ class HomeStore(
         val widgets = ArrayList<Pair<WidgetSpec, Int>>()
         val apps = ArrayList<Shortcut>()
         val folders = ArrayList<FolderEntry>()
+        val natives = ArrayList<Pair<HomeItem, Int>>()
         val cells = HashMap<String, Cell?>()
         val known = shortcuts.items.associateBy { it.key }
 
@@ -304,11 +361,29 @@ class HomeStore(
                         val at = "$where, tile ${j + 1}"
                         val key: String
                         val size: Pair<Int, Int>
+                        var sourceCell = tile.cell
                         when (tile) {
                             is WidgetTile -> {
                                 if (!widget(tile.file, page, face = false, at)) return@forEachIndexed
                                 key = tile.file
                                 size = sizeOf(key, Screen.MAIN, specs, cols)
+                            }
+                            is NativeWidgetTile -> {
+                                val placement = engine.nativeWidgets.placements.firstOrNull { it.screen == Screen.MAIN && it.slot == tile.slot && it.provider == tile.provider }
+                                if (placement == null) {
+                                    problems += "$at: ${tile.slot} isn't a native widget of this preset; left out here"
+                                    return@forEachIndexed
+                                }
+                                val item = engine.nativeItem(placement, page)
+                                if (!placed.add(item.key)) {
+                                    problems += "$at: ${tile.slot} is on home already; left out here"
+                                    return@forEachIndexed
+                                }
+                                natives += item to page
+                                key = item.key
+                                size = item.size ?: (cols / 2 to 3)
+                                sourceCell =
+                                    sourceCell?.let { HomeFile.fitted(it, size, file.columns, cols, true) }?.let { clampCellSize(it, item.minSize, item.maxSize, cols) }
                             }
                             is AppTile -> {
                                 key = app(tile.app, page, null, at)?.key ?: return@forEachIndexed
@@ -325,7 +400,7 @@ class HomeStore(
                             }
                         }
                         if (key in cells) return@forEachIndexed
-                        cells[key] = cell(tile.cell, size, file.columns, cols, tile is WidgetTile, taken, at, problems)
+                        cells[key] = cell(sourceCell, size, file.columns, cols, tile is WidgetTile || tile is NativeWidgetTile, taken, at, problems)
                     }
                 }
             }
@@ -334,6 +409,7 @@ class HomeStore(
         applying = true
         try {
             for ((spec, page) in widgets) if (layout.page(spec.file.name, Screen.MAIN) != page) engine.moveToPage(WidgetItem(spec), page, Screen.MAIN)
+            for ((item, page) in natives) if (layout.page(item.key, Screen.MAIN) != page) engine.moveToPage(item, page, Screen.MAIN)
             shortcuts.replace(apps, folders)
             for ((key, cell) in cells) if (cell == null) layout.clearCell(key, Screen.MAIN) else layout.set(key, cell, Screen.MAIN)
             layout.save()

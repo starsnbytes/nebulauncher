@@ -45,6 +45,20 @@ tiles = [
 - What couldn't be read is in `errors.txt` next to it, and on the phone's home.
   A file that doesn't parse changes nothing, and isn't saved over until it's fixed.
 
+An installed app's own Android widget is another kind of tile:
+`{ androidWidget = "nw-…", provider = "package/.Widget" }`. The `androidWidget`
+value is the launcher's slot name, not an Android widget id, and `provider` is
+the app's app-widget provider. The user adds one from home's long-press menu
+(only personal-profile widgets appear); the launcher asks the app and Android
+for anything it needs. After that it moves, resizes and removes like any other
+tile. Each preset owns its Android widgets, so a layout copied into another
+preset (duplicate, reset, or a preset following default) shows those slots as
+`set up` until the user binds them there. The app owns the widget's contents:
+owl can't draw it or change what it shows, and scripts can't bind it.
+`widgets.android-frame` and `widgets.android-colors` in style.toml choose
+whether it gets the launcher's outer frame and the Material color overrides;
+both are on by default.
+
 On a foldable, the cover screen has pages of its own, under `[cover]`: the
 same tiles, placed for a screen a third as tall. The pages at the top say
 what's on home; `[cover]` only says where it goes there. A tile left out of

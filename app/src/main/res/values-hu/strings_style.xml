@@ -181,4 +181,6 @@
     <string name="gestures_bar_needs_linux">amíg a Linux nem fut, a parancssor a beépített: ennek a fájlnak kell</string>
     <string name="style_terminal_built_in">beépített</string>
     <string name="style_terminal_built_in_hint">beépített: a Nebulauncher saját terminálja, a telefon billentyűzetével, mint bármely alkalmazásban · a mostantól megnyitott termináloknál</string>
+    <string name="style_android_widgets">android-widgetek</string>
+    <string name="style_android_widget_colors">material színek</string>
 </resources>

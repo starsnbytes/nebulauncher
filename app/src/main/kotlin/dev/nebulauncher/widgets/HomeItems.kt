@@ -18,6 +18,7 @@ sealed interface HomeItem {
     val page: Int
     val size: Pair<Int, Int>?
     val minSize: Pair<Int, Int>
+    val maxSize: Pair<Int, Int>? get() = null
 
     val resizable: Boolean get() = true
 
@@ -33,6 +34,18 @@ data class WidgetItem(
     override val minSize get() = spec.minSize
     override val resizable get() = !spec.isFace
     override val isFace get() = spec.isFace
+}
+
+data class NativeWidgetItem(
+    val slot: String,
+    val provider: String,
+    override val page: Int = 1,
+    override val size: Pair<Int, Int>? = null,
+    override val minSize: Pair<Int, Int> = 1 to 1,
+    override val maxSize: Pair<Int, Int>? = null,
+    val resizeMode: Int = 3,
+) : HomeItem {
+    override val key = "native-widget:$slot"
 }
 
 data class Shortcut(

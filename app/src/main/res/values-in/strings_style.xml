@@ -188,4 +188,6 @@
     <string name="gestures_bar_needs_linux">bilah prompt memakai bawaan selama Linux tidak berjalan: file ini membutuhkannya</string>
     <string name="style_terminal_built_in">bawaan</string>
     <string name="style_terminal_built_in_hint">bawaan: terminal milik Nebulauncher, dengan keyboard ponsel seperti di aplikasi lain · untuk terminal yang dibuka mulai sekarang</string>
+    <string name="style_android_widgets">widget android</string>
+    <string name="style_android_widget_colors">warna material</string>
 </resources>

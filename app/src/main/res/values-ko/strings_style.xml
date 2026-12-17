@@ -222,4 +222,6 @@
     <string name="gestures_bar_needs_linux">Linux가 실행되지 않는 동안 프롬프트 바는 기본 제공 바입니다: 이 파일에는 Linux가 필요합니다</string>
     <string name="style_terminal_built_in">내장</string>
     <string name="style_terminal_built_in_hint">내장: Nebulauncher 자체 터미널로, 다른 앱처럼 휴대전화 키보드를 사용합니다 · 지금부터 여는 터미널에 적용</string>
+    <string name="style_android_widgets">Android 위젯</string>
+    <string name="style_android_widget_colors">머티리얼 색상</string>
 </resources>

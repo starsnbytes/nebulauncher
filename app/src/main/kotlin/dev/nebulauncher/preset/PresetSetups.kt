@@ -169,9 +169,17 @@ class PresetSetups(
         change.setup?.let { apply(name, it) }
     }
 
-    suspend fun reset(picked: String) = changeShown(picked) { preset -> if (moveAside(preset, "reset", folders::reset)) reshow(preset) }
+    suspend fun reset(picked: String): Boolean =
+        changeShown(picked) { preset ->
+            if (moveAside(preset, "reset", folders::reset)) {
+                reshow(preset)
+                true
+            } else {
+                false
+            }
+        }
 
-    suspend fun makeDefault(picked: String) = changeShown(picked) { preset -> moveAside(preset, "made the default", folders::makeDefault) }
+    suspend fun makeDefault(picked: String): Boolean = changeShown(picked) { preset -> moveAside(preset, "made the default", folders::makeDefault) }
 
     suspend fun saveShown(picked: String): Boolean {
         val preset = shown ?: return false
@@ -190,11 +198,12 @@ class PresetSetups(
 
     private suspend fun changeShown(
         picked: String,
-        change: suspend (String) -> Unit,
-    ) {
-        val preset = shown ?: return
-        if (preset == picked) change(preset)
+        change: suspend (String) -> Boolean,
+    ): Boolean {
+        val preset = shown ?: return false
+        val changed = if (preset == picked) change(preset) else false
         status = statusOf(preset)
+        return changed
     }
 
     private suspend fun reshow(preset: String) {

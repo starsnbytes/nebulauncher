@@ -222,4 +222,6 @@
     <string name="gestures_bar_needs_linux">thanh nhập là thanh tích hợp sẵn khi Linux chưa chạy: tệp này cần nó</string>
     <string name="style_terminal_built_in">tích hợp</string>
     <string name="style_terminal_built_in_hint">tích hợp: terminal riêng của Nebulauncher, gõ bằng bàn phím điện thoại như mọi ứng dụng · áp dụng cho terminal mở từ giờ</string>
+    <string name="style_android_widgets">tiện ích android</string>
+    <string name="style_android_widget_colors">màu material</string>
 </resources>

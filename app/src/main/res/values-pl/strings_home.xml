@@ -96,4 +96,7 @@
     <!-- The drawer's long-press menu of an app. -->
     <string name="home_clear_text">wyczyść</string>
     <string name="home_create_wallpaper">tapeta</string>
+    <string name="home_android_widget_add">dodaj widżet androida</string>
+    <string name="home_android_widget_set_up">skonfiguruj</string>
+    <string name="home_android_widget_unavailable">widżet jest niedostępny</string>
 </resources>

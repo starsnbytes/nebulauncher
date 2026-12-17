@@ -21,6 +21,12 @@ data class FolderTile(
     override val cell: Cell? = null,
 ) : Tile
 
+data class NativeWidgetTile(
+    val slot: String,
+    val provider: String,
+    override val cell: Cell? = null,
+) : Tile
+
 sealed interface PageEntry
 
 data class FacePage(
@@ -54,7 +60,9 @@ object HomeFile {
         """
         |# Home's pages, left to right: a face, or tiles on a grid of `columns` columns (home.columns in
         |# ../style/style.toml sets the grid). Moving things on the phone rewrites this file, and home
-        |# follows edits to it. A tile is { widget = "file.owl" }, { app = "…" } or { folder = "name", apps = [...] },
+        |# follows edits to it. A tile is { widget = "file.owl" }, { app = "…" }, { folder = "name", apps = [...] }
+        |# or { androidWidget = "slot", provider = "package/.Widget" }, a native Android widget. Its slot belongs to
+        |# this preset only; every preset has its own widgets.
         |# at x, y (cells from the top left) and w, h wide and tall; without x and y it takes the first free spot.
         |# A widget file left out stays where it is, and a new one goes by its own page:, order: and size:;
         |# an app left out comes off home. An app is a package, "pkg/activity" (with "@profile" for a work
@@ -152,11 +160,15 @@ object HomeFile {
             is WidgetTile -> out["widget"] = tile.file
             is AppTile -> out["app"] = tile.app
             is FolderTile -> out["folder"] = tile.name.orEmpty()
+            is NativeWidgetTile -> {
+                out["androidWidget"] = tile.slot
+                out["provider"] = tile.provider
+            }
         }
         tile.cell?.let { c ->
             out["x"] = c.x.toDouble()
             out["y"] = c.y.toDouble()
-            if (tile is WidgetTile) {
+            if (tile is WidgetTile || tile is NativeWidgetTile) {
                 out["w"] = c.w.toDouble()
                 out["h"] = c.h.toDouble()
             }
@@ -230,26 +242,41 @@ object HomeFile {
         problems: MutableList<String>,
     ): Tile? {
         if (t !is Map<*, *>) {
-            problems += "$where: write a tile as { widget = \"…\" }, { app = \"…\" } or { folder = \"…\", apps = [...] }"
+            problems += "$where: write a tile as { widget = \"…\" }, { app = \"…\" }, { folder = \"…\", apps = [...] } or { androidWidget = \"…\", provider = \"package/.Widget\" }"
             return null
         }
-        val kinds = listOf("widget", "app", "folder").filter { it in t }
+        val kinds = listOf("widget", "app", "folder", "androidWidget").filter { it in t }
         if (kinds.size != 1) {
-            problems += "$where: a tile is one of widget, app or folder"
+            problems += "$where: a tile is one of widget, app, folder or androidWidget"
             return null
         }
         val kind = kinds[0]
-        val known = setOf(kind, "x", "y", "w", "h") + if (kind == "folder") setOf("apps") else emptySet()
+        val known =
+            setOf(kind, "x", "y", "w", "h") +
+                when (kind) {
+                    "folder" -> setOf("apps")
+                    "androidWidget" -> setOf("provider")
+                    else -> emptySet()
+                }
         for (k in t.keys) if (k !in known) problems += "$where: $k isn't a $kind tile's"
         val name = t[kind] as? String
         if (name == null || (kind != "folder" && name.isBlank())) {
             problems += "$where: $kind takes a name in quotes"
             return null
         }
-        val cell = cell(t, kind == "widget", where, problems)
+        val sized = kind == "widget" || kind == "androidWidget"
+        val cell = cell(t, sized, where, problems)
         return when (kind) {
             "widget" -> WidgetTile(name, cell)
             "app" -> AppTile(name, cell)
+            "androidWidget" -> {
+                val provider = (t["provider"] as? String)?.takeIf { it.isNotBlank() }
+                if (provider == null || !providerName(provider)) {
+                    problems += "$where: provider takes \"package/.Widget\""
+                    return null
+                }
+                NativeWidgetTile(name, provider, cell)
+            }
             else -> {
                 val apps = (t["apps"] as? List<*>)?.filterIsInstance<String>()?.filter { it.isNotBlank() }.orEmpty()
                 if (t["apps"] !is List<*> || apps.size != (t["apps"] as List<*>).size) problems += "$where: apps takes a list of apps in quotes"
@@ -284,4 +311,9 @@ object HomeFile {
     }
 
     private fun whole(v: Any) = (v as? Double)?.takeIf { it == Math.rint(it) && kotlin.math.abs(it) < 1e6 }?.toInt()
+
+    private fun providerName(value: String): Boolean {
+        val slash = value.indexOf('/')
+        return slash > 0 && slash < value.lastIndex && value.none(Char::isWhitespace)
+    }
 }

@@ -142,6 +142,16 @@ class StyleTest {
         assertFalse(decoded.style[Style.KEYBOARD_BUTTON])
     }
 
+    @Test fun androidWidgetAppearanceIsOnByDefaultAndPerPreset() {
+        assertTrue(Style()[Style.ANDROID_WIDGET_FRAME])
+        assertTrue(Style()[Style.ANDROID_WIDGET_COLORS])
+        val style = StyleFile.perPreset(mapOf("widgets.android-frame" to false, "widgets.android-colors" to false))
+        assertFalse(style[Style.ANDROID_WIDGET_FRAME])
+        assertFalse(style[Style.ANDROID_WIDGET_COLORS])
+        assertTrue(StyleFile.PER_PRESET.contains(Style.ANDROID_WIDGET_FRAME))
+        assertTrue(StyleFile.PER_PRESET.contains(Style.ANDROID_WIDGET_COLORS))
+    }
+
     @Test fun eachBarHasItsOwnBorderWidth() {
         val decoded = StyleFile.decode(mapOf("status-bar.border-width" to 0.0, "navigation-bar.border-width" to 9.0))
         assertEquals(0.0, decoded.style[Style.STATUS_BAR.borderWidth], 0.0)

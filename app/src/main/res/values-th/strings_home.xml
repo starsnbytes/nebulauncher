@@ -54,4 +54,7 @@
     <string name="home_linux_window">Linux</string>
     <string name="home_clear_text">ล้าง</string>
     <string name="home_create_wallpaper">วอลเปเปอร์</string>
+    <string name="home_android_widget_add">เพิ่มวิดเจ็ต Android</string>
+    <string name="home_android_widget_set_up">ตั้งค่า</string>
+    <string name="home_android_widget_unavailable">วิดเจ็ตไม่พร้อมใช้งาน</string>
 </resources>

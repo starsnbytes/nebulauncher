@@ -55,6 +55,7 @@ import dev.nebulauncher.preset.Style
 import dev.nebulauncher.preset.StyleStore
 import dev.nebulauncher.preset.PresetSetups
 import dev.nebulauncher.preset.PresetStore
+import dev.nebulauncher.preset.PresetDirs
 import dev.nebulauncher.preset.WallpaperFile
 import dev.nebulauncher.preset.wallpaperProblems
 import dev.nebulauncher.ui.home.Gestures
@@ -141,7 +142,14 @@ class Runtime(
         )
     val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
     val pacman = Pacman(context, proot)
-    val widgets = WidgetEngine(context, proot, this)
+    val widgets =
+        WidgetEngine(context, proot, this).also { engine ->
+            presets.onPresetRenamed = engine.nativeWidgets::renameOwner
+            presets.onPresetRemoved = engine.nativeWidgets::releaseOwner
+            presets.onPresetReset = engine.nativeWidgets::releaseOwner
+            presets.onPresetMadeDefault = { engine.nativeWidgets.releaseOwner(PresetDirs.DEFAULT) }
+            presets.onPresetDuplicated = { _, name -> engine.nativeWidgets.releaseOwner(name) }
+        }
 
     internal val shaderGuard by lazy { ShaderGuard.of(context) }
 

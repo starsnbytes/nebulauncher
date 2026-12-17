@@ -291,6 +291,27 @@ refuses to start another until it's started again. The `linux_stopped`
 preference keeps it stopped across restarts; meanwhile the Wayland server and
 the bridges stay up, and whatever needs Linux opens its settings.
 
+## Native Android widgets
+
+Home's layout may also hold an installed app's own widget as
+`{ androidWidget = "slot", provider = "package/.Widget" }`. The layout stores
+stable slot names and providers, never `AppWidgetHost` ids. `NativeWidgets`
+owns the app's one host and a device-local, owner-scoped ledger in
+`no_backup/native-widgets.json` mapping (preset, slot) to provider and host id.
+Bindings never move between presets with a layout: another preset with the
+same slot name is unbound, and duplicate, reset and default-following layouts
+show `set up` placeholders. Only personal-profile providers are listed and
+bound. `HomeStore` syncs the active owner's placements on startup and every
+layout apply, and `PresetStore` callbacks rename or release owners for preset
+rename/remove/reset/make-default and clear the target of a duplicate. Inactive
+presets keep their bindings across switching. Adding and binding use the
+personal picker, `bindAppWidgetIdIfAllowed`, the system bind screen when
+permission is needed, and `AppWidgetHost.startAppWidgetConfigureActivityForResult`.
+Host views render through `AndroidView` in `ui/home/Home.kt`, with a
+focus-detach safeguard when Compose removes them. `widgets.android-frame` and
+`widgets.android-colors`, both on by default, control the tile frame and the
+API 31+ Material color overrides.
+
 ## Speech
 
 `voice/Speech.kt` turns speech into text for Voice, the prompt bar and
@@ -312,6 +333,12 @@ already open, and stays loaded while Voice is in sight.
 Each recipe lists what a complete change touches. Tests go next to the code
 they cover, in `owl/src/test` or `app/src/test`.
 
+- **A native Android home widget**: the host and per-preset ledger in
+  `widgets/NativeWidgets.kt` and `NativeWidgetOwnership.kt`; layout syntax in
+  `HomeFile.kt`; placement and saving in `HomeStore.kt` and `WidgetEngine.kt`;
+  the picker, host view and bind flow in `ui/home/` and `MainActivity.kt`;
+  owner changes in `PresetStore.kt` and `Runtime.kt`; appearance flags in
+  `Style.kt`.
 - **A coding agent**: an `Agent` entry in `linux/Agents.kt` (with an
   `OwnInstaller` when mise has no package for it, like Hermes); its description
   as `linux_agent_<id>` in every `strings_linux.xml`; an SVG in `art/icons/`,

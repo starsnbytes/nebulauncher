@@ -105,6 +105,10 @@ fun HomeMenu(
         Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             PresetStrip(runtime.presets, gutter = 20.dp)
         }
+        MenuItem(stringResource(R.string.home_android_widget_add)) {
+            state.homeMenuOpen = false
+            state.onAddAndroidWidget()
+        }
     }
 }
 

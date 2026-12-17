@@ -185,4 +185,6 @@
     <string name="gestures_bar_needs_linux">dokud Linux neběží, příkazový řádek je vestavěný: tento soubor ho potřebuje</string>
     <string name="style_terminal_built_in">vestavěný</string>
     <string name="style_terminal_built_in_hint">vestavěný: vlastní terminál Nebulauncheru, s klávesnicí telefonu jako v každé jiné aplikaci · pro nově otevřené terminály</string>
+    <string name="style_android_widgets">androidové widgety</string>
+    <string name="style_android_widget_colors">barvy materialu</string>
 </resources>

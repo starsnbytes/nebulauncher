@@ -59,6 +59,11 @@ These are what CI runs (`.github/workflows/ci.yml`), apart from
   through one of the four update mechanisms in ARCHITECTURE.md "Updates": a new
   rootfs step id, a `Versioned` migration, a `ManagedFiles` policy, or a new
   `Compiler.LEVEL` (below). Never delete an old reader.
+- **Android widget bindings belong to a preset.** `HomeFile` stores a stable
+  `androidWidget` slot and provider, never an `AppWidgetHost` id. `NativeWidgets`
+  owns the single host and an owner-scoped device-local ledger. Never share a
+  binding between presets; copied, fallback and reset layouts start unbound,
+  and binding goes through the Android framework APIs.
 - **OWL language level.** `Compiler.LEVEL` (owl module) is the language
   version. Anything a widget could depend on goes into the next unreleased
   level: if the current level has already shipped in a release (see

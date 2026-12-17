@@ -190,4 +190,6 @@
     <string name="gestures_bar_needs_linux">Linux çalışmadığı sürece giriş çubuğu yerleşik olandır: bu dosyanın ona ihtiyacı var</string>
     <string name="style_terminal_built_in">yerleşik</string>
     <string name="style_terminal_built_in_hint">yerleşik: Nebulauncher’ın kendi terminali, her uygulamadaki gibi telefonun klavyesiyle · bundan sonra açılan terminaller</string>
+    <string name="style_android_widgets">android bileşenleri</string>
+    <string name="style_android_widget_colors">material renkleri</string>
 </resources>

@@ -70,4 +70,7 @@
     <string name="home_linux_window">Linux</string>
     <string name="home_clear_text">очистить</string>
     <string name="home_create_wallpaper">обои</string>
+    <string name="home_android_widget_add">добавить виджет android</string>
+    <string name="home_android_widget_set_up">настроить</string>
+    <string name="home_android_widget_unavailable">виджет недоступен</string>
 </resources>

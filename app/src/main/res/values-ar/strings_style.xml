@@ -232,4 +232,6 @@
     <string name="gestures_bar_needs_linux">شريط الإدخال هو المدمج ما دام Linux لا يعمل: هذا الملف يحتاجه</string>
     <string name="style_terminal_built_in">المدمجة</string>
     <string name="style_terminal_built_in_hint">المدمجة: طرفية Nebulauncher نفسه، بلوحة مفاتيح الهاتف كما في أي تطبيق · للطرفيات التي تُفتح من الآن</string>
+    <string name="style_android_widgets">أدوات أندرويد</string>
+    <string name="style_android_widget_colors">ألوان Material</string>
 </resources>

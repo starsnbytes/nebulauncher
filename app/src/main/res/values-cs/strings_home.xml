@@ -60,4 +60,7 @@
     <string name="home_linux_window">Linux</string>
     <string name="home_clear_text">vymazat</string>
     <string name="home_create_wallpaper">tapeta</string>
+    <string name="home_android_widget_add">přidat androidový widget</string>
+    <string name="home_android_widget_set_up">nastavit</string>
+    <string name="home_android_widget_unavailable">widget není k dispozici</string>
 </resources>

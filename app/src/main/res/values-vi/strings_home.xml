@@ -90,4 +90,7 @@
     <!-- The drawer's long-press menu of an app. -->
     <string name="home_clear_text">xóa</string>
     <string name="home_create_wallpaper">hình nền</string>
+    <string name="home_android_widget_add">thêm tiện ích android</string>
+    <string name="home_android_widget_set_up">thiết lập</string>
+    <string name="home_android_widget_unavailable">tiện ích không khả dụng</string>
 </resources>

@@ -188,4 +188,6 @@
     <string name="gestures_bar_needs_linux">Linux 未執行時，輸入列使用內建的：這個檔案需要 Linux</string>
     <string name="style_terminal_built_in">內建</string>
     <string name="style_terminal_built_in_hint">內建：Nebulauncher 自己的終端機，像在其他應用程式中一樣使用手機鍵盤 · 對之後開啟的終端機生效</string>
+    <string name="style_android_widgets">Android 小工具</string>
+    <string name="style_android_widget_colors">Material 色彩</string>
 </resources>

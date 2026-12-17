@@ -67,4 +67,7 @@
     <string name="home_linux_window">Linux</string>
     <string name="home_clear_text">leeren</string>
     <string name="home_create_wallpaper">hintergrund</string>
+    <string name="home_android_widget_add">android-widget hinzufügen</string>
+    <string name="home_android_widget_set_up">einrichten</string>
+    <string name="home_android_widget_unavailable">widget nicht verfügbar</string>
 </resources>

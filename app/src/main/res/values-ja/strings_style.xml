@@ -188,4 +188,6 @@
     <string name="gestures_bar_needs_linux">Linux が動いていない間、プロンプトバーは組み込みのものです：このファイルには Linux が必要です</string>
     <string name="style_terminal_built_in">内蔵</string>
     <string name="style_terminal_built_in_hint">内蔵：Nebulauncher 自身のターミナル。ほかのアプリと同じくスマホのキーボードで入力できます · これから開くターミナルに適用</string>
+    <string name="style_android_widgets">Android ウィジェット</string>
+    <string name="style_android_widget_colors">Material カラー</string>
 </resources>

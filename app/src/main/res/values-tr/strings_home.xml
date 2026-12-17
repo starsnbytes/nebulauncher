@@ -66,4 +66,7 @@
     <string name="home_linux_window">Linux</string>
     <string name="home_clear_text">temizle</string>
     <string name="home_create_wallpaper">duvar kağıdı</string>
+    <string name="home_android_widget_add">android bileşeni ekle</string>
+    <string name="home_android_widget_set_up">kur</string>
+    <string name="home_android_widget_unavailable">bileşen kullanılamıyor</string>
 </resources>

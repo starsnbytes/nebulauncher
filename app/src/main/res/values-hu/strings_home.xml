@@ -56,4 +56,7 @@
     <string name="home_linux_window">Linux</string>
     <string name="home_clear_text">törlés</string>
     <string name="home_create_wallpaper">háttérkép</string>
+    <string name="home_android_widget_add">android-widget hozzáadása</string>
+    <string name="home_android_widget_set_up">beállítás</string>
+    <string name="home_android_widget_unavailable">a widget nem érhető el</string>
 </resources>

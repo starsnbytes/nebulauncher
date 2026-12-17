@@ -1,5 +1,6 @@
 package dev.nebulauncher.ui.home
 
+import android.appwidget.AppWidgetProviderInfo
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.runtime.setValue
@@ -26,6 +27,14 @@ class LauncherState {
 
     fun show(page: SettingsPage = SettingsPage.Settings) = onSettings(page)
 
+    var onAddAndroidWidget: () -> Unit = {}
+
+    var androidWidgetProviders by mutableStateOf<List<AppWidgetProviderInfo>?>(null)
+
+    var onSelectAndroidWidget: (AppWidgetProviderInfo) -> Unit = {}
+
+    var onBindAndroidWidget: (String, String) -> Unit = { _, _ -> }
+
     var uninstalling by mutableStateOf<Pair<dev.nebulauncher.linux.LinuxApp, dev.nebulauncher.linux.AppRemoval>?>(null)
 
     var sharing by mutableStateOf<dev.nebulauncher.widgets.WidgetSpec?>(null)
@@ -39,6 +48,7 @@ class LauncherState {
 
     fun closeScreens() {
         homeMenuOpen = false
+        androidWidgetProviders = null
         shared = null
         sharing = null
     }

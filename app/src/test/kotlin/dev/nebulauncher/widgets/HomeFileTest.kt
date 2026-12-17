@@ -35,7 +35,24 @@ class HomeFileTest {
             is WidgetTile -> t
             is AppTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
             is FolderTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
+            is NativeWidgetTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
         }
+
+    @Test fun readsAndWritesNativeWidgetSlots() {
+        val page = TilePage(listOf(NativeWidgetTile("nw-clock", "com.example/.Clock", Cell(1, 2, 2, 2))))
+        val native = HomeLayout(4, listOf(page))
+        val text = Toml.write(HomeFile.encode(emptyMap(), native), HomeFile.HEADER)
+        assertTrue(text, text.contains("androidWidget = \"nw-clock\"") && text.contains("provider = \"com.example/.Clock\""))
+        val decoded = HomeFile.decode(Toml.parse(text), 4)
+        assertEquals(emptyList<String>(), decoded.problems)
+        assertEquals(native, decoded.layout)
+    }
+
+    @Test fun rejectsANativeWidgetSlotWithoutAProvider() {
+        val decoded = HomeFile.decode(Toml.parse("[[page]]\ntiles = [ { androidWidget = \"nw-clock\" } ]\n"), 4)
+        assertEquals(1, decoded.problems.size)
+        assertTrue(decoded.layout.pages.isEmpty())
+    }
 
     @Test fun tilesOfWidgetsNotLoadedYetWaitWithTheirPlace() {
         val pending = HomeFile.unresolved(layout) { it == "50-memory.owl" }

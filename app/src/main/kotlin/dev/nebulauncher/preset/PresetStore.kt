@@ -70,6 +70,12 @@ class PresetStore(
 
     lateinit var setups: PresetSetups
 
+    var onPresetRenamed: (String, String) -> Unit = { _, _ -> }
+    var onPresetRemoved: (String) -> Unit = {}
+    var onPresetReset: (String) -> Unit = {}
+    var onPresetMadeDefault: (String) -> Unit = {}
+    var onPresetDuplicated: (String, String) -> Unit = { _, _ -> }
+
     fun switchTo(name: String): Deferred<String?> = request(name, SwitchFrom.Pick)
 
     fun followStyle(old: Style): Deferred<String?> {
@@ -120,9 +126,21 @@ class PresetStore(
         return null
     }
 
-    fun resetPreset(): Job = scope.launch { switching.withLock { setups.reset(picked) } }
+    fun resetPreset(): Job =
+        scope.launch {
+            switching.withLock {
+                val name = picked
+                if (setups.reset(name)) onPresetReset(name)
+            }
+        }
 
-    fun makePresetDefault(): Job = scope.launch { switching.withLock { setups.makeDefault(picked) } }
+    fun makePresetDefault(): Job =
+        scope.launch {
+            switching.withLock {
+                val name = picked
+                if (setups.makeDefault(name)) onPresetMadeDefault(name)
+            }
+        }
 
     fun canCreate(name: String) = dirs.canCreate(name)
 
@@ -136,7 +154,10 @@ class PresetStore(
                     withContext(Dispatchers.IO) { runCatching { dirs.duplicate(from, name) }.onFailure { Log.e(TAG, "$from wasn't copied to $name", it) }.isSuccess }
                         .also { if (it) rescan() }
                 }
-            if (copied) request(name, SwitchFrom.Pick).await()
+            if (copied) {
+                onPresetDuplicated(from, name)
+                request(name, SwitchFrom.Pick).await()
+            }
         }
 
     fun rename(name: String): Job =
@@ -145,6 +166,7 @@ class PresetStore(
                 val from = current?.name?.takeIf { it == picked && it != PresetDirs.DEFAULT } ?: return@withLock
                 val moved = withContext(Dispatchers.IO) { runCatching { dirs.rename(from, name) }.onFailure { Log.e(TAG, "$from wasn't renamed to $name", it) }.isSuccess }
                 if (!moved) return@withLock
+                onPresetRenamed(from, name)
                 style.update { it.with(Style.PRESET, name) }
                 setups.renamed(from, name)
                 rescan()
@@ -161,8 +183,9 @@ class PresetStore(
             request(PresetDirs.DEFAULT, SwitchFrom.Pick).await()
             switching.withLock {
                 if (picked == name) return@withLock
-                withContext(Dispatchers.IO) { runCatching { dirs.remove(name) }.onFailure { Log.e(TAG, "$name wasn't removed", it) } }
+                val removed = withContext(Dispatchers.IO) { runCatching { dirs.remove(name) }.onFailure { Log.e(TAG, "$name wasn't removed", it) }.isSuccess }
                 rescan()
+                if (removed) onPresetRemoved(name)
             }
         }
 

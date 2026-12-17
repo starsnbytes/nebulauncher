@@ -7,6 +7,7 @@ import dev.nebulauncher.widgets.lang.sha256Hex
 import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import android.os.FileObserver
 import android.util.Log
 import androidx.compose.runtime.derivedStateOf
@@ -127,6 +128,19 @@ class WidgetEngine(
     private val instances = mutableStateMapOf<String, WidgetInstance>()
     val layout = WidgetLayout(context)
     val shortcuts = Shortcuts(context, layout)
+    val nativeWidgets = NativeWidgets(context, runtime)
+
+    var gridGeometry by mutableStateOf<Triple<Float, Float, Int>?>(null)
+        private set
+
+    fun gridMeasured(
+        cellWidth: Float,
+        cellHeight: Float,
+        gap: Int,
+    ) {
+        val next = Triple(cellWidth, cellHeight, gap)
+        if (gridGeometry != next) gridGeometry = next
+    }
 
     val home =
         HomeStore(context, this, runtime).also { home ->
@@ -361,6 +375,7 @@ class WidgetEngine(
             when (item) {
                 is WidgetItem -> removeWidget(item.spec)
                 is Shortcut, is Folder -> shortcuts.remove(item.key)
+                is NativeWidgetItem -> nativeWidgets.remove(item.slot)
             }
             layout.remove(item.key)
         }
@@ -375,6 +390,7 @@ class WidgetEngine(
         when (item) {
             is WidgetItem -> if (screen == layout.screen) placeOnPage(item.key, page) else layout.setPage(item.key, page, screen)
             is Shortcut, is Folder -> shortcuts.move(item.key, page, screen)
+            is NativeWidgetItem -> layout.setPage(item.key, page, screen)
         }
     }
 
@@ -535,15 +551,55 @@ class WidgetEngine(
     fun itemsByPageOn(screen: Screen): Map<Int, List<HomeItem>> {
         if (screen == layout.screen) return itemsByPage
         val widgets = specs.filter(::onHome).map { spec -> WidgetItem(spec.onPage(layout.pageOn(spec.file.name, spec.program?.page ?: if (spec.isFace) FACE_PAGE else 1, screen))) }
-        return (widgets + shortcuts.onGrid(screen)).groupBy { it.page }
+        return (widgets + shortcuts.onGrid(screen) + nativeItemsOn(screen)).groupBy { it.page }
     }
 
     private val itemsByPage by derivedStateOf {
-        (specs.filter(::onHome).map(::WidgetItem) + shortcuts.onGrid()).groupBy { it.page }
+        (specs.filter(::onHome).map(::WidgetItem) + shortcuts.onGrid() + nativeItemsOn(layout.screen)).groupBy { it.page }
     }
 
     private val pageList by derivedStateOf {
-        (specs.filter(::onHome).map { it.page } + shortcuts.onGrid().map { it.page }).distinct().sorted().ifEmpty { listOf(1) }
+        (specs.filter(::onHome).map { it.page } + shortcuts.onGrid().map { it.page } + nativeItemsOn(layout.screen).map { it.page }).distinct().sorted().ifEmpty { listOf(1) }
+    }
+
+    private fun nativeItemsOn(screen: Screen): List<NativeWidgetItem> =
+        nativeWidgets.placements
+            .filter { it.screen == screen }
+            .map { placement ->
+                nativeItem(placement, layout.pageOn("native-widget:${placement.slot}", 1, screen))
+            }
+
+    fun nativeItem(
+        placement: NativeWidgetPlacement,
+        page: Int,
+    ): NativeWidgetItem {
+        val info = nativeWidgets.providerInfo(placement.provider)
+        val geometry = gridGeometry?.takeIf { placement.screen == layout.screen }
+        val sizes =
+            nativeWidgetCellSize(
+                columns = layout.columnsOf(placement.screen),
+                cellWidthPx = geometry?.first,
+                cellHeightPx = geometry?.second,
+                gapPx = geometry?.third?.toFloat(),
+                minWidthPx = info?.minWidth ?: 0,
+                minHeightPx = info?.minHeight ?: 0,
+                minResizeWidthPx = info?.minResizeWidth ?: 0,
+                minResizeHeightPx = info?.minResizeHeight ?: 0,
+                maxResizeWidthPx = if (Build.VERSION.SDK_INT >= 31) info?.maxResizeWidth ?: 0 else 0,
+                maxResizeHeightPx = if (Build.VERSION.SDK_INT >= 31) info?.maxResizeHeight ?: 0 else 0,
+                targetCellWidth = if (Build.VERSION.SDK_INT >= 31) info?.targetCellWidth?.takeIf { it > 0 } else null,
+                targetCellHeight = if (Build.VERSION.SDK_INT >= 31) info?.targetCellHeight?.takeIf { it > 0 } else null,
+                resizeMode = info?.resizeMode ?: 3,
+            )
+        return NativeWidgetItem(
+            slot = placement.slot,
+            provider = placement.provider,
+            page = page,
+            size = sizes.target,
+            minSize = sizes.minimum,
+            maxSize = sizes.maximum,
+            resizeMode = sizes.resizeMode,
+        )
     }
 
     val pages: List<Int> get() = pageList
@@ -1240,6 +1296,14 @@ class WidgetEngine(
             Where everything on home is (pages in order, faces, widgets, pinned apps and folders, each tile's cell) is
             ~/${HomeStore.GUEST_DIR}/${HomeStore.FILE}; edit it to move, resize or pin things or reorder pages;
             ${HomeStore.ERRORS} next to it says what was left out and why. docs/home.md in the widgets folder explains it.
+
+            Installed apps' own Android widgets are tiles too, `{ androidWidget = "nw-…", provider = "package/.Widget" }`.
+            The slot name belongs to the preset that shows it; the user adds one from home's menu, and only
+            personal-profile widgets are offered. Each preset has its own bindings, so a layout copied to another
+            preset shows those tiles as `set up` until the user binds them there. Move, resize or remove them in
+            layout.toml like other tiles; the app owns what they show, so owl can't draw them or change their contents,
+            and a script can't bind them. widgets.android-frame and widgets.android-colors in style.toml choose the
+            launcher's frame and Material color overrides for them.
 
             ## Presets
 

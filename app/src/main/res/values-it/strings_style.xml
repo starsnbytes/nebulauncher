@@ -192,4 +192,6 @@
     <string name="gestures_bar_needs_linux">la barra di input è quella integrata finché Linux non è in esecuzione: questo file ne ha bisogno</string>
     <string name="style_terminal_built_in">integrato</string>
     <string name="style_terminal_built_in_hint">integrato: il terminale di Nebulauncher, con la tastiera del telefono come in ogni app · terminali aperti da adesso in poi</string>
+    <string name="style_android_widgets">widget android</string>
+    <string name="style_android_widget_colors">colori material</string>
 </resources>

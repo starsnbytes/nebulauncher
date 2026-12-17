@@ -65,4 +65,7 @@
     <string name="home_linux_window">Linux</string>
     <string name="home_clear_text">清除</string>
     <string name="home_create_wallpaper">壁纸</string>
+    <string name="home_android_widget_add">添加 Android 小组件</string>
+    <string name="home_android_widget_set_up">设置</string>
+    <string name="home_android_widget_unavailable">小组件不可用</string>
 </resources>

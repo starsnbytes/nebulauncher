@@ -194,4 +194,6 @@
     <string name="gestures_bar_needs_linux">пока Linux не запущен, строка ввода встроенная: этому файлу он нужен</string>
     <string name="style_terminal_built_in">встроенный</string>
     <string name="style_terminal_built_in_hint">встроенный: собственный терминал Nebulauncher, с клавиатурой телефона, как в любом приложении · для терминалов, открытых после этого</string>
+    <string name="style_android_widgets">виджеты android</string>
+    <string name="style_android_widget_colors">цвета material</string>
 </resources>

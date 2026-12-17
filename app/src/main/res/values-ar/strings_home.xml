@@ -100,4 +100,7 @@
     <!-- The drawer's long-press menu of an app. -->
     <string name="home_clear_text">مسح</string>
     <string name="home_create_wallpaper">خلفية</string>
+    <string name="home_android_widget_add">إضافة أداة أندرويد</string>
+    <string name="home_android_widget_set_up">إعداد</string>
+    <string name="home_android_widget_unavailable">الأداة غير متاحة</string>
 </resources>

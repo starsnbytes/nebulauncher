@@ -64,4 +64,7 @@
     <string name="home_linux_window">Linux</string>
     <string name="home_clear_text">清除</string>
     <string name="home_create_wallpaper">桌布</string>
+    <string name="home_android_widget_add">新增 Android 小工具</string>
+    <string name="home_android_widget_set_up">設定</string>
+    <string name="home_android_widget_unavailable">小工具無法使用</string>
 </resources>

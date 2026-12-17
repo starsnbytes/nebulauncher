@@ -92,4 +92,7 @@
     <!-- The drawer's long-press menu of an app. -->
     <string name="home_clear_text">پاک کردن</string>
     <string name="home_create_wallpaper">کاغذدیواری</string>
+    <string name="home_android_widget_add">افزودن ویجت اندروید</string>
+    <string name="home_android_widget_set_up">پیکربندی</string>
+    <string name="home_android_widget_unavailable">ویجت در دسترس نیست</string>
 </resources>

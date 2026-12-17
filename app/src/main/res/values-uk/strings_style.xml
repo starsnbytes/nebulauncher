@@ -194,4 +194,6 @@
     <string name="gestures_bar_needs_linux">поки Linux не запущено, рядок запиту вбудований: цьому файлу він потрібен</string>
     <string name="style_terminal_built_in">вбудований</string>
     <string name="style_terminal_built_in_hint">вбудований: власний термінал Nebulauncher, з клавіатурою телефона, як у будь-якому застосунку · для терміналів, відкритих відтепер</string>
+    <string name="style_android_widgets">віджети android</string>
+    <string name="style_android_widget_colors">кольори material</string>
 </resources>

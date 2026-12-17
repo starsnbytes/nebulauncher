@@ -6,7 +6,10 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import android.app.WallpaperManager
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +24,7 @@ import dev.nebulauncher.widgets.Folder
 import dev.nebulauncher.widgets.HomeItem
 import dev.nebulauncher.widgets.Screen
 import dev.nebulauncher.widgets.Shortcut
+import dev.nebulauncher.widgets.NativeWidgetItem
 import dev.nebulauncher.widgets.WidgetItem
 import dev.nebulauncher.widgets.WidgetSpec
 import dev.nebulauncher.widgets.app
@@ -30,6 +34,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -44,9 +49,14 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.padding
@@ -108,6 +118,7 @@ import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.extraKeysWanted
 import dev.nebulauncher.ui.frame
+import dev.nebulauncher.ui.tile
 import dev.nebulauncher.ui.passesKeys
 import dev.nebulauncher.ui.settings.SettingsPage
 import dev.nebulauncher.ui.keyActivated
@@ -276,6 +287,7 @@ fun HomeScreen(
         when (item) {
             is WidgetItem -> engine.removeWidget(item.spec)
             is Shortcut, is Folder -> engine.shortcuts.remove(item.key)
+            is NativeWidgetItem -> engine.nativeWidgets.remove(item.slot)
         }
         engine.layout.remove(item.key)
     }
@@ -446,6 +458,7 @@ fun HomeScreen(
             turned = turned,
             side = side,
             per = per,
+            onGeometry = engine::gridMeasured,
             onLongPressEmpty = { state.homeMenuOpen = true },
             onDoubleTap = doubleTap,
             feed = { page ->
@@ -634,9 +647,11 @@ private fun HomeTile(
     val engine = runtime.widgets
     val terminals = runtime.terminals
     val density = LocalDensity.current
+    val activity = LocalActivity.current
     val open: () -> Unit =
         when (item) {
             is WidgetItem -> { -> engine.tap(item.spec) }
+            is NativeWidgetItem -> { -> }
             is Shortcut -> { ->
                 arrange.folder = null
                 runtime.open(item)
@@ -677,6 +692,71 @@ private fun HomeTile(
                 onFix = { log -> state.withAgent(runtime, "Fix ${item.spec.name}") { fixDependenciesCommand(it, item.spec, log) } },
             )
         }
+        is NativeWidgetItem -> {
+            val framed = LauncherStyle.style[Style.ANDROID_WIDGET_FRAME]
+            val materialColors = LauncherStyle.style[Style.ANDROID_WIDGET_COLORS]
+            val binding = engine.nativeWidgets.binding(item.slot)
+            val info = binding?.let { engine.nativeWidgets.info(it.hostId) }
+            if (activity != null && binding != null && info != null && info.provider.flattenToString() == item.provider) {
+                val holder = remember(binding.hostId) { NativeWidgetHostHolder() }
+                Box(
+                    modifier =
+                        tile
+                            .nativeWidgetChrome(framed, highlighted)
+                            .then(NativeWidgetLeavingElement(holder))
+                            .fillMaxSize()
+                            .onSizeChanged { size ->
+                                engine.nativeWidgets.updateSize(binding.hostId, (size.width / density.density).toInt(), (size.height / density.density).toInt())
+                            },
+                ) {
+                    key(binding.hostId) {
+                        AndroidView(
+                            factory = { context ->
+                                val frame = FrameLayout(context)
+                                holder.container = frame
+                                engine.nativeWidgets.view(activity, binding)?.let { host ->
+                                    frame.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                                }
+                                frame
+                            },
+                            onRelease = { frame ->
+                                if (holder.container === frame) holder.container = null
+                                frame.removeAllViews()
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                            update = { frame ->
+                                (frame.getChildAt(0) as? android.appwidget.AppWidgetHostView)?.let {
+                                    if (materialColors) engine.nativeWidgets.updateColors(it.context, it, androidWidgetColors()) else engine.nativeWidgets.clearColors(it)
+                                }
+                            },
+                        )
+                    }
+                }
+            } else {
+                val context = LocalContext.current
+                val provider = remember(item.provider) { engine.nativeWidgets.providerInfo(item.provider) }
+                val label = remember(item.provider, provider) { provider?.loadLabel(context.packageManager)?.toString() }
+                Column(
+                    tile
+                        .nativeWidgetChrome(framed, highlighted)
+                        .fillMaxSize()
+                        .clickable(enabled = provider != null) { state.onBindAndroidWidget(item.slot, item.provider) }
+                        .padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (provider == null) {
+                        BasicText(stringResource(R.string.home_android_widget_unavailable), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item))
+                    } else {
+                        if (!label.isNullOrBlank()) {
+                            BasicText(label, style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item), maxLines = 2)
+                            Spacer(Modifier.height(4.dp))
+                        }
+                        BasicText(stringResource(R.string.home_android_widget_set_up), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
+                    }
+                }
+            }
+        }
         is Shortcut ->
             ShortcutTile(
                 shortcut = item,
@@ -699,6 +779,78 @@ private fun HomeTile(
                 onTap = open,
                 dot = item.apps.any(runtime::hasDot),
             )
+    }
+}
+
+private class NativeWidgetHostHolder {
+    var container: FrameLayout? = null
+
+    fun clearFocus() {
+        container?.let { if (it.hasFocus()) it.clearFocus() }
+    }
+}
+
+private class NativeWidgetLeavingElement(
+    private val holder: NativeWidgetHostHolder,
+) : ModifierNodeElement<NativeWidgetLeavingNode>() {
+    override fun create() = NativeWidgetLeavingNode(holder)
+
+    override fun update(node: NativeWidgetLeavingNode) {
+        node.holder = holder
+    }
+
+    override fun equals(other: Any?) = other is NativeWidgetLeavingElement && other.holder === holder
+
+    override fun hashCode() = System.identityHashCode(holder)
+}
+
+private class NativeWidgetLeavingNode(
+    var holder: NativeWidgetHostHolder,
+) : Modifier.Node() {
+    override fun onDetach() {
+        holder.clearFocus()
+    }
+}
+
+@Composable
+private fun Modifier.nativeWidgetChrome(
+    framed: Boolean,
+    focused: Boolean,
+): Modifier =
+    when {
+        framed -> tile(focused)
+        focused -> frame(LauncherStyle.focusWidth, LauncherStyle.focusBorder)
+        else -> this
+    }
+
+private fun androidWidgetColors(): Map<String, Int> {
+    val tones = listOf(0, 10, 50) + (100..1000 step 100)
+    val schemes =
+        listOf(
+            "accent1" to Palette.accent.toArgb(),
+            "accent2" to Palette.surface.toArgb(),
+            "accent3" to Palette.muted.toArgb(),
+            "neutral1" to Palette.foreground.toArgb(),
+            "neutral2" to Palette.muted.toArgb(),
+        )
+    val background = Palette.background.toArgb()
+    val foreground = Palette.foreground.toArgb()
+    val dark = ColorUtils.calculateLuminance(background) < ColorUtils.calculateLuminance(foreground)
+    val low = if (dark) foreground else background
+    val high = if (dark) background else foreground
+    return buildMap {
+        for ((scheme, middle) in schemes) {
+            for (tone in tones) {
+                val ratio = tone / 1000f
+                val color =
+                    if (ratio <= 0.5f) {
+                        ColorUtils.blendARGB(low, middle, ratio * 2f)
+                    } else {
+                        ColorUtils.blendARGB(middle, high, (ratio - 0.5f) * 2f)
+                    }
+                put("system_${scheme}_$tone", color)
+            }
+        }
     }
 }
 
