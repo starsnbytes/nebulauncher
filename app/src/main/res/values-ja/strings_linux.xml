@@ -188,7 +188,4 @@
     <string name="licenses_use_ghostty_part">内蔵ターミナルのエンジンの一部</string>
     <string name="licenses_use_sherpa">音声入力のための端末上の音声認識</string>
     <string name="licenses_use_onnxruntime">端末上の音声認識を動かすエンジン</string>
-    <string name="linux_fast_lane_title">高速ファイル参照</string>
-    <string name="linux_fast_lane_on">オン · Linux のプログラムがランチャー自身のファイルにアクセスできる · これから起動するプログラムに適用</string>
-    <string name="linux_fast_lane_off">オフ · オンにするとファイル参照が速くなるが、Linux のプログラムがランチャー自身のファイルにアクセスできるようになる</string>
 </resources>

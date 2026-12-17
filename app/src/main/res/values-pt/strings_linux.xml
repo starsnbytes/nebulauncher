@@ -195,7 +195,4 @@
     <string name="licenses_use_ghostty_part">parte do motor do terminal integrado</string>
     <string name="licenses_use_sherpa">reconhecimento de fala no dispositivo para entrada por voz</string>
     <string name="licenses_use_onnxruntime">o motor em que o reconhecimento de fala no dispositivo é executado</string>
-    <string name="linux_fast_lane_title">busca rápida de arquivos</string>
-    <string name="linux_fast_lane_on">ativada · programas no Linux podem acessar os arquivos do próprio launcher · para programas iniciados a partir de agora</string>
-    <string name="linux_fast_lane_off">desativada · ativar acelera a busca de arquivos, mas deixa programas no Linux acessarem os arquivos do próprio launcher</string>
 </resources>

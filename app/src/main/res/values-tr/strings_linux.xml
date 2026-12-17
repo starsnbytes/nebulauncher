@@ -191,7 +191,4 @@
     <string name="licenses_use_ghostty_part">yerleşik terminal motorunun parçası</string>
     <string name="licenses_use_sherpa">sesli giriş için cihaz üzerinde konuşma tanıma</string>
     <string name="licenses_use_onnxruntime">cihaz üzerindeki konuşma tanımanın çalıştığı motor</string>
-    <string name="linux_fast_lane_title">hızlı dosya erişimi</string>
-    <string name="linux_fast_lane_on">açık · Linux’taki programlar başlatıcının kendi dosyalarına erişebilir · bundan sonra başlatılan programlar için</string>
-    <string name="linux_fast_lane_off">kapalı · açmak dosya erişimini hızlandırır ama Linux’taki programların başlatıcının kendi dosyalarına erişmesine izin verir</string>
 </resources>

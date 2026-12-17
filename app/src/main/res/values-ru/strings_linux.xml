@@ -198,7 +198,4 @@
     <string name="licenses_use_ghostty_part">часть движка встроенного терминала</string>
     <string name="licenses_use_sherpa">распознавание речи на устройстве для голосового ввода</string>
     <string name="licenses_use_onnxruntime">движок, на котором работает распознавание речи на устройстве</string>
-    <string name="linux_fast_lane_title">быстрый доступ к файлам</string>
-    <string name="linux_fast_lane_on">вкл · программы в Linux могут добраться до файлов самого лаунчера · для программ, запущенных после включения</string>
-    <string name="linux_fast_lane_off">выкл · если включить, доступ к файлам быстрее, но программы в Linux смогут добраться до файлов самого лаунчера</string>
 </resources>

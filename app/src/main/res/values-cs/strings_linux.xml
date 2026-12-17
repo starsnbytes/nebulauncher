@@ -182,7 +182,4 @@
     <string name="licenses_use_ghostty_part">součást jádra vestavěného terminálu</string>
     <string name="licenses_use_sherpa">rozpoznávání řeči v zařízení pro hlasový vstup</string>
     <string name="licenses_use_onnxruntime">engine, na kterém běží rozpoznávání řeči v zařízení</string>
-    <string name="linux_fast_lane_title">rychlé hledání souborů</string>
-    <string name="linux_fast_lane_on">zapnuto · programy v Linuxu se dostanou k vlastním souborům launcheru · pro nově spuštěné programy</string>
-    <string name="linux_fast_lane_off">vypnuto · zapnutí zrychlí hledání souborů, ale programy v Linuxu se pak dostanou k vlastním souborům launcheru</string>
 </resources>

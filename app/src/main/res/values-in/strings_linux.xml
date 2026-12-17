@@ -189,7 +189,4 @@
     <string name="licenses_use_ghostty_part">bagian dari mesin terminal bawaan</string>
     <string name="licenses_use_sherpa">pengenalan ucapan di perangkat untuk input suara</string>
     <string name="licenses_use_onnxruntime">mesin yang menjalankan pengenalan ucapan di perangkat</string>
-    <string name="linux_fast_lane_title">pencarian file cepat</string>
-    <string name="linux_fast_lane_on">aktif · program di Linux bisa menjangkau file milik launcher sendiri · untuk program yang dijalankan mulai sekarang</string>
-    <string name="linux_fast_lane_off">nonaktif · mengaktifkannya mempercepat pencarian file, tetapi membuat program di Linux bisa menjangkau file milik launcher sendiri</string>
 </resources>

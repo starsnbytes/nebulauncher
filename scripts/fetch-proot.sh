@@ -105,10 +105,7 @@ printf '#include <unistd.h>\nconst ssize_t offset_to_pokedata_workaround=%d;\n' 
 build proot
 
 mkdir -p "$OUT"
-echo "building the fast lane library"
-"$TC/clang" --target=aarch64-linux-gnu -O2 -fPIC -shared -nostdlib -ffreestanding -fvisibility=hidden \
-  -mno-outline-atomics -fno-stack-protector -Wall -Wextra -Werror -fuse-ld=lld -Wl,-z,now -Wl,--build-id=none \
-  -o "$OUT/libfastpath.so" "$ROOT/patches/proot/fastpath/fastpath.c"
+rm -f "$OUT/libfastpath.so"
 cp "$SRC/src/proot" "$OUT/libproot.so"
 cp "$SRC/src/loader/loader" "$OUT/libproot-loader.so"
 "$TC/llvm-strip" "$OUT/libproot.so"

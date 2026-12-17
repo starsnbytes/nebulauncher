@@ -192,7 +192,4 @@
     <string name="licenses_use_ghostty_part">teil der engine des eingebauten terminals</string>
     <string name="licenses_use_sherpa">spracherkennung auf dem gerät für spracheingabe</string>
     <string name="licenses_use_onnxruntime">engine der spracherkennung auf dem gerät</string>
-    <string name="linux_fast_lane_title">schnelle dateizugriffe</string>
-    <string name="linux_fast_lane_on">an · programme in linux kommen an die eigenen dateien des launchers · für ab jetzt gestartete programme</string>
-    <string name="linux_fast_lane_off">aus · an macht dateizugriffe schneller, lässt programme in linux aber an die eigenen dateien des launchers</string>
 </resources>

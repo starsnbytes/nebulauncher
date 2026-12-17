@@ -203,7 +203,4 @@
     <string name="licenses_use_ghostty_part">một phần lõi của terminal tích hợp</string>
     <string name="licenses_use_sherpa">nhận dạng giọng nói trên thiết bị cho nhập liệu bằng giọng nói</string>
     <string name="licenses_use_onnxruntime">bộ máy chạy nhận dạng giọng nói trên thiết bị</string>
-    <string name="linux_fast_lane_title">tra cứu tệp nhanh</string>
-    <string name="linux_fast_lane_on">bật · chương trình trong Linux có thể truy cập tệp riêng của launcher · cho chương trình khởi chạy từ giờ trở đi</string>
-    <string name="linux_fast_lane_off">tắt · bật lên giúp tra cứu tệp nhanh hơn, nhưng cho phép chương trình trong Linux truy cập tệp riêng của launcher</string>
 </resources>

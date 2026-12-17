@@ -251,7 +251,4 @@
     <string name="licenses_use_ghostty_part">جزء من محرك الطرفية المدمجة</string>
     <string name="licenses_use_sherpa">التعرّف على الكلام على الجهاز للإدخال الصوتي</string>
     <string name="licenses_use_onnxruntime">المحرّك الذي يعمل عليه التعرّف على الكلام على الجهاز</string>
-    <string name="linux_fast_lane_title">عمليات بحث سريعة عن الملفات</string>
-    <string name="linux_fast_lane_on">مفعّل · يمكن لبرامج Linux الوصول إلى ملفات المشغّل نفسه · للبرامج التي تبدأ من الآن</string>
-    <string name="linux_fast_lane_off">غير مفعّل · تشغيله يسرّع الوصول إلى الملفات لكنه يتيح لبرامج Linux الوصول إلى ملفات المشغّل نفسه</string>
 </resources>
