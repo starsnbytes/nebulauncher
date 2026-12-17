@@ -95,4 +95,6 @@
     <string name="settings_minutes_ago">hace %1$d min</string>
     <string name="settings_hours_ago">hace %1$d h</string>
     <string name="settings_days_ago">hace %1$d d</string>
+    <string name="permissions_brightness">brillo de la pantalla</string>
+    <string name="permissions_brightness_uses">ajusta el brillo de la pantalla y el brillo automático · widgets de brillo</string>
 </resources>

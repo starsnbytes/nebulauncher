@@ -107,4 +107,6 @@
     <string name="settings_minutes_ago">%1$d دقیقه پیش</string>
     <string name="settings_hours_ago">%1$d ساعت پیش</string>
     <string name="settings_days_ago">%1$d روز پیش</string>
+    <string name="permissions_brightness">روشنایی صفحه</string>
+    <string name="permissions_brightness_uses">تنظیم روشنایی صفحه و روشنایی خودکار · ابزارک‌های روشنایی</string>
 </resources>

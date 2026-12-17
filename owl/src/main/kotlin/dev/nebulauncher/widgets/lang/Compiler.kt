@@ -1561,9 +1561,15 @@ class Compiler private constructor(
                 if (call.name == "calls" && (callsWord == "delete" || callsWord == null)) commands += "delete calls from the call log when you swipe or tap"
                 if (call.name in ASKS && (args.getOrNull(0)?.const as? Str)?.v == "request") {
                     val ask = "${call.name}(\"request\")"
-                    val granted = if (call.name == "volume") "x.output.granted" else "x.granted"
-                    if (androidSources(call.name).isEmpty()) fail("$ask asks for what source x = android.${call.name} reads: declare it, then $granted says whether it's allowed", call.pos)
-                    if (handlerName == "onPress" || handlerName == "onRelease") fail("$ask opens Android's permission dialog over the widget before the finger lifts: put it in onTap", call.pos)
+                    val source = if (call.name == "brightness") "modes" else call.name
+                    val granted =
+                        when (call.name) {
+                            "volume" -> "x.output.granted"
+                            "brightness" -> "x.brightnessGranted"
+                            else -> "x.granted"
+                        }
+                    if (androidSources(source).isEmpty()) fail("$ask asks for what source x = android.$source reads: declare it, then $granted says whether it's allowed", call.pos)
+                    if (handlerName == "onPress" || handlerName == "onRelease") fail("$ask opens Android's ${if (call.name == "brightness") "access settings" else "permission dialog"} over the widget before the finger lifts: put it in onTap", call.pos)
                     if (TriggerKind.entries.any { it.word == handlerName }) fail("$ask works in onTap, not in a trigger: Android asks only when you tap", call.pos)
                     if (call.name == "calls" && handlerName !in CALL_HANDLERS) fail("$ask starts keeping your calls, so it works only in onTap or onLongPress", call.pos)
                 }

@@ -93,4 +93,6 @@
     <string name="settings_minutes_ago">%1$d mnt lalu</string>
     <string name="settings_hours_ago">%1$d jam lalu</string>
     <string name="settings_days_ago">%1$d hr lalu</string>
+    <string name="permissions_brightness">kecerahan layar</string>
+    <string name="permissions_brightness_uses">mengatur kecerahan layar dan kecerahan otomatis · widget kecerahan</string>
 </resources>

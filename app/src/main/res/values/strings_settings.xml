@@ -108,4 +108,6 @@
     <string name="settings_minutes_ago">%1$dm ago</string>
     <string name="settings_hours_ago">%1$dh ago</string>
     <string name="settings_days_ago">%1$dd ago</string>
+    <string name="permissions_brightness">screen brightness</string>
+    <string name="permissions_brightness_uses">set the screen\'s brightness and automatic brightness · brightness widgets</string>
 </resources>

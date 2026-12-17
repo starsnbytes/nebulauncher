@@ -95,4 +95,6 @@
     <string name="settings_minutes_ago">il y a %1$d min</string>
     <string name="settings_hours_ago">il y a %1$d h</string>
     <string name="settings_days_ago">il y a %1$d j</string>
+    <string name="permissions_brightness">luminosité de l’écran</string>
+    <string name="permissions_brightness_uses">règle la luminosité de l’écran et la luminosité automatique · widgets de luminosité</string>
 </resources>

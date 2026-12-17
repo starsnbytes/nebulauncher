@@ -111,4 +111,6 @@
     <string name="settings_minutes_ago">منذ %1$d د</string>
     <string name="settings_hours_ago">منذ %1$d س</string>
     <string name="settings_days_ago">منذ %1$d ي</string>
+    <string name="permissions_brightness">سطوع الشاشة</string>
+    <string name="permissions_brightness_uses">ضبط سطوع الشاشة والسطوع التلقائي · أدوات السطوع</string>
 </resources>

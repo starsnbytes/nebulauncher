@@ -102,4 +102,6 @@
     <string name="settings_minutes_ago">vor %1$d min</string>
     <string name="settings_hours_ago">vor %1$d std</string>
     <string name="settings_days_ago">vor %1$d tg</string>
+    <string name="permissions_brightness">bildschirmhelligkeit</string>
+    <string name="permissions_brightness_uses">stellt die bildschirmhelligkeit und automatische helligkeit ein · helligkeits-widgets</string>
 </resources>

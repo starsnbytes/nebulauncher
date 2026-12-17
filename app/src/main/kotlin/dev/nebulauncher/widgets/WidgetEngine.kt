@@ -149,6 +149,8 @@ class WidgetEngine(
 
     val volume get() = services.volume
 
+    val modes get() = services.modes
+
     val calls get() = services.calls
 
     val sms get() = services.sms

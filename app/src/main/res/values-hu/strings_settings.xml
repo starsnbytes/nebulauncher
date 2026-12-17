@@ -90,4 +90,6 @@
     <string name="settings_minutes_ago">%1$d perce</string>
     <string name="settings_hours_ago">%1$d órája</string>
     <string name="settings_days_ago">%1$d napja</string>
+    <string name="permissions_brightness">képernyő fényereje</string>
+    <string name="permissions_brightness_uses">a képernyő fényerejét és az automatikus fényerőt állítja be · fényerő-widgetek</string>
 </resources>

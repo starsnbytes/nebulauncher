@@ -1244,6 +1244,23 @@ class LangTest {
         assertTrue(compileError("widget {\n meta { owl: 6 }\n Text { text: 1; onTap: share(\"x\") } }").contains("share needs owl 7"))
     }
 
+    @Test fun brightnessNeedsOwl34AndItsAccess() {
+        val src = "widget {\n meta { owl: 34 }\n source m = android.modes\n Text { text: m.brightness; onTap: { brightness(50); brightness(\"auto\"); brightness(\"manual\") } } }"
+        val p = Compiler.compile(src)
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("brightness 50", "brightness auto", "brightness manual"), host.actions)
+        assertTrue(compileError(src.replace("owl: 34", "owl: 33")).contains("brightness needs owl 34"))
+        assertTrue(compileError("widget {\n meta { owl: 33 }\n source m = android.modes\n Text { text: m.brightnessGranted } }").contains("android.modes.brightnessGranted needs owl 34"))
+        Compiler.compile("widget {\n meta { owl: 34 }\n source m = android.modes\n Text { text: m.brightnessGranted } }")
+        assertTrue(compileError("widget {\n meta { owl: 34 }\n source m = android.modes\n Text { text: 1; onTap: brightness(\"dim\") } }").contains("brightness takes"))
+        val request = "widget {\n meta { owl: 34 }\n source m = android.modes\n Text { text: 1; onTap: brightness(\"request\") } }"
+        Compiler.compile(request)
+        assertTrue(compileError(request.replace(" source m = android.modes\n", "")).contains("declare it"))
+        assertTrue(compileError("widget {\n meta { owl: 34 }\n source m = android.modes\n every 1m { brightness(\"request\") }\n Text { text: 1 } }").contains("not in a trigger"))
+        assertTrue(compileError("widget {\n meta { owl: 34 }\n source m = android.modes\n Text { text: 1; onPress: brightness(\"request\") } }").contains("put it in onTap"))
+    }
+
     @Test fun hapticStrength() {
         Compiler.compile("widget {\n meta { owl: 23 }\n state feel = \"light\"\n Text { text: 1; onTap: { haptic(\"light\"); haptic(\"strong\"); haptic(feel); haptic() } } }")
         assertTrue(compileError("widget {\n meta { owl: 23 }\n Text { text: 1; onTap: haptic(\"hard\") } }").contains("haptic takes light, medium, strong"))

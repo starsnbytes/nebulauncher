@@ -94,4 +94,6 @@
     <string name="settings_minutes_ago">%1$d dk önce</string>
     <string name="settings_hours_ago">%1$d sa önce</string>
     <string name="settings_days_ago">%1$d gün önce</string>
+    <string name="permissions_brightness">ekran parlaklığı</string>
+    <string name="permissions_brightness_uses">ekran parlaklığını ve otomatik parlaklığı ayarlar · parlaklık widget’ları</string>
 </resources>

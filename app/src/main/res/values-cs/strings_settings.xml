@@ -92,4 +92,6 @@
     <string name="settings_minutes_ago">před %1$d min</string>
     <string name="settings_hours_ago">před %1$d h</string>
     <string name="settings_days_ago">před %1$d d</string>
+    <string name="permissions_brightness">jas obrazovky</string>
+    <string name="permissions_brightness_uses">nastavuje jas obrazovky a automatický jas · widgety jasu</string>
 </resources>

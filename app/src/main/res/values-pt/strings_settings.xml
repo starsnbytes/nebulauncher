@@ -95,4 +95,6 @@
     <string name="settings_minutes_ago">há %1$d min</string>
     <string name="settings_hours_ago">há %1$d h</string>
     <string name="settings_days_ago">há %1$d d</string>
+    <string name="permissions_brightness">brilho da tela</string>
+    <string name="permissions_brightness_uses">define o brilho da tela e o brilho automático · widgets de brilho</string>
 </resources>

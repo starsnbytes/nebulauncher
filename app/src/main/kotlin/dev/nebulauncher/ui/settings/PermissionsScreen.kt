@@ -68,6 +68,7 @@ fun PermissionsScreen(
         runtime.widgets.sms.recheck()
         runtime.widgets.airpods.recheck()
         runtime.widgets.volume.recheck()
+        runtime.widgets.modes.recheck()
     }
     LifecycleResumeEffect(Unit) {
         changed()
@@ -151,6 +152,13 @@ fun PermissionsScreen(
                     ScreenLock.on,
                     accessibility,
                     accessibility,
+                ),
+                Permission(
+                    R.string.permissions_brightness,
+                    stringResource(R.string.permissions_brightness_uses),
+                    runtime.widgets.modes.brightnessGranted,
+                    runtime.widgets.modes::openBrightnessSettings,
+                    runtime.widgets.modes::openBrightnessSettings,
                 ),
                 Permission(
                     R.string.permissions_contacts,

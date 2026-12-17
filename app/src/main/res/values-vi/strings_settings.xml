@@ -106,4 +106,6 @@
     <string name="settings_minutes_ago">%1$d phút trước</string>
     <string name="settings_hours_ago">%1$d giờ trước</string>
     <string name="settings_days_ago">%1$d ngày trước</string>
+    <string name="permissions_brightness">độ sáng màn hình</string>
+    <string name="permissions_brightness_uses">đặt độ sáng màn hình và độ sáng tự động · tiện ích độ sáng</string>
 </resources>

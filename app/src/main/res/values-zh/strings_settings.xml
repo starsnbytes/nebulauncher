@@ -93,4 +93,6 @@
     <string name="settings_minutes_ago">%1$d 分钟前</string>
     <string name="settings_hours_ago">%1$d 小时前</string>
     <string name="settings_days_ago">%1$d 天前</string>
+    <string name="permissions_brightness">屏幕亮度</string>
+    <string name="permissions_brightness_uses">设置屏幕亮度和自动亮度 · 亮度小组件</string>
 </resources>

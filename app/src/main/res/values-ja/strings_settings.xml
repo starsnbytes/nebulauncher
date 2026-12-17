@@ -93,4 +93,6 @@
     <string name="settings_minutes_ago">%1$d 分前</string>
     <string name="settings_hours_ago">%1$d 時間前</string>
     <string name="settings_days_ago">%1$d 日前</string>
+    <string name="permissions_brightness">画面の明るさ</string>
+    <string name="permissions_brightness_uses">画面の明るさと自動調整を設定 · 明るさウィジェット</string>
 </resources>

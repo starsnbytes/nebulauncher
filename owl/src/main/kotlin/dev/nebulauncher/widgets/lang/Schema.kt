@@ -146,7 +146,7 @@ internal val SINCE =
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
         mapOf(WALLPAPER_FILE to 32) +
         listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
-        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask").associateWith { 34 }
+        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask", "android.modes.brightnessGranted", "brightness").associateWith { 34 }
 
 internal const val RTL_LEVEL = 27
 
@@ -268,7 +268,7 @@ val BAR_ANYWHERE = setOf("set", "clear", "release", "cancel")
 
 internal val BAR_PRESS = setOf("submit", "focus")
 
-val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps")
+val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps", "brightness")
 
 internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar", "acceleration", "environment", "compass", "steps")
 
@@ -319,6 +319,7 @@ internal val ACTION_WORDS =
             },
         "volume" to setOf("up", "down", "mute", "unmute", "toggle", "request").let { Words(it, "volume takes a level in percent, or ${it.joinToString()}", numbers = true) },
         "torch" to setOf("on", "off", "toggle").let { Words(it, "torch takes a brightness in percent, true, false, ${it.joinToString()}", numbers = true) },
+        "brightness" to setOf("auto", "manual", "request").let { Words(it, "brightness takes a level in percent, or ${it.joinToString()}", numbers = true) },
         "dnd" to setOf("on", "off", "toggle", "all", "priority", "alarms", "none").let { Words(it, "dnd takes true, false, ${it.joinToString()}") },
         "notification" to
             Words(

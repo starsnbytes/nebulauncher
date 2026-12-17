@@ -96,4 +96,6 @@
     <string name="settings_minutes_ago">%1$d мин назад</string>
     <string name="settings_hours_ago">%1$d ч назад</string>
     <string name="settings_days_ago">%1$d дн. назад</string>
+    <string name="permissions_brightness">яркость экрана</string>
+    <string name="permissions_brightness_uses">настраивает яркость экрана и автояркость · виджеты яркости</string>
 </resources>

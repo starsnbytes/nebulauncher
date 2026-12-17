@@ -163,6 +163,7 @@ class WidgetAsks(
         runtime.widgets.airpods.recheck()
         runtime.widgets.volume.ask = bluetooth::ask
         runtime.widgets.volume.recheck()
+        runtime.widgets.modes.recheck()
         runtime.widgets.calls.ask = ::askCalls
         runtime.widgets.calls.recheck()
         runtime.widgets.sms.ask = ::askSms

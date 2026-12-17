@@ -107,4 +107,6 @@
     <string name="settings_minutes_ago">%1$d분 전</string>
     <string name="settings_hours_ago">%1$d시간 전</string>
     <string name="settings_days_ago">%1$d일 전</string>
+    <string name="permissions_brightness">화면 밝기</string>
+    <string name="permissions_brightness_uses">화면 밝기와 자동 밝기를 설정 · 밝기 위젯</string>
 </resources>

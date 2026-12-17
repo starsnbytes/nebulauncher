@@ -226,7 +226,7 @@ class WidgetServices(
     private val notifications = Notifications(context, media, ::profileKind)
     val volume = Volume(context)
     private val alarm = Alarm(context)
-    private val modes = Modes(context)
+    val modes = Modes(context)
     private val sim = Sim(context)
     private val motion = Motion(context)
     private val acceleration = Acceleration(context)
@@ -670,6 +670,7 @@ class WidgetServices(
             "copy" -> copy(arg)
             "notify" -> notify(arg, args.getOrNull(1).textOrNull())
             "torch" -> modes.torch(args[0])
+            "brightness" -> modes.brightness(args[0])
             "airpods" -> airpods.control(arg, args.getOrNull(1))
             "dnd" ->
                 when {
