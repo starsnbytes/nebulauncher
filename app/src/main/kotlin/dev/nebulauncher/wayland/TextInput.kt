@@ -30,8 +30,14 @@ class TextInput(
 
     private var enabled = false
 
+    private var commits = 0
+
+    private var preedit: String? = null
+
     var cursor: IntArray? = null
         private set
+
+    val active get() = enabled
 
     override fun request(
         opcode: Int,
@@ -46,6 +52,7 @@ class TextInput(
             2 -> pendingEnabled = false
             6 -> pendingCursor = intArrayOf(args.int(), args.int(), args.int(), args.int())
             7 -> {
+                commits++
                 pendingEnabled?.let { enabled = it }
                 cursor =
                     when {
@@ -55,8 +62,28 @@ class TextInput(
                     }
                 pendingEnabled = null
                 pendingCursor = null
+                if (!enabled) preedit = null
+                sendState()
             }
         }
+    }
+
+    fun preedit(text: String?) {
+        val shown = text?.let(::preeditTail)
+        if (shown == preedit) return
+        preedit = shown
+        sendState()
+    }
+
+    fun commit(text: String) {
+        preedit = null
+        send(commitMessage(id, text))
+        sendState()
+    }
+
+    private fun sendState() {
+        preedit?.let { send(preeditMessage(id, it)) }
+        send(event(5).uint(commits))
     }
 
     fun enter(surface: Surface) = send(event(0).obj(surface.id))
@@ -64,5 +91,26 @@ class TextInput(
     fun leave(surface: Surface) {
         send(event(1).obj(surface.id))
         cursor = null
+        preedit = null
     }
+}
+
+internal fun preeditMessage(
+    id: Int,
+    text: String?,
+) = Event(id, 2).string(text).int(-1).int(-1)
+
+internal fun commitMessage(
+    id: Int,
+    text: String,
+) = Event(id, 3).string(text)
+
+private const val PREEDIT_CODE_POINTS = 256
+
+internal fun preeditTail(
+    text: String,
+    codePoints: Int = PREEDIT_CODE_POINTS,
+): String {
+    val count = text.codePointCount(0, text.length)
+    return if (count <= codePoints) text else text.substring(text.offsetByCodePoints(0, count - codePoints))
 }
