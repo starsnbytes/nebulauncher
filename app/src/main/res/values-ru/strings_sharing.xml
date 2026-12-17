@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/sharing/ShareWidgetScreen.kt), adding one shared
+     with you (ui/sharing/SharedWidgetScreen.kt) and adding an app's shortcut (ui/home/PinShortcutDialog.kt). -->
+<resources>
+
+    <string name="shared_kind_widget">виджет</string>
+    <string name="shared_kind_face">полноэкранный виджет</string>
+    <string name="shared_kind_app">приложение</string>
+    <string name="shared_kind_panel">панель</string>
+    <string name="shared_kind_keybar">панель клавиш</string>
+
+    <string name="shared_kind_strip">панель приложений</string>
+
+    <string name="shared_add_to_page">добавить на страницу %1$d</string>
+    <string name="shared_add_as_face">добавить как полноэкранный виджет</string>
+    <string name="shared_uninstall">удалить</string>
+    <string name="shared_remove">убрать</string>
+    <string name="shared_uninstall_confirm">удалить %1$s?</string>
+    <string name="shared_remove_confirm">убрать %1$s?</string>
+
+    <string name="shared_added_widget">✓ на главном экране</string>
+    <string name="shared_added_face">✓ слева от первой страницы</string>
+    <string name="shared_added_app">✓ в списке приложений</string>
+    <string name="shared_added_panel">✓ в настройках жестов</string>
+    <string name="shared_added_keybar">✓ в папке виджетов</string>
+
+    <string name="shared_needs_linux_app">нужен Linux: приложение выполняет команды в Arch, поэтому появится в списке приложений, когда вы установите Linux в настройках</string>
+    <string name="shared_needs_linux_widget">нужен Linux: виджет выполняет команды в Arch, поэтому до установки Linux в настройках на его месте будет заглушка</string>
+
+    <string name="shared_installs_packages">устанавливает пакеты: %1$s</string>
+    <string name="shared_packages_none">нет</string>
+    <string name="shared_runs_no_commands">не выполняет команд</string>
+    <string name="shared_runs_commands">выполняет в Arch эти команды:</string>
+
+    <string name="shared_title">вам прислали: %1$s</string>
+    <string name="shared_fetching">загрузка с %1$s…</string>
+    <string name="shared_unreadable">не удаётся прочитать</string>
+    <string name="shared_not_widget">По этой ссылке нет виджета: %1$s.</string>
+    <string name="shared_unnamed_app">приложение</string>
+    <string name="shared_unnamed_widget">виджет</string>
+    <string name="shared_info">прислали вам%1$s · %2$.1f КБ</string>
+    <string name="shared_warning">Добавляйте, только если доверяете отправителю. Команды ниже будут выполняться в Arch от вашего имени, с доступом к вашим файлам и сети.</string>
+    <string name="shared_needs_newer">нужна более новая версия лаунчера (owl %1$d); обновите лаунчер, чтобы добавить</string>
+    <string name="shared_replace">заменить прежнюю версию %1$s</string>
+    <string name="shared_add_to_drawer">добавить в список приложений</string>
+    <string name="shared_add_to_panels">добавить в панели жестов</string>
+    <string name="shared_add_to_widgets_folder">добавить в папку виджетов</string>
+    <string name="share_hide_file">скрыть файл</string>
+    <string name="share_show_file">показать файл целиком</string>
+    <string name="shared_review_with_agent">проверить с помощью агента</string>
+
+    <string name="share_title">поделиться: %1$s</string>
+    <string name="share_check_secrets">проверить на секреты с помощью агента</string>
+    <string name="share_unreadable">не удаётся прочитать %1$s</string>
+    <string name="share_too_big">%1$s больше %2$d КБ — лаунчер столько не примет</string>
+    <string name="share_uploading">отправка…</string>
+    <string name="share_get_code">получить QR-код</string>
+    <string name="share_something_wrong">что-то пошло не так</string>
+    <plurals name="share_uploads">
+        <item quantity="one">публикует его в открытом доступе на %1$s (хранится %2$d день)</item>
+        <item quantity="few">публикует его в открытом доступе на %1$s (хранится %2$d дня)</item>
+        <item quantity="many">публикует его в открытом доступе на %1$s (хранится %2$d дней)</item>
+        <item quantity="other">публикует его в открытом доступе на %1$s (хранится %2$d дня)</item>
+    </plurals>
+    <string name="share_send_link">Или отправьте ссылку: она постоянная, весь файл в ней.</string>
+    <string name="share_too_big_link">Слишком большой для ссылки: поделиться можно через QR-код.</string>
+    <plurals name="share_pasted_permanent">
+        <item quantity="one">Ссылка на %1$s, перестанет работать через %2$d день. Ссылка ниже — постоянная.</item>
+        <item quantity="few">Ссылка на %1$s, перестанет работать через %2$d дня. Ссылка ниже — постоянная.</item>
+        <item quantity="many">Ссылка на %1$s, перестанет работать через %2$d дней. Ссылка ниже — постоянная.</item>
+        <item quantity="other">Ссылка на %1$s, перестанет работать через %2$d дня. Ссылка ниже — постоянная.</item>
+    </plurals>
+    <plurals name="share_pasted">
+        <item quantity="one">Ссылка на %1$s, перестанет работать через %2$d день.</item>
+        <item quantity="few">Ссылка на %1$s, перестанет работать через %2$d дня.</item>
+        <item quantity="many">Ссылка на %1$s, перестанет работать через %2$d дней.</item>
+        <item quantity="other">Ссылка на %1$s, перестанет работать через %2$d дня.</item>
+    </plurals>
+    <string name="share_permanent">Бессрочно: весь файл закодирован в изображении.</string>
+    <string name="share_code">поделиться QR-кодом</string>
+    <string name="share_link">поделиться ссылкой</string>
+    <string name="share_copied">скопировано</string>
+    <string name="share_copy_link">копировать ссылку</string>
+    <string name="share_subject">Виджет %1$s</string>
+    <string name="share_code_clip">QR-код %1$s</string>
+    <string name="share_chooser">Поделиться: %1$s</string>
+
+    <string name="shared_pin_title">добавить на главный экран?</string>
+    <string name="shared_pin_from">от %1$s</string>
+    <string name="shared_cancel">отмена</string>
+    <string name="shared_add">добавить</string>
+
+    <string name="shared_kind_wallpaper">анимированные обои</string>
+    <string name="shared_kind_bar">строка ввода</string>
+</resources>

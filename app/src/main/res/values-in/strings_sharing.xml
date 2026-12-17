@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/sharing/ShareWidgetScreen.kt), adding one shared
+     with you (ui/sharing/SharedWidgetScreen.kt) and adding an app's shortcut (ui/home/PinShortcutDialog.kt). -->
+<resources>
+
+    <string name="shared_kind_widget">widget</string>
+    <string name="shared_kind_face">widget layar penuh</string>
+    <string name="shared_kind_app">aplikasi</string>
+    <string name="shared_kind_panel">panel</string>
+    <string name="shared_kind_keybar">keybar</string>
+
+    <string name="shared_kind_strip">bilah aplikasi</string>
+
+    <string name="shared_add_to_page">tambah ke halaman %1$d</string>
+    <string name="shared_add_as_face">tambah sebagai widget layar penuh</string>
+    <string name="shared_uninstall">uninstal</string>
+    <string name="shared_remove">hapus</string>
+    <string name="shared_uninstall_confirm">uninstal %1$s?</string>
+    <string name="shared_remove_confirm">hapus %1$s?</string>
+
+    <string name="shared_added_widget">✓ di layar utamamu</string>
+    <string name="shared_added_face">✓ di kiri halaman pertamamu</string>
+    <string name="shared_added_app">✓ di laci aplikasimu</string>
+    <string name="shared_added_panel">✓ di setelan gestur</string>
+    <string name="shared_added_keybar">✓ di folder widget-mu</string>
+
+    <string name="shared_needs_linux_app">perlu Linux: aplikasi ini menjalankan perintah di Arch, jadi baru muncul di laci aplikasi setelah kamu menginstal Linux di setelan</string>
+    <string name="shared_needs_linux_widget">perlu Linux: widget ini menjalankan perintah di Arch, jadi menunggu sebagai placeholder sampai kamu menginstal Linux di setelan</string>
+
+    <string name="shared_installs_packages">menginstal paket: %1$s</string>
+    <string name="shared_packages_none">tidak ada</string>
+    <string name="shared_runs_no_commands">tidak menjalankan perintah</string>
+    <string name="shared_runs_commands">menjalankan perintah berikut di Arch:</string>
+
+    <string name="shared_title">%1$s yang dibagikan</string>
+    <string name="shared_fetching">mengambil dari %1$s…</string>
+    <string name="shared_unreadable">tidak dapat dibaca</string>
+    <string name="shared_not_widget">Tautan ini tidak berisi widget: %1$s.</string>
+    <string name="shared_unnamed_app">sebuah aplikasi</string>
+    <string name="shared_unnamed_widget">sebuah widget</string>
+    <string name="shared_info">dibagikan kepadamu%1$s · %2$.1f KB</string>
+    <string name="shared_warning">Tambahkan hanya jika kamu memercayai pengirimnya. Isinya menjalankan perintah berikut di Arch atas namamu, dengan akses ke file dan jaringanmu.</string>
+    <string name="shared_needs_newer">perlu launcher yang lebih baru (owl %1$d); perbarui launcher untuk menambahkannya</string>
+    <string name="shared_replace">ganti %1$s yang dibagikan sebelumnya</string>
+    <string name="shared_add_to_drawer">tambah ke laci aplikasi</string>
+    <string name="shared_add_to_panels">tambah ke panel gestur</string>
+    <string name="shared_add_to_widgets_folder">tambah ke folder widget-mu</string>
+    <string name="share_hide_file">sembunyikan file</string>
+    <string name="share_show_file">tampilkan seluruh file</string>
+    <string name="shared_review_with_agent">tinjau dengan agen</string>
+
+    <string name="share_title">bagikan %1$s</string>
+    <string name="share_check_secrets">periksa data rahasia dengan agen</string>
+    <string name="share_unreadable">tidak dapat membaca %1$s</string>
+    <string name="share_too_big">%1$s lebih dari %2$d KB, melebihi batas launcher</string>
+    <string name="share_uploading">mengunggah…</string>
+    <string name="share_get_code">buat kode QR</string>
+    <string name="share_something_wrong">terjadi kesalahan</string>
+    <plurals name="share_uploads">
+        <item quantity="other">mengunggahnya secara publik ke %1$s selama %2$d hari</item>
+    </plurals>
+    <string name="share_send_link">Atau kirim tautannya: permanen, seluruh file ada di dalamnya.</string>
+    <string name="share_too_big_link">Terlalu besar untuk dikirim sebagai tautan: bagikan lewat kode QR.</string>
+    <plurals name="share_pasted_permanent">
+        <item quantity="other">Tautan ke %1$s, kedaluwarsa dalam %2$d hari. Tautan di bawah permanen.</item>
+    </plurals>
+    <plurals name="share_pasted">
+        <item quantity="other">Tautan ke %1$s, kedaluwarsa dalam %2$d hari.</item>
+    </plurals>
+    <string name="share_permanent">Permanen: seluruh file ada di dalam gambar.</string>
+    <string name="share_code">bagikan kode QR</string>
+    <string name="share_link">bagikan tautan</string>
+    <string name="share_copied">disalin</string>
+    <string name="share_copy_link">salin tautan</string>
+    <string name="share_subject">widget %1$s</string>
+    <string name="share_code_clip">kode QR %1$s</string>
+    <string name="share_chooser">Bagikan %1$s</string>
+
+    <string name="shared_pin_title">tambah ke layar utama?</string>
+    <string name="shared_pin_from">dari %1$s</string>
+    <string name="shared_cancel">batal</string>
+    <string name="shared_add">tambah</string>
+
+    <string name="shared_kind_wallpaper">wallpaper animasi</string>
+    <string name="shared_kind_bar">bilah prompt</string>
+</resources>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/sharing/ShareWidgetScreen.kt), adding one shared
+     with you (ui/sharing/SharedWidgetScreen.kt) and adding an app's shortcut (ui/home/PinShortcutDialog.kt). -->
+<resources>
+
+    <string name="shared_kind_widget">ウィジェット</string>
+    <string name="shared_kind_face">全画面ウィジェット</string>
+    <string name="shared_kind_app">アプリ</string>
+    <string name="shared_kind_panel">パネル</string>
+    <string name="shared_kind_keybar">キーバー</string>
+
+    <string name="shared_kind_strip">アプリのバー</string>
+
+    <string name="shared_add_to_page">%1$d ページ目に追加</string>
+    <string name="shared_add_as_face">全画面ウィジェットとして追加</string>
+    <string name="shared_uninstall">アンインストール</string>
+    <string name="shared_remove">削除</string>
+    <string name="shared_uninstall_confirm">%1$s をアンインストールしますか？</string>
+    <string name="shared_remove_confirm">%1$s を削除しますか？</string>
+
+    <string name="shared_added_widget">✓ ホーム画面に追加しました</string>
+    <string name="shared_added_face">✓ 最初のページの左に追加しました</string>
+    <string name="shared_added_app">✓ アプリドロワーに追加しました</string>
+    <string name="shared_added_panel">✓ ジェスチャー設定に追加しました</string>
+    <string name="shared_added_keybar">✓ ウィジェットフォルダに追加しました</string>
+
+    <string name="shared_needs_linux_app">Linux が必要です：Arch でコマンドを実行するアプリです。設定で Linux をインストールすると、アプリドロワーに表示されます</string>
+    <string name="shared_needs_linux_widget">Linux が必要です：Arch でコマンドを実行するため、設定で Linux をインストールするまではプレースホルダーとして表示されます</string>
+
+    <string name="shared_installs_packages">インストールされるパッケージ：%1$s</string>
+    <string name="shared_packages_none">なし</string>
+    <string name="shared_runs_no_commands">コマンドは実行しません</string>
+    <string name="shared_runs_commands">Arch で次のコマンドを実行します：</string>
+
+    <string name="shared_title">共有された%1$s</string>
+    <string name="shared_fetching">%1$s から取得中…</string>
+    <string name="shared_unreadable">読み込めません</string>
+    <string name="shared_not_widget">このリンクにはウィジェットが含まれていません：%1$s</string>
+    <string name="shared_unnamed_app">アプリ</string>
+    <string name="shared_unnamed_widget">ウィジェット</string>
+    <string name="shared_info">共有されました%1$s · %2$.1f KB</string>
+    <string name="shared_warning">送り主を信頼できる場合にだけ追加してください。以下のコマンドが Arch 内であなたの権限で実行され、あなたのファイルとネットワークにアクセスできます。</string>
+    <string name="shared_needs_newer">新しいバージョンのランチャーが必要です（owl %1$d）。追加するには、ランチャーを更新してください</string>
+    <string name="shared_replace">以前共有された %1$s を置き換える</string>
+    <string name="shared_add_to_drawer">アプリドロワーに追加</string>
+    <string name="shared_add_to_panels">ジェスチャーのパネルに追加</string>
+    <string name="shared_add_to_widgets_folder">ウィジェットフォルダに追加</string>
+    <string name="share_hide_file">ファイルを隠す</string>
+    <string name="share_show_file">ファイル全体を表示</string>
+    <string name="shared_review_with_agent">エージェントでレビュー</string>
+
+    <string name="share_title">%1$s を共有</string>
+    <string name="share_check_secrets">エージェントで機密情報をチェック</string>
+    <string name="share_unreadable">%1$s を読み込めません</string>
+    <string name="share_too_big">%1$s は %2$d KB を超えているため、ランチャーで受け取れません</string>
+    <string name="share_uploading">アップロード中…</string>
+    <string name="share_get_code">QR コードを作成</string>
+    <string name="share_something_wrong">問題が発生しました</string>
+    <plurals name="share_uploads">
+        <item quantity="other">%1$s に誰でも見られる状態でアップロードされ、%2$d 日間保存されます</item>
+    </plurals>
+    <string name="share_send_link">リンクで送ることもできます。期限はなく、ファイル全体がリンクに含まれます。</string>
+    <string name="share_too_big_link">リンクで送るには大きすぎます。QR コードで共有してください。</string>
+    <plurals name="share_pasted_permanent">
+        <item quantity="other">%1$s へのリンクです。%2$d 日後に消えます。下のリンクには期限がありません。</item>
+    </plurals>
+    <plurals name="share_pasted">
+        <item quantity="other">%1$s へのリンクです。%2$d 日後に消えます。</item>
+    </plurals>
+    <string name="share_permanent">期限なし：ファイル全体が画像に含まれています。</string>
+    <string name="share_code">QR コードを共有</string>
+    <string name="share_link">リンクを共有</string>
+    <string name="share_copied">コピーしました</string>
+    <string name="share_copy_link">リンクをコピー</string>
+    <string name="share_subject">%1$s ウィジェット</string>
+    <string name="share_code_clip">%1$s の QR コード</string>
+    <string name="share_chooser">%1$s を共有</string>
+
+    <string name="shared_pin_title">ホーム画面に追加しますか？</string>
+    <string name="shared_pin_from">%1$s から</string>
+    <string name="shared_cancel">キャンセル</string>
+    <string name="shared_add">追加</string>
+
+    <string name="shared_kind_wallpaper">アニメーション壁紙</string>
+    <string name="shared_kind_bar">プロンプトバー</string>
+</resources>

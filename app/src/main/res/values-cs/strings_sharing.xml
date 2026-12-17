@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/sharing/ShareWidgetScreen.kt), adding one shared
+     with you (ui/sharing/SharedWidgetScreen.kt) and adding an app's shortcut (ui/home/PinShortcutDialog.kt). -->
+<resources>
+    <string name="shared_kind_widget">widget</string>
+    <string name="shared_kind_face">celoobrazovkový widget</string>
+    <string name="shared_kind_app">aplikace</string>
+    <string name="shared_kind_panel">panel</string>
+    <string name="shared_kind_keybar">lišta kláves</string>
+    <string name="shared_kind_strip">lišta nedávných aplikací</string>
+    <string name="shared_add_to_page">přidat na stránku %1$d</string>
+    <string name="shared_add_as_face">přidat jako celoobrazovkový widget</string>
+    <string name="shared_uninstall">odinstalovat</string>
+    <string name="shared_remove">odebrat</string>
+    <string name="shared_uninstall_confirm">odinstalovat %1$s?</string>
+    <string name="shared_remove_confirm">odebrat %1$s?</string>
+    <string name="shared_added_widget">✓ na ploše</string>
+    <string name="shared_added_face">✓ nalevo od první stránky</string>
+    <string name="shared_added_app">✓ v zásuvce aplikací</string>
+    <string name="shared_added_panel">✓ v nastavení gest</string>
+    <string name="shared_added_keybar">✓ ve složce widgetů</string>
+    <string name="shared_needs_linux_app">vyžaduje Linux: spouští příkazy v Archi, takže se v zásuvce aplikací objeví, až v nastavení nainstalujete Linux</string>
+    <string name="shared_needs_linux_widget">vyžaduje Linux: spouští příkazy v Archi, takže místo něj uvidíte zástupnou dlaždici, dokud v nastavení nenainstalujete Linux</string>
+    <string name="shared_installs_packages">instaluje balíčky: %1$s</string>
+    <string name="shared_packages_none">žádné</string>
+    <string name="shared_runs_no_commands">nespouští žádné příkazy</string>
+    <string name="shared_runs_commands">spouští v Archi tyto příkazy:</string>
+    <string name="shared_title">sdíleno s vámi: %1$s</string>
+    <string name="shared_fetching">stahuje se z %1$s…</string>
+    <string name="shared_unreadable">nejde přečíst</string>
+    <string name="shared_not_widget">Tento odkaz neobsahuje widget: %1$s.</string>
+    <string name="shared_unnamed_app">aplikace</string>
+    <string name="shared_unnamed_widget">widget</string>
+    <string name="shared_info">sdíleno s vámi%1$s · %2$.1f KB</string>
+    <string name="shared_warning">Přidejte jen tehdy, když odesílateli věříte. Níže uvedené příkazy se spustí v Archi pod vaším účtem, s přístupem k vašim souborům a síti.</string>
+    <string name="shared_needs_newer">vyžaduje novější launcher (owl %1$d); před přidáním launcher aktualizujte</string>
+    <string name="shared_replace">nahradit dříve sdílenou položku %1$s</string>
+    <string name="shared_add_to_drawer">přidat do zásuvky aplikací</string>
+    <string name="shared_add_to_panels">přidat k panelům gest</string>
+    <string name="shared_add_to_widgets_folder">přidat do složky widgetů</string>
+    <string name="share_hide_file">skrýt soubor</string>
+    <string name="share_show_file">zobrazit celý soubor</string>
+    <string name="shared_review_with_agent">zkontrolovat s agentem</string>
+    <string name="share_title">sdílet %1$s</string>
+    <string name="share_check_secrets">zkontrolovat s agentem, zda neobsahuje tajné údaje</string>
+    <string name="share_unreadable">%1$s nejde přečíst</string>
+    <string name="share_too_big">%1$s má přes %2$d KB, víc launcher nepřijme</string>
+    <string name="share_uploading">nahrává se…</string>
+    <string name="share_get_code">získat QR kód</string>
+    <string name="share_something_wrong">něco se pokazilo</string>
+    <plurals name="share_uploads">
+        <item quantity="one">nahraje se veřejně na %1$s na %2$d den</item>
+        <item quantity="few">nahraje se veřejně na %1$s na %2$d dny</item>
+        <item quantity="many">nahraje se veřejně na %1$s na %2$d dne</item>
+        <item quantity="other">nahraje se veřejně na %1$s na %2$d dní</item>
+    </plurals>
+    <string name="share_send_link">Nebo pošlete odkaz: je trvalý a obsahuje celý soubor.</string>
+    <string name="share_too_big_link">Na odeslání odkazem je soubor moc velký: sdílejte ho QR kódem.</string>
+    <plurals name="share_pasted_permanent">
+        <item quantity="one">Odkazuje na %1$s, zmizí za %2$d den. Odkaz níže je trvalý.</item>
+        <item quantity="few">Odkazuje na %1$s, zmizí za %2$d dny. Odkaz níže je trvalý.</item>
+        <item quantity="many">Odkazuje na %1$s, zmizí za %2$d dne. Odkaz níže je trvalý.</item>
+        <item quantity="other">Odkazuje na %1$s, zmizí za %2$d dní. Odkaz níže je trvalý.</item>
+    </plurals>
+    <plurals name="share_pasted">
+        <item quantity="one">Odkazuje na %1$s, zmizí za %2$d den.</item>
+        <item quantity="few">Odkazuje na %1$s, zmizí za %2$d dny.</item>
+        <item quantity="many">Odkazuje na %1$s, zmizí za %2$d dne.</item>
+        <item quantity="other">Odkazuje na %1$s, zmizí za %2$d dní.</item>
+    </plurals>
+    <string name="share_permanent">Trvalý: obrázek obsahuje celý soubor.</string>
+    <string name="share_code">sdílet QR kód</string>
+    <string name="share_link">sdílet odkaz</string>
+    <string name="share_copied">zkopírováno</string>
+    <string name="share_copy_link">kopírovat odkaz</string>
+    <string name="share_subject">widget %1$s</string>
+    <string name="share_code_clip">QR kód %1$s</string>
+    <string name="share_chooser">Sdílet %1$s</string>
+    <string name="shared_pin_title">přidat na plochu?</string>
+    <string name="shared_pin_from">z aplikace %1$s</string>
+    <string name="shared_cancel">zrušit</string>
+    <string name="shared_add">přidat</string>
+    <string name="shared_kind_wallpaper">animovaná tapeta</string>
+    <string name="shared_kind_bar">příkazový řádek</string>
+</resources>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/sharing/ShareWidgetScreen.kt), adding one shared
+     with you (ui/sharing/SharedWidgetScreen.kt) and adding an app's shortcut (ui/home/PinShortcutDialog.kt). -->
+<resources>
+    <string name="shared_kind_widget">widget</string>
+    <string name="shared_kind_face">teljes képernyős widget</string>
+    <string name="shared_kind_app">alkalmazás</string>
+    <string name="shared_kind_panel">panel</string>
+    <string name="shared_kind_keybar">billentyűsáv</string>
+    <string name="shared_kind_strip">sáv</string>
+    <string name="shared_add_to_page">hozzáadás ide: %1$d. oldal</string>
+    <string name="shared_add_as_face">hozzáadás teljes képernyős widgetként</string>
+    <string name="shared_uninstall">eltávolítás</string>
+    <string name="shared_remove">eltávolítás</string>
+    <string name="shared_uninstall_confirm">eltávolítja ezt: %1$s?</string>
+    <string name="shared_remove_confirm">eltávolítja ezt: %1$s?</string>
+    <string name="shared_added_widget">✓ a kezdőképernyőn</string>
+    <string name="shared_added_face">✓ az első oldaltól balra</string>
+    <string name="shared_added_app">✓ az alkalmazásfiókban</string>
+    <string name="shared_added_panel">✓ a kézmozdulatok beállításaiban</string>
+    <string name="shared_added_keybar">✓ a widgetek mappájában</string>
+    <string name="shared_needs_linux_app">Linux szükséges: parancsokat futtat az Archban, ezért akkor jelenik meg az alkalmazásfiókban, ha a beállításokban telepíti a Linuxot</string>
+    <string name="shared_needs_linux_widget">Linux szükséges: parancsokat futtat az Archban, ezért helyőrzőként vár, amíg a beállításokban nem telepíti a Linuxot</string>
+    <string name="shared_installs_packages">csomagokat telepít: %1$s</string>
+    <string name="shared_packages_none">nincs</string>
+    <string name="shared_runs_no_commands">nem futtat parancsokat</string>
+    <string name="shared_runs_commands">ezeket a parancsokat futtatja az Archban:</string>
+    <string name="shared_title">megosztott %1$s</string>
+    <string name="shared_fetching">letöltés innen: %1$s…</string>
+    <string name="shared_unreadable">nem olvasható</string>
+    <string name="shared_not_widget">Ez a link nem tartalmaz widgetet: %1$s.</string>
+    <string name="shared_unnamed_app">egy alkalmazás</string>
+    <string name="shared_unnamed_widget">egy widget</string>
+    <string name="shared_info">megosztották Önnel%1$s · %2$.1f KB</string>
+    <string name="shared_warning">Csak akkor adja hozzá, ha megbízik a küldőjében. Az alábbi parancsokat az Ön nevében futtatja az Archban, hozzáféréssel a fájljaihoz és a hálózathoz.</string>
+    <string name="shared_needs_newer">újabb launcher szükséges (owl %1$d); a hozzáadáshoz frissítse a launchert</string>
+    <string name="shared_replace">a korábban megosztott lecserélése: %1$s</string>
+    <string name="shared_add_to_drawer">hozzáadás az alkalmazásfiókhoz</string>
+    <string name="shared_add_to_panels">hozzáadás a kézmozdulatok paneljeihez</string>
+    <string name="shared_add_to_widgets_folder">hozzáadás a widgetek mappájához</string>
+    <string name="share_hide_file">fájl elrejtése</string>
+    <string name="share_show_file">teljes fájl megjelenítése</string>
+    <string name="shared_review_with_agent">ellenőrzés ügynökkel</string>
+    <string name="share_title">megosztás: %1$s</string>
+    <string name="share_check_secrets">titkos adatok keresése ügynökkel</string>
+    <string name="share_unreadable">nem olvasható: %1$s</string>
+    <string name="share_too_big">%1$s: nagyobb, mint %2$d KB, ennyit a launcher nem fogad el</string>
+    <string name="share_uploading">feltöltés…</string>
+    <string name="share_get_code">QR-kód kérése</string>
+    <string name="share_something_wrong">hiba történt</string>
+    <plurals name="share_uploads">
+        <item quantity="one">nyilvánosan feltölti ide: %1$s, %2$d napra</item>
+        <item quantity="other">nyilvánosan feltölti ide: %1$s, %2$d napra</item>
+    </plurals>
+    <string name="share_send_link">Vagy küldje el a linket: végleges, a teljes fájl benne van.</string>
+    <string name="share_too_big_link">Túl nagy ahhoz, hogy linkként elküldhető legyen: a QR-kóddal osztható meg.</string>
+    <plurals name="share_pasted_permanent">
+        <item quantity="one">Ide mutat: %1$s, %2$d nap múlva eltűnik. Az alábbi link végleges.</item>
+        <item quantity="other">Ide mutat: %1$s, %2$d nap múlva eltűnik. Az alábbi link végleges.</item>
+    </plurals>
+    <plurals name="share_pasted">
+        <item quantity="one">Ide mutat: %1$s, %2$d nap múlva eltűnik.</item>
+        <item quantity="other">Ide mutat: %1$s, %2$d nap múlva eltűnik.</item>
+    </plurals>
+    <string name="share_permanent">Végleges: a teljes fájl a képben van.</string>
+    <string name="share_code">QR-kód megosztása</string>
+    <string name="share_link">link megosztása</string>
+    <string name="share_copied">másolva</string>
+    <string name="share_copy_link">link másolása</string>
+    <string name="share_subject">%1$s widget</string>
+    <string name="share_code_clip">%1$s QR-kód</string>
+    <string name="share_chooser">Megosztás: %1$s</string>
+    <string name="shared_pin_title">hozzáadja a kezdőképernyőhöz?</string>
+    <string name="shared_pin_from">innen: %1$s</string>
+    <string name="shared_cancel">mégse</string>
+    <string name="shared_add">hozzáadás</string>
+    <string name="shared_kind_wallpaper">animált háttérkép</string>
+    <string name="shared_kind_bar">parancssor</string>
+</resources>

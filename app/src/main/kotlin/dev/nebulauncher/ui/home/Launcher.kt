@@ -84,8 +84,8 @@ import dev.nebulauncher.ui.frame
 import dev.nebulauncher.ui.holdsKeys
 import dev.nebulauncher.ui.keysRoot
 import dev.nebulauncher.ui.settings.SetupScreen
-import dev.nebulauncher.ui.store.ShareWidgetScreen
-import dev.nebulauncher.ui.store.SharedWidgetScreen
+import dev.nebulauncher.ui.sharing.ShareWidgetScreen
+import dev.nebulauncher.ui.sharing.SharedWidgetScreen
 import dev.nebulauncher.ui.drawWallpaper
 
 @Composable

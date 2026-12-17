@@ -1,6 +1,6 @@
 package dev.nebulauncher.widgets.lang
 
-import dev.nebulauncher.widgets.market.Review
+import dev.nebulauncher.widgets.sharing.Review
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

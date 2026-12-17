@@ -22,7 +22,7 @@ import dev.nebulauncher.ui.LocalPanelBack
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.home.GesturesScreen
 import dev.nebulauncher.ui.home.PagesScreen
-import dev.nebulauncher.ui.store.ShareWidgetScreen
+import dev.nebulauncher.ui.sharing.ShareWidgetScreen
 
 enum class SettingsPage {
     Settings,

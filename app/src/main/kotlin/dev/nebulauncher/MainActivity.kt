@@ -45,7 +45,7 @@ import dev.nebulauncher.ui.home.LauncherRoot
 import dev.nebulauncher.ui.home.LauncherState
 import dev.nebulauncher.ui.home.PromptRequest
 import dev.nebulauncher.ui.home.showsSystemWallpaper
-import dev.nebulauncher.widgets.market.Share
+import dev.nebulauncher.widgets.sharing.Share
 import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.system.AppLanguage
 

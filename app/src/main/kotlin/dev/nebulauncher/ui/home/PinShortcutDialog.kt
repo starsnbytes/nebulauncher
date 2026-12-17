@@ -36,7 +36,7 @@ internal fun PinShortcutDialog(
 ) {
     val icon by produceState<ImageBitmap?>(null) { value = withContext(Dispatchers.IO) { loadIcon() } }
     DialogFrame(onDismiss) {
-        BasicText(stringResource(R.string.store_pin_title), style = Mono.copy(fontSize = TextSize.Title))
+        BasicText(stringResource(R.string.shared_pin_title), style = Mono.copy(fontSize = TextSize.Title))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             icon?.let { Image(it, label, Modifier.size(52.dp)) }
                 ?: IconBadge(52.dp, Palette.background) {
@@ -44,12 +44,12 @@ internal fun PinShortcutDialog(
                 }
             Column {
                 BasicText(label, style = Mono.copy(fontSize = TextSize.Large), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                from?.let { BasicText(stringResource(R.string.store_pin_from, it), style = Mono.copy(color = Palette.muted), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                from?.let { BasicText(stringResource(R.string.shared_pin_from, it), style = Mono.copy(color = Palette.muted), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            BracketAction(stringResource(R.string.store_cancel), Palette.muted, onClick = onDismiss)
-            BracketAction(stringResource(R.string.store_add), Palette.accent, onClick = onAdd)
+            BracketAction(stringResource(R.string.shared_cancel), Palette.muted, onClick = onDismiss)
+            BracketAction(stringResource(R.string.shared_add), Palette.accent, onClick = onAdd)
         }
     }
 }

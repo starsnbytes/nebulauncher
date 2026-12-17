@@ -44,7 +44,7 @@ import dev.nebulauncher.widgets.lang.OwlKind
 import dev.nebulauncher.widgets.lang.Program
 import dev.nebulauncher.widgets.lang.Source
 import dev.nebulauncher.widgets.lang.textsLanguage
-import dev.nebulauncher.widgets.market.Shared
+import dev.nebulauncher.widgets.sharing.Shared
 import dev.nebulauncher.widgets.runtime.WidgetInstance
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope

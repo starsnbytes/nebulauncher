@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/sharing/ShareWidgetScreen.kt), adding one shared
+     with you (ui/sharing/SharedWidgetScreen.kt) and adding an app's shortcut (ui/home/PinShortcutDialog.kt). -->
+<resources>
+
+    <string name="shared_kind_widget">widget</string>
+    <string name="shared_kind_face">widget de tela cheia</string>
+    <string name="shared_kind_app">app</string>
+    <string name="shared_kind_panel">painel</string>
+    <string name="shared_kind_keybar">barra de teclas</string>
+
+    <string name="shared_kind_strip">barra de apps</string>
+
+    <string name="shared_add_to_page">adicionar à página %1$d</string>
+    <string name="shared_add_as_face">adicionar como widget de tela cheia</string>
+    <string name="shared_uninstall">desinstalar</string>
+    <string name="shared_remove">remover</string>
+    <string name="shared_uninstall_confirm">desinstalar %1$s?</string>
+    <string name="shared_remove_confirm">remover %1$s?</string>
+
+    <string name="shared_added_widget">✓ na sua tela inicial</string>
+    <string name="shared_added_face">✓ à esquerda da sua primeira página</string>
+    <string name="shared_added_app">✓ na sua gaveta de apps</string>
+    <string name="shared_added_panel">✓ nas configurações de gestos</string>
+    <string name="shared_added_keybar">✓ na sua pasta de widgets</string>
+
+    <string name="shared_needs_linux_app">requer Linux: executa comandos no Arch, então aparece na gaveta de apps quando você instalar o Linux nas configurações</string>
+    <string name="shared_needs_linux_widget">requer Linux: executa comandos no Arch, então espera como marcador até você instalar o Linux nas configurações</string>
+
+    <string name="shared_installs_packages">instala pacotes: %1$s</string>
+    <string name="shared_packages_none">nenhum</string>
+    <string name="shared_runs_no_commands">não executa comandos</string>
+    <string name="shared_runs_commands">executa estes comandos no Arch:</string>
+
+    <string name="shared_title">compartilhado: %1$s</string>
+    <string name="shared_fetching">buscando em %1$s…</string>
+    <string name="shared_unreadable">o conteúdo não pode ser lido</string>
+    <string name="shared_not_widget">Este link não contém um widget: %1$s.</string>
+    <string name="shared_unnamed_app">um app</string>
+    <string name="shared_unnamed_widget">um widget</string>
+    <string name="shared_info">compartilhado com você%1$s · %2$.1f KB</string>
+    <string name="shared_warning">Só adicione se você confia em quem enviou. Ele executa os comandos abaixo no Arch como você, com seus arquivos e a rede.</string>
+    <string name="shared_needs_newer">requer um launcher mais novo (owl %1$d); atualize o launcher para adicionar</string>
+    <string name="shared_replace">substituir %1$s, compartilhado antes</string>
+    <string name="shared_add_to_drawer">adicionar à gaveta de apps</string>
+    <string name="shared_add_to_panels">adicionar aos painéis de gestos</string>
+    <string name="shared_add_to_widgets_folder">adicionar à sua pasta de widgets</string>
+    <string name="share_hide_file">ocultar o arquivo</string>
+    <string name="share_show_file">mostrar o arquivo inteiro</string>
+    <string name="shared_review_with_agent">revisar com agente</string>
+
+    <string name="share_title">compartilhar %1$s</string>
+    <string name="share_check_secrets">procurar segredos com agente</string>
+    <string name="share_unreadable">não é possível ler %1$s</string>
+    <string name="share_too_big">%1$s passa de %2$d KB, mais do que um launcher aceita</string>
+    <string name="share_uploading">enviando…</string>
+    <string name="share_get_code">gerar QR code</string>
+    <string name="share_something_wrong">algo deu errado</string>
+    <plurals name="share_uploads">
+        <item quantity="one">envia, público, para %1$s por %2$d dia</item>
+        <item quantity="many">envia, público, para %1$s por %2$d dias</item>
+        <item quantity="other">envia, público, para %1$s por %2$d dias</item>
+    </plurals>
+    <string name="share_send_link">Ou envie o link: permanente, o arquivo inteiro está nele.</string>
+    <string name="share_too_big_link">Grande demais para enviar como link: o QR code é o jeito de compartilhar.</string>
+    <plurals name="share_pasted_permanent">
+        <item quantity="one">Aponta para %1$s, some em %2$d dia. O link abaixo é permanente.</item>
+        <item quantity="many">Aponta para %1$s, some em %2$d dias. O link abaixo é permanente.</item>
+        <item quantity="other">Aponta para %1$s, some em %2$d dias. O link abaixo é permanente.</item>
+    </plurals>
+    <plurals name="share_pasted">
+        <item quantity="one">Aponta para %1$s, some em %2$d dia.</item>
+        <item quantity="many">Aponta para %1$s, some em %2$d dias.</item>
+        <item quantity="other">Aponta para %1$s, some em %2$d dias.</item>
+    </plurals>
+    <string name="share_permanent">Permanente: o arquivo inteiro está na imagem.</string>
+    <string name="share_code">compartilhar QR code</string>
+    <string name="share_link">compartilhar link</string>
+    <string name="share_copied">copiado</string>
+    <string name="share_copy_link">copiar link</string>
+    <string name="share_subject">widget %1$s</string>
+    <string name="share_code_clip">QR code de %1$s</string>
+    <string name="share_chooser">Compartilhar %1$s</string>
+
+    <string name="shared_pin_title">adicionar à tela inicial?</string>
+    <string name="shared_pin_from">de %1$s</string>
+    <string name="shared_cancel">cancelar</string>
+    <string name="shared_add">adicionar</string>
+
+    <string name="shared_kind_wallpaper">papel de parede animado</string>
+    <string name="shared_kind_bar">barra de prompt</string>
+</resources>

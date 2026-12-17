@@ -64,7 +64,7 @@ a module folder; the OWL language is under
   palette, panels and dialogs, icons, key focus, the keyboard); `home/` is the
   home screen, the bar and its app list, folders and tiles; `settings/` the
   settings pages and first-run setup; `files/` Files and the editor;
-  `store/` sharing a widget as a link or QR code and opening shared widgets; `voice/` the Voice screen
+  `sharing/` sharing a widget as a link or QR code and opening shared widgets; `voice/` the Voice screen
 - `voice/`: what Voice runs on: its session with an agent, the agents' links,
   speech to text (the phone's recognizer or Parakeet) and text to speech
 - `apps/`: the phone's Android apps, their shortcuts, usage and icon packs
@@ -75,7 +75,7 @@ a module folder; the OWL language is under
   URLs and sharing, the app language)
 - `widgets/`: the widget engine (`render/` draws nodes, `runtime/` holds a
   running widget and its `android.*` sources); the language itself, its
-  compiler (`lang/`) and the sharing helpers (`market/`) are in the `owl` module.
+  compiler (`lang/`) and the sharing helpers (`sharing/`) are in the `owl` module.
   A widget's state and sources live in its `WidgetInstance`, which runs while
   its page or a neighbour is on screen, but the pager composes only the pages
   near the current one (`PAGES_KEPT_EITHER_SIDE`, see Launcher performance): a
@@ -327,7 +327,7 @@ they cover, in `owl/src/test` or `app/src/test`.
 - **An `android.*` source for widgets**: a file in `widgets/runtime/`, wired in
   `WidgetServices.kt` and `WidgetInstance.kt`; its name in the compiler as
   above; `assets/widgets/docs/android.md`. If it reads something private, add
-  a warning to `market/Review.kt` so shared widgets flag it. A new Android
+  a warning to `sharing/Review.kt` so shared widgets flag it. A new Android
   permission goes in `AndroidManifest.xml`, is asked through
   `ui/AskPermission.kt` and is listed on the permissions screen
   (`ui/settings/PermissionsScreen.kt`).

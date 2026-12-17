@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/sharing/ShareWidgetScreen.kt), adding one shared
+     with you (ui/sharing/SharedWidgetScreen.kt) and adding an app's shortcut (ui/home/PinShortcutDialog.kt). -->
+<resources>
+
+            <string name="shared_kind_widget">위젯</string>
+    <string name="shared_kind_face">전체 화면 위젯</string>
+    <string name="shared_kind_app">앱</string>
+    <string name="shared_kind_panel">패널</string>
+    <string name="shared_kind_keybar">키 바</string>
+
+        <string name="shared_kind_strip">최근 앱 바</string>
+
+            <string name="shared_add_to_page">%1$d페이지에 추가</string>
+    <string name="shared_add_as_face">전체 화면 위젯으로 추가</string>
+    <string name="shared_uninstall">제거</string>
+    <string name="shared_remove">삭제</string>
+        <string name="shared_uninstall_confirm">%1$s을(를) 제거하시겠습니까?</string>
+    <string name="shared_remove_confirm">%1$s을(를) 삭제하시겠습니까?</string>
+
+        <string name="shared_added_widget">✓ 홈 화면에 추가됨</string>
+    <string name="shared_added_face">✓ 첫 페이지 왼쪽에 추가됨</string>
+    <string name="shared_added_app">✓ 앱 서랍에 추가됨</string>
+    <string name="shared_added_panel">✓ 동작 설정에 추가됨</string>
+    <string name="shared_added_keybar">✓ 위젯 폴더에 추가됨</string>
+
+    <string name="shared_needs_linux_app">Linux 필요: Arch에서 명령을 실행하므로 설정에서 Linux를 설치하면 앱 서랍에 표시됩니다</string>
+    <string name="shared_needs_linux_widget">Linux 필요: Arch에서 명령을 실행하므로 설정에서 Linux를 설치할 때까지 자리표시자로 대기합니다</string>
+
+        <string name="shared_installs_packages">설치할 패키지: %1$s</string>
+    <string name="shared_packages_none">없음</string>
+    <string name="shared_runs_no_commands">실행하는 명령 없음</string>
+    <string name="shared_runs_commands">Arch에서 다음 명령을 실행합니다:</string>
+
+        <string name="shared_title">공유된 %1$s</string>
+        <string name="shared_fetching">%1$s에서 가져오는 중…</string>
+    <string name="shared_unreadable">읽을 수 없습니다</string>
+        <string name="shared_not_widget">이 링크에는 위젯이 없습니다: %1$s.</string>
+        <string name="shared_unnamed_app">이름 없는 앱</string>
+    <string name="shared_unnamed_widget">이름 없는 위젯</string>
+        <string name="shared_info">공유받음%1$s · %2$.1f KB</string>
+    <string name="shared_warning">보낸 사람을 신뢰하는 경우에만 추가하세요. 아래 명령이 Arch에서 사용자 권한으로, 사용자의 파일과 네트워크에 접근하여 실행됩니다.</string>
+        <string name="shared_needs_newer">최신 런처가 필요합니다(owl %1$d). 추가하려면 런처를 업데이트하세요</string>
+        <string name="shared_replace">이전에 공유된 %1$s 대체</string>
+    <string name="shared_add_to_drawer">앱 서랍에 추가</string>
+    <string name="shared_add_to_panels">동작 패널에 추가</string>
+    <string name="shared_add_to_widgets_folder">위젯 폴더에 추가</string>
+    <string name="share_hide_file">파일 숨기기</string>
+    <string name="share_show_file">전체 파일 보기</string>
+    <string name="shared_review_with_agent">에이전트로 검토</string>
+
+        <string name="share_title">%1$s 공유</string>
+    <string name="share_check_secrets">에이전트로 비밀 정보 확인</string>
+        <string name="share_unreadable">%1$s을(를) 읽을 수 없음</string>
+        <string name="share_too_big">%1$s이(가) %2$d KB를 초과하여 런처가 받을 수 있는 크기보다 큽니다</string>
+    <string name="share_uploading">업로드 중…</string>
+    <string name="share_get_code">QR 코드 받기</string>
+    <string name="share_something_wrong">문제가 발생했습니다</string>
+        <plurals name="share_uploads">
+        <item quantity="other">%1$s에 %2$d일 동안 공개로 업로드합니다</item>
+    </plurals>
+    <string name="share_send_link">또는 링크를 보내세요. 링크는 영구적이며 파일 전체가 담겨 있습니다.</string>
+    <string name="share_too_big_link">너무 커서 링크로 보낼 수 없습니다. QR 코드로 공유하세요.</string>
+        <plurals name="share_pasted_permanent">
+        <item quantity="other">%1$s로 연결되며 %2$d일 후 사라집니다. 아래 링크는 영구적입니다.</item>
+    </plurals>
+    <plurals name="share_pasted">
+        <item quantity="other">%1$s로 연결되며 %2$d일 후 사라집니다.</item>
+    </plurals>
+    <string name="share_permanent">영구적: 이미지에 파일 전체가 담겨 있습니다.</string>
+    <string name="share_code">QR 코드 공유</string>
+    <string name="share_link">링크 공유</string>
+    <string name="share_copied">복사됨</string>
+    <string name="share_copy_link">링크 복사</string>
+        <string name="share_subject">%1$s 위젯</string>
+        <string name="share_code_clip">%1$s QR 코드</string>
+        <string name="share_chooser">%1$s 공유</string>
+
+        <string name="shared_pin_title">홈 화면에 추가하시겠습니까?</string>
+        <string name="shared_pin_from">%1$s 앱에서 요청</string>
+    <string name="shared_cancel">취소</string>
+    <string name="shared_add">추가</string>
+
+    <string name="shared_kind_wallpaper">움직이는 배경화면</string>
+    <string name="shared_kind_bar">프롬프트 바</string>
+</resources>

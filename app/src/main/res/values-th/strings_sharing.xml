@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sharing a widget as a link or QR code (ui/sharing/ShareWidgetScreen.kt), adding one shared
+     with you (ui/sharing/SharedWidgetScreen.kt) and adding an app's shortcut (ui/home/PinShortcutDialog.kt). -->
+<resources>
+    <string name="shared_kind_widget">วิดเจ็ต</string>
+    <string name="shared_kind_face">วิดเจ็ตเต็มหน้าจอ</string>
+    <string name="shared_kind_app">แอป</string>
+    <string name="shared_kind_panel">แผง</string>
+    <string name="shared_kind_keybar">แถบปุ่ม</string>
+    <string name="shared_kind_strip">แถบแอป</string>
+    <string name="shared_add_to_page">เพิ่มในหน้า %1$d</string>
+    <string name="shared_add_as_face">เพิ่มเป็นวิดเจ็ตเต็มหน้าจอ</string>
+    <string name="shared_uninstall">ถอนการติดตั้ง</string>
+    <string name="shared_remove">นำออก</string>
+    <string name="shared_uninstall_confirm">ถอนการติดตั้ง %1$s ไหม</string>
+    <string name="shared_remove_confirm">นำ %1$s ออกไหม</string>
+    <string name="shared_added_widget">✓ อยู่บนหน้าจอหลักของคุณ</string>
+    <string name="shared_added_face">✓ อยู่ทางซ้ายของหน้าแรก</string>
+    <string name="shared_added_app">✓ อยู่ในลิ้นชักแอปของคุณ</string>
+    <string name="shared_added_panel">✓ อยู่ในการตั้งค่าท่าทางสัมผัส</string>
+    <string name="shared_added_keybar">✓ อยู่ในโฟลเดอร์วิดเจ็ตของคุณ</string>
+    <string name="shared_needs_linux_app">ต้องใช้ Linux: แอปนี้เรียกใช้คำสั่งใน Arch จึงจะแสดงในลิ้นชักแอปเมื่อคุณติดตั้ง Linux ในการตั้งค่า</string>
+    <string name="shared_needs_linux_widget">ต้องใช้ Linux: วิดเจ็ตนี้เรียกใช้คำสั่งใน Arch จึงจะแสดงเป็นช่องว่างรอไว้จนกว่าคุณจะติดตั้ง Linux ในการตั้งค่า</string>
+    <string name="shared_installs_packages">ติดตั้งแพ็กเกจ: %1$s</string>
+    <string name="shared_packages_none">ไม่มี</string>
+    <string name="shared_runs_no_commands">ไม่เรียกใช้คำสั่งใดๆ</string>
+    <string name="shared_runs_commands">เรียกใช้คำสั่งเหล่านี้ใน Arch:</string>
+    <string name="shared_title">%1$sที่แชร์ให้คุณ</string>
+    <string name="shared_fetching">กำลังดึงจาก %1$s…</string>
+    <string name="shared_unreadable">อ่านไม่ได้</string>
+    <string name="shared_not_widget">ลิงก์นี้ไม่มีวิดเจ็ต: %1$s</string>
+    <string name="shared_unnamed_app">แอป</string>
+    <string name="shared_unnamed_widget">วิดเจ็ต</string>
+    <string name="shared_info">แชร์ให้คุณ%1$s · %2$.1f KB</string>
+    <string name="shared_warning">เพิ่มเฉพาะเมื่อคุณเชื่อถือผู้ส่ง รายการนี้เรียกใช้คำสั่งด้านล่างใน Arch ในนามของคุณ โดยเข้าถึงไฟล์ของคุณและเครือข่ายได้</string>
+    <string name="shared_needs_newer">ต้องใช้ลอนเชอร์เวอร์ชันใหม่กว่า (owl %1$d) อัปเดตลอนเชอร์เพื่อเพิ่ม</string>
+    <string name="shared_replace">แทนที่ %1$s ที่แชร์ไว้ก่อนหน้า</string>
+    <string name="shared_add_to_drawer">เพิ่มในลิ้นชักแอป</string>
+    <string name="shared_add_to_panels">เพิ่มในแผงท่าทางสัมผัส</string>
+    <string name="shared_add_to_widgets_folder">เพิ่มในโฟลเดอร์วิดเจ็ตของคุณ</string>
+    <string name="share_hide_file">ซ่อนไฟล์</string>
+    <string name="share_show_file">แสดงไฟล์ทั้งหมด</string>
+    <string name="shared_review_with_agent">ตรวจสอบด้วยเอเจนต์</string>
+    <string name="share_title">แชร์ %1$s</string>
+    <string name="share_check_secrets">ตรวจหาข้อมูลลับด้วยเอเจนต์</string>
+    <string name="share_unreadable">อ่าน %1$s ไม่ได้</string>
+    <string name="share_too_big">%1$s ใหญ่เกิน %2$d KB ซึ่งเกินกว่าที่ลอนเชอร์รับได้</string>
+    <string name="share_uploading">กำลังอัปโหลด…</string>
+    <string name="share_get_code">สร้างคิวอาร์โค้ด</string>
+    <string name="share_something_wrong">เกิดข้อผิดพลาด</string>
+    <plurals name="share_uploads">
+        <item quantity="other">อัปโหลดแบบสาธารณะไปยัง %1$s เป็นเวลา %2$d วัน</item>
+    </plurals>
+    <string name="share_send_link">หรือส่งลิงก์: อยู่ถาวร เพราะมีไฟล์ทั้งไฟล์อยู่ในลิงก์</string>
+    <string name="share_too_big_link">ใหญ่เกินกว่าจะส่งเป็นลิงก์ ให้แชร์ด้วยคิวอาร์โค้ด</string>
+    <plurals name="share_pasted_permanent">
+        <item quantity="other">ลิงก์ไปยัง %1$s และจะหายไปใน %2$d วัน ส่วนลิงก์ด้านล่างอยู่ถาวร</item>
+    </plurals>
+    <plurals name="share_pasted">
+        <item quantity="other">ลิงก์ไปยัง %1$s และจะหายไปใน %2$d วัน</item>
+    </plurals>
+    <string name="share_permanent">อยู่ถาวร: มีไฟล์ทั้งไฟล์อยู่ในรูปภาพ</string>
+    <string name="share_code">แชร์คิวอาร์โค้ด</string>
+    <string name="share_link">แชร์ลิงก์</string>
+    <string name="share_copied">คัดลอกแล้ว</string>
+    <string name="share_copy_link">คัดลอกลิงก์</string>
+    <string name="share_subject">วิดเจ็ต %1$s</string>
+    <string name="share_code_clip">คิวอาร์โค้ดของ %1$s</string>
+    <string name="share_chooser">แชร์ %1$s</string>
+    <string name="shared_pin_title">เพิ่มลงในหน้าจอหลักไหม</string>
+    <string name="shared_pin_from">จาก %1$s</string>
+    <string name="shared_cancel">ยกเลิก</string>
+    <string name="shared_add">เพิ่ม</string>
+    <string name="shared_kind_wallpaper">วอลเปเปอร์เคลื่อนไหว</string>
+    <string name="shared_kind_bar">แถบพรอมต์</string>
+</resources>

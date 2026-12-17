@@ -16,13 +16,13 @@ internal fun UninstallLinuxDialog(
 ) {
     val entryOnly = removal is AppRemoval.Entry
     ConfirmDialog(
-        stringResource(if (entryOnly) R.string.store_remove_confirm else R.string.store_uninstall_confirm, app.name),
+        stringResource(if (entryOnly) R.string.shared_remove_confirm else R.string.shared_uninstall_confirm, app.name),
         when (removal) {
             is AppRemoval.Package -> stringResource(R.string.linux_app_removes_package, removal.name)
             is AppRemoval.Program -> stringResource(R.string.linux_app_deletes_file, removal.guestPath)
             is AppRemoval.Entry -> stringResource(R.string.linux_app_deletes_file, "~/.local/share/applications/${removal.file.name}")
         },
-        stringResource(if (entryOnly) R.string.store_remove else R.string.store_uninstall),
+        stringResource(if (entryOnly) R.string.shared_remove else R.string.shared_uninstall),
         onDismiss,
         onConfirm = onConfirm,
     )
