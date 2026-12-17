@@ -110,6 +110,7 @@ import dev.nebulauncher.PickActivity
 import dev.nebulauncher.widgets.runtime.Services
 import dev.nebulauncher.widgets.runtime.Sim
 import dev.nebulauncher.widgets.runtime.Streams
+import dev.nebulauncher.widgets.runtime.Wifi
 import dev.nebulauncher.widgets.runtime.Surroundings
 import dev.nebulauncher.widgets.runtime.SystemPanels
 import dev.nebulauncher.widgets.runtime.Volume
@@ -228,6 +229,7 @@ class WidgetServices(
     private val alarm = Alarm(context)
     val modes = Modes(context)
     private val sim = Sim(context)
+    private val wifi = Wifi(context)
     private val motion = Motion(context)
     private val acceleration = Acceleration(context)
     val surroundings = Surroundings(context)
@@ -277,6 +279,7 @@ class WidgetServices(
             "alarm" -> alarm.value()
             "modes" -> modes.value()
             "sim" -> sim.value()
+            "wifi" -> wifi.value()
             "airpods" -> airpods.value()
             "apps" -> apps()
             "agents" -> agents()
@@ -300,6 +303,7 @@ class WidgetServices(
             "alarm" -> alarm.updates()
             "modes" -> modes.updates()
             "sim" -> sim.updates()
+            "wifi" -> wifi.updates()
             "motion" -> motion.updates()
             "acceleration" -> acceleration.updates()
             "environment" -> surroundings.updates()
@@ -330,7 +334,7 @@ class WidgetServices(
             else -> null
         }
 
-    override fun androidImage(src: String) = media.art(src)
+    override fun androidImage(src: String) = media.art(src) ?: notifications.art(src)
 
     override fun speechUpdates(owner: Any) = runtime.dictation.updates(owner)
 

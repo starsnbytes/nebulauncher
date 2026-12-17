@@ -1225,6 +1225,15 @@ class LangTest {
         assertTrue(compileError("widget {\n meta { owl: 12 }\n source n = android.network\n Text { text: 1 } }").contains("android.network needs owl 13"))
     }
 
+    @Test fun androidWifi() {
+        val src = "widget {\n meta { owl: 34 }\n source w = android.wifi\n Text { text: w.connected ? \"\${w.signal} bars\" : \"off\" } }"
+        val p = Compiler.compile(src)
+        assertEquals("android.wifi", (p.globals.single() as Global.Source).kind)
+        assertTrue(!p.needsLinux)
+        assertEquals(emptyList<String>(), p.commands)
+        assertTrue(compileError(src.replace("owl: 34", "owl: 33")).contains("android.wifi needs owl 34"))
+    }
+
     @Test fun androidPower() {
         val p = Compiler.compile("widget {\n meta { owl: 15 }\n source p = android.power every 2s\n Text { text: p.current + \" mA \" + p.watts + \" W\" } }")
         val s = p.globals.first() as Global.Source
@@ -1304,6 +1313,9 @@ class LangTest {
         assertTrue(compileError(ok.replace("owl: 10", "owl: 9")).contains("Popup needs owl 10"))
         assertTrue(compileError(ok.replace("; onDismiss: open = false", "")).contains("a Popup needs onDismiss"))
         assertTrue(compileError("widget {\n meta { owl: 10 }\n Text { text: 1; onDismiss: refresh() } }").contains("onDismiss only works on Popup"))
+        val centered = "widget {\n meta { owl: 34 }\n state open = false\n Box { Text { text: \"x\"; onTap: open = true }\n Popup { visible: open; position: center; onDismiss: open = false\n Text { text: \"y\" } } } }"
+        Compiler.compile(centered)
+        assertTrue(compileError(centered.replace("owl: 34", "owl: 33")).contains("Popup's position: center needs owl 34"))
     }
 
     @Test fun recentAppsOpenAndAgentsAsk() {
@@ -1868,6 +1880,15 @@ class LangTest {
         Compiler.compile("app {\n meta { owl: 12 }\n statusBar: false\n Column { padding: [12, screenTop, 12, 0]\n Text { text: 1 } } }")
         assertTrue(compileError("app {\n meta { owl: 11 }\n statusBar: false\n Spacer { height: screenTop } }").contains("needs owl 12"))
         assertTrue(compileError("widget {\n meta { owl: 12 }\n Text { text: 1 }\n screen { Text { text: screenTop } } }").contains("screenTop is for apps"))
+    }
+
+    @Test fun aWidgetCanDoWithoutItsTile() {
+        assertFalse(Compiler.compile("widget {\n meta { owl: 34 }\n tile: false\n padding: 0\n Box { radius: 16; background: accent\n Text { text: 1 } } }").tile)
+        assertTrue(Compiler.compile("widget {\n meta { owl: 34 }\n tile: true\n Text { text: 1 } }").tile)
+        assertTrue(Compiler.compile("widget {\n Text { text: 1 } }").tile)
+        assertTrue(compileError("widget {\n meta { owl: 33 }\n tile: false\n Text { text: 1 } }").contains("needs owl 34"))
+        assertTrue(compileError("widget {\n meta { owl: 34 }\n state t = false\n tile: t\n Text { text: 1 } }").contains("tile is true or false"))
+        assertTrue(compileError("face {\n meta { owl: 34 }\n tile: false\n Text { text: 1 } }").contains("unknown face property 'tile'"))
     }
 
     @Test fun edgeFacesDrawUnderTheStatusBar() {

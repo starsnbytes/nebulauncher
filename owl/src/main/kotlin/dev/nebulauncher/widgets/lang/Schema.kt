@@ -53,7 +53,7 @@ internal val ENUMS =
         "font" to setOf("mono", "sans", "serif", "icon"),
         "fill" to setOf("width", "height"),
         "cap" to setOf("round", "butt", "square"),
-        "position" to setOf("above", "below"),
+        "position" to setOf("above", "below", "center"),
         "drag" to setOf("horizontal", "vertical"),
         "radius" to setOf(SCREEN_RADIUS),
     )
@@ -146,7 +146,7 @@ internal val SINCE =
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
         mapOf(WALLPAPER_FILE to 32) +
         listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
-        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask", "android.modes.brightnessGranted", "brightness").associateWith { 34 }
+        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask", "android.modes.brightnessGranted", "brightness", WIDGET_TILE, POPUP_CENTER, "android.wifi").associateWith { 34 }
 
 internal const val RTL_LEVEL = 27
 
@@ -167,6 +167,7 @@ internal const val VOLUME_STREAM = "volume(…, stream)"
 internal const val TORCH_LEVEL = "torch(level)"
 
 internal const val HAPTIC_STRENGTH = "haptic(strength)"
+internal const val POPUP_CENTER = "Popup's position: center"
 
 internal val VOLUME_STREAMS = setOf("media", "ring", "notification", "alarm")
 
@@ -207,6 +208,9 @@ const val MAX_FPS = 60
 internal const val HOME_LOCK = "lock"
 
 internal const val FACE_EDGE = "a face's edge"
+
+internal const val WIDGET_TILE = "a widget's tile"
+
 const val SCREEN_RADIUS = "screen"
 internal const val RADIUS_SCREEN = "radius: screen"
 
@@ -270,7 +274,7 @@ internal val BAR_PRESS = setOf("submit", "focus")
 
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps", "brightness")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar", "acceleration", "environment", "compass", "steps")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "wifi", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar", "acceleration", "environment", "compass", "steps")
 
 internal class Words(
     val words: Set<String>,
@@ -403,7 +407,7 @@ internal val TILE = setOf("cols", "rows", "tileWidth", "tileHeight", "screenWidt
 
 internal val NUMBERS = setOf("int", "round", "floor", "ceil", "abs", "fixed", "len", "count", "sum", "min", "max", "clamp")
 
-internal val WIDGET_PROPS = setOf("size", "minSize", "page", "order", "padding", "background", "lock", "fps")
+internal val WIDGET_PROPS = setOf("size", "minSize", "page", "order", "padding", "background", "lock", "fps", "tile")
 
 internal val FACE_PROPS = setOf("page", "order", "padding", "background", "statusBar", "edge", "lock", "fps")
 

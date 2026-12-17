@@ -70,19 +70,20 @@ internal fun WidgetTile(
     onInstallLinux: () -> Unit = {},
     keyboard: Float = 0f,
 ) {
-    val bare = spec.isFace && waitsForLinux == null && instance != null && needs.isEmpty()
+    val ready = waitsForLinux == null && instance != null && needs.isEmpty()
+    val bare = spec.isFace && ready
     val clear =
         instance != null && instance.program.background?.let { bg ->
             runCatching { Builtins.argb(instance.eval(bg, instance.root, "background"), instance)?.let { (it ushr 24) == 0 } }.getOrNull()
         } == true
+    val tileless = if (instance == null) false else ready && !instance.program.tile
     Box(
         modifier
             .then(
                 when {
-                    !bare && !clear -> Modifier.tile(focused)
-                    clear && !bare -> if (focused) Modifier.frame(LauncherStyle.focusWidth, LauncherStyle.focusBorder) else Modifier
-                    focused -> Modifier.screenBorder(LauncherStyle.focusWidth, LauncherStyle.focusBorder, LocalScreenShape.current)
-                    else -> Modifier
+                    bare -> if (focused) Modifier.screenBorder(LauncherStyle.focusWidth, LauncherStyle.focusBorder, LocalScreenShape.current) else Modifier
+                    clear || tileless -> if (focused) Modifier.frame(LauncherStyle.focusWidth, LauncherStyle.focusBorder) else Modifier
+                    else -> Modifier.tile(focused)
                 },
             ).pointerInput(spec) { detectTapGestures(onTap = { onTap() }) },
     ) {

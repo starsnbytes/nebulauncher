@@ -329,6 +329,11 @@ class Compiler private constructor(
                 since(FACE_EDGE, p.pos)
                 ((p.value as? Expr.Lit)?.value as? Bool)?.v ?: fail("edge is true or false, not an expression", p.pos)
             } ?: false
+        val tile =
+            props["tile"]?.let { p ->
+                since(WIDGET_TILE, p.pos)
+                ((p.value as? Expr.Lit)?.value as? Bool)?.v ?: fail("tile is true or false, not an expression", p.pos)
+            } ?: true
         finish(level)
 
         return Program(
@@ -341,6 +346,7 @@ class Compiler private constructor(
             lock = lock,
             fps = fps,
             edge = edge,
+            tile = tile,
             kind = ast.kind,
             minSize = props["minSize"]?.let { cells(it) } ?: (1 to 1),
             page = props["page"]?.let { constInt(it) }?.let { if (isFace) it.coerceIn(-MAX_PAGE, MAX_PAGE) else it.coerceIn(1, MAX_PAGE) } ?: if (isFace) 0 else 1,
@@ -1269,7 +1275,15 @@ class Compiler private constructor(
                 a.name to ex(a.value, scope)
             }
         since(n.type, n.pos)
-        if (n.type == "Popup" && "onDismiss" !in handlers) fail("a Popup needs onDismiss, run when a tap outside it or Back closes it: onDismiss: open = false", n.pos)
+        if (n.type == "Popup") {
+            if ("onDismiss" !in handlers) fail("a Popup needs onDismiss, run when a tap outside it or Back closes it: onDismiss: open = false", n.pos)
+            body.props.firstOrNull { it.name == "position" }?.let { posProp ->
+                val v = posProp.value
+                if ((v is Expr.Name && v.name == "center") || (v is Expr.Lit && v.value == Str("center"))) {
+                    since(POPUP_CENTER, posProp.pos)
+                }
+            }
+        }
         if (n.type == "Terminal") {
             terminal = true
             if (repeated > 0) fail("a Terminal can't go inside a for or a component: its session is the node's, so each copy would close the others'; write it out", n.pos)
