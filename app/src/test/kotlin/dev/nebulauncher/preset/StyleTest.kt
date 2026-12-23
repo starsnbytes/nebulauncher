@@ -142,6 +142,14 @@ class StyleTest {
         assertFalse(decoded.style[Style.KEYBOARD_BUTTON])
     }
 
+    @Test fun navigationBarShowsUntilHidden() {
+        assertTrue(Style()[Style.NAVIGATION_BAR_SHOWN])
+        val decoded = StyleFile.decode(mapOf("navigation-bar.shown" to false))
+        assertEquals(emptyList<String>(), decoded.problems)
+        assertFalse(decoded.style[Style.NAVIGATION_BAR_SHOWN])
+        assertTrue(StyleFile.PER_PRESET.contains(Style.NAVIGATION_BAR_SHOWN))
+    }
+
     @Test fun androidWidgetAppearanceIsOnByDefaultAndPerPreset() {
         assertTrue(Style()[Style.ANDROID_WIDGET_FRAME])
         assertTrue(Style()[Style.ANDROID_WIDGET_COLORS])

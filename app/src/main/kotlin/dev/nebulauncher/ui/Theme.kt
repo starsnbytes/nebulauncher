@@ -183,3 +183,17 @@ fun showStatusBar(
         bars.hide(status)
     }
 }
+
+fun showNavigationBar(
+    activity: android.app.Activity,
+    shown: Boolean,
+) {
+    val bars = androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+    val navigation = androidx.core.view.WindowInsetsCompat.Type.navigationBars()
+    if (shown) {
+        bars.show(navigation)
+    } else {
+        bars.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars.hide(navigation)
+    }
+}

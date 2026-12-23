@@ -45,6 +45,7 @@ import dev.nebulauncher.ui.home.panelOf
 import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.ui.SystemBarsEffect
 import dev.nebulauncher.ui.applySystemBars
+import dev.nebulauncher.ui.showNavigationBar
 import dev.nebulauncher.ui.showStatusBar
 import dev.nebulauncher.ui.home.LauncherRoot
 import dev.nebulauncher.ui.home.LauncherState
@@ -105,6 +106,8 @@ class MainActivity : ComponentActivity() {
             val fullScreen by remember { derivedStateOf { state.fullScreen && runtime.widgets.openScreen == null } }
             val statusBar = LauncherStyle.style[Style.STATUS_BAR_SHOWN] && !fullScreen
             LaunchedEffect(statusBar) { showStatusBar(this@MainActivity, statusBar) }
+            val navigationBar = LauncherStyle.style[Style.NAVIGATION_BAR_SHOWN]
+            LaunchedEffect(navigationBar) { showNavigationBar(this@MainActivity, navigationBar) }
             val wallpaper = showsSystemWallpaper(runtime.launcherReady, runtime.presets.liveWallpaperActive)
             LaunchedEffect(wallpaper) {
                 if (wallpaper) {
