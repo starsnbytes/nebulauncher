@@ -64,9 +64,7 @@ a module folder; the OWL language is under
   palette, panels and dialogs, icons, key focus, the keyboard); `home/` is the
   home screen, the bar and its app list, folders and tiles; `settings/` the
   settings pages and first-run setup; `files/` Files and the editor;
-  `sharing/` sharing a widget as a link or QR code and opening shared widgets; `voice/` the Voice screen
-- `voice/`: what Voice runs on: its session with an agent, the agents' links,
-  speech to text (the phone's recognizer or Parakeet) and text to speech
+  `sharing/` sharing a widget as a link or QR code and opening shared widgets
 - `apps/`: the phone's Android apps, their shortcuts, usage and icon packs
 - `net/`: HTTPS with pinning, WebSocket, the local network
 - `storage/`: the launcher's own data directories (`LauncherData`) and the
@@ -312,22 +310,6 @@ focus-detach safeguard when Compose removes them. `widgets.android-frame` and
 `widgets.android-colors`, both on by default, control the tile frame and the
 API 31+ Material color overrides.
 
-## Speech
-
-`voice/Speech.kt` turns speech into text for Voice, the prompt bar and
-widgets' dictation. It listens with Parakeet (`Parakeet.kt`) when the user has
-downloaded it in the voice settings and the language is one of its 25;
-otherwise with the phone's recognizer: Google's on-device one first, then the
-default `RecognitionService`, then a "speak now" screen. Parakeet is NVIDIA's
-Parakeet TDT 0.6B v3 run by sherpa-onnx on the CPU: the launcher records the
-microphone itself, Silero VAD splits phrases and each is decoded whole, with
-the unfinished phrase decoded again for the live text. `ParakeetModel.kt`
-downloads its 670 MB (resumable, SHA-256 checked) into `noBackupFilesDir`.
-sherpa-onnx isn't on Maven: `scripts/fetch-sherpa.sh` builds its AAR from
-source into the gitignored `app/libs`, linked against onnxruntime's Android
-release. The model loads on a tap with the microphone
-already open, and stays loaded while Voice is in sight.
-
 ## Where to change what
 
 Each recipe lists what a complete change touches. Tests go next to the code
@@ -344,7 +326,7 @@ they cover, in `owl/src/test` or `app/src/test`.
   as `linux_agent_<id>` in every `strings_linux.xml`; an SVG in `art/icons/`,
   turned into PNGs by `scripts/make-icons.sh`; an `activity-alias` in
   `AndroidManifest.xml` so its window gets its own icon and label; a case in
-  `AgentsTest`. Voice talks to it only with an entry in `voice/AgentLink.kt`.
+  `AgentsTest`.
 - **OWL syntax, a node or a builtin**: the compiler in `lang/` (`Schema.kt`
   for what's allowed where, plus `SINCE` with the level, `Compiler.kt`,
   `Builtins.kt`); drawing in `widgets/render/`; state in

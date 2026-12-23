@@ -174,8 +174,6 @@ object LauncherStyle {
 
     val promptAgent get() = style[Style.BAR_AGENT]
 
-    val promptVoice get() = style[Style.BAR_VOICE]
-
     val promptFrost get() = style.resolved(Style.BAR_FROST)
 
     val promptGlass: Color get() = Palette.background.copy(alpha = style.resolved(Style.BAR_OPACITY).toFloat())

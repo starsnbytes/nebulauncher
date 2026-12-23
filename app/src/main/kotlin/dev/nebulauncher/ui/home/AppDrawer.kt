@@ -61,7 +61,6 @@ import dev.nebulauncher.apps.AndroidApp
 import dev.nebulauncher.apps.AndroidShortcut
 import dev.nebulauncher.Runtime
 import dev.nebulauncher.linux.LinuxApp
-import dev.nebulauncher.linux.VOICE_COMMAND
 import dev.nebulauncher.widgets.WidgetSpec
 import dev.nebulauncher.widgets.runtime.NotificationDots
 import dev.nebulauncher.ui.ClearTextButton

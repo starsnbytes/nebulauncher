@@ -75,18 +75,10 @@
     <string name="editor_recent_empty">編集したファイルがここに表示されます。</string>
     <string name="editor_new_file_hint">Linux 内のパス</string>
 
-    <string name="prompt_listening">聞き取り中…</string>
     <string name="prompt_hint_apps">アプリを開く…</string>
     <string name="prompt_hint_ask">アプリを開く、%1$s に聞く…</string>
     <string name="prompt_enter_ask">⏎ 聞く</string>
     <string name="prompt_agent">エージェント</string>
     <string name="prompt_manage_agents">"  エージェントを管理…"</string>
 
-    <string name="prompt_speech_no_recognizer">このスマートフォンには音声認識がありません</string>
-    <string name="prompt_speech_refused">このスマートフォンの音声認識は、ほかのアプリからの利用を許可していません</string>
-    <string name="prompt_speech_failed">音声認識に失敗しました（%1$d）</string>
-    <string name="prompt_speech_language">この言語では音声入力を利用できません</string>
-    <string name="prompt_speech_not_downloaded">この言語の音声データが、このスマートフォンにダウンロードされていません</string>
-    <string name="prompt_speech_mic_permission">マイクの権限が必要です</string>
-    <string name="prompt_speech_network">音声認識にはネットワーク接続が必要です</string>
 </resources>

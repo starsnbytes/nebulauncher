@@ -241,8 +241,6 @@
     <string name="licenses_use_bouncycastle">sprawdza podpis pobranego Linuksa</string>
     <string name="licenses_use_ghostty">silnik wbudowanego terminala</string>
     <string name="licenses_use_ghostty_part">część silnika wbudowanego terminala</string>
-    <string name="licenses_use_sherpa">rozpoznawanie mowy na urządzeniu do wprowadzania głosowego</string>
-    <string name="licenses_use_onnxruntime">silnik, na którym działa rozpoznawanie mowy na urządzeniu</string>
 <string name="linux_welcome_body">Motywy i tapety Omarchy, twoje aplikacje na Androida i widżety na ekranie głównym. Arch Linux dodaje aplikacje terminalowe i agentów kodujących, teraz lub później w ustawieniach.</string>
     <string name="linux_welcome_start_hint">Pobiera teraz tapetę motywu, a pozostałe motywy Omarchy (około 70 MB) w tle.</string>
     <string name="linux_welcome_getting">pobieranie: %1$s</string>

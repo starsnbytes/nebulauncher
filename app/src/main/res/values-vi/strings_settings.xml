@@ -35,7 +35,7 @@
     <string name="settings_local_network">mạng cục bộ</string>
     <string name="settings_local_network_subtitle">cho tiện ích và linux truy cập máy in, home assistant, …</string>
     <string name="settings_permissions">quyền</string>
-    <string name="settings_permissions_subtitle">micrô, vị trí, tệp, …</string>
+    <string name="settings_permissions_subtitle">vị trí, tệp, …</string>
 
     <!-- The permissions screen (ui/settings/PermissionsScreen.kt). Its rows reuse settings_local_network. -->
     <string name="permissions_title">quyền</string>
@@ -52,8 +52,6 @@
     <!-- %1$s is what uses the permission, like "the prompt bar's mic". -->
     <string name="permissions_on">bật · %1$s</string>
     <string name="permissions_off">tắt · %1$s</string>
-    <string name="permissions_mic">micrô</string>
-    <string name="permissions_mic_uses">micrô của thanh nhập, Giọng nói, tiện ích nghe âm thanh</string>
     <string name="permissions_location">vị trí</string>
     <string name="permissions_location_uses">gần đúng · tiện ích như thời tiết, khi đang hiện trên màn hình · tác nhân qua nebulauncher location</string>
     <string name="permissions_calendar">lịch</string>
@@ -121,8 +119,7 @@
     <string name="settings_store_unreachable">không kết nối được cửa hàng</string>
     <string name="settings_updates_held">đã chỉnh sửa nên không cập nhật ở đây: %1$s · cập nhật trong cửa hàng sẽ thay thế thay đổi của bạn</string>
     <string name="permissions_screen_agent">khóa màn hình và tác nhân</string>
-    <string name="permissions_screen_agent_uses">một dịch vụ hỗ trợ tiếp cận · chạm hai lần để khóa màn hình · tác nhân trong linux đọc màn hình, chụp màn hình, chạm và gõ trong các ứng dụng bạn cho phép · bong bóng giọng nói hiện trên các ứng dụng khác</string>
-    <string name="screen_agent_description">Cho phép Nebulauncher khóa màn hình khi bạn chạm hai lần vào màn hình chính hoặc một tiện ích yêu cầu. Cho các tác nhân lập trình trong Linux của Nebulauncher đọc màn hình, chụp màn hình, chạm và gõ trong một ứng dụng khi bạn cho phép, và hiện bong bóng giọng nói của Nebulauncher trên các ứng dụng khác trong khi trò chuyện. Khi tắt, danh sách ứng dụng đã cho phép sẽ bị xóa.</string>
+    <string name="permissions_screen_agent_uses">một dịch vụ hỗ trợ tiếp cận · chạm hai lần để khóa màn hình · tác nhân trong linux đọc màn hình, chụp màn hình, chạm và gõ trong các ứng dụng bạn cho phép</string>
     <string name="backup_title">sao lưu</string>
     <string name="backup_subtitle">xuất hoặc nhập màn hình chính, tiện ích và giao diện</string>
     <string name="backup_export">xuất</string>
@@ -148,7 +145,6 @@
     <string name="backup_part_style">giao diện</string>
     <string name="backup_part_style_about">diện mạo, cử chỉ, chủ đề và hình nền của bạn</string>
     <string name="backup_part_settings">cài đặt khác</string>
-    <string name="backup_part_settings_about">ngôn ngữ, giọng nói, trình chỉnh sửa</string>
     <string name="backup_import_about">thay những gì ở đây bằng nội dung trong tệp. các tiện ích khác của bạn vẫn còn. không thể hoàn tác: muốn giữ những gì đang có, hãy xuất trước. launcher khởi động lại và các ứng dụng linux đang mở sẽ đóng.</string>
     <string name="backup_imported_todo">nếu đây là bản cài mới, hãy thiết lập lại: quyền, nebulauncher làm ứng dụng màn hình chính, thư mục điện thoại, hình nền động, linux, thiết bị đã kết nối, lối tắt ứng dụng đã ghim, và mật khẩu cùng khóa trong tiện ích nếu bạn chưa nhập chúng.</string>
     <string name="backup_left_out_with_keys">không có trong tệp: linux và mọi thứ bên trong, thiết bị đã kết nối. gỡ cài đặt launcher sẽ xóa chúng.</string>

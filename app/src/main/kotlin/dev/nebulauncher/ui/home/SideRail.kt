@@ -271,7 +271,6 @@ private fun PromptRail(
     val linux = linuxPhase(runtime) == LinuxPhase.Installed
     val agent = runtime.agents.default
     val asks = LauncherStyle.promptAgent
-    val opensVoice = rememberOpensVoice(runtime, agent, offered = linux && asks && LauncherStyle.promptVoice)
     val height = LauncherStyle.promptHeight
     val hints =
         listOfNotNull(
@@ -306,17 +305,6 @@ private fun PromptRail(
                 }
                 Box(Modifier.padding(top = 2.dp).size(10.dp, line * 0.8f).background(Palette.accent))
             }
-        }
-        if (LauncherStyle.promptVoice) {
-            Box(
-                Modifier
-                    .size(height)
-                    .clickable {
-                        state.promptRequest = PromptRequest.Listen
-                        state.open()
-                    },
-                contentAlignment = Alignment.Center,
-            ) { if (opensVoice) VoiceIcon(Palette.foreground) else MicIcon(Palette.foreground) }
         }
     }
 }

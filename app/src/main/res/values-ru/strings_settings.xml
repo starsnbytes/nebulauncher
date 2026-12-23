@@ -34,7 +34,7 @@
     <string name="settings_local_network">локальная сеть</string>
     <string name="settings_local_network_subtitle">доступ виджетов и linux к принтеру, home assistant, …</string>
     <string name="settings_permissions">разрешения</string>
-    <string name="settings_permissions_subtitle">микрофон, местоположение, файлы, …</string>
+    <string name="settings_permissions_subtitle">местоположение, файлы, …</string>
 
     <string name="permissions_title">разрешения</string>
     <string name="permissions_folders_title">папки телефона</string>
@@ -47,8 +47,6 @@
     <string name="permissions_note">виджеты и агенты могут пользоваться всем, что здесь включено. переключателями управляет android: включение запрашивает разрешение, а выключение открывает настройки android</string>
     <string name="permissions_on">вкл · %1$s</string>
     <string name="permissions_off">выкл · %1$s</string>
-    <string name="permissions_mic">микрофон</string>
-    <string name="permissions_mic_uses">микрофон в строке ввода, Голос, виджеты, которые слушают</string>
     <string name="permissions_location">местоположение</string>
     <string name="permissions_location_uses">приблизительное · виджеты вроде погоды, пока они на экране · агенты через nebulauncher location</string>
     <string name="permissions_calendar">календарь</string>
@@ -112,8 +110,7 @@
     <string name="settings_store_unreachable">не удалось связаться с магазином</string>
     <string name="settings_updates_held">изменены, поэтому здесь не обновляются: %1$s · обновление через магазин заменит ваши правки</string>
     <string name="permissions_screen_agent">блокировка экрана и агенты</string>
-    <string name="permissions_screen_agent_uses">служба специальных возможностей · двойное касание блокирует экран · агенты в linux читают экран, делают скриншоты, нажимают и печатают в разрешённых вами приложениях · пузырь голоса появляется поверх других приложений</string>
-    <string name="screen_agent_description">Позволяет Nebulauncher блокировать экран при двойном касании главного экрана или по запросу виджета. Позволяет ИИ-агентам в Linux Nebulauncher читать экран, делать скриншоты, нажимать и печатать в приложении, когда вы его разрешите, и во время разговора показывает пузырь голоса Nebulauncher поверх других приложений. При выключении разрешённые приложения забываются.</string>
+    <string name="permissions_screen_agent_uses">служба специальных возможностей · двойное касание блокирует экран · агенты в linux читают экран, делают скриншоты, нажимают и печатают в разрешённых вами приложениях</string>
     <string name="backup_title">резервная копия</string>
     <string name="backup_subtitle">экспорт и импорт главного экрана, виджетов и оформления</string>
     <string name="backup_export">экспорт</string>
@@ -139,7 +136,6 @@
     <string name="backup_part_style">оформление</string>
     <string name="backup_part_style_about">внешний вид, жесты, ваши темы и фоны</string>
     <string name="backup_part_settings">другие настройки</string>
-    <string name="backup_part_settings_about">язык, голос, редактор</string>
     <string name="backup_import_about">заменяет то, что здесь есть, содержимым файла. остальные ваши виджеты останутся. это нельзя отменить: чтобы сохранить текущее, сначала экспортируйте его. лаунчер перезапустится, открытые приложения linux закроются.</string>
     <string name="backup_imported_todo">если это новая установка, настройте заново: разрешения, nebulauncher как главный экран, папки телефона, живые обои, linux, подключённые устройства, закреплённые ярлыки, а также пароли и ключи в виджетах, если вы их не импортировали.</string>
     <string name="backup_left_out_with_keys">не входит в файл: linux и всё в нём, подключённые устройства. при удалении лаунчера они стираются.</string>

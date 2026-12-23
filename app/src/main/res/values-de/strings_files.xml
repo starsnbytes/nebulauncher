@@ -77,18 +77,10 @@
     <string name="editor_recent_empty">Dateien, die du bearbeitest, erscheinen hier.</string>
     <string name="editor_new_file_hint">ein pfad in Linux</string>
 
-    <string name="prompt_listening">hört zu…</string>
     <string name="prompt_hint_apps">app öffnen…</string>
     <string name="prompt_hint_ask">app öffnen oder %1$s fragen…</string>
     <string name="prompt_enter_ask">⏎ fragen</string>
     <string name="prompt_agent">agent</string>
     <string name="prompt_manage_agents">"  agenten verwalten…"</string>
 
-    <string name="prompt_speech_no_recognizer">keine spracherkennung auf diesem smartphone</string>
-    <string name="prompt_speech_refused">die spracherkennung des smartphones lässt andere apps nicht ran</string>
-    <string name="prompt_speech_failed">spracherkennung hat nicht geklappt (%1$d)</string>
-    <string name="prompt_speech_language">spracheingabe gibt\'s in dieser sprache nicht</string>
-    <string name="prompt_speech_not_downloaded">spracheingabe für diese sprache ist auf diesem smartphone nicht geladen</string>
-    <string name="prompt_speech_mic_permission">mikrofon-berechtigung fehlt</string>
-    <string name="prompt_speech_network">spracherkennung braucht eine netzwerkverbindung</string>
 </resources>

@@ -115,7 +115,6 @@ internal val SINCE =
         mapOf("ripple" to 14) +
         mapOf(PANEL_KEYBOARD to 15) +
         mapOf("pickImages" to 15) +
-        listOf("android.speech", "speech").associateWith { 15 } +
         mapOf("android.power" to 15) +
         mapOf(STRINGS_DECL to 16, "lang" to 16) +
         mapOf("onPull" to 17) +
@@ -136,7 +135,6 @@ internal val SINCE =
         mapOf(HAPTIC_STRENGTH to 23) +
         listOf(STRIP_FILE, "android.strip", "Row.scroll").associateWith { 24 } +
         mapOf("volume(\"request\")" to 25) +
-        mapOf("appAction(\"voice\")" to 26) +
         mapOf("Input.font" to 29) +
         listOf("android.calls", "calls").associateWith { 29 } +
         mapOf("paste" to 29) +
@@ -268,16 +266,14 @@ internal val HANDLER_KINDS =
 
 internal val TRIGGER_PARAMS = mapOf("on" to listOf("value", "old"))
 
-val SPEECH_ANYWHERE = setOf("stop", "cancel")
-
 /** Asked for only from a tap, never a press or a trigger: the compiler and WidgetInstance both check. */
-val BAR_ANYWHERE = setOf("set", "clear", "release", "cancel")
+val BAR_ANYWHERE = setOf("set", "clear")
 
 internal val BAR_PRESS = setOf("submit", "focus")
 
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps", "brightness")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "wifi", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar", "acceleration", "environment", "compass", "steps")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "wifi", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar", "acceleration", "environment", "compass", "steps")
 
 internal class Words(
     val words: Set<String>,
@@ -341,9 +337,8 @@ internal val ACTION_WORDS =
         "haptic" to setOf("light", "medium", "strong").let { Words(it, "haptic takes ${it.joinToString()}, or nothing for medium") },
         // Android's panel (a sheet over home) where it has one, else its settings screen.
         "settings" to SETTINGS_PAGES.let { Words(it, "settings takes ${it.joinToString()}") },
-        "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "voice", "share").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
+        "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "share").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
         "workApps" to setOf("pause", "resume", "toggle").let { Words(it, "workApps takes ${it.joinToString()}") },
-        "speech" to setOf("start", "stop", "toggle", "cancel").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
         "latch" to KeyNames.latches.toSet().let { Words(it, "latch takes ${it.joinToString()}, and optionally once, locked or off") },
         "location" to setOf("request").let { Words(it, "location takes request; where the phone is is in source x = android.location") },
         "steps" to setOf("request").let { Words(it, "steps takes request; the steps are in source x = android.steps") },
@@ -380,7 +375,7 @@ internal val ACTION_WORDS =
             ),
         "web" to setOf("back", "forward", "reload", "stop").let { Words(it, "web takes ${it.joinToString()}") },
         "bar" to
-            setOf("submit", "clear", "focus", "listen", "hold", "release", "cancel", "agents", "voice").let { plain ->
+            setOf("submit", "clear", "focus", "agents").let { plain ->
                 Words(
                     plain + "set",
                     "bar takes set, ${plain.joinToString()}; what it shows is in source b = android.bar and query",

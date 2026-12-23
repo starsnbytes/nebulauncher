@@ -1,13 +1,11 @@
 bar "prompt bar" {
   // The launcher's own prompt bar written in owl, to start a bar of your own from: the agent's name with its menu, the
-  // field with its hint, a clear button, what Enter does, and the microphone (tap to listen, hold to talk and send).
+  // field with its hint, a clear button, and what Enter does.
   // Move it up into the widgets folder and set bar.file = "bar.owl" in style.toml to use it.
-  meta { description: "The launcher's prompt bar written in owl: the agent and its menu, the field, clear, Enter and the microphone"; version: "1.0"; license: "MIT"; category: "system"; owl: 34 }
-  // The hint, the agent, whether there's a microphone, and what's heard while listening.
+  meta { description: "The launcher's prompt bar written in owl: the agent and its menu, the field, clear and Enter"; version: "1.0"; license: "MIT"; category: "system"; owl: 34 }
+  // The hint and the agent.
   source b = android.bar
-  // While listening, the field shows what's heard so far.
-  let shown = b.listening ? b.heard : query
-  let typing = query != "" && !b.listening
+  let typing = query != ""
 
   Row {
     fill: width
@@ -28,10 +26,10 @@ bar "prompt bar" {
     // The bar's text lives in query: the field shows it and hands every change back at once, so nothing typed is lost.
     Input {
       weight: 1
-      text: shown
+      text: query
       placeholder: b.hint
       fontSize: b.textSize
-      color: b.listening ? accent : foreground
+      color: foreground
       underline: false
       onChange: bar("set", value)
       onSubmit: bar("submit")
@@ -42,35 +40,6 @@ bar "prompt bar" {
     if typing && trim(query) != "" && b.enter != "" {
       Text { text: b.enter; color: accent; padding: [10, 6]; onTap: bar("submit") }
     }
-    if b.voice {
-      // A tap listens (or opens Voice for an agent that talks back); holding talks until the finger lifts, then sends.
-      Box {
-        size: b.height
-        align: center
-        background: b.listening ? red : transparent
-        onTap: bar("listen")
-        onLongPress: bar("hold")
-        onRelease: bar("release")
-        Canvas {
-          size: 22
-          let u = width / 24
-          let ink = b.listening ? background : foreground
-          if b.opensVoice && !b.listening {
-            line(4.5 * u, 10 * u, 4.5 * u, 14 * u, stroke: ink, width: 2.4 * u, cap: round)
-            line(8.25 * u, 7 * u, 8.25 * u, 17 * u, stroke: ink, width: 2.4 * u, cap: round)
-            line(12 * u, 3.5 * u, 12 * u, 20.5 * u, stroke: ink, width: 2.4 * u, cap: round)
-            line(15.75 * u, 7 * u, 15.75 * u, 17 * u, stroke: ink, width: 2.4 * u, cap: round)
-            line(19.5 * u, 10 * u, 19.5 * u, 14 * u, stroke: ink, width: 2.4 * u, cap: round)
-          } else {
-            rect(9 * u, 2 * u, 6 * u, 12 * u, radius: 3 * u, stroke: ink, width: 2 * u)
-            arc(12 * u, 12 * u, 7 * u, 90, 180, stroke: ink, width: 2 * u, cap: round)
-            line(12 * u, 19 * u, 12 * u, 22 * u, stroke: ink, width: 2 * u, cap: round)
-            line(8 * u, 22 * u, 16 * u, 22 * u, stroke: ink, width: 2 * u, cap: round)
-          }
-        }
-      }
-    } else {
-      Spacer { width: 10 }
-    }
+    Spacer { width: 10 }
   }
 }

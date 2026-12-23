@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">編集</string>
-    <string name="home_edit_by_voice">音声で編集</string>
     <string name="home_share">共有</string>
     <string name="home_remove">削除</string>
 
@@ -74,5 +73,4 @@
     <string name="home_news_hours">時間</string>
     <string name="home_news_minutes">分</string>
     <string name="home_news_seconds">秒</string>
-    <string name="home_back_to_voice">Voice に戻る</string>
 </resources>

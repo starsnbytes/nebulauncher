@@ -215,7 +215,6 @@
     <string name="style_bar_height">wysokość</string>
     <string name="style_text_size">rozmiar tekstu</string>
     <string name="style_bar_agent">pytaj agenta</string>
-    <string name="style_bar_voice">głos</string>
     <string name="style_border">kolor ramki</string>
     <string name="style_color_theme">motyw</string>
     <string name="style_bar_follows">nieprzezroczystość, matowe szkło, ramka i rogi są jak w widżetach, dopóki ich tu nie zmienisz</string>

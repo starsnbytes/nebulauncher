@@ -339,15 +339,6 @@ class WidgetServices(
 
     override fun androidImage(src: String) = media.art(src) ?: notifications.art(src)
 
-    override fun speechUpdates(owner: Any) = runtime.dictation.updates(owner)
-
-    override fun speech(
-        owner: Any,
-        word: String,
-    ) = runtime.dictation.act(owner, word)
-
-    override fun heard(owner: Any) = runtime.dictation.heard(owner)
-
     private fun profileKind(user: UserHandle): String? =
         if (user == Process.myUserHandle()) null else profileKind(context.getSystemService(UserManager::class.java).getSerialNumberForUser(user))
 
@@ -544,10 +535,7 @@ class WidgetServices(
             },
         )
 
-    private fun appValue(
-        hit: AppHit,
-        voice: Boolean,
-    ): Value {
+    private fun appValue(hit: AppHit): Value {
         val dot = hit.hasDot
         val tone = appIconOf(runtime, hit.key, false)?.let(::toneOfIconAt32px)
         return Obj(
@@ -564,7 +552,7 @@ class WidgetServices(
                 "paused" to bool(hit.paused(runtime)),
                 "hasIcon" to bool(appIconOf(runtime, hit.key, LauncherStyle.monochromeIcons) != null),
                 "initials" to Str(initials(hit.label)),
-                "actions" to Lst(hit.actionWords(voice = voice).map(::Str)),
+                "actions" to Lst(hit.actionWords().map(::Str)),
                 "score" to Num(Math.round(runtime.usage.score(hit.key) * 10.0) / 10.0),
                 "last" to (runtime.usage.last(hit.key)?.let { Num((it / 1000).toDouble()) } ?: Null),
                 "color" to (tone?.let { Col(null, it.argb) } ?: Null),
@@ -576,10 +564,9 @@ class WidgetServices(
 
     private fun strip(): Value {
         val apps = if (runtime.appsListed) recentApps(runtime, STRIP_APPS) else emptyList()
-        val voice = LauncherStyle.promptVoice && runtime.voice.canTalk
         return Obj(
             mapOf(
-                "apps" to Lst(apps.map { appValue(it, voice) }),
+                "apps" to Lst(apps.map(::appValue)),
                 "vertical" to bool(runtime.widgets.stripVertical),
                 "monochrome" to bool(LauncherStyle.monochromeIcons),
                 "bare" to bool(LauncherStyle.bareAppIcons),
@@ -594,8 +581,7 @@ class WidgetServices(
             runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + linuxHits(runtime) +
                 apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { !it.work }.map { AppHit.Android(it) } +
                 apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { it.work }.map { AppHit.Android(it) }
-        val voice = LauncherStyle.promptVoice && runtime.voice.canTalk
-        val list = hits.take(Builtins.MAX_LIST).map { appValue(it, voice) }
+        val list = hits.take(Builtins.MAX_LIST).map(::appValue)
         val work = if (apps.workProfiles.isEmpty()) Null else Obj(mapOf("paused" to bool(apps.workProfiles.any { apps.paused(it) })))
         return Obj(mapOf("apps" to Lst(list), "linux" to Str(linuxWord(runtime.bootstrap.state.value)), "monochrome" to bool(LauncherStyle.monochromeIcons), "work" to work, "updates" to Num((runtime.updates.pending?.count ?: 0).toDouble()), "ask" to bool(LauncherStyle.promptAgent)))
     }

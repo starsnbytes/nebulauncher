@@ -2,8 +2,7 @@
 <resources>
     <!-- A selected tile's edit bar, and the drawer's long-press menu. -->
     <string name="home_edit">chỉnh sửa</string>
-    <!-- Beside edit on a selected tile and in the drawer's long-press menu: Voice, to say what to change. -->
-    <string name="home_edit_by_voice">chỉnh sửa bằng giọng nói</string>
+
     <string name="home_share">chia sẻ</string>
     <string name="home_remove">gỡ</string>
 
@@ -99,5 +98,4 @@
     <string name="home_news_hours">giờ</string>
     <string name="home_news_minutes">phút</string>
     <string name="home_news_seconds">giây</string>
-    <string name="home_back_to_voice">quay lại giọng nói</string>
 </resources>

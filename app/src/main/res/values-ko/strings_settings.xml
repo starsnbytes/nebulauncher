@@ -35,7 +35,7 @@
     <string name="settings_local_network">로컬 네트워크</string>
     <string name="settings_local_network_subtitle">위젯과 Linux가 프린터, Home Assistant 등에 연결하도록 허용</string>
     <string name="settings_permissions">권한</string>
-    <string name="settings_permissions_subtitle">마이크, 위치, 파일 등</string>
+    <string name="settings_permissions_subtitle">위치, 파일 등</string>
 
     <!-- The permissions screen (ui/settings/PermissionsScreen.kt). Its rows reuse settings_local_network. -->
     <string name="permissions_title">권한</string>
@@ -52,8 +52,6 @@
     <!-- %1$s is what uses the permission, like "the prompt bar's mic". -->
     <string name="permissions_on">사용 · %1$s</string>
     <string name="permissions_off">사용 안함 · %1$s</string>
-    <string name="permissions_mic">마이크</string>
-    <string name="permissions_mic_uses">프롬프트 바의 마이크, 음성, 듣는 위젯</string>
     <string name="permissions_location">위치</string>
     <string name="permissions_location_uses">대략적인 위치 · 화면에 표시된 날씨 등의 위젯 · nebulauncher location을 사용하는 에이전트</string>
     <string name="permissions_calendar">캘린더</string>
@@ -122,8 +120,7 @@
     <string name="settings_store_unreachable">스토어에 연결할 수 없습니다</string>
     <string name="settings_updates_held">수정된 위젯이라 여기에서 업데이트하지 않음: %1$s · 스토어에서 업데이트하면 변경사항이 대체됩니다</string>
     <string name="permissions_screen_agent">화면 잠금과 에이전트</string>
-    <string name="permissions_screen_agent_uses">접근성 서비스 · 두 번 탭하면 화면이 잠깁니다 · Linux의 에이전트가 화면을 읽고 스크린샷을 찍으며, 허용한 앱에서 탭하고 입력합니다 · 음성 버블이 다른 앱 위에 표시됩니다</string>
-    <string name="screen_agent_description">홈을 두 번 탭하거나 위젯이 요청하면 Nebulauncher가 화면을 잠글 수 있게 합니다. Nebulauncher Linux의 코딩 에이전트가 화면을 읽고 스크린샷을 찍으며, 허용한 앱에서 탭하고 입력할 수 있게 하고, 대화 중에는 Nebulauncher 음성 버블을 다른 앱 위에 표시합니다. 끄면 허용한 앱 목록이 지워집니다.</string>
+    <string name="permissions_screen_agent_uses">접근성 서비스 · 두 번 탭하면 화면이 잠깁니다 · Linux의 에이전트가 화면을 읽고 스크린샷을 찍으며, 허용한 앱에서 탭하고 입력합니다</string>
     <string name="backup_title">백업</string>
     <string name="backup_subtitle">홈, 위젯, 스타일 내보내기 또는 가져오기</string>
     <string name="backup_export">내보내기</string>
@@ -149,7 +146,6 @@
     <string name="backup_part_style">스타일</string>
     <string name="backup_part_style_about">모양, 동작, 내 테마와 배경</string>
     <string name="backup_part_settings">기타 설정</string>
-    <string name="backup_part_settings_about">언어, 음성, 편집기</string>
     <string name="backup_import_about">이곳의 내용을 파일의 내용으로 바꿉니다. 다른 위젯은 남아 있습니다. 되돌릴 수 없으니 지금 것을 남기려면 먼저 내보내세요. 런처가 다시 시작되고 열린 Linux 앱은 닫힙니다.</string>
     <string name="backup_imported_todo">새로 설치한 경우 다시 설정하세요: 권한, 홈 앱(Nebulauncher), 휴대전화 폴더, 라이브 배경화면, Linux, 연결된 기기, 고정된 바로가기, 가져오지 않았다면 위젯의 비밀번호와 키.</string>
     <string name="backup_left_out_with_keys">파일에 없는 것: Linux와 그 안의 모든 것, 연결된 기기. 런처를 제거하면 삭제됩니다.</string>

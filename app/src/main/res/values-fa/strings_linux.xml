@@ -235,8 +235,6 @@
     <string name="licenses_use_bouncycastle">امضای دانلود Linux را بررسی می‌کند</string>
     <string name="licenses_use_ghostty">موتور ترمینال داخلی</string>
     <string name="licenses_use_ghostty_part">بخشی از موتور ترمینال داخلی</string>
-    <string name="licenses_use_sherpa">تشخیص گفتار روی دستگاه برای ورودی صوتی</string>
-    <string name="licenses_use_onnxruntime">موتوری که تشخیص گفتار روی دستگاه روی آن اجرا می‌شود</string>
 <string name="linux_welcome_body">پوسته‌ها و پس‌زمینه‌های Omarchy، برنامه‌های Android شما و ابزارک‌های صفحه اصلی. Arch Linux برنامه‌های ترمینال و عامل‌های برنامه‌نویسی را هم اضافه می‌کند؛ همین حالا یا بعداً در تنظیمات.</string>
     <string name="linux_welcome_start_hint">تصویر پس‌زمینه این پوسته همین حالا بارگیری می‌شود و بقیه پوسته‌های Omarchy (حدود 70 MB) بعد از آن، پشت صحنه.</string>
     <string name="linux_welcome_getting">در حال دریافت ⁨%1$s⁩</string>

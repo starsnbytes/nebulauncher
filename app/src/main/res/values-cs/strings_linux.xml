@@ -180,8 +180,6 @@
     <string name="licenses_use_bouncycastle">kontroluje podpis staženého Linuxu</string>
     <string name="licenses_use_ghostty">jádro vestavěného terminálu</string>
     <string name="licenses_use_ghostty_part">součást jádra vestavěného terminálu</string>
-    <string name="licenses_use_sherpa">rozpoznávání řeči v zařízení pro hlasový vstup</string>
-    <string name="licenses_use_onnxruntime">engine, na kterém běží rozpoznávání řeči v zařízení</string>
 <string name="linux_welcome_body">Motivy a tapety Omarchy, vaše aplikace pro Android a widgety na ploše. Arch Linux přidá terminálové aplikace a programovací agenty, hned nebo později v nastavení.</string>
     <string name="linux_welcome_start_hint">Teď se stáhne tapeta motivu a na pozadí další motivy Omarchy (asi 70 MB).</string>
     <string name="linux_welcome_getting">stahuje se %1$s</string>

@@ -82,7 +82,6 @@ fun PermissionsScreen(
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    val askMic = rememberAskPermission(Manifest.permission.RECORD_AUDIO, then = answered)
     val askLocation = rememberAskPermission(Manifest.permission.ACCESS_COARSE_LOCATION, then = answered)
     val askCalendar = rememberAskPermission(Manifest.permission.READ_CALENDAR, then = answered)
     val askSteps = rememberAskPermission(Manifest.permission.ACTIVITY_RECOGNITION, then = answered)
@@ -104,13 +103,6 @@ fun PermissionsScreen(
         val notifications = context.getSystemService(NotificationManager::class.java)
         val rows =
             listOfNotNull(
-                Permission(
-                    R.string.permissions_mic,
-                    stringResource(R.string.permissions_mic_uses),
-                    context.hasPermission(Manifest.permission.RECORD_AUDIO),
-                    askMic,
-                    appDetails,
-                ),
                 Permission(
                     R.string.permissions_location,
                     stringResource(R.string.permissions_location_uses),

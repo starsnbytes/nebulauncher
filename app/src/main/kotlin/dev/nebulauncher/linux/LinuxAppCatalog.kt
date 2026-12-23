@@ -112,7 +112,7 @@ class LinuxAppCatalog(
     }
 }
 
-private val PIXEL_TILES = listOf("files", "editor", "voice", "omaterminal").associate { bundledIcon(it) to "app-$it" }
+private val PIXEL_TILES = listOf("files", "editor", "omaterminal").associate { bundledIcon(it) to "app-$it" }
 
 private const val TILE_PLATE = 0xFF1A1B26.toInt()
 

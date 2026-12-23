@@ -75,17 +75,9 @@
     <string name="editor_recent">legutóbbiak</string>
     <string name="editor_recent_empty">Itt jelennek meg a szerkesztett fájlok.</string>
     <string name="editor_new_file_hint">egy útvonal a Linuxban</string>
-    <string name="prompt_listening">figyelek…</string>
     <string name="prompt_hint_apps">alkalmazás megnyitása…</string>
     <string name="prompt_hint_ask">nyiss meg egy appot, vagy kérdezz: %1$s…</string>
     <string name="prompt_enter_ask">⏎ kérdezés</string>
     <string name="prompt_agent">ügynök</string>
     <string name="prompt_manage_agents">"  ügynökök kezelése…"</string>
-    <string name="prompt_speech_no_recognizer">nincs beszédfelismerő ezen a telefonon</string>
-    <string name="prompt_speech_refused">a telefon beszédfelismerőjét más alkalmazások nem használhatják</string>
-    <string name="prompt_speech_failed">a beszédfelismerés nem sikerült (%1$d)</string>
-    <string name="prompt_speech_language">a beszédfelismerés ezen a nyelven nem érhető el</string>
-    <string name="prompt_speech_not_downloaded">ennek a nyelvnek a beszédfelismerése nincs letöltve erre a telefonra</string>
-    <string name="prompt_speech_mic_permission">mikrofonengedély szükséges</string>
-    <string name="prompt_speech_network">a beszédfelismeréshez hálózati kapcsolat szükséges</string>
 </resources>

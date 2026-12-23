@@ -26,7 +26,6 @@ Arch Linux ARM system next to your phone apps. No root needed.
 - 🐧 **Linux, optional**: pacman and the AUR, Linux apps in their own windows, terminal widgets, a file manager, GPU
   acceleration on Mali and Adreno 6xx+
 - 🤖 **Coding agents**: the bar sends a prompt to Claude Code, Codex, Copilot, opencode and others
-- 🎙️ **Voice**: hold the mic and talk to your agent
 - 🔒 No account, no ads, no tracking
 
 📱 Needs an arm64 phone with Android 10 or newer.
@@ -36,7 +35,6 @@ Arch Linux ARM system next to your phone apps. No root needed.
 ```sh
 ./scripts/fetch-proot.sh                       # proot, needs bsdtar and python3
 ./scripts/fetch-ghostty-vt.sh                  # the built-in terminal, needs the NDK
-JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh   # speech recognition, needs unzip
 ./gradlew :app:assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```

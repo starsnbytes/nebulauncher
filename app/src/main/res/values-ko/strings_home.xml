@@ -2,8 +2,7 @@
 <resources>
     <!-- A selected tile's edit bar, and the drawer's long-press menu. -->
     <string name="home_edit">수정</string>
-    <!-- Beside edit on a selected tile and in the drawer's long-press menu: Voice, to say what to change. -->
-    <string name="home_edit_by_voice">음성으로 수정</string>
+
     <string name="home_share">공유</string>
     <string name="home_remove">삭제</string>
 
@@ -99,5 +98,4 @@
     <string name="home_news_hours">시간</string>
     <string name="home_news_minutes">분</string>
     <string name="home_news_seconds">초</string>
-    <string name="home_back_to_voice">음성으로 돌아가기</string>
 </resources>

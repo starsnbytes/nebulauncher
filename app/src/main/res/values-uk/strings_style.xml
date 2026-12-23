@@ -182,7 +182,6 @@
     <string name="style_bar_height">висота</string>
     <string name="style_text_size">розмір тексту</string>
     <string name="style_bar_agent">питати агента</string>
-    <string name="style_bar_voice">голос</string>
     <string name="style_border">колір рамки</string>
     <string name="style_color_theme">тема</string>
     <string name="style_bar_follows">щільність, матове скло, рамка й кути як у віджетів, доки їх тут не змінено</string>

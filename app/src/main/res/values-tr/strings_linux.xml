@@ -189,8 +189,6 @@
     <string name="licenses_use_bouncycastle">Linux indirmesinin imzasını denetler</string>
     <string name="licenses_use_ghostty">yerleşik terminalin motoru</string>
     <string name="licenses_use_ghostty_part">yerleşik terminal motorunun parçası</string>
-    <string name="licenses_use_sherpa">sesli giriş için cihaz üzerinde konuşma tanıma</string>
-    <string name="licenses_use_onnxruntime">cihaz üzerindeki konuşma tanımanın çalıştığı motor</string>
 <string name="linux_welcome_body">Omarchy’nin temaları ve duvar kâğıtları, Android uygulamaların ve ana ekran widget’ları. Arch Linux terminal uygulamaları ve kodlama ajanları ekler; şimdi ya da daha sonra ayarlardan.</string>
     <string name="linux_welcome_start_hint">Temanın duvar kâğıdını şimdi, Omarchy’nin diğer temalarını (yaklaşık 70 MB) arka planda indirir.</string>
     <string name="linux_welcome_getting">%1$s indiriliyor</string>

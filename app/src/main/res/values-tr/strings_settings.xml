@@ -32,7 +32,7 @@
     <string name="settings_local_network">yerel ağ</string>
     <string name="settings_local_network_subtitle">widget’lar ve linux yazıcına, home assistant’a, … erişebilsin</string>
     <string name="settings_permissions">izinler</string>
-    <string name="settings_permissions_subtitle">mikrofon, konum, dosyalar, …</string>
+    <string name="settings_permissions_subtitle">konum, dosyalar, …</string>
 
     <string name="permissions_title">izinler</string>
     <string name="permissions_folders_title">telefon klasörleri</string>
@@ -45,8 +45,6 @@
     <string name="permissions_note">widget’lar ve ajanlar burada açık olan her şeyi kullanabilir. anahtarlar android’de: açmak izin ister, kapatmak android’in ilgili ayarlarını açar</string>
     <string name="permissions_on">açık · %1$s</string>
     <string name="permissions_off">kapalı · %1$s</string>
-    <string name="permissions_mic">mikrofon</string>
-    <string name="permissions_mic_uses">giriş çubuğunun mikrofonu, Ses, dinleyen widget’lar</string>
     <string name="permissions_location">konum</string>
     <string name="permissions_location_uses">yaklaşık · hava durumu gibi widget’lar, ekrandayken · nebulauncher location ile ajanlar</string>
     <string name="permissions_calendar">takvim</string>
@@ -110,8 +108,7 @@
     <string name="settings_store_unreachable">mağazaya ulaşılamadı</string>
     <string name="settings_updates_held">düzenlendiği için burada güncellenmedi: %1$s · birini mağazadan güncellersen değişikliklerin silinir</string>
     <string name="permissions_screen_agent">ekran kilidi ve ajanlar</string>
-    <string name="permissions_screen_agent_uses">bir erişilebilirlik hizmeti · çift dokunma ekranı kilitler · linux’taki ajanlar ekranı okur, ekran görüntüsü alır, izin verdiğin uygulamalarda dokunur ve yazar · ses baloncuğu diğer uygulamaların üstünde görünür</string>
-    <string name="screen_agent_description">Ana ekrana çift dokunduğunda veya bir widget istediğinde Nebulauncher’ın ekranı kilitlemesini sağlar. Nebulauncher’ın Linux’undaki kodlama ajanlarının ekranı okumasına, ekran görüntüsü almasına ve izin verdiğin bir uygulamada dokunup yazmasına izin verir; konuşma sırasında Nebulauncher’ın ses baloncuğunu diğer uygulamaların üstünde gösterir. Kapatınca izin verilen uygulamalar unutulur.</string>
+    <string name="permissions_screen_agent_uses">bir erişilebilirlik hizmeti · çift dokunma ekranı kilitler · linux’taki ajanlar ekranı okur, ekran görüntüsü alır, izin verdiğin uygulamalarda dokunur ve yazar</string>
     <string name="backup_title">yedekleme</string>
     <string name="backup_subtitle">ana ekranı, widget’ları ve görünümü dışa veya içe aktar</string>
     <string name="backup_export">dışa aktar</string>
@@ -137,7 +134,6 @@
     <string name="backup_part_style">görünüm</string>
     <string name="backup_part_style_about">görünüm, hareketler, kendi temaların ve duvar kâğıtların</string>
     <string name="backup_part_settings">diğer ayarlar</string>
-    <string name="backup_part_settings_about">dil, ses, düzenleyici</string>
     <string name="backup_import_about">buradakileri dosyadakilerle değiştirir. diğer widget’ların kalır. geri alınamaz: elindekileri korumak için önce dışa aktar. başlatıcı yeniden başlar, açık linux uygulamaları kapanır.</string>
     <string name="backup_imported_todo">bu yeni bir kurulumsa şunları yeniden ayarla: izinler, ana ekran uygulaması olarak nebulauncher, telefon klasörleri, canlı duvar kâğıdı, linux, bağlı cihazlar, sabitlenmiş kısayollar ve içe aktarmadıysan widget’lardaki parolalar ve anahtarlar.</string>
     <string name="backup_left_out_with_keys">dosyada yok: linux ve içindeki her şey, bağlı cihazlar. başlatıcı kaldırılınca silinirler.</string>

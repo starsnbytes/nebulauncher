@@ -232,8 +232,6 @@
     <string name="licenses_use_bouncycastle">Linux 다운로드의 서명 확인</string>
     <string name="licenses_use_ghostty">내장 터미널의 엔진</string>
     <string name="licenses_use_ghostty_part">내장 터미널 엔진의 일부</string>
-    <string name="licenses_use_sherpa">음성 입력을 위한 기기 내 음성 인식</string>
-    <string name="licenses_use_onnxruntime">기기 내 음성 인식이 실행되는 엔진</string>
 <string name="linux_welcome_body">Omarchy의 테마와 배경화면, Android 앱, 홈 화면 위젯을 제공합니다. Arch Linux를 설치하면 터미널 앱과 코딩 에이전트도 쓸 수 있으며, 지금 또는 나중에 설정에서 설치할 수 있습니다.</string>
     <string name="linux_welcome_start_hint">테마의 배경화면은 지금, Omarchy의 다른 테마(약 70 MB)는 백그라운드에서 다운로드합니다.</string>
     <string name="linux_welcome_getting">%1$s 가져오는 중</string>

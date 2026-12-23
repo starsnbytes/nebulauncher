@@ -192,8 +192,6 @@
     <string name="licenses_use_bouncycastle">verifica la firma del download di Linux</string>
     <string name="licenses_use_ghostty">motore del terminale integrato</string>
     <string name="licenses_use_ghostty_part">parte del motore del terminale integrato</string>
-    <string name="licenses_use_sherpa">riconoscimento vocale sul dispositivo per l’input vocale</string>
-    <string name="licenses_use_onnxruntime">il motore su cui gira il riconoscimento vocale sul dispositivo</string>
 <string name="linux_welcome_body">I temi e gli sfondi di Omarchy, le tue app Android e i widget per la schermata home. Arch Linux aggiunge app da terminale e agenti di programmazione, ora o più tardi nelle impostazioni.</string>
     <string name="linux_welcome_start_hint">Scarica subito lo sfondo del tema e, in background, gli altri temi di Omarchy (circa 70 MB).</string>
     <string name="linux_welcome_getting">download di %1$s</string>

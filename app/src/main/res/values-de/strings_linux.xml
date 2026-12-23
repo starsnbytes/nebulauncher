@@ -190,8 +190,6 @@
     <string name="licenses_use_bouncycastle">prüft die signatur des Linux-downloads</string>
     <string name="licenses_use_ghostty">engine des eingebauten terminals</string>
     <string name="licenses_use_ghostty_part">teil der engine des eingebauten terminals</string>
-    <string name="licenses_use_sherpa">spracherkennung auf dem gerät für spracheingabe</string>
-    <string name="licenses_use_onnxruntime">engine der spracherkennung auf dem gerät</string>
 <string name="linux_welcome_body">Die Themes und Hintergründe von Omarchy, deine Android-Apps und Widgets für den Startbildschirm. Arch Linux bringt Terminal-Apps und Coding-Agenten dazu, jetzt oder später in den Einstellungen.</string>
     <string name="linux_welcome_start_hint">Lädt jetzt den Hintergrund des Themes und nebenbei die anderen Themes von Omarchy (etwa 70 MB).</string>
     <string name="linux_welcome_getting">lädt %1$s</string>

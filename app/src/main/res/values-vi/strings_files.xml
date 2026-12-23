@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files (ui/FilesScreen.kt, FilesChrome.kt, FileDialogs.kt), the editor (ui/EditorScreen.kt) and the prompt bar
-     with its speech input (ui/PromptBar.kt, ui/Speech.kt). -->
+
 <resources>
     <string name="files_failed">đã xảy ra lỗi</string>
     <string name="files_cant_hand_over">không chuyển được %1$s cho ứng dụng khác</string>
@@ -79,7 +78,6 @@
     <string name="editor_recent_empty">Tệp bạn chỉnh sửa sẽ hiện ở đây.</string>
     <string name="editor_new_file_hint">đường dẫn trong Linux</string>
 
-    <string name="prompt_listening">đang nghe…</string>
     <string name="prompt_hint_apps">mở ứng dụng…</string>
     <string name="prompt_hint_ask">mở ứng dụng hoặc hỏi %1$s…</string>
     <string name="prompt_enter_ask">⏎ hỏi</string>
@@ -87,12 +85,5 @@
     <!-- The leading spaces line it up with the agents above it. -->
     <string name="prompt_manage_agents">"  quản lý tác nhân…"</string>
 
-    <!-- Speech input errors, in the prompt bar and to widgets. -->
-    <string name="prompt_speech_no_recognizer">điện thoại không có trình nhận dạng giọng nói</string>
-    <string name="prompt_speech_refused">trình nhận dạng giọng nói của điện thoại không cho ứng dụng khác sử dụng</string>
-    <string name="prompt_speech_failed">lỗi nhận dạng giọng nói (%1$d)</string>
-    <string name="prompt_speech_language">không hỗ trợ giọng nói cho ngôn ngữ này</string>
-    <string name="prompt_speech_not_downloaded">chưa tải xuống gói giọng nói cho ngôn ngữ này trên điện thoại</string>
-    <string name="prompt_speech_mic_permission">cần quyền dùng micrô</string>
-    <string name="prompt_speech_network">nhận dạng giọng nói cần kết nối mạng</string>
+
 </resources>

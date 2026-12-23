@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="screen_ask_title">اجازه می‌دهید یک عامل از ⁨%1$s⁩ استفاده کند؟</string>
+<string name="screen_ask_detail">می‌خواهد آنجا ضربه بزند و تایپ کند. «اجازه» 10 دقیقه اعتبار دارد و «همیشه» تا وقتی که در تنظیمات خاموشش کنید</string>
+<string name="screen_ask_no">نه</string>
+<string name="screen_ask_allow">اجازه</string>
+<string name="screen_ask_always">همیشه</string>
+</resources>

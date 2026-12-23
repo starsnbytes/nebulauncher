@@ -275,7 +275,7 @@ class Style(
 
         const val SMOOTH_ICONS = "smooth"
         const val PIXEL_ICONS = "pixel"
-        val ICON_STYLE = Setting.Choice("icons.style", SMOOTH_ICONS, listOf(SMOOTH_ICONS, PIXEL_ICONS), "The launcher's own icons (buttons, weather, files, editor, voice and the app store) and its widgets': \"smooth\" as they always were, \"pixel\" drawn in pixels. Other apps' icons stay as they are.")
+        val ICON_STYLE = Setting.Choice("icons.style", SMOOTH_ICONS, listOf(SMOOTH_ICONS, PIXEL_ICONS), "The launcher's own icons (buttons, weather, files and editor) and its widgets': \"smooth\" as they always were, \"pixel\" drawn in pixels. Other apps' icons stay as they are.")
 
         val CORNER_SCALE = Setting.Number("corners.scale", 0.0, 0.0..2.0, "Multiplies every frame's corner radius: 0 square (Omarchy), 0.5 soft, 1 round like stock Android.")
 
@@ -298,7 +298,7 @@ class Style(
             Setting.OptionalWidgetFile(
                 "bar.file",
                 "bar.owl",
-                "What the prompt bar holds: a bar's file name in ~/.config/nebulauncher/widgets (a bar \"…\" { } file; docs/bar.md there). Unset: the launcher's own field, agent and microphone; it shows too while the file is gone, isn't a bar, doesn't compile or needs Linux while it isn't running.",
+                "What the prompt bar holds: a bar's file name in ~/.config/nebulauncher/widgets (a bar \"…\" { } file; docs/bar.md there). Unset: the launcher's own field and agent; it shows too while the file is gone, isn't a bar, doesn't compile or needs Linux while it isn't running.",
             )
         val BAR_TEXT_SIZE = Setting.Number("bar.text-size", 15.0, 10.0..28.0, "The size of what's typed in the prompt bar and its hint, in sp.")
         val BAR_OPACITY = Setting.Follows("bar.opacity", TILE_OPACITY, "How much the prompt bar and the rail cover the wallpaper: 0 clear, 1 solid. Unset: widgets.opacity, and it changes with it.")
@@ -310,13 +310,7 @@ class Style(
             Setting.Flag(
                 "bar.agent",
                 true,
-                "The prompt bar asks the default agent: its name and menu at the bar's start, Enter sending what doesn't open an app, and the drawer's ask row. false makes the bar only find apps: Enter opens the highlighted one, the microphone only types, and nothing sends the bar's text to an agent. The agents stay installed for Linux.",
-            )
-        val BAR_VOICE =
-            Setting.Flag(
-                "bar.voice",
-                true,
-                "The microphone in the prompt bar and the rail, Voice in the drawer and the strip, and edit by voice; false removes them all. omarchy-voice in Linux still opens Voice.",
+                "The prompt bar asks the default agent: its name and menu at the bar's start, Enter sending what doesn't open an app, and the drawer's ask row. false makes the bar only find apps: Enter opens the highlighted one, and nothing sends the bar's text to an agent. The agents stay installed for Linux.",
             )
 
         val STATUS_BAR = Bar("status-bar", "Android's status bar at the top of home")
@@ -396,15 +390,18 @@ class Style(
 }
 
 object StyleFile {
-    const val VERSION = 2
+    const val VERSION = 3
     const val VERSION_KEY = "version"
 
     const val OLDEST = 2
 
-    val MIGRATIONS: List<(MutableMap<String, Any>) -> Unit> = emptyList()
+    val MIGRATIONS: List<(MutableMap<String, Any>) -> Unit> =
+        listOf(
+            { table -> table.remove("bar.voice") },
+        )
 
     val PROMPT_BAR: List<Setting<*>> =
-        with(Style) { listOf(BAR_SHOWN, BAR_POSITION, BAR_FILE, BAR_HINT, BAR_HEIGHT, BAR_TEXT_SIZE, BAR_OPACITY, BAR_FROST, BAR_BORDER, BAR_BORDER_WIDTH, BAR_CORNERS, BAR_AGENT, BAR_VOICE) }
+        with(Style) { listOf(BAR_SHOWN, BAR_POSITION, BAR_FILE, BAR_HINT, BAR_HEIGHT, BAR_TEXT_SIZE, BAR_OPACITY, BAR_FROST, BAR_BORDER, BAR_BORDER_WIDTH, BAR_CORNERS, BAR_AGENT) }
 
     val ALL: List<Setting<*>> =
         with(Style) {

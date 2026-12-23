@@ -187,8 +187,6 @@
     <string name="licenses_use_bouncycastle">检查 Linux 下载内容的签名</string>
     <string name="licenses_use_ghostty">内置终端的引擎</string>
     <string name="licenses_use_ghostty_part">内置终端引擎的一部分</string>
-    <string name="licenses_use_sherpa">用于语音输入的设备端语音识别</string>
-    <string name="licenses_use_onnxruntime">设备端语音识别所运行的引擎</string>
 <string name="linux_welcome_body">Omarchy 的主题和壁纸、你的 Android 应用，以及主屏幕小组件。Arch Linux 再带来终端应用和编程智能体，现在装或以后在设置里装都行。</string>
     <string name="linux_welcome_start_hint">现在下载这个主题的壁纸，并在后台下载 Omarchy 的其他主题（约 70 MB）。</string>
     <string name="linux_welcome_getting">正在获取 %1$s</string>

@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">upravit</string>
-    <string name="home_edit_by_voice">upravit hlasem</string>
     <string name="home_share">sdílet</string>
     <string name="home_remove">odebrat</string>
     <string name="home_create_with">vytvořit s agentem %1$s</string>
@@ -70,5 +69,4 @@
     <string name="home_news_hours">hod.</string>
     <string name="home_news_minutes">min</string>
     <string name="home_news_seconds">s</string>
-    <string name="home_back_to_voice">zpět k hlasu</string>
 </resources>

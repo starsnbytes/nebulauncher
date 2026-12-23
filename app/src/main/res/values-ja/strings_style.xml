@@ -176,7 +176,6 @@
     <string name="style_bar_height">高さ</string>
     <string name="style_text_size">文字サイズ</string>
     <string name="style_bar_agent">エージェントに質問</string>
-    <string name="style_bar_voice">音声</string>
     <string name="style_border">枠線の色</string>
     <string name="style_color_theme">テーマ</string>
     <string name="style_bar_follows">不透明度、すりガラス、枠線、角はここで変えるまでウィジェットと同じ</string>

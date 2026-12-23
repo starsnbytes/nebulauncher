@@ -171,8 +171,6 @@
     <string name="licenses_use_bouncycastle">ตรวจสอบลายเซ็นของไฟล์ Linux ที่ดาวน์โหลด</string>
     <string name="licenses_use_ghostty">เอนจินของเทอร์มินัลในตัว</string>
     <string name="licenses_use_ghostty_part">ส่วนหนึ่งของเอนจินของเทอร์มินัลในตัว</string>
-    <string name="licenses_use_sherpa">การรู้จำเสียงพูดบนอุปกรณ์สำหรับการป้อนด้วยเสียง</string>
-    <string name="licenses_use_onnxruntime">เอนจินที่ใช้รันการรู้จำเสียงพูดบนอุปกรณ์</string>
 <string name="linux_welcome_body">ธีมและวอลเปเปอร์ของ Omarchy แอป Android ของคุณ และวิดเจ็ตอยู่ด้วยกันบนหน้าจอหลัก ส่วน Arch Linux จะเพิ่มแอปเทอร์มินัลและเอเจนต์เขียนโค้ด ติดตั้งตอนนี้หรือภายหลังในการตั้งค่าก็ได้</string>
     <string name="linux_welcome_start_hint">ดาวน์โหลดวอลเปเปอร์ของธีมตอนนี้ และดาวน์โหลดธีมอื่นๆ ของ Omarchy (ประมาณ 70 MB) ในเบื้องหลัง</string>
     <string name="linux_welcome_getting">กำลังดาวน์โหลด %1$s</string>

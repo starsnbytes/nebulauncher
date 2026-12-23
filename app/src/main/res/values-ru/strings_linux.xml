@@ -196,8 +196,6 @@
     <string name="licenses_use_bouncycastle">проверяет подпись загрузки Linux</string>
     <string name="licenses_use_ghostty">движок встроенного терминала</string>
     <string name="licenses_use_ghostty_part">часть движка встроенного терминала</string>
-    <string name="licenses_use_sherpa">распознавание речи на устройстве для голосового ввода</string>
-    <string name="licenses_use_onnxruntime">движок, на котором работает распознавание речи на устройстве</string>
 <string name="linux_welcome_body">Темы и обои Omarchy, ваши Android-приложения и виджеты на главном экране. Arch Linux добавит терминальные приложения и ИИ-агентов — сейчас или позже в настройках.</string>
     <string name="linux_welcome_start_hint">Обои темы скачаются сразу, а остальные темы Omarchy (около 70 МБ) — в фоне.</string>
     <string name="linux_welcome_getting">загрузка темы %1$s</string>

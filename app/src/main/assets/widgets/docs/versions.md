@@ -32,7 +32,7 @@ higher than the file needs only shuts out older launchers: a widget at the lowes
   Only a brightness written out, `torch(40)`, asks for owl 13; `torch(value)` from a Slider can't be told from on and off when the file is
   checked, so a file that dims the torch should say `owl: 13` itself, as older launchers do nothing with a number
 - **14**: a face's `edge`, with `screenTop`, `screenLeft` and `screenRight` in a face, and `ripple`
-- **15**: a panel's `keyboard`, `pickImages`, `android.speech` and `speech`, `android.power`, and `launcher("page:N")`, which older launchers ignore
+- **15**: a panel's `keyboard`, `pickImages`, `android.power`, and `launcher("page:N")`, which older launchers ignore
 - **16**: `strings { }` and `str`, and `lang()`
 - **17**: `onPull`, `pin:` on `http`, `post` and `ws`, `ws`, `send` and `on … each`
 - **18**: `Input`'s `lines`, a widget's or a face's `lock:`, `Browser`, `web`, and the page's `onNavigate`, `onTitle` and `onProgress`, `android.location` and `location`, `android.airpods` and `airpods`, and `android.calendar` and `calendar`
@@ -44,7 +44,6 @@ higher than the file needs only shuts out older launchers: a widget at the lowes
 - **23**: `media("seek", seconds)`, `media("speed", ...)` and `media("action", id)`; `android.media`'s `canSeek`, `speed` and `actions`; `haptic("light")`, `"medium"` and `"strong"`
 - **24**: `strip "…" { }` files and `android.strip`, Row's `scroll`, and `mask` on the apps of `android.drawer` and `android.strip` (`Image { src: "mask:…" }`, an app's silhouette)
 - **25**: `volume("request")` and `android.volume`'s `output.battery` and `output.granted`
-- **26**: `appAction("voice", key)`, an owl app changed by talking to the agent in Voice
 - **27**: a file whose `strings` has a set for a right-to-left language (`ar`, `fa`, `he`, `ur` and the others docs/declarations.md lists) is laid out right to left on a phone in that language; see Right to left in docs/declarations.md
 - **28**: 4000 drawing calls per frame and 64 images on show at once, where launchers before it stop at 2000 and 32 (see Limits in README.md); no new names
 - **29**: Input's `font`, `android.calls` and `calls`; `x = paste()`, the clipboard's text; `android.sms` and `sms`

@@ -186,8 +186,6 @@
     <string name="licenses_use_bouncycastle">Linux のダウンロードの署名の確認</string>
     <string name="licenses_use_ghostty">内蔵ターミナルのエンジン</string>
     <string name="licenses_use_ghostty_part">内蔵ターミナルのエンジンの一部</string>
-    <string name="licenses_use_sherpa">音声入力のための端末上の音声認識</string>
-    <string name="licenses_use_onnxruntime">端末上の音声認識を動かすエンジン</string>
 <string name="linux_welcome_body">Omarchy のテーマと壁紙、Android アプリ、そしてホーム画面のウィジェット。Arch Linux を追加すると、ターミナルアプリとコーディングエージェントも使えます。追加は今すぐでも、あとから設定でもできます。</string>
     <string name="linux_welcome_start_hint">テーマの壁紙を今すぐダウンロードし、Omarchy のほかのテーマ（約 70 MB）はバックグラウンドでダウンロードします。</string>
     <string name="linux_welcome_getting">%1$s を取得中</string>

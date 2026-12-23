@@ -81,18 +81,10 @@
     <string name="editor_recent_empty">Тут з\'являться файли, які ви редагуєте.</string>
     <string name="editor_new_file_hint">шлях у Linux</string>
 
-    <string name="prompt_listening">слухаю…</string>
     <string name="prompt_hint_apps">відкрити додаток…</string>
     <string name="prompt_hint_ask">відкрити або спитати %1$s…</string>
     <string name="prompt_enter_ask">⏎ спитати</string>
     <string name="prompt_agent">агент</string>
     <string name="prompt_manage_agents">"  керування агентами…"</string>
 
-    <string name="prompt_speech_no_recognizer">на цьому телефоні немає розпізнавання мовлення</string>
-    <string name="prompt_speech_refused">розпізнавання мовлення на цьому телефоні закрите для інших додатків</string>
-    <string name="prompt_speech_failed">помилка розпізнавання мовлення (%1$d)</string>
-    <string name="prompt_speech_language">розпізнавання мовлення недоступне для цієї мови</string>
-    <string name="prompt_speech_not_downloaded">розпізнавання мовлення для цієї мови не завантажено на телефон</string>
-    <string name="prompt_speech_mic_permission">потрібен дозвіл на доступ до мікрофона</string>
-    <string name="prompt_speech_network">для розпізнавання мовлення потрібен інтернет</string>
 </resources>

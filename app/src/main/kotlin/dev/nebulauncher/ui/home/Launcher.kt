@@ -189,10 +189,6 @@ private fun DesktopScreen(
                     if (!runtime.builtInTerminal) state.closeNow()
                     state.withAgent(runtime, "Edit ${spec.name}") { editWidgetCommand(it, spec) }
                 },
-                voice = { spec ->
-                    state.closeNow()
-                    runtime.editByVoice(spec)
-                },
                 share = { spec ->
                     state.closeNow()
                     state.sharing = spec
@@ -309,7 +305,6 @@ private fun DesktopScreen(
         }
     }
 
-    if (!panelShown) VoiceBubble(runtime, Modifier.safePadding())
     HomeMenu(runtime, state)
     state.androidWidgetProviders?.let { providers ->
         AndroidWidgetPicker(

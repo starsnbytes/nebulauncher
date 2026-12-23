@@ -1,7 +1,6 @@
 package dev.nebulauncher.widgets
 
 import dev.nebulauncher.linux.Agent
-import dev.nebulauncher.linux.Proot
 import dev.nebulauncher.linux.agentInvocation
 import dev.nebulauncher.preset.Style
 import dev.nebulauncher.preset.StyleStore
@@ -36,7 +35,7 @@ private fun OwlKind.what() =
             "the app strip (strip \"name\" { }: the strip of recent apps above the prompt bar on my home screen, as docs/strip.md " +
                 "says). The launcher shows ${LauncherStyle.style[Style.STRIP_FILE]} (home.strip in ~/${StyleStore.GUEST_DIR}/${StyleStore.FILE}), so change that file rather than making a new one"
         OwlKind.Bar ->
-            "a prompt bar (bar \"name\" { }: what the bar on my home screen holds, the field I type into with its agent and microphone, as docs/bar.md " +
+            "a prompt bar (bar \"name\" { }: what the bar on my home screen holds, the field I type into with its agent, as docs/bar.md " +
                 "says; examples/bar.owl is the launcher's own bar to start from). Once it works, show it by setting bar.file to its file name in ~/${StyleStore.GUEST_DIR}/${StyleStore.FILE}"
         OwlKind.Wallpaper ->
             "an animated wallpaper (wallpaper \"name\" { }: it fills the screen behind Android's lock screen or my home screen and can't be touched, " +
@@ -85,14 +84,6 @@ private fun OwlKind.noun() =
         OwlKind.Bar -> "prompt bar"
         OwlKind.Wallpaper -> "animated wallpaper"
     }
-
-fun editByVoicePrompt(spec: WidgetSpec): String {
-    val dir = "${Proot.GUEST_HOME}/${WidgetEngine.GUEST_DIR}"
-    val file = "$dir/${spec.file.name}"
-    return "I want to change the ${spec.kind.noun()} \"${spec.name}\" in $file. Read $dir/README.md for the widget language " +
-        "and the file, and run owl-check $file to see it and its problems. $DEPENDENCIES $CHECK Saved changes show up on " +
-        "my phone within seconds. What I want changed:"
-}
 
 fun checkSecretsCommand(
     agentBin: String,

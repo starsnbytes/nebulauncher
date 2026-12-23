@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">แก้ไข</string>
-    <string name="home_edit_by_voice">แก้ไขด้วยเสียง</string>
     <string name="home_share">แชร์</string>
     <string name="home_remove">นำออก</string>
     <string name="home_create_with">สร้างด้วย %1$s</string>
@@ -64,5 +63,4 @@
     <string name="home_news_hours">ชม.</string>
     <string name="home_news_minutes">นาที</string>
     <string name="home_news_seconds">วินาที</string>
-    <string name="home_back_to_voice">กลับไปที่ Voice</string>
 </resources>

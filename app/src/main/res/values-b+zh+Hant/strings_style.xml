@@ -176,7 +176,6 @@
     <string name="style_bar_height">高度</string>
     <string name="style_text_size">字級</string>
     <string name="style_bar_agent">詢問 AI 代理</string>
-    <string name="style_bar_voice">語音</string>
     <string name="style_border">邊框顏色</string>
     <string name="style_color_theme">主題</string>
     <string name="style_bar_follows">不透明度、毛玻璃、邊框和圓角沿用小工具的設定，除非在這裡更改</string>

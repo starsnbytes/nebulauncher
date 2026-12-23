@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">editar</string>
-    <string name="home_edit_by_voice">editar por voz</string>
     <string name="home_share">compartilhar</string>
     <string name="home_remove">remover</string>
 
@@ -79,5 +78,4 @@
     <string name="home_news_hours">horas</string>
     <string name="home_news_minutes">min</string>
     <string name="home_news_seconds">seg</string>
-    <string name="home_back_to_voice">voltar à voz</string>
 </resources>

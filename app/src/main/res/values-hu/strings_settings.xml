@@ -31,7 +31,7 @@
     <string name="settings_local_network">helyi hálózat</string>
     <string name="settings_local_network_subtitle">a widgetek és a linux elérhetik a nyomtatót, a home assistantot, …</string>
     <string name="settings_permissions">engedélyek</string>
-    <string name="settings_permissions_subtitle">mikrofon, hely, fájlok, …</string>
+    <string name="settings_permissions_subtitle">hely, fájlok, …</string>
     <string name="permissions_title">engedélyek</string>
     <string name="permissions_folders_title">a telefon mappái</string>
     <string name="permissions_folders_about">fotókat, letöltéseket és dokumentumokat tartalmazó mappák a linux számára: a Fájlokban, az ügynököknek és szkripteknek pedig az nebulauncher paranccsal</string>
@@ -43,8 +43,6 @@
     <string name="permissions_note">a widgetek és az ügynökök mindent használhatnak, ami itt be van kapcsolva. a kapcsolókat az android kezeli: a bekapcsolás engedélyt kér, a kikapcsolás megnyitja az android megfelelő beállítását</string>
     <string name="permissions_on">be · %1$s</string>
     <string name="permissions_off">ki · %1$s</string>
-    <string name="permissions_mic">mikrofon</string>
-    <string name="permissions_mic_uses">a parancssor mikrofonja, a Hang és a figyelő widgetek</string>
     <string name="permissions_location">hely</string>
     <string name="permissions_location_uses">hozzávetőleges · például az időjárás-widgetnek, amíg a képernyőn van · ügynököknek az nebulauncher location paranccsal</string>
     <string name="permissions_calendar">naptár</string>
@@ -105,8 +103,7 @@
     <string name="settings_store_unreachable">az áruház nem érhető el</string>
     <string name="settings_updates_held">szerkesztve, ezért itt nem frissül: %1$s · az áruházból való frissítés felülírja a módosításaidat</string>
     <string name="permissions_screen_agent">képernyőzár és ügynökök</string>
-    <string name="permissions_screen_agent_uses">kisegítő szolgáltatás · dupla koppintás lezárja a képernyőt · a linuxos ügynökök olvassák a képernyőt, képernyőképet készítenek, és koppintanak, gépelnek az engedélyezett alkalmazásokban · a hang buboréka a többi alkalmazás fölött jelenik meg</string>
-    <string name="screen_agent_description">Lehetővé teszi, hogy az Nebulauncher lezárja a képernyőt, ha duplán koppintasz a kezdőképernyőre, vagy ha egy widget kéri. Az Nebulauncher Linuxában futó kódolóügynökök olvashatják a képernyőt, képernyőképet készíthetnek, és koppinthatnak, gépelhetnek egy alkalmazásban, miután engedélyezted, és beszélgetés közben az Nebulauncher hangbuboréka a többi alkalmazás fölött jelenik meg. Kikapcsoláskor elfelejti az engedélyezett alkalmazásokat.</string>
+    <string name="permissions_screen_agent_uses">kisegítő szolgáltatás · dupla koppintás lezárja a képernyőt · a linuxos ügynökök olvassák a képernyőt, képernyőképet készítenek, és koppintanak, gépelnek az engedélyezett alkalmazásokban</string>
     <string name="backup_title">biztonsági mentés</string>
     <string name="backup_subtitle">kezdőképernyő, widgetek és megjelenés exportja vagy importja</string>
     <string name="backup_export">exportálás</string>
@@ -132,7 +129,6 @@
     <string name="backup_part_style">megjelenés</string>
     <string name="backup_part_style_about">külső, kézmozdulatok, saját témáid és háttereid</string>
     <string name="backup_part_settings">egyéb beállítások</string>
-    <string name="backup_part_settings_about">nyelv, hang, szerkesztő</string>
     <string name="backup_import_about">az ittenieket a fájl tartalmára cseréli. a többi widgeted megmarad. nem vonható vissza: amit meg akarsz tartani, előbb exportáld. a launcher újraindul, a nyitott linuxos alkalmazások bezárulnak.</string>
     <string name="backup_imported_todo">ha ez új telepítés, állítsd be újra: engedélyek, nebulauncher mint kezdőalkalmazás, a telefon mappái, élő háttérkép, linux, csatlakoztatott eszközök, kitűzött parancsikonok, valamint a widgetek jelszavai és kulcsai, ha nem importáltad őket.</string>
     <string name="backup_left_out_with_keys">nincs a fájlban: a linux és minden benne, valamint a csatlakoztatott eszközök. a launcher eltávolítása törli őket.</string>

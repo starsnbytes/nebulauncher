@@ -2,8 +2,7 @@
 <resources>
     <!-- A selected tile's edit bar, and the drawer's long-press menu. -->
     <string name="home_edit">ویرایش</string>
-    <!-- Beside edit on a selected tile and in the drawer's long-press menu: Voice, to say what to change. -->
-    <string name="home_edit_by_voice">ویرایش با صدا</string>
+
     <string name="home_share">هم‌رسانی</string>
     <string name="home_remove">برداشتن</string>
 
@@ -101,5 +100,4 @@
     <string name="home_news_hours">ساعت</string>
     <string name="home_news_minutes">دقیقه</string>
     <string name="home_news_seconds">ثانیه</string>
-    <string name="home_back_to_voice">بازگشت به صدا</string>
 </resources>

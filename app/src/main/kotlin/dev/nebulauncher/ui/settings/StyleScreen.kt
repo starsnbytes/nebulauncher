@@ -577,7 +577,6 @@ private fun PromptBarSection(
     Stepper(R.string.style_bar_height, style, Style.BAR_HEIGHT)
     Stepper(R.string.style_text_size, style, Style.BAR_TEXT_SIZE, unit = " sp")
     Flag(R.string.style_bar_agent, R.string.style_on, R.string.style_off, style, Style.BAR_AGENT)
-    Flag(R.string.style_bar_voice, R.string.style_on, R.string.style_off, style, Style.BAR_VOICE)
     SliderRow(stringResource(R.string.style_opacity), style.style.resolved(Style.BAR_OPACITY), Style.BAR_OPACITY.follows.range, { v -> style.update { it.with(Style.BAR_OPACITY, v) } }) {
         style.update { it.with(Style.BAR_OPACITY, null) }
     }

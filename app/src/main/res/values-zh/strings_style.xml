@@ -176,7 +176,6 @@
     <string name="style_bar_height">高度</string>
     <string name="style_text_size">字号</string>
     <string name="style_bar_agent">询问智能体</string>
-    <string name="style_bar_voice">语音</string>
     <string name="style_border">边框颜色</string>
     <string name="style_color_theme">主题</string>
     <string name="style_bar_follows">不透明度、毛玻璃、边框和圆角沿用小组件的设置，除非在这里更改</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="screen_ask_title">ให้เอเจนต์ใช้ %1$s ไหม</string>
+<string name="screen_ask_detail">เอเจนต์ต้องการแตะและพิมพ์ในแอปนั้น “อนุญาต” มีผล 10 นาที ส่วน “เสมอ” มีผลจนกว่าคุณจะปิดในการตั้งค่า</string>
+<string name="screen_ask_no">ไม่</string>
+<string name="screen_ask_allow">อนุญาต</string>
+<string name="screen_ask_always">เสมอ</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="screen_ask_title">هل تسمح لوكيل باستخدام ⁨%1$s⁩؟</string>
+<string name="screen_ask_detail">يريد النقر والكتابة هناك. «سماح» يدوم 10 دقائق، و«دائما» يستمر حتى توقفه من الإعدادات</string>
+<string name="screen_ask_no">لا</string>
+<string name="screen_ask_allow">سماح</string>
+<string name="screen_ask_always">دائما</string>
+</resources>

@@ -216,7 +216,6 @@
     <string name="style_bar_height">height</string>
     <string name="style_text_size">text size</string>
     <string name="style_bar_agent">ask agent</string>
-    <string name="style_bar_voice">voice</string>
     <string name="style_border">border color</string>
     <string name="style_color_theme">theme</string>
     <string name="style_bar_follows">opacity, frost, border and corners follow the widgets until changed here</string>

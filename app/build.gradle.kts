@@ -8,8 +8,6 @@ plugins {
 
 val prootNdk = rootProject.file("scripts/fetch-proot.sh").readLines().first { it.startsWith("NDK_VERSION=") }.substringAfter('=')
 
-val sherpaAar = file("libs/sherpa-onnx.aar")
-
 val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.isFile }?.reader()?.use(::load)
 }
@@ -66,7 +64,7 @@ android {
         debug { isPseudoLocalesEnabled = true }
         release {
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-sherpa.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
@@ -116,18 +114,6 @@ tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configu
     }
 }
 
-tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
-    val script = rootProject.file("scripts/fetch-sherpa.sh")
-    val aar = sherpaAar
-    val source = File(aar.path + ".source")
-    inputs.file(script)
-    doFirst {
-        check(aar.isFile) { "$aar is missing; run scripts/fetch-sherpa.sh" }
-        val now = MessageDigest.getInstance("SHA-256").digest(script.readBytes()).joinToString("") { "%02x".format(it) }
-        check(source.takeIf { it.isFile }?.readText()?.trim() == now) { "$aar was built by an older scripts/fetch-sherpa.sh; run it again" }
-    }
-}
-
 composeCompiler {
     stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("app/compose-stability.conf"))
 }
@@ -143,7 +129,6 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.bcpg)
     implementation(project(":owl"))
-    implementation(files(sherpaAar))
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
 }

@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">szerkesztés</string>
-    <string name="home_edit_by_voice">szerkesztés hanggal</string>
     <string name="home_share">megosztás</string>
     <string name="home_remove">eltávolítás</string>
     <string name="home_create_with">létrehozás ezzel: %1$s</string>
@@ -66,5 +65,4 @@
     <string name="home_news_hours">óra</string>
     <string name="home_news_minutes">perc</string>
     <string name="home_news_seconds">mp</string>
-    <string name="home_back_to_voice">vissza a hanghoz</string>
 </resources>

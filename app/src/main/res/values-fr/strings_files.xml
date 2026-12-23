@@ -79,18 +79,10 @@
     <string name="editor_recent_empty">Les fichiers que tu modifies apparaissent ici.</string>
     <string name="editor_new_file_hint">un chemin dans Linux</string>
 
-    <string name="prompt_listening">j’écoute…</string>
     <string name="prompt_hint_apps">ouvrir une appli…</string>
     <string name="prompt_hint_ask">ouvrir ou demander à %1$s…</string>
     <string name="prompt_enter_ask">⏎ demander</string>
     <string name="prompt_agent">agent</string>
     <string name="prompt_manage_agents">"  gérer les agents…"</string>
 
-    <string name="prompt_speech_no_recognizer">pas de reconnaissance vocale sur ce téléphone</string>
-    <string name="prompt_speech_refused">la reconnaissance vocale du téléphone ne laisse pas les autres applis l’utiliser</string>
-    <string name="prompt_speech_failed">échec de la reconnaissance vocale (%1$d)</string>
-    <string name="prompt_speech_language">la saisie vocale n’est pas dispo dans cette langue</string>
-    <string name="prompt_speech_not_downloaded">la saisie vocale pour cette langue n’est pas téléchargée sur ce téléphone</string>
-    <string name="prompt_speech_mic_permission">autorisation du micro nécessaire</string>
-    <string name="prompt_speech_network">la reconnaissance vocale a besoin d’une connexion réseau</string>
 </resources>

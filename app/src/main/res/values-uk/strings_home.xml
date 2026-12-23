@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">змінити</string>
-    <string name="home_edit_by_voice">змінити голосом</string>
     <string name="home_share">поділитися</string>
     <string name="home_remove">прибрати</string>
 
@@ -80,5 +79,4 @@
     <string name="home_news_hours">год</string>
     <string name="home_news_minutes">хв</string>
     <string name="home_news_seconds">с</string>
-    <string name="home_back_to_voice">повернутися до голосу</string>
 </resources>

@@ -1309,7 +1309,7 @@ class WidgetEngine(
             keybar.file in ~/${StyleStore.GUEST_DIR}/${StyleStore.FILE} name other files to show as the strip and the key bar;
             one that's gone falls back to strip.owl or keybar.owl, then to the stock one. What home's prompt bar holds can be
             a `bar "name" { }` file too (docs/bar.md), once bar.file there names it; unset, or while that file is broken,
-            the launcher's own field, agent and microphone show. examples/bar.owl is the launcher's own bar written in owl.
+            the launcher's own field and agent show. examples/bar.owl is the launcher's own bar written in owl.
 
             An animated wallpaper for the lock screen or home is a `wallpaper "name" { }` file there (docs/wallpapers.md),
             picked in ${StyleStore.FILE} with wallpaper for home and lock-wallpaper for the lock screen. When the user asks for a

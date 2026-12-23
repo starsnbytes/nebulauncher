@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">düzenle</string>
-    <string name="home_edit_by_voice">sesle düzenle</string>
     <string name="home_share">paylaş</string>
     <string name="home_remove">kaldır</string>
 
@@ -76,5 +75,4 @@
     <string name="home_news_hours">saat</string>
     <string name="home_news_minutes">dk</string>
     <string name="home_news_seconds">sn</string>
-    <string name="home_back_to_voice">sese dön</string>
 </resources>

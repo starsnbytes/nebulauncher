@@ -40,7 +40,7 @@
     <string name="settings_local_network">الشبكة المحلية</string>
     <string name="settings_local_network_subtitle">السماح للأدوات و linux بالوصول إلى طابعتك، home assistant، …</string>
     <string name="settings_permissions">الأذونات</string>
-    <string name="settings_permissions_subtitle">الميكروفون، الموقع، الملفات، …</string>
+    <string name="settings_permissions_subtitle">الموقع، الملفات، …</string>
 
     <!-- The permissions screen (ui/settings/PermissionsScreen.kt). Its rows reuse settings_local_network. -->
     <string name="permissions_title">الأذونات</string>
@@ -57,8 +57,6 @@
     <!-- %1$s is what uses the permission, like "the prompt bar's mic". -->
     <string name="permissions_on">مفعّل · ⁨%1$s⁩</string>
     <string name="permissions_off">غير مفعّل · ⁨%1$s⁩</string>
-    <string name="permissions_mic">الميكروفون</string>
-    <string name="permissions_mic_uses">ميكروفون شريط الإدخال، الصوت، الأدوات التي تستمع</string>
     <string name="permissions_location">الموقع</string>
     <string name="permissions_location_uses">تقريبي · أدوات مثل الطقس، أثناء ظهورها على الشاشة · الوكلاء عبر nebulauncher location</string>
     <string name="permissions_calendar">التقويم</string>
@@ -126,8 +124,7 @@
     <string name="settings_store_unreachable">تعذر الوصول إلى المتجر</string>
     <string name="settings_updates_held">معدّلة، لذلك لا يتم تحديثها هنا: ⁨%1$s⁩ · تحديث إحداها من المتجر يستبدل تعديلاتك</string>
     <string name="permissions_screen_agent">قفل الشاشة والوكلاء</string>
-    <string name="permissions_screen_agent_uses">خدمة إمكانية الوصول · النقر المزدوج يقفل الشاشة · يقرأ الوكلاء في linux الشاشة ويلتقطون صورا لها، وينقرون ويكتبون في التطبيقات التي تسمح بها · تظهر فقاعة الصوت فوق التطبيقات الأخرى</string>
-    <string name="screen_agent_description">تتيح لـ Nebulauncher قفل الشاشة عند النقر المزدوج على الشاشة الرئيسية أو عندما تطلب أداة ذلك. وتتيح لوكلاء البرمجة في نظام Linux داخل Nebulauncher قراءة ما على الشاشة والتقاط صور لها، والنقر والكتابة في أي تطبيق بعد أن تسمح به، وتُظهر فقاعة صوت Nebulauncher فوق التطبيقات الأخرى أثناء المحادثة. إيقافها يلغي السماح لكل التطبيقات التي سمحت بها.</string>
+    <string name="permissions_screen_agent_uses">خدمة إمكانية الوصول · النقر المزدوج يقفل الشاشة · يقرأ الوكلاء في linux الشاشة ويلتقطون صورا لها، وينقرون ويكتبون في التطبيقات التي تسمح بها</string>
     <string name="backup_title">النسخ الاحتياطي</string>
     <string name="backup_subtitle">تصدير أو استيراد الشاشة الرئيسية والأدوات والمظهر</string>
     <string name="backup_export">تصدير</string>
@@ -153,7 +150,6 @@
     <string name="backup_part_style">المظهر</string>
     <string name="backup_part_style_about">الشكل والإيماءات وسماتك وخلفياتك</string>
     <string name="backup_part_settings">إعدادات أخرى</string>
-    <string name="backup_part_settings_about">اللغة والصوت والمحرر</string>
     <string name="backup_import_about">يستبدل ما هنا بما في الملف. تبقى أدواتك الأخرى. لا يمكن التراجع عن ذلك: للاحتفاظ بما لديك صدّره أولا. يُعاد تشغيل المشغّل وتُغلق تطبيقات linux المفتوحة.</string>
     <string name="backup_imported_todo">إن كان هذا تثبيتا جديدا فأعد إعداد: الأذونات، و nebulauncher كتطبيق الشاشة الرئيسية، ومجلدات الهاتف، والخلفية الحية، و linux، والأجهزة المتصلة، واختصارات التطبيقات على الشاشة الرئيسية، وكلمات المرور والمفاتيح في الأدوات إن لم تستوردها.</string>
     <string name="backup_left_out_with_keys">ليس في الملف: linux وكل ما فيه، والأجهزة المتصلة. إلغاء تثبيت المشغّل يحذفها.</string>

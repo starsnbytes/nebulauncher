@@ -15,13 +15,6 @@
 1 app/src/main/kotlin/dev/nebulauncher/ui/files/FileTypes.kt
 1 app/src/main/kotlin/dev/nebulauncher/ui/files/FilesScreen.kt
 1 app/src/main/kotlin/dev/nebulauncher/ui/home/Home.kt
-1 app/src/main/kotlin/dev/nebulauncher/ui/voice/Orb.kt
-1 app/src/main/kotlin/dev/nebulauncher/ui/voice/Talk.kt
-5 app/src/main/kotlin/dev/nebulauncher/ui/voice/VoiceScreen.kt
-5 app/src/main/kotlin/dev/nebulauncher/ui/voice/VoiceSettings.kt
-10 app/src/main/kotlin/dev/nebulauncher/voice/AgentLink.kt
-2 app/src/main/kotlin/dev/nebulauncher/voice/VoiceSession.kt
-27 app/src/main/kotlin/dev/nebulauncher/voice/YesNo.kt
 1 app/src/main/kotlin/dev/nebulauncher/widgets/WidgetEngine.kt
 1 app/src/main/kotlin/dev/nebulauncher/widgets/WidgetServices.kt
 11 app/src/main/kotlin/dev/nebulauncher/widgets/render/Canvas.kt

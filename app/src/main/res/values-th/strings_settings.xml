@@ -30,7 +30,7 @@
     <string name="settings_local_network">เครือข่ายภายใน</string>
     <string name="settings_local_network_subtitle">ให้วิดเจ็ตและ linux เข้าถึงเครื่องพิมพ์ home assistant และอื่นๆ</string>
     <string name="settings_permissions">สิทธิ์</string>
-    <string name="settings_permissions_subtitle">ไมโครโฟน ตำแหน่ง ไฟล์ และอื่นๆ</string>
+    <string name="settings_permissions_subtitle">ตำแหน่ง ไฟล์ และอื่นๆ</string>
     <string name="permissions_title">สิทธิ์</string>
     <string name="permissions_folders_title">โฟลเดอร์ในโทรศัพท์</string>
     <string name="permissions_folders_about">โฟลเดอร์รูปภาพ ดาวน์โหลด และเอกสารของคุณสำหรับ linux: ใช้ได้ในไฟล์ และเอเจนต์กับสคริปต์ใช้ได้ผ่าน nebulauncher</string>
@@ -42,8 +42,6 @@
     <string name="permissions_note">วิดเจ็ตและเอเจนต์ใช้ทุกอย่างที่เปิดไว้ที่นี่ได้ android เป็นผู้ดูแลสวิตช์: เมื่อเปิดจะถามก่อน เมื่อปิดจะเปิดการตั้งค่าของ android</string>
     <string name="permissions_on">เปิด · %1$s</string>
     <string name="permissions_off">ปิด · %1$s</string>
-    <string name="permissions_mic">ไมโครโฟน</string>
-    <string name="permissions_mic_uses">ไมค์ของแถบพรอมต์, Voice, วิดเจ็ตที่ฟังเสียง</string>
     <string name="permissions_location">ตำแหน่ง</string>
     <string name="permissions_location_uses">โดยประมาณ · วิดเจ็ตอย่างสภาพอากาศ ขณะแสดงบนหน้าจอ · เอเจนต์ที่ใช้ nebulauncher location</string>
     <string name="permissions_calendar">ปฏิทิน</string>
@@ -104,8 +102,7 @@
     <string name="settings_store_unreachable">เชื่อมต่อร้านไม่ได้</string>
     <string name="settings_updates_held">แก้ไขแล้ว จึงไม่อัปเดตที่นี่: %1$s · หากอัปเดตในร้าน สิ่งที่คุณแก้ไขจะถูกแทนที่</string>
     <string name="permissions_screen_agent">ล็อกหน้าจอและเอเจนต์</string>
-    <string name="permissions_screen_agent_uses">บริการการช่วยเหลือพิเศษ · แตะสองครั้งเพื่อล็อกหน้าจอ · เอเจนต์ใน linux อ่านหน้าจอ ถ่ายภาพหน้าจอ รวมถึงแตะและพิมพ์ในแอปที่คุณอนุญาต · บับเบิลเสียงแสดงทับแอปอื่น</string>
-    <string name="screen_agent_description">ให้ Nebulauncher ล็อกหน้าจอเมื่อคุณแตะหน้าจอหลักสองครั้งหรือเมื่อวิดเจ็ตขอ ให้เอเจนต์เขียนโค้ดใน Linux ของ Nebulauncher อ่านหน้าจอ ถ่ายภาพหน้าจอ รวมถึงแตะและพิมพ์ในแอปเมื่อคุณอนุญาต และแสดงบับเบิลเสียงของ Nebulauncher ทับแอปอื่นระหว่างการสนทนา เมื่อปิด รายชื่อแอปที่อนุญาตไว้จะถูกล้าง</string>
+    <string name="permissions_screen_agent_uses">บริการการช่วยเหลือพิเศษ · แตะสองครั้งเพื่อล็อกหน้าจอ · เอเจนต์ใน linux อ่านหน้าจอ ถ่ายภาพหน้าจอ รวมถึงแตะและพิมพ์ในแอปที่คุณอนุญาต</string>
     <string name="backup_title">สำรองข้อมูล</string>
     <string name="backup_subtitle">ส่งออกหรือนำเข้าหน้าจอหลัก วิดเจ็ต และสไตล์</string>
     <string name="backup_export">ส่งออก</string>
@@ -131,7 +128,6 @@
     <string name="backup_part_style">สไตล์</string>
     <string name="backup_part_style_about">รูปลักษณ์ ท่าทางสัมผัส ธีมและพื้นหลังของคุณเอง</string>
     <string name="backup_part_settings">การตั้งค่าอื่นๆ</string>
-    <string name="backup_part_settings_about">ภาษา Voice ตัวแก้ไข</string>
     <string name="backup_import_about">แทนที่สิ่งที่มีอยู่ที่นี่ด้วยข้อมูลในไฟล์ วิดเจ็ตอื่นของคุณจะยังอยู่ เลิกทำไม่ได้ หากต้องการเก็บของเดิมไว้ ให้ส่งออกก่อน ลอนเชอร์จะเริ่มใหม่และแอป linux ที่เปิดอยู่จะปิด</string>
     <string name="backup_imported_todo">หากเป็นการติดตั้งใหม่ ให้ตั้งค่าเหล่านี้อีกครั้ง: สิทธิ์ nebulauncher เป็นแอปหน้าแรก โฟลเดอร์ในโทรศัพท์ วอลเปเปอร์เคลื่อนไหว linux อุปกรณ์ที่เชื่อมต่อ ทางลัดที่ปักหมุด และรหัสผ่านกับคีย์ในวิดเจ็ตหากไม่ได้นำเข้า</string>
     <string name="backup_left_out_with_keys">ไม่อยู่ในไฟล์: linux และทุกอย่างในนั้น และอุปกรณ์ที่เชื่อมต่อ การถอนการติดตั้งลอนเชอร์จะลบสิ่งเหล่านี้</string>

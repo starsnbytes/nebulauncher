@@ -2,16 +2,8 @@ package dev.nebulauncher.ui.home
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import android.Manifest
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -31,28 +22,18 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -66,7 +47,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -82,9 +62,7 @@ import dev.nebulauncher.R
 import dev.nebulauncher.Runtime
 import dev.nebulauncher.linux.Agent
 import dev.nebulauncher.linux.agentInvocation
-import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.foundation.gestures.detectTapGestures
-import dev.nebulauncher.system.hasPermission
 import dev.nebulauncher.ui.ChoicePopup
 import dev.nebulauncher.ui.ClearTextButton
 import dev.nebulauncher.ui.EdgeGap
@@ -95,11 +73,9 @@ import dev.nebulauncher.ui.Mono
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.Symbol
 import dev.nebulauncher.ui.TextSize
-import dev.nebulauncher.ui.keyActivated
 import dev.nebulauncher.ui.promptTile
 import dev.nebulauncher.apps.recentApps
 import dev.nebulauncher.ui.settings.SettingsPage
-import dev.nebulauncher.voice.Speech
 import dev.nebulauncher.widgets.agentValue
 import dev.nebulauncher.widgets.lang.Null
 import dev.nebulauncher.widgets.lang.Num
@@ -119,7 +95,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.platform.LocalConfiguration
 
-enum class PromptRequest { Type, Listen, Release }
+enum class PromptRequest { Type, Release }
 
 internal fun promptInset(height: Dp): Dp = ((height - 24.dp) / 2).coerceAtLeast(0.dp)
 
@@ -131,20 +107,15 @@ internal fun PromptBar(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val speech = remember { Speech(context.applicationContext) }
-    DisposableEffect(speech) { onDispose { speech.cancel() } }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val haptics = LocalHapticFeedback.current
     val text = state.query
     var focused by remember { mutableStateOf(false) }
     val panelShown by remember(state) { derivedStateOf { state.drawer.value > 0.01f } }
     val agent = runtime.agents.default
     val linux = linuxPhase(runtime) == LinuxPhase.Installed
     val asks = LauncherStyle.promptAgent
-    val voice = LauncherStyle.promptVoice
-    val opensVoice = rememberOpensVoice(runtime, agent, offered = linux && voice && asks)
     val height = LauncherStyle.promptHeight
     val inset = promptInset(height)
     val textSize = LauncherStyle.promptTextSize
@@ -199,53 +170,10 @@ internal fun PromptBar(
 
     fun manageAgents() = if (linux) state.show(SettingsPage.Agents) else offerLinux()
 
-    var sendWhenDone by remember { mutableStateOf(false) }
-
-    fun listen(hold: Boolean) {
-        focusManager.clearFocus()
-        keyboard?.hide()
-        sendWhenDone = hold && asks
-        val typed = state.query
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        speech.start(hold) { heard ->
-            val full = listOf(typed, heard).filter { it.isNotBlank() }.joinToString(" ") { it.trim() }
-            if (sendWhenDone && heard.isNotEmpty()) send(full) else state.query = full
-        }
-    }
-
-    val permission =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) listen(hold = false)
-        }
-
-    fun talk(hold: Boolean) {
-        if (hold && asks && !linux) return offerLinux()
-        if (context.hasPermission(Manifest.permission.RECORD_AUDIO)) {
-            listen(hold)
-        } else {
-            permission.launch(Manifest.permission.RECORD_AUDIO)
-        }
-    }
-
-    fun openVoice(): Boolean {
-        val talker = agent?.takeIf { voice && asks && linux && runtime.voice.opensFor(it) } ?: return false
-        runtime.voice.prefer(talker)
-        runtime.openVoice()
-        return true
-    }
-
-    fun tapMic() {
-        if (!voice) return
-        if (!openVoice()) talk(hold = false)
-    }
-
-    var holding by remember { mutableStateOf(false) }
-    val canListen = owl != null && rememberCanListen()
     val askEnter = stringResource(R.string.prompt_enter_ask)
     val custom = LauncherStyle.promptHint
     val hint =
         when {
-            speech.listening -> stringResource(R.string.prompt_listening)
             custom.isNotEmpty() -> custom
             !asks || !linux || agent == null -> stringResource(R.string.prompt_hint_apps)
             else -> stringResource(R.string.prompt_hint_ask, agent.bin)
@@ -262,42 +190,18 @@ internal fun PromptBar(
             asks = asks,
             agent = runtime.agents.default?.takeIf { asks }?.let { agentValue(context, it) } ?: Null,
             menu = agentsOpen,
-            voice = voice && canListen,
-            opensVoice = opensVoice && voice,
-            listening = speech.listening,
-            heard = speech.text,
-            level = speech.level.toDouble(),
         )
     }
     val actNow by rememberUpdatedState<(String, Value?) -> Unit> { word, value ->
         when (word) {
-            "set" -> {
-                if (!speech.listening) state.query = value?.text().orEmpty()
-                speech.error = null
-            }
+            "set" -> state.query = value?.text().orEmpty()
             "clear" -> state.query = ""
             "submit" -> submit()
             "focus" -> {
                 focusField()
                 keyboard?.show()
             }
-            "listen" -> if (speech.listening) speech.stop() else tapMic()
-            "hold" ->
-                if (voice) {
-                    holding = true
-                    talk(hold = true)
-                }
-            "release" ->
-                if (holding) {
-                    holding = false
-                    if (speech.listening) speech.stop()
-                }
-            "cancel" -> {
-                holding = false
-                speech.cancel()
-            }
             "agents" -> if (asks) if (runtime.agents.default == null) manageAgents() else agentsOpen = !agentsOpen
-            "voice" -> openVoice()
         }
     }
     val host =
@@ -334,7 +238,6 @@ internal fun PromptBar(
                 focusField()
                 keyboard?.show()
             }
-            PromptRequest.Listen -> tapMic()
             PromptRequest.Release -> {
                 focusManager.clearFocus()
                 keyboard?.hide()
@@ -345,11 +248,11 @@ internal fun PromptBar(
     }
     val keyboardWaits = drawer()?.program?.keyboard == false
     LaunchedEffect(panelShown) {
-        if (panelShown && !speech.listening) {
+        if (panelShown) {
             withFrameNanos {}
             focusField()
             if (keyboardWaits) keyboard?.hide() else keyboard?.show()
-        } else if (!panelShown) {
+        } else {
             field.cancel()
             if (fieldFocused) {
                 focusManager.clearFocus()
@@ -357,8 +260,6 @@ internal fun PromptBar(
             }
         }
     }
-    BackHandler(enabled = speech.listening) { speech.cancel() }
-
     fun escape(e: KeyEvent): Boolean {
         if (e.key != Key.Escape || !panelShown) return false
         if (e.type == KeyEventType.KeyUp) {
@@ -388,16 +289,10 @@ internal fun PromptBar(
         return true
     }
 
-    val listening = speech.listening
-    val level = remember { Animatable(0f) }
-    LaunchedEffect(speech, listening) {
-        snapshotFlow { if (listening) speech.level else 0f }.collectLatest { level.animateTo(it) }
-    }
     var frame by remember { mutableIntStateOf(0) }
     val gap = with(LocalDensity.current) { HomeGap.roundToPx() }
     val edge = with(LocalDensity.current) { EdgeGap.roundToPx() }
     LaunchedEffect(frame, panelShown, gap, edge) { if (frame > 0 && !panelShown) state.barHeight = frame + gap + edge }
-    val error = speech.error?.takeIf { !listening }
     Column(
         modifier
             .fillMaxWidth()
@@ -415,14 +310,13 @@ internal fun PromptBar(
                 }
             }.padding(start = EdgeGap, top = if (top) EdgeGap else HomeGap, end = EdgeGap, bottom = if (top) HomeGap else EdgeGap),
     ) {
-        if (!top) error?.let { SpeechError(it, above = true) { speech.error = null } }
         Box(Modifier.onSizeChanged { frame = it.height }) {
             if (owl != null) {
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = height, max = LocalConfiguration.current.screenHeightDp.dp / 3)
-                        .promptTile(listening || field.focused)
+                        .promptTile(field.focused)
                         .onInterceptKeyBeforeSoftKeyboard { field.focused && escape(it) }
                         .onPreviewKeyEvent { field.focused && barKey(it, enter = false) },
                     contentAlignment = Alignment.CenterStart,
@@ -434,21 +328,16 @@ internal fun PromptBar(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = height)
-                        .promptTile(listening || focused)
+                        .promptTile(focused)
                         .padding(start = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (asks) AgentName(runtime, agentsOpen, inset, onToggle = { agentsOpen = !agentsOpen }, onManage = ::manageAgents) else Spacer(Modifier.width(10.dp))
-                    val shown = if (listening) speech.text else text
                     BasicTextField(
-                        value = shown,
-                        onValueChange = {
-                            if (!listening) state.query = it
-                            speech.error = null
-                        },
-                        readOnly = listening,
+                        value = text,
+                        onValueChange = { state.query = it },
                         maxLines = 5,
-                        textStyle = Mono.copy(fontSize = textSize, color = if (listening) Palette.accent else Palette.foreground),
+                        textStyle = Mono.copy(fontSize = textSize, color = Palette.foreground),
                         cursorBrush = SolidColor(Palette.accent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(onSend = { submit() }),
@@ -464,177 +353,25 @@ internal fun PromptBar(
                                 .onPreviewKeyEvent { barKey(it, enter = true) },
                         decorationBox = { inner ->
                             Box(Modifier.padding(vertical = inset)) {
-                            if (shown.isEmpty()) {
+                            if (text.isEmpty()) {
                                 BasicText(hint, style = Mono.copy(color = Palette.muted, fontSize = textSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             inner()
                             }
                         },
                     )
-                    if (text.isNotEmpty() && !listening) ClearTextButton { state.query = "" }
+                    if (text.isNotEmpty()) ClearTextButton { state.query = "" }
                     val enter = drawer()?.enterHint() ?: if (asks) askEnter else ""
-                    if (text.isNotBlank() && !listening && enter.isNotEmpty()) {
+                    if (text.isNotBlank() && enter.isNotEmpty()) {
                         Box(
                             Modifier.clickable(onClick = ::submit).padding(horizontal = 10.dp, vertical = inset),
                         ) { BasicText(enter, style = Mono.copy(color = Palette.accent)) }
                     }
-                    if (voice) {
-                        MicButton(
-                            listening = listening,
-                            voice = opensVoice,
-                            extent = height,
-                            onTap = { if (speech.listening) speech.stop() else tapMic() },
-                            onHold = { talk(hold = true) },
-                            onRelease = { if (speech.listening) speech.stop() },
-                            onCancel = {
-                                speech.cancel()
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            },
-                        )
-                    } else {
-                        Spacer(Modifier.width(10.dp))
-                    }
+                    Spacer(Modifier.width(10.dp))
                 }
             }
             if (agentsOpen && asks) AgentsMenu(runtime, below = top, onDismiss = { agentsOpen = false }, onManage = ::manageAgents)
-            if (listening) {
-                val accent = Palette.accent
-                Box(
-                    Modifier.matchParentSize().drawBehind {
-                        val h = 3.dp.toPx()
-                        drawRect(accent, Offset(0f, size.height - h), Size(size.width * (0.05f + 0.95f * level.value), h))
-                    },
-                )
-            }
         }
-        if (top) error?.let { SpeechError(it, above = false) { speech.error = null } }
-    }
-}
-
-@Composable
-private fun SpeechError(
-    text: String,
-    above: Boolean,
-    onDismiss: () -> Unit,
-) {
-    BasicText(
-        text,
-        Modifier
-            .layout { measurable, constraints ->
-                val p = measurable.measure(constraints)
-                layout(p.width, 0) { p.placeRelative(0, if (above) -p.height else 0) }
-            }.background(Palette.background)
-            .clickable(onClick = onDismiss)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        style = Mono.copy(color = Palette.red, fontSize = TextSize.Small),
-    )
-}
-
-private const val HOLD_MILLIS = 250L
-
-@Composable
-private fun MicButton(
-    listening: Boolean,
-    voice: Boolean,
-    extent: Dp,
-    onTap: () -> Unit,
-    onHold: () -> Unit,
-    onRelease: () -> Unit,
-    onCancel: () -> Unit,
-) {
-    val tap by rememberUpdatedState(onTap)
-    val hold by rememberUpdatedState(onHold)
-    val release by rememberUpdatedState(onRelease)
-    val cancel by rememberUpdatedState(onCancel)
-    Box(
-        Modifier
-            .size(extent)
-            .background(if (listening) Palette.red else Color.Transparent)
-            .keyActivated({ tap() }, null, ring = true)
-            .pointerInput(Unit) {
-                val slop = 64.dp.toPx()
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    val early =
-                        withTimeoutOrNull<Boolean>(HOLD_MILLIS) {
-                            while (true) {
-                                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull false
-                                if (change.isConsumed) return@withTimeoutOrNull false
-                                if (!change.pressed) return@withTimeoutOrNull true
-                                if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull false
-                            }
-                            @Suppress("UNREACHABLE_CODE")
-                            false
-                        }
-                    when (early) {
-                        true -> tap()
-                        false -> return@awaitEachGesture
-                        null -> {
-                            hold()
-                            var cancelled = false
-                            while (true) {
-                                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                                change.consume()
-                                if (!change.pressed) {
-                                    if (!cancelled) release()
-                                    break
-                                }
-                                val p = change.position
-                                val outside = p.x < -slop || p.y < -slop || p.x > size.width + slop || p.y > size.height + slop
-                                if (outside && !cancelled) {
-                                    cancelled = true
-                                    cancel()
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) { if (voice && !listening) VoiceIcon(Palette.foreground) else MicIcon(if (listening) Palette.background else Palette.foreground) }
-}
-
-@Composable
-internal fun VoiceIcon(color: Color) {
-    Canvas(Modifier.size(22.dp)) {
-        val u = size.width / 24f
-        for ((x, h) in listOf(4.5f to 2f, 8.25f to 5f, 12f to 8.5f, 15.75f to 5f, 19.5f to 2f)) {
-            drawLine(color, androidx.compose.ui.geometry.Offset(x * u, (12f - h) * u), androidx.compose.ui.geometry.Offset(x * u, (12f + h) * u), 2.4f * u, StrokeCap.Round)
-        }
-    }
-}
-
-@Composable
-internal fun MicIcon(color: Color) {
-    Canvas(Modifier.size(22.dp)) {
-        val u = size.width / 24f
-        val stroke = Stroke(2 * u, cap = StrokeCap.Round)
-        drawRoundRect(
-            color,
-            topLeft = androidx.compose.ui.geometry.Offset(9f * u, 2f * u),
-            size = androidx.compose.ui.geometry.Size(6f * u, 12f * u),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f * u),
-            style = stroke,
-        )
-        drawArc(
-            color,
-            startAngle = 0f,
-            sweepAngle = 180f,
-            useCenter = false,
-            topLeft = androidx.compose.ui.geometry.Offset(5f * u, 7f * u),
-            size = androidx.compose.ui.geometry.Size(14f * u, 11f * u),
-            style = stroke,
-        )
-        drawPath(
-            Path().apply {
-                moveTo(12f * u, 18f * u)
-                lineTo(12f * u, 22f * u)
-                moveTo(8f * u, 22f * u)
-                lineTo(16f * u, 22f * u)
-            },
-            color,
-            style = stroke,
-        )
     }
 }
 
@@ -715,11 +452,6 @@ internal fun barValue(
     asks: Boolean,
     agent: Value,
     menu: Boolean,
-    voice: Boolean,
-    opensVoice: Boolean,
-    listening: Boolean,
-    heard: String,
-    level: Double,
 ): Value =
     Obj(
         mapOf(
@@ -733,26 +465,8 @@ internal fun barValue(
             "asks" to bool(asks),
             "agent" to agent,
             "menu" to bool(menu),
-            "voice" to bool(voice),
-            "opensVoice" to bool(opensVoice),
-            "listening" to bool(listening),
-            "heard" to Str(heard),
-            "level" to Num(Math.round(level.coerceIn(0.0, 1.0) * LEVEL_STEPS) / LEVEL_STEPS),
         ),
     )
-
-private const val LEVEL_STEPS = 20.0
-
-@Composable
-private fun rememberCanListen(): Boolean {
-    val context = LocalContext.current
-    var resumes by remember { mutableIntStateOf(0) }
-    LifecycleResumeEffect(Unit) {
-        resumes++
-        onPauseOrDispose {}
-    }
-    return remember(resumes) { Speech.available(context) }
-}
 
 @Composable
 internal fun BarPreview(inst: WidgetInstance) {
@@ -761,11 +475,10 @@ internal fun BarPreview(inst: WidgetInstance) {
     val enter = if (asks) stringResource(R.string.prompt_enter_ask) else ""
     val height = LauncherStyle.promptHeight
     val textSize = LauncherStyle.promptTextSize
-    val voice = LauncherStyle.promptVoice
     val host =
-        remember(hint, asks, enter, height, textSize, voice) {
+        remember(hint, asks, enter, height, textSize) {
             object : BarHost {
-                override fun value() = barValue(false, false, false, height.value.toDouble(), textSize.value.toDouble(), hint, enter, asks, Null, false, voice, false, false, "", 0.0)
+                override fun value() = barValue(false, false, false, height.value.toDouble(), textSize.value.toDouble(), hint, enter, asks, Null, false)
 
                 override fun act(
                     word: String,
@@ -784,18 +497,4 @@ internal fun BarPreview(inst: WidgetInstance) {
             contentAlignment = Alignment.CenterStart,
         ) { WidgetBar(inst, Modifier.fillMaxWidth()) }
     }
-}
-
-@Composable
-internal fun rememberOpensVoice(
-    runtime: Runtime,
-    agent: Agent?,
-    offered: Boolean,
-): Boolean {
-    var resumes by remember { mutableIntStateOf(0) }
-    LifecycleResumeEffect(offered) {
-        if (offered) resumes++
-        onPauseOrDispose {}
-    }
-    return remember(agent, offered, resumes) { offered && runtime.voice.opensFor(agent) }
 }

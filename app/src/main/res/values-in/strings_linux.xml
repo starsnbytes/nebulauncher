@@ -187,8 +187,6 @@
     <string name="licenses_use_bouncycastle">memeriksa tanda tangan unduhan Linux</string>
     <string name="licenses_use_ghostty">mesin terminal bawaan</string>
     <string name="licenses_use_ghostty_part">bagian dari mesin terminal bawaan</string>
-    <string name="licenses_use_sherpa">pengenalan ucapan di perangkat untuk input suara</string>
-    <string name="licenses_use_onnxruntime">mesin yang menjalankan pengenalan ucapan di perangkat</string>
 <string name="linux_welcome_body">Tema dan wallpaper Omarchy, aplikasi Android-mu, dan widget layar utama. Arch Linux menambahkan aplikasi terminal dan agen coding, sekarang atau nanti di setelan.</string>
     <string name="linux_welcome_start_hint">Mengunduh wallpaper tema sekarang, dan tema Omarchy lainnya (sekitar 70 MB) di latar belakang.</string>
     <string name="linux_welcome_getting">mengunduh %1$s</string>

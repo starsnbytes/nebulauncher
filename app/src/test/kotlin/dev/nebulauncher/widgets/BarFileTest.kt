@@ -1,10 +1,7 @@
 package dev.nebulauncher.widgets
 
-import dev.nebulauncher.ui.home.barValue
 import dev.nebulauncher.widgets.lang.Compiler
 import dev.nebulauncher.widgets.lang.Null
-import dev.nebulauncher.widgets.lang.Num
-import dev.nebulauncher.widgets.lang.Obj
 import dev.nebulauncher.widgets.lang.OwlKind
 import dev.nebulauncher.widgets.lang.Program
 import org.junit.Assert.assertEquals
@@ -48,10 +45,4 @@ class BarFileTest {
         assertEquals(BarFile.Shown, specs.barFile("guest.owl", linux = true).first)
     }
 
-    @Test fun levelIsClampedToTwentiethsSoListeningDoesNotRedrawEveryFrame() {
-        fun level(raw: Double) = ((barValue(false, false, false, 48.0, 15.0, "", "", true, Null, false, true, false, true, "", raw) as Obj).fields["level"] as Num).v
-        assertEquals(0.35, level(0.3412), 1e-9)
-        assertEquals(1.0, level(1.7), 0.0)
-        assertEquals(0.0, level(-0.2), 0.0)
-    }
 }

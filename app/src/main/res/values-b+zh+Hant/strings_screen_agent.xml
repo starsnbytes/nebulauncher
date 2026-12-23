@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="screen_ask_title">允許 AI 代理使用 %1$s？</string>
+<string name="screen_ask_detail">它想在那裡輕觸和輸入。「允許」有效 10 分鐘，「一律允許」則持續有效，直到你在設定中關閉</string>
+<string name="screen_ask_no">不允許</string>
+<string name="screen_ask_allow">允許</string>
+<string name="screen_ask_always">一律允許</string>
+</resources>

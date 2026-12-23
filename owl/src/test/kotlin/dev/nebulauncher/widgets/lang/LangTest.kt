@@ -1365,9 +1365,6 @@ class LangTest {
         for (old in listOf("source d = android.drawer\n Text { text: 1 }", "Text { text: 1; onTap: appAction(\"pin\", \"l:foot\") }", "Text { text: 1; onTap: workApps(\"pause\") }")) {
             assertTrue(compileError("widget {\n meta { owl: 10 }\n $old }").contains("needs owl 11"))
         }
-        val voice = "widget {\n meta { owl: 26 }\n Text { text: 1; onTap: appAction(\"voice\", \"o:x.owl\") } }"
-        Compiler.compile(voice)
-        assertTrue(compileError(voice.replace("owl: 26", "owl: 25")).contains("owl 26"))
     }
 
     @Test fun drawerAskNeedsOwl34() {
@@ -1537,8 +1534,8 @@ class LangTest {
         val p =
             Compiler.compile(
                 "bar \"mine\" {\n meta { owl: 34 }\n source b = android.bar\n" +
-                    " Row { Input { text: b.listening ? b.heard : query; placeholder: b.hint; onChange: bar(\"set\", value); onSubmit: bar(\"submit\") }\n" +
-                    " Box { onTap: bar(\"listen\"); onLongPress: bar(\"hold\"); onRelease: bar(\"release\"); Text { text: b.agent.bin } } } }",
+                    " Row { Input { text: query; placeholder: b.hint; onChange: bar(\"set\", value); onSubmit: bar(\"submit\") }\n" +
+                    " Box { onTap: bar(\"focus\"); Text { text: b.agent.bin } } } }",
             )
         assertEquals(OwlKind.Bar, p.kind)
         assertEquals("mine", p.name)
@@ -1552,9 +1549,7 @@ class LangTest {
         row[0].handlers["onChange"]!!.run(env, listOf(Str("hi")))
         row[0].handlers["onSubmit"]!!.run(env, listOf(Str("hi")))
         row[1].handlers["onTap"]!!.run(env, listOf(Num(0.0), Num(0.0)))
-        row[1].handlers["onLongPress"]!!.run(env, listOf(Num(0.0), Num(0.0)))
-        row[1].handlers["onRelease"]!!.run(env, emptyList())
-        assertEquals(listOf("bar set, hi", "bar submit", "bar listen", "bar hold", "bar release"), host.actions)
+        assertEquals(listOf("bar set, hi", "bar submit", "bar focus"), host.actions)
 
         val node = " Text { text: 1 }"
         assertTrue(compileError("bar {\n meta { owl: 33 }\n$node }").contains("needs owl 34"))
@@ -1566,12 +1561,12 @@ class LangTest {
         assertTrue(compileError("bar {\n meta { owl: 34 }\n Browser { url: \"https://example.com\" } }").contains("or the prompt bar"))
         assertTrue(compileError("widget {\n meta { owl: 34 }\n Text { text: 1; onTap: bar(\"clear\") } }").contains("only in a bar"))
         assertTrue(compileError("panel {\n meta { owl: 34 }\n source b = android.bar\n$node }").contains("only a bar"))
-        assertTrue(compileError("bar {\n meta { owl: 34 }\n Text { text: 1; onPress: bar(\"listen\") } }").contains("put it in onTap"))
+        assertTrue(compileError("bar {\n meta { owl: 34 }\n Text { text: 1; onPress: bar(\"agents\") } }").contains("put it in onTap"))
         assertTrue(compileError("bar {\n meta { owl: 34 }\n every 5s { bar(\"submit\") }\n$node }").contains("not in a trigger"))
         assertTrue(compileError("bar {\n meta { owl: 34 }\n Text { text: 1; onTap: bar(\"set\") } }").contains("bar(\"set\", text)"))
         assertTrue(compileError("bar {\n meta { owl: 34 }\n Text { text: 1; onTap: bar(\"open\") } }").contains("bar takes set"))
         assertTrue(compileError("strip {\n meta { owl: 34 }\n Text { text: query } }").contains("only a panel or the bar has"))
-        Compiler.compile("bar {\n meta { owl: 34 }\n every 5s { bar(\"cancel\") }\n Text { text: 1; onPress: bar(\"submit\"); onRelease: bar(\"release\") } }")
+        Compiler.compile("bar {\n meta { owl: 34 }\n every 5s { bar(\"set\", \"x\") }\n Text { text: 1; onPress: bar(\"submit\"); onRelease: bar(\"submit\") } }")
     }
 
     @Test fun extraKeysAreAFileOfTheirOwn() {
@@ -1627,28 +1622,6 @@ class LangTest {
             assertTrue(compileError("keybar {\n meta { owl: 15 }\n Box { $h: pickImages(); Text { text: 1 } } }").contains("put it in onTap"))
         }
         Compiler.compile("keybar {\n meta { owl: 15 }\n Box { onPress: haptic(); onTap: pickImages(); Text { text: 1 } } }")
-    }
-
-    @Test fun speechDictatesIntoASource() {
-        val src = "widget {\n meta { owl: 15 }\n source said = android.speech\n on said.final { if value { typeText(value) } }\n Text { text: said.text; onTap: speech(\"toggle\") } }"
-        val p = Compiler.compile(src)
-        assertEquals("android.speech", (p.globals.single() as Global.Source).kind)
-        assertEquals("listen through the microphone after a tap, and read what you say", p.commands.first())
-        val host = TestHost(p)
-        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
-        assertEquals(listOf("speech toggle"), host.actions)
-        assertTrue(compileError(src.replace("owl: 15", "owl: 14")).contains("needs owl 15"))
-        assertTrue(compileError(src.replace("\"toggle\"", "\"listen\"")).contains("speech takes start, stop, toggle, cancel"))
-        assertTrue(compileError(src.replace("text: said.text", "text: speech(\"start\")")).contains("gives nothing back"))
-        assertTrue(compileError("widget {\n meta { owl: 15 }\n Text { text: 1; onTap: speech(\"start\") } }").contains("source said = android.speech"))
-        for (h in listOf("onPress", "onRelease")) assertTrue(compileError(src.replace("onTap", h)).contains("start it in onTap"))
-        Compiler.compile(src.replace("onTap: speech(\"toggle\")", "onTap: speech(\"start\"); onRelease: speech(\"stop\")"))
-        assertTrue(compileError(src.replace("typeText(value)", "speech(\"start\")")).contains("not in a trigger"))
-        Compiler.compile(src.replace("typeText(value)", "speech(\"stop\")"))
-        assertTrue(p.triggers.single().dictation)
-        assertFalse(Compiler.compile(src.replace("on said.final", "on said.text")).triggers.single().dictation)
-        val other = "widget {\n meta { owl: 15 }\n source said = android.speech\n state final = \"\"\n on final { typeText(value) }\n Text { text: said.text; onTap: speech(\"toggle\") } }"
-        assertFalse(Compiler.compile(other).triggers.single().dictation)
     }
 
     @Test fun androidLocationAskedForOnATap() {

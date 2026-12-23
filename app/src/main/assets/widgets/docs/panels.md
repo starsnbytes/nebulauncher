@@ -12,7 +12,7 @@ is picked in settings › gestures, or in style.toml as the panel's file name (s
 [gestures]
 swipe-up = "my-drawer.owl"     # drawer.owl by default; "none" leaves the swipe to tapping the bar
 swipe-down = "controls.owl"    # "none" by default: nothing until one is picked
-double-tap = "voice.owl"       # "none" by default; "lock" locks the screen
+double-tap = "notes.owl"       # "none" by default; "lock" locks the screen
 ```
 
 A double tap counts where no tile takes the taps: empty space, or a face whose touch handlers don't take them.
@@ -63,7 +63,7 @@ panel "my drawer" {
 The launcher keeps what's around a panel: the backdrop, the panel following the finger as it opens, closing it by
 pulling down past the top of its list (pushing up past the end, for one from the top), a tap on its empty space or
 Back. The drawer sits above the prompt bar (below it with `bar.position = "top"` in style.toml), which stays with its
-microphone and agent menu: `query` is the bar's text as it's typed, and `onSubmit` runs on Enter with it as `value`;
+agent menu: `query` is the bar's text as it's typed, and `onSubmit` runs on Enter with it as `value`;
 without `onSubmit`, Enter asks the agent. With `bar.agent = false` the bar asks no agent, Enter does only what
 `onSubmit` does, and `android.drawer`'s `ask` is false (owl 34), so a drawer can drop its ask row. A `bar "…" { }` file (docs/bar.md) can replace what the bar holds; its `bar("submit")` and keys reach the drawer the same way. Only a
 panel opened by swiping up has the bar: in one from the top, `query` stays "" and `onSubmit`, `enter` and `onKey` never run. `enter` is what the bar shows it does, like

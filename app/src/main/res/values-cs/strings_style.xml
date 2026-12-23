@@ -173,7 +173,6 @@
     <string name="style_bar_height">výška</string>
     <string name="style_text_size">velikost textu</string>
     <string name="style_bar_agent">ptát se agenta</string>
-    <string name="style_bar_voice">hlas</string>
     <string name="style_border">barva rámečku</string>
     <string name="style_color_theme">motiv</string>
     <string name="style_bar_follows">krytí, matné sklo, rámeček a rohy se řídí widgety, dokud je tu nezměníš</string>

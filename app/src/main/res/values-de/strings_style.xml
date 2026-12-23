@@ -178,7 +178,6 @@
     <string name="style_bar_height">höhe</string>
     <string name="style_text_size">textgröße</string>
     <string name="style_bar_agent">agent fragen</string>
-    <string name="style_bar_voice">sprache</string>
     <string name="style_border">rahmenfarbe</string>
     <string name="style_color_theme">theme</string>
     <string name="style_bar_follows">deckkraft, milchglas, rahmen und ecken folgen den widgets, bis du sie hier änderst</string>

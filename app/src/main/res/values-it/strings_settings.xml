@@ -33,7 +33,7 @@
     <string name="settings_local_network">rete locale</string>
     <string name="settings_local_network_subtitle">permetti a widget e linux di raggiungere la tua stampante, home assistant, …</string>
     <string name="settings_permissions">autorizzazioni</string>
-    <string name="settings_permissions_subtitle">microfono, posizione, file, …</string>
+    <string name="settings_permissions_subtitle">posizione, file, …</string>
 
     <string name="permissions_title">autorizzazioni</string>
     <string name="permissions_folders_title">cartelle del telefono</string>
@@ -46,8 +46,6 @@
     <string name="permissions_note">widget e agenti possono usare tutto ciò che è attivo qui. gli interruttori li gestisce android: attivare chiede l’accesso, disattivare apre le relative impostazioni di android</string>
     <string name="permissions_on">attivo · %1$s</string>
     <string name="permissions_off">non attivo · %1$s</string>
-    <string name="permissions_mic">microfono</string>
-    <string name="permissions_mic_uses">il microfono della barra di input, Voce, i widget che ascoltano</string>
     <string name="permissions_location">posizione</string>
     <string name="permissions_location_uses">approssimativa · widget come il meteo, mentre sono sullo schermo · agenti con nebulauncher location</string>
     <string name="permissions_calendar">calendario</string>
@@ -111,8 +109,7 @@
     <string name="settings_store_unreachable">impossibile raggiungere lo store</string>
     <string name="settings_updates_held">modificati, quindi non aggiornati qui: %1$s · aggiornarne uno nello store sostituisce le tue modifiche</string>
     <string name="permissions_screen_agent">blocco schermo e agenti</string>
-    <string name="permissions_screen_agent_uses">un servizio di accessibilità · il doppio tocco blocca lo schermo · gli agenti in linux leggono lo schermo, fanno screenshot, toccano e scrivono nelle app che consenti · la bolla della voce appare sopra le altre app</string>
-    <string name="screen_agent_description">Permette a Nebulauncher di bloccare lo schermo quando tocchi due volte la home o un widget lo chiede. Permette agli agenti di programmazione nel Linux di Nebulauncher di leggere lo schermo, fare screenshot e toccare e scrivere in un’app dopo che l’hai consentita, e mostra la bolla della voce di Nebulauncher sopra le altre app durante una conversazione. Se lo disattivi, l’elenco delle app consentite viene cancellato.</string>
+    <string name="permissions_screen_agent_uses">un servizio di accessibilità · il doppio tocco blocca lo schermo · gli agenti in linux leggono lo schermo, fanno screenshot, toccano e scrivono nelle app che consenti</string>
     <string name="backup_title">backup</string>
     <string name="backup_subtitle">esporta o importa home, widget e stile</string>
     <string name="backup_export">esporta</string>
@@ -138,7 +135,6 @@
     <string name="backup_part_style">stile</string>
     <string name="backup_part_style_about">aspetto, gesti, i tuoi temi e sfondi</string>
     <string name="backup_part_settings">altre impostazioni</string>
-    <string name="backup_part_settings_about">lingua, voce, editor</string>
     <string name="backup_import_about">sostituisce ciò che c’è qui con il contenuto del file. gli altri tuoi widget restano. non si può annullare: per conservare ciò che hai, esportalo prima. il launcher si riavvia e le app linux aperte si chiudono.</string>
     <string name="backup_imported_todo">se è una nuova installazione, riconfigura: autorizzazioni, nebulauncher come app home, cartelle del telefono, sfondo animato, linux, dispositivi collegati, scorciatoie fissate, e password e chiavi nei widget se non le hai importate.</string>
     <string name="backup_left_out_with_keys">non nel file: linux e tutto il suo contenuto, e i dispositivi collegati. disinstallando il launcher vengono eliminati.</string>

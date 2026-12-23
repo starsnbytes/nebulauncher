@@ -75,18 +75,10 @@
     <string name="editor_recent_empty">File yang kamu edit muncul di sini.</string>
     <string name="editor_new_file_hint">path di Linux</string>
 
-    <string name="prompt_listening">mendengarkan…</string>
     <string name="prompt_hint_apps">buka aplikasi…</string>
     <string name="prompt_hint_ask">buka aplikasi atau tanya %1$s…</string>
     <string name="prompt_enter_ask">⏎ tanya</string>
     <string name="prompt_agent">agen</string>
     <string name="prompt_manage_agents">"  kelola agen…"</string>
 
-    <string name="prompt_speech_no_recognizer">tidak ada pengenalan ucapan di ponsel ini</string>
-    <string name="prompt_speech_refused">pengenalan ucapan ponsel tidak mengizinkan aplikasi lain memakainya</string>
-    <string name="prompt_speech_failed">pengenalan ucapan gagal (%1$d)</string>
-    <string name="prompt_speech_language">pengenalan ucapan tidak tersedia untuk bahasa ini</string>
-    <string name="prompt_speech_not_downloaded">pengenalan ucapan untuk bahasa ini belum diunduh di ponsel ini</string>
-    <string name="prompt_speech_mic_permission">perlu izin mikrofon</string>
-    <string name="prompt_speech_network">pengenalan ucapan memerlukan koneksi jaringan</string>
 </resources>

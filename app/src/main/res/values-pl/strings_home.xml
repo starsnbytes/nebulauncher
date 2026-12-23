@@ -2,8 +2,7 @@
 <resources>
     <!-- A selected tile's edit bar, and the drawer's long-press menu. -->
     <string name="home_edit">edytuj</string>
-    <!-- Beside edit on a selected tile and in the drawer's long-press menu: Voice, to say what to change. -->
-    <string name="home_edit_by_voice">edytuj głosem</string>
+
     <string name="home_share">udostępnij</string>
     <string name="home_remove">usuń</string>
 
@@ -105,5 +104,4 @@
     <string name="home_news_hours">godz.</string>
     <string name="home_news_minutes">min</string>
     <string name="home_news_seconds">sek.</string>
-    <string name="home_back_to_voice">wróć do głosu</string>
 </resources>

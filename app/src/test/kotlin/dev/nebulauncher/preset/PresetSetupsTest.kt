@@ -380,7 +380,7 @@ class PresetSetupsTest {
         write("nord/colors.toml", "background = \"#2e3440\"\n")
         val live = Setup(style("widgets.gaps-in" to 4.0, "background" to "2-fjord.png"), "columns = 6\n", stockWidgets())
         assertTrue(folders.save("nord", live, noDefaults))
-        assertEquals(mapOf<String, Any>("version" to 2.0, "background" to "2-fjord.png"), styleOf("nord/style.toml"))
+        assertEquals(mapOf<String, Any>("version" to 3.0, "background" to "2-fjord.png"), styleOf("nord/style.toml"))
         assertFalse(folders.hasOwn("nord"))
         assertFalse(folders.save("nord", live, noDefaults))
         assertTrue(folders.save("nord", Setup(style("widgets.gaps-in" to 4.0), "columns = 6\n", stockWidgets()), noDefaults))
@@ -403,7 +403,7 @@ class PresetSetupsTest {
         val live = Setup(style("widgets.gaps-in" to 3.0, "background" to "omarchy.webp", "lock-wallpaper" to "background"), "columns = 5\n", stockWidgets())
         val old = folders.reset("nord", live, noDefaults, "20261215-120000")!!
         assertEquals(3.0, Toml.parse(File(old, "style.toml").readText())["widgets.gaps-in"])
-        assertEquals(mapOf<String, Any>("version" to 2.0, "background" to "omarchy.webp", "lock-wallpaper" to "background"), styleOf("nord/style.toml"))
+        assertEquals(mapOf<String, Any>("version" to 3.0, "background" to "omarchy.webp", "lock-wallpaper" to "background"), styleOf("nord/style.toml"))
         assertNull(read("nord/layout.toml"))
         assertFalse(folders.hasOwn("nord"))
         val shown = folders.load("nord")!!
@@ -423,7 +423,7 @@ class PresetSetupsTest {
         val default = styleOf("default/style.toml")
         assertEquals(3.0, default["widgets.gaps-in"])
         assertEquals("1-liftoff.webp", default["background"])
-        assertEquals(mapOf<String, Any>("version" to 2.0, "background" to "2-fjord.png"), styleOf("nord/style.toml"))
+        assertEquals(mapOf<String, Any>("version" to 3.0, "background" to "2-fjord.png"), styleOf("nord/style.toml"))
         assertFalse(folders.hasOwn("nord"))
         assertEquals("2-fjord.png", folders.load("nord")!!.style!!["background"])
         assertEquals(3.0, folders.load("nord")!!.style!!["widgets.gaps-in"])

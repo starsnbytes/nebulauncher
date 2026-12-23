@@ -174,8 +174,6 @@
     <string name="licenses_use_bouncycastle">ellenőrzi a Linux-letöltés aláírását</string>
     <string name="licenses_use_ghostty">a beépített terminál motorja</string>
     <string name="licenses_use_ghostty_part">a beépített terminál motorjának része</string>
-    <string name="licenses_use_sherpa">eszközön futó beszédfelismerés a hangbevitelhez</string>
-    <string name="licenses_use_onnxruntime">a beszédfelismerést futtató motor</string>
 <string name="linux_welcome_body">Az Omarchy témái és háttérképei, az androidos alkalmazásaid és widgetek a kezdőképernyőn. Az Arch Linux terminálos alkalmazásokat és kódolóügynököket ad hozzá, most vagy később a beállításokban.</string>
     <string name="linux_welcome_start_hint">Most letölti a téma háttérképét, a háttérben pedig az Omarchy többi témáját (körülbelül 70 MB).</string>
     <string name="linux_welcome_getting">letöltés: %1$s</string>

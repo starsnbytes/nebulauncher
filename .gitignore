@@ -10,5 +10,3 @@ local.properties
 app/src/main/jniLibs/
 # built by scripts/fetch-ghostty-vt.sh
 app/src/main/cpp/ghostty-vt/
-# built by scripts/fetch-sherpa.sh
-app/libs/

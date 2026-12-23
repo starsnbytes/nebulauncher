@@ -30,7 +30,6 @@ import dev.nebulauncher.linux.Bootstrap
 import dev.nebulauncher.linux.EDIT_COMMAND
 import dev.nebulauncher.linux.FILES_COMMAND
 import dev.nebulauncher.linux.TERMINAL_COMMAND
-import dev.nebulauncher.linux.VOICE_COMMAND
 import dev.nebulauncher.linux.Gpu
 import dev.nebulauncher.linux.LinuxApp
 import dev.nebulauncher.linux.LinuxAppList
@@ -66,8 +65,6 @@ import dev.nebulauncher.preset.WallpaperFile
 import dev.nebulauncher.preset.wallpaperProblems
 import dev.nebulauncher.ui.home.Gestures
 import dev.nebulauncher.ui.KeyboardBridge
-import dev.nebulauncher.voice.Speaker
-import dev.nebulauncher.voice.VoiceSession
 import dev.nebulauncher.ui.home.TerminalTiles
 import dev.nebulauncher.ui.terminal.FontFilesCache
 import dev.nebulauncher.ui.terminal.TerminalWindows
@@ -90,7 +87,6 @@ import dev.nebulauncher.widgets.WidgetEngine
 import dev.nebulauncher.widgets.WidgetSpec
 import dev.nebulauncher.widgets.app
 import dev.nebulauncher.widgets.lang.Program
-import dev.nebulauncher.widgets.runtime.Dictation
 import dev.nebulauncher.widgets.runtime.PhoneLocation
 import dev.nebulauncher.widgets.runtime.StepCounter
 import dev.nebulauncher.widgets.runtime.PhoneCalendar
@@ -145,7 +141,6 @@ class Runtime(
             context,
             proot,
             onOpenFiles = ::openFiles,
-            onOpenVoice = ::openVoice,
             onOpenTerminal = { scope.launch { terminal(null, "Terminal") } },
             onEdit = ::edit,
         )
@@ -162,8 +157,6 @@ class Runtime(
     val missingApps = MissingApps(LinuxAppList(context.filesDir), pacman) { widgets.missing.values.flatten() }
 
     internal val shaderGuard by lazy { ShaderGuard.of(context) }
-
-    val dictation = Dictation(context)
 
     val location = PhoneLocation(context)
 
@@ -188,14 +181,6 @@ class Runtime(
         PhoneBridge(context, proot, location, { widgets.visible }, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { screenCommands }, scope)
     }
 
-    val speaker = Speaker(context)
-
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) }
-    val voice by voiceSession
-
-    init {
-        agents.release = { agent -> voiceSession.isInitialized() && voice.release(agent.bin) }
-    }
     val updates =
         SystemUpdates(
             proot,
@@ -754,7 +739,6 @@ class Runtime(
     fun launch(app: LinuxApp) {
         if (app.exec == FILES_COMMAND) return openFiles()
         if (app.exec == EDIT_COMMAND) return edit()
-        if (app.exec == VOICE_COMMAND) return openVoice()
         if (app.terminal) return terminal(app.exec, app.name)
         if (app.exec == TERMINAL_COMMAND) return terminal(null, app.name)
         wm.appWindows
@@ -804,19 +788,6 @@ class Runtime(
 
     fun openOwlApp(name: String) {
         if (widgets.isApp(name)) InstantActivity.startInstantly(context, OwlAppActivity.intent(context, name))
-    }
-
-    fun openVoice() {
-        InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
-    }
-
-    fun backToVoice() {
-        InstantActivity.startInstantly(context, VoiceActivity.back(context))
-    }
-
-    fun editByVoice(spec: WidgetSpec) {
-        if (!style.style[Style.BAR_VOICE]) return
-        InstantActivity.startInstantly(context, VoiceActivity.edit(context, spec.file.name))
     }
 
     fun openFiles(path: String? = null) {

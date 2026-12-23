@@ -35,7 +35,7 @@
     <string name="settings_local_network">lokales netzwerk</string>
     <string name="settings_local_network_subtitle">lässt widgets und linux deinen drucker, home assistant, … erreichen</string>
     <string name="settings_permissions">berechtigungen</string>
-    <string name="settings_permissions_subtitle">mikrofon, standort, dateien, …</string>
+    <string name="settings_permissions_subtitle">standort, dateien, …</string>
 
     <string name="permissions_title">berechtigungen</string>
     <string name="permissions_folders_title">smartphone-ordner</string>
@@ -48,8 +48,6 @@
     <string name="permissions_note">widgets und agenten können alles nutzen, was hier an ist. die schalter hat android: einschalten fragt nach, ausschalten öffnet die android-einstellungen dazu</string>
     <string name="permissions_on">an · %1$s</string>
     <string name="permissions_off">aus · %1$s</string>
-    <string name="permissions_mic">mikrofon</string>
-    <string name="permissions_mic_uses">das mikro in der eingabeleiste, Voice, widgets, die zuhören</string>
     <string name="permissions_location">standort</string>
     <string name="permissions_location_uses">ungefähr · widgets wie das wetter, solange sie zu sehen sind · agenten mit nebulauncher location</string>
     <string name="permissions_calendar">kalender</string>
@@ -117,8 +115,7 @@
     <string name="settings_store_unreachable">store gerade nicht erreichbar</string>
     <string name="settings_updates_held">von dir bearbeitet, also hier nicht aktualisiert: %1$s · ein update im store ersetzt deine änderungen</string>
     <string name="permissions_screen_agent">bildschirmsperre und agenten</string>
-    <string name="permissions_screen_agent_uses">eine bedienungshilfe · doppeltippen sperrt den bildschirm · agenten in linux lesen den bildschirm, machen screenshots und tippen und schreiben in apps, die du erlaubst · die blase von sprechen erscheint über anderen apps</string>
-    <string name="screen_agent_description">Lässt Nebulauncher den Bildschirm sperren, wenn du doppelt auf den Startbildschirm tippst oder ein Widget darum bittet. Lässt die Coding-Agenten in Nebulaunchers Linux lesen, was auf dem Bildschirm ist, Screenshots machen und in einer App tippen und schreiben, sobald du sie erlaubst, und zeigt während eines Gesprächs die Blase von Nebulaunchers Sprechen über anderen Apps. Ausschalten vergisst die erlaubten Apps.</string>
+    <string name="permissions_screen_agent_uses">eine bedienungshilfe · doppeltippen sperrt den bildschirm · agenten in linux lesen den bildschirm, machen screenshots und tippen und schreiben in apps, die du erlaubst</string>
     <string name="backup_title">sicherung</string>
     <string name="backup_subtitle">startbildschirm, widgets und stil exportieren oder importieren</string>
     <string name="backup_export">exportieren</string>
@@ -144,7 +141,6 @@
     <string name="backup_part_style">stil</string>
     <string name="backup_part_style_about">aussehen, gesten, deine eigenen themes und hintergründe</string>
     <string name="backup_part_settings">weitere einstellungen</string>
-    <string name="backup_part_settings_about">sprache, sprechen, editor</string>
     <string name="backup_import_about">ersetzt, was hier ist, durch den inhalt der datei. deine anderen widgets bleiben. das lässt sich nicht rückgängig machen: exportiere vorher, was du behalten willst. der launcher startet neu, offene linux-apps werden geschlossen.</string>
     <string name="backup_imported_todo">ist das eine neue installation, richte das neu ein: berechtigungen, nebulauncher als start-app, smartphone-ordner, live-hintergrund, linux, verbundene geräte, angeheftete app-verknüpfungen sowie passwörter und schlüssel in widgets, falls du sie nicht importiert hast.</string>
     <string name="backup_left_out_with_keys">nicht in der datei: linux und alles darin sowie verbundene geräte. wird der launcher deinstalliert, sind sie gelöscht.</string>

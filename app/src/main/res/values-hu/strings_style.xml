@@ -169,7 +169,6 @@
     <string name="style_bar_height">magasság</string>
     <string name="style_text_size">betűméret</string>
     <string name="style_bar_agent">ügynök kérdezése</string>
-    <string name="style_bar_voice">hang</string>
     <string name="style_border">keret színe</string>
     <string name="style_color_theme">téma</string>
     <string name="style_bar_follows">a fedettség, a tejüveg, a keret és a sarkok a widgeteket követik, amíg itt meg nem változtatod</string>

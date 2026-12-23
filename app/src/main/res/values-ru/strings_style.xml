@@ -182,7 +182,6 @@
     <string name="style_bar_height">высота</string>
     <string name="style_text_size">размер текста</string>
     <string name="style_bar_agent">спрашивать агента</string>
-    <string name="style_bar_voice">голос</string>
     <string name="style_border">цвет рамки</string>
     <string name="style_color_theme">тема</string>
     <string name="style_bar_follows">плотность, матовое стекло, рамка и углы как у виджетов, пока их здесь не изменить</string>

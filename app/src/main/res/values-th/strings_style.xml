@@ -167,7 +167,6 @@
     <string name="style_bar_height">ความสูง</string>
     <string name="style_text_size">ขนาดตัวอักษร</string>
     <string name="style_bar_agent">ถามเอเจนต์</string>
-    <string name="style_bar_voice">เสียง</string>
     <string name="style_border">สีขอบ</string>
     <string name="style_color_theme">ธีม</string>
     <string name="style_bar_follows">ความทึบ กระจกฝ้า ขอบ และมุม จะตามวิดเจ็ตจนกว่าจะเปลี่ยนที่นี่</string>

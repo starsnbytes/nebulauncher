@@ -8,7 +8,7 @@ for svg in art/icons/*.svg; do
 done
 res=app/src/main/res/drawable-nodpi
 mkdir -p "$res"
-for svg in art/icons/agent-*.svg art/icons/files.svg art/icons/editor.svg art/icons/voice.svg; do
+for svg in art/icons/agent-*.svg art/icons/files.svg art/icons/editor.svg; do
     name=$(basename "$svg" .svg)
     rsvg-convert -w 192 -h 192 "$svg" -o "$res/${name//-/_}.png"
 done

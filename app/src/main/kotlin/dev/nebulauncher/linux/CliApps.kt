@@ -137,7 +137,7 @@ sealed interface AppRemoval {
     ) : AppRemoval
 }
 
-private val LAUNCHER_COMMANDS = setOf(FILES_COMMAND, VOICE_COMMAND, TERMINAL_COMMAND, OMATERMINAL_COMMAND, EDIT_COMMAND)
+private val LAUNCHER_COMMANDS = setOf(FILES_COMMAND, TERMINAL_COMMAND, OMATERMINAL_COMMAND, EDIT_COMMAND)
 
 class AppRemovals(
     private val rootfs: File,

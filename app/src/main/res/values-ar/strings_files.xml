@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files (ui/FilesScreen.kt, FilesChrome.kt, FileDialogs.kt), the editor (ui/EditorScreen.kt) and the prompt bar
-     with its speech input (ui/PromptBar.kt, ui/Speech.kt). -->
+
 <resources>
     <!-- A file operation failed without saying why. -->
     <string name="files_failed">فشلت العملية</string>
@@ -108,7 +107,6 @@
     <string name="editor_recent_empty">الملفات التي تعدلها تظهر هنا.</string>
     <string name="editor_new_file_hint">مسار في Linux</string>
 
-    <string name="prompt_listening">جارٍ الاستماع…</string>
     <string name="prompt_hint_apps">افتح تطبيقا…</string>
     <!-- %1$s is a coding agent's command, like claude. -->
     <string name="prompt_hint_ask">افتح تطبيقا أو اسأل ⁨%1$s⁩…</string>
@@ -119,13 +117,6 @@
     <!-- The leading spaces line it up with the agents above it. -->
     <string name="prompt_manage_agents">"  إدارة الوكلاء…"</string>
 
-    <!-- Speech input errors, in the prompt bar and to widgets. -->
-    <string name="prompt_speech_no_recognizer">لا توجد خدمة للتعرف على الكلام في هذا الهاتف</string>
-    <string name="prompt_speech_refused">خدمة التعرف على الكلام في الهاتف لا تسمح للتطبيقات الأخرى باستخدامها</string>
+
     <!-- %1$d is the recognizer's error code. -->
-    <string name="prompt_speech_failed">فشل التعرف على الكلام (%1$d)</string>
-    <string name="prompt_speech_language">التعرف على الكلام غير متاح بهذه اللغة</string>
-    <string name="prompt_speech_not_downloaded">بيانات الكلام لهذه اللغة غير منزّلة على هذا الهاتف</string>
-    <string name="prompt_speech_mic_permission">مطلوب إذن الميكروفون</string>
-    <string name="prompt_speech_network">التعرف على الكلام يتطلب اتصالا بالشبكة</string>
 </resources>

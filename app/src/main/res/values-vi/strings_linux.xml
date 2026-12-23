@@ -199,8 +199,6 @@
     <string name="licenses_use_bouncycastle">kiểm tra chữ ký của bản tải xuống Linux</string>
     <string name="licenses_use_ghostty">lõi của terminal tích hợp</string>
     <string name="licenses_use_ghostty_part">một phần lõi của terminal tích hợp</string>
-    <string name="licenses_use_sherpa">nhận dạng giọng nói trên thiết bị cho nhập liệu bằng giọng nói</string>
-    <string name="licenses_use_onnxruntime">bộ máy chạy nhận dạng giọng nói trên thiết bị</string>
 <string name="linux_welcome_body">Chủ đề và hình nền của Omarchy, ứng dụng Android của bạn và tiện ích trên màn hình chính. Arch Linux bổ sung ứng dụng terminal và tác nhân lập trình, ngay bây giờ hoặc sau này trong cài đặt.</string>
     <string name="linux_welcome_start_hint">Tải xuống hình nền của chủ đề ngay bây giờ và các chủ đề khác của Omarchy (khoảng 70 MB) trong nền.</string>
     <string name="linux_welcome_getting">đang tải %1$s</string>

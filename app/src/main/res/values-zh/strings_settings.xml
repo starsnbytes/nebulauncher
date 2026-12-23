@@ -31,7 +31,7 @@
     <string name="settings_local_network">局域网</string>
     <string name="settings_local_network_subtitle">让小组件和 linux 访问你的打印机、Home Assistant…</string>
     <string name="settings_permissions">权限</string>
-    <string name="settings_permissions_subtitle">麦克风、位置、文件…</string>
+    <string name="settings_permissions_subtitle">位置、文件…</string>
 
     <string name="permissions_title">权限</string>
     <string name="permissions_folders_title">手机文件夹</string>
@@ -44,8 +44,6 @@
     <string name="permissions_note">这里开启的权限，小组件和智能体都可以使用。开关由 android 掌管：开启时会请求授权，关闭时打开 android 设置中的对应页面</string>
     <string name="permissions_on">已开启 · %1$s</string>
     <string name="permissions_off">已关闭 · %1$s</string>
-    <string name="permissions_mic">麦克风</string>
-    <string name="permissions_mic_uses">输入栏的麦克风、Voice、会聆听的小组件</string>
     <string name="permissions_location">位置</string>
     <string name="permissions_location_uses">大致位置 · 天气等小组件，仅在显示时 · 智能体用 nebulauncher location</string>
     <string name="permissions_calendar">日历</string>
@@ -109,8 +107,7 @@
     <string name="settings_store_unreachable">无法连接商店</string>
     <string name="settings_updates_held">已修改，因此这里不更新：%1$s · 在商店里更新会覆盖你的修改</string>
     <string name="permissions_screen_agent">锁屏与智能体</string>
-    <string name="permissions_screen_agent_uses">无障碍服务 · 双击即可锁屏 · Linux 中的智能体可读取屏幕、截屏，并在你允许的应用中点按和输入 · 语音气泡会显示在其他应用上方</string>
-    <string name="screen_agent_description">让 Nebulauncher 在你双击主屏幕或小组件请求时锁定屏幕。让 Nebulauncher 的 Linux 中的编程智能体读取屏幕内容、截屏，并在你允许某个应用后在其中点按和输入；对话期间还会在其他应用上方显示 Nebulauncher 的语音气泡。关闭后会清除你允许过的应用。</string>
+    <string name="permissions_screen_agent_uses">无障碍服务 · 双击即可锁屏 · Linux 中的智能体可读取屏幕、截屏，并在你允许的应用中点按和输入</string>
     <string name="backup_title">备份</string>
     <string name="backup_subtitle">导出或导入主屏幕、小组件和外观</string>
     <string name="backup_export">导出</string>
@@ -136,7 +133,6 @@
     <string name="backup_part_style">外观</string>
     <string name="backup_part_style_about">界面、手势、你自己的主题和背景</string>
     <string name="backup_part_settings">其他设置</string>
-    <string name="backup_part_settings_about">语言、语音、编辑器</string>
     <string name="backup_import_about">用文件中的内容替换这里的内容。你的其他小组件会保留。此操作无法撤消：要保留现有内容，请先导出。启动器会重启，打开的 linux 应用会关闭。</string>
     <string name="backup_imported_todo">如果这是新安装，请重新设置：权限、将 nebulauncher 设为主屏幕应用、手机文件夹、动态壁纸、linux、已连接的设备、固定的快捷方式，以及小组件中的密码和密钥（如果没有导入）。</string>
     <string name="backup_left_out_with_keys">文件中不含：linux 及其中的一切，以及已连接的设备。卸载启动器会删除它们。</string>

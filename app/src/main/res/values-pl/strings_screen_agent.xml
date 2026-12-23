@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="screen_ask_title">pozwolić agentowi używać %1$s?</string>
+<string name="screen_ask_detail">chce tam stukać i pisać. „zezwól” działa 10 minut, „zawsze” – dopóki nie wyłączysz tego w ustawieniach</string>
+<string name="screen_ask_no">nie</string>
+<string name="screen_ask_allow">zezwól</string>
+<string name="screen_ask_always">zawsze</string>
+</resources>

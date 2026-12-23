@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files (ui/FilesScreen.kt, FilesChrome.kt, FileDialogs.kt), the editor (ui/EditorScreen.kt) and the prompt bar
-     with its speech input (ui/PromptBar.kt, ui/Speech.kt). -->
+
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A file operation failed without saying why. -->
     <string name="files_failed">nie udało się</string>
@@ -104,7 +103,6 @@
     <string name="editor_recent_empty">Tu pojawią się edytowane przez ciebie pliki.</string>
     <string name="editor_new_file_hint">ścieżka w Linuksie</string>
 
-    <string name="prompt_listening">słucham…</string>
     <string name="prompt_hint_apps">otwórz aplikację…</string>
     <!-- %1$s is a coding agent's command, like claude. -->
     <string name="prompt_hint_ask">otwórz aplikację lub zapytaj %1$s…</string>
@@ -115,13 +113,6 @@
     <!-- The leading spaces line it up with the agents above it. -->
     <string name="prompt_manage_agents">"  zarządzaj agentami…"</string>
 
-    <!-- Speech input errors, in the prompt bar and to widgets. -->
-    <string name="prompt_speech_no_recognizer">brak rozpoznawania mowy na tym telefonie</string>
-    <string name="prompt_speech_refused">rozpoznawanie mowy w telefonie nie pozwala innym aplikacjom z niego korzystać</string>
+
     <!-- %1$d is the recognizer's error code. -->
-    <string name="prompt_speech_failed">rozpoznawanie mowy nie powiodło się (%1$d)</string>
-    <string name="prompt_speech_language">mowa nie jest dostępna w tym języku</string>
-    <string name="prompt_speech_not_downloaded">mowa dla tego języka nie jest pobrana na ten telefon</string>
-    <string name="prompt_speech_mic_permission">wymagane uprawnienie do mikrofonu</string>
-    <string name="prompt_speech_network">rozpoznawanie mowy wymaga połączenia z siecią</string>
 </resources>

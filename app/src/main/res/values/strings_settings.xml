@@ -36,7 +36,7 @@
     <string name="settings_local_network">local network</string>
     <string name="settings_local_network_subtitle">let widgets and linux reach your printer, home assistant, …</string>
     <string name="settings_permissions">permissions</string>
-    <string name="settings_permissions_subtitle">microphone, location, files, …</string>
+    <string name="settings_permissions_subtitle">location, files, …</string>
 
     <!-- The permissions screen (ui/settings/PermissionsScreen.kt). Its rows reuse settings_local_network. -->
     <string name="permissions_title">permissions</string>
@@ -53,8 +53,6 @@
     <!-- %1$s is what uses the permission, like "the prompt bar's mic". -->
     <string name="permissions_on">on · %1$s</string>
     <string name="permissions_off">off · %1$s</string>
-    <string name="permissions_mic">microphone</string>
-    <string name="permissions_mic_uses">the prompt bar\'s mic, Voice, widgets that listen</string>
     <string name="permissions_location">location</string>
     <string name="permissions_location_uses">approximate · widgets like the weather, while on screen · agents with nebulauncher location</string>
     <string name="permissions_calendar">calendar</string>
@@ -123,8 +121,7 @@
     <string name="settings_store_unreachable">couldn\'t reach the store</string>
     <string name="settings_updates_held">edited, so not updated here: %1$s · updating one in the store replaces your changes</string>
     <string name="permissions_screen_agent">screen lock and agents</string>
-    <string name="permissions_screen_agent_uses">an accessibility service · double tap locks the screen · agents in linux read the screen and take screenshots, and tap and type in apps you allow · the voice bubble shows over other apps</string>
-    <string name="screen_agent_description">Lets Nebulauncher lock the screen when you double tap home or a widget asks. Lets the coding agents in Nebulauncher\'s Linux read what\'s on the screen and take screenshots, and tap and type in an app once you allow it, and shows Nebulauncher\'s voice bubble over other apps during a conversation. Turning it off forgets the apps you allowed.</string>
+    <string name="permissions_screen_agent_uses">an accessibility service · double tap locks the screen · agents in linux read the screen and take screenshots, and tap and type in apps you allow</string>
     <string name="backup_title">backup</string>
     <string name="backup_subtitle">export or import home, widgets and style</string>
     <string name="backup_export">export</string>
@@ -150,7 +147,6 @@
     <string name="backup_part_style">style</string>
     <string name="backup_part_style_about">look, gestures, your own themes and backgrounds</string>
     <string name="backup_part_settings">other settings</string>
-    <string name="backup_part_settings_about">language, voice, editor</string>
     <string name="backup_import_about">replaces what\'s here with what\'s in the file. your other widgets stay. this can\'t be undone: to keep what you have, export it first. the launcher restarts, and open linux apps close.</string>
     <string name="backup_imported_todo">if this is a new install, set these up again: permissions, nebulauncher as the home app, phone folders, the live wallpaper, linux, connected devices, pinned app shortcuts, and passwords and keys in widgets if you didn\'t import them.</string>
     <string name="backup_left_out_with_keys">not in the file: linux and everything in it, and connected devices. uninstalling the launcher deletes them.</string>

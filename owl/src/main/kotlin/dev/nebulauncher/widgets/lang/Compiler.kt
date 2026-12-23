@@ -935,7 +935,6 @@ class Compiler private constructor(
                 if (e.name == "apps") commands += PhoneAccess.Apps.text
                 if (e.name == "recent" || e.name == "strip") commands += PhoneAccess.Recent.text
                 if (e.name == "drawer") commands += PhoneAccess.Drawer.text
-                if (e.name == "speech") commands += PhoneAccess.Speech.text
                 if (e.name == "location") commands += PhoneAccess.Location.text
                 if (e.name == "calendar") commands += PhoneAccess.Calendar.text
                 if (e.name == "calls") commands += PhoneAccess.Calls.text
@@ -1061,7 +1060,6 @@ class Compiler private constructor(
             } else {
                 null
             }
-        val dictation = d.kind == "on" && (d.expr as? Expr.Member)?.let { m -> m.name == "final" && (m.e as? Expr.Name)?.name in speechSources } == true
         watched = if (d.kind == "on") androidSource(d.expr, root) else null
         val action =
             try {
@@ -1069,7 +1067,7 @@ class Compiler private constructor(
             } finally {
                 watched = null
             }
-        return Trigger(TriggerKind.of(d.kind), expr, action, d.pos, d.first, dictation, each)
+        return Trigger(TriggerKind.of(d.kind), expr, action, d.pos, d.first, each)
     }
 
     private fun androidSource(
@@ -1086,8 +1084,6 @@ class Compiler private constructor(
         val source = ast.body.decls.firstOrNull { it is Decl.Source && it.name == name } as Decl.Source? ?: return null
         return (source.expr as? Expr.Member)?.takeIf { (it.e as? Expr.Name)?.name == "android" }?.let { "android.${it.name}" }
     }
-
-    private val speechSources by lazy { androidSources("speech") }
 
     private fun androidSources(name: String) =
         ast.body.decls
@@ -1531,21 +1527,11 @@ class Compiler private constructor(
                     if (handlerName == "onPress" || handlerName == "onRelease") fail("pickImages() opens Android's photo picker over the widget, before the finger lifts: put it in onTap", call.pos)
                     commands += "paste images you pick on Android into the Linux window you're typing in"
                 }
-                if (call.name == "speech") {
-                    if (speechSources.isEmpty()) {
-                        fail("speech(...) needs a source to hear with: source said = android.speech, then said.text, or on said.final { ... }", call.pos)
-                    }
-                    val word = (args[0].const as? Str)?.v
-                    if ((handlerName == "onPress" || handlerName == "onRelease") && word !in SPEECH_ANYWHERE) {
-                        fail("speech(\"${word ?: "…"}\") may ask for the microphone over the widget before the finger lifts: start it in onTap", call.pos)
-                    }
-                    if (TriggerKind.entries.any { it.word == handlerName } && word != null && word !in SPEECH_ANYWHERE) fail("speech(\"$word\") works in onTap, not in a trigger; stop and cancel work anywhere", call.pos)
-                }
                 if (call.name == "bar") {
                     if (ast.kind != OwlKind.Bar) fail("bar(...) acts on the prompt bar, so it works only in a bar \"…\" { } file", call.pos)
                     val word = (args[0].const as? Str)?.v
                     if ((handlerName == "onPress" || handlerName == "onRelease") && word !in BAR_ANYWHERE && word !in BAR_PRESS) {
-                        fail("bar(\"${word ?: "…"}\") may ask for the microphone or open a menu before the finger lifts: put it in onTap or onLongPress", call.pos)
+                        fail("bar(\"${word ?: "…"}\") may open a menu before the finger lifts: put it in onTap or onLongPress", call.pos)
                     }
                     if (TriggerKind.entries.any { it.word == handlerName } && word !in BAR_ANYWHERE) {
                         fail("bar(\"${word ?: "…"}\") works in a handler like onTap or onSubmit, not in a trigger; ${BAR_ANYWHERE.joinToString()} work anywhere", call.pos)
@@ -2003,7 +1989,6 @@ class Compiler private constructor(
         if (e.args.isNotEmpty() && isTexts(e.args[0], s) && (e.name in texts!! || e.name !in Builtins.all)) return textCall(e, s)
         if (e.name == "paste") fail("paste() puts the clipboard's text into a state, in onTap or onLongPress: pasted = paste()", e.pos)
         if (e.name == "pickImage") fail("pickImage() puts the photo picked into a state, in onTap: photo = pickImage()", e.pos)
-        if (e.name == "speech") fail("speech(...) is an action and gives nothing back: tap with onTap: speech(\"toggle\"), and read what's heard from source said = android.speech", e.pos)
         if (e.name in Builtins.actions) fail("${e.name}(...) is an action; use it in a handler like onTap", e.pos)
         if (e.name in setOf("history", "prev")) fail("${e.name}(...) keeps samples over time, so it only works as: let x = ${e.name}(...)", e.pos)
         if (e.name in setOf("cmd", "stream", "http", "file")) fail("${e.name}(...) is a source: source x = ${e.name}(\"...\")", e.pos)

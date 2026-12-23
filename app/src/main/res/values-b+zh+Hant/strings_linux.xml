@@ -186,8 +186,6 @@
     <string name="licenses_use_bouncycastle">檢查 Linux 下載內容的簽章</string>
     <string name="licenses_use_ghostty">內建終端機的引擎</string>
     <string name="licenses_use_ghostty_part">內建終端機引擎的一部分</string>
-    <string name="licenses_use_sherpa">語音輸入的裝置端語音辨識</string>
-    <string name="licenses_use_onnxruntime">裝置端語音辨識所使用的引擎</string>
 <string name="linux_welcome_body">Omarchy 的主題和桌布、你的 Android 應用程式，以及主畫面小工具。Arch Linux 再帶來終端機應用程式和程式開發代理，現在安裝，或之後在設定裡安裝都可以。</string>
     <string name="linux_welcome_start_hint">現在下載這個主題的桌布，並在背景下載 Omarchy 的其他主題（約 70 MB）。</string>
     <string name="linux_welcome_getting">正在取得 %1$s</string>

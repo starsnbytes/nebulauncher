@@ -79,18 +79,10 @@
     <string name="editor_recent_empty">Los archivos que edites aparecerán aquí.</string>
     <string name="editor_new_file_hint">una ruta en Linux</string>
 
-    <string name="prompt_listening">escuchando…</string>
     <string name="prompt_hint_apps">abre una app…</string>
     <string name="prompt_hint_ask">abre una app o pregúntale a %1$s…</string>
     <string name="prompt_enter_ask">⏎ preguntar</string>
     <string name="prompt_agent">agente</string>
     <string name="prompt_manage_agents">"  gestionar agentes…"</string>
 
-    <string name="prompt_speech_no_recognizer">no hay reconocimiento de voz en este teléfono</string>
-    <string name="prompt_speech_refused">el reconocimiento de voz del teléfono no deja que otras apps lo usen</string>
-    <string name="prompt_speech_failed">falló el reconocimiento de voz (%1$d)</string>
-    <string name="prompt_speech_language">el reconocimiento de voz no está disponible en este idioma</string>
-    <string name="prompt_speech_not_downloaded">el reconocimiento de voz de este idioma no está descargado en este teléfono</string>
-    <string name="prompt_speech_mic_permission">se necesita permiso de micrófono</string>
-    <string name="prompt_speech_network">el reconocimiento de voz necesita conexión a internet</string>
 </resources>

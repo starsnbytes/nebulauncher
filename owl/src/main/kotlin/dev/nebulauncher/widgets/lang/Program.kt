@@ -293,7 +293,6 @@ class Trigger(
     val action: Action,
     val pos: Int,
     val first: Boolean = false,
-    val dictation: Boolean = false,
     val each: Int? = null,
 )
 

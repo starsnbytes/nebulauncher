@@ -178,7 +178,6 @@
     <string name="style_bar_height">yükseklik</string>
     <string name="style_text_size">yazı boyutu</string>
     <string name="style_bar_agent">ajana sor</string>
-    <string name="style_bar_voice">ses</string>
     <string name="style_border">kenarlık rengi</string>
     <string name="style_color_theme">tema</string>
     <string name="style_bar_follows">opaklık, buzlu cam, kenarlık ve köşeler burada değiştirilene kadar widget’ları izler</string>

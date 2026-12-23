@@ -195,8 +195,6 @@
     <string name="licenses_use_bouncycastle">перевіряє підпис завантаження Linux</string>
     <string name="licenses_use_ghostty">рушій вбудованого термінала</string>
     <string name="licenses_use_ghostty_part">частина рушія вбудованого термінала</string>
-    <string name="licenses_use_sherpa">розпізнавання мовлення на пристрої для голосового введення</string>
-    <string name="licenses_use_onnxruntime">рушій, на якому працює розпізнавання мовлення на пристрої</string>
 <string name="linux_welcome_body">Теми й шпалери Omarchy, ваші Android-додатки та віджети на головному екрані. Arch Linux додасть термінальні додатки та ШІ-агентів — зараз або пізніше в налаштуваннях.</string>
     <string name="linux_welcome_start_hint">Шпалери теми завантажаться одразу, а інші теми Omarchy (близько 70 МБ) — у фоні.</string>
     <string name="linux_welcome_getting">завантаження %1$s</string>

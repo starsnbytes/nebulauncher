@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="screen_ask_title">cho một tác nhân dùng %1$s?</string>
+<string name="screen_ask_detail">nó muốn chạm và gõ ở đó. \"cho phép\" có hiệu lực 10 phút, \"luôn luôn\" có hiệu lực đến khi bạn tắt trong cài đặt</string>
+<string name="screen_ask_no">không</string>
+<string name="screen_ask_allow">cho phép</string>
+<string name="screen_ask_always">luôn luôn</string>
+</resources>

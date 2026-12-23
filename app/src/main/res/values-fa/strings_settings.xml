@@ -36,7 +36,7 @@
     <string name="settings_local_network">شبکه محلی</string>
     <string name="settings_local_network_subtitle">دسترسی ابزارک‌ها و linux به چاپگر، home assistant، …</string>
     <string name="settings_permissions">مجوزها</string>
-    <string name="settings_permissions_subtitle">میکروفون، مکان، فایل‌ها، …</string>
+    <string name="settings_permissions_subtitle">مکان، فایل‌ها، …</string>
 
     <!-- The permissions screen (ui/settings/PermissionsScreen.kt). Its rows reuse settings_local_network. -->
     <string name="permissions_title">مجوزها</string>
@@ -53,8 +53,6 @@
     <!-- %1$s is what uses the permission, like "the prompt bar's mic". -->
     <string name="permissions_on">روشن · ⁨%1$s⁩</string>
     <string name="permissions_off">خاموش · ⁨%1$s⁩</string>
-    <string name="permissions_mic">میکروفون</string>
-    <string name="permissions_mic_uses">میکروفون نوار ورودی، «صدا»، ابزارک‌هایی که گوش می‌دهند</string>
     <string name="permissions_location">مکان</string>
     <string name="permissions_location_uses">تقریبی · ابزارک‌هایی مثل آب‌وهوا، تا وقتی روی صفحه‌اند · عامل‌ها با ⁨nebulauncher location⁩</string>
     <string name="permissions_calendar">تقویم</string>
@@ -122,8 +120,7 @@
     <string name="settings_store_unreachable">دسترسی به فروشگاه ممکن نشد</string>
     <string name="settings_updates_held">ویرایش شده‌اند و اینجا به‌روز نمی‌شوند: ⁨%1$s⁩ · به‌روزرسانی از فروشگاه تغییرهای شما را از بین می‌برد</string>
     <string name="permissions_screen_agent">قفل صفحه و عامل‌ها</string>
-    <string name="permissions_screen_agent_uses">یک سرویس دسترس‌پذیری · دو ضربه صفحه را قفل می‌کند · عامل‌های linux صفحه را می‌خوانند، از آن عکس می‌گیرند و در برنامه‌هایی که اجازه بدهید ضربه می‌زنند و تایپ می‌کنند · حباب صدا روی برنامه‌های دیگر نمایش داده می‌شود</string>
-    <string name="screen_agent_description">به Nebulauncher اجازه می‌دهد وقتی روی صفحه اصلی دو ضربه می‌زنید یا ابزارکی درخواست می‌کند، صفحه را قفل کند. به عامل‌های برنامه‌نویسی در Linux داخل Nebulauncher اجازه می‌دهد صفحه را بخوانند، از آن عکس بگیرند و پس از اجازه شما در یک برنامه ضربه بزنند و تایپ کنند، و در طول گفتگو حباب صدای Nebulauncher را روی برنامه‌های دیگر نشان می‌دهد. با خاموش کردنش، اجازه‌هایی که به برنامه‌ها داده‌اید پاک می‌شود.</string>
+    <string name="permissions_screen_agent_uses">یک سرویس دسترس‌پذیری · دو ضربه صفحه را قفل می‌کند · عامل‌های linux صفحه را می‌خوانند، از آن عکس می‌گیرند و در برنامه‌هایی که اجازه بدهید ضربه می‌زنند و تایپ می‌کنند</string>
     <string name="backup_title">پشتیبان‌گیری</string>
     <string name="backup_subtitle">برون‌بری یا درون‌ریزی صفحه اصلی، ابزارک‌ها و ظاهر</string>
     <string name="backup_export">برون‌بری</string>
@@ -149,7 +146,6 @@
     <string name="backup_part_style">ظاهر</string>
     <string name="backup_part_style_about">نما، اشاره‌ها، پوسته‌ها و پس‌زمینه‌های خودتان</string>
     <string name="backup_part_settings">تنظیمات دیگر</string>
-    <string name="backup_part_settings_about">زبان، صدا، ویرایشگر</string>
     <string name="backup_import_about">محتوای فایل را جایگزین آنچه اینجاست می‌کند. ابزارک‌های دیگرتان می‌مانند. این کار برگشت‌پذیر نیست: برای نگه داشتن وضعیت فعلی، ابتدا آن را برون‌بری کنید. لانچر دوباره راه‌اندازی می‌شود و برنامه‌های باز linux بسته می‌شوند.</string>
     <string name="backup_imported_todo">اگر این نصب تازه است، این‌ها را دوباره تنظیم کنید: مجوزها، nebulauncher به‌عنوان برنامه صفحه اصلی، پوشه‌های تلفن، پس‌زمینه زنده، linux، دستگاه‌های متصل، میان‌برهای سنجاق‌شده برنامه‌ها، و گذرواژه‌ها و کلیدهای ابزارک‌ها اگر درون‌ریزی‌شان نکرده‌اید.</string>
     <string name="backup_left_out_with_keys">در فایل نیست: linux و هرچه در آن است، و دستگاه‌های متصل. حذف لانچر آن‌ها را پاک می‌کند.</string>

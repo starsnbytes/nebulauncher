@@ -31,7 +31,7 @@
     <string name="settings_local_network">jaringan lokal</string>
     <string name="settings_local_network_subtitle">izinkan widget dan linux mengakses printer, home assistant, …</string>
     <string name="settings_permissions">izin</string>
-    <string name="settings_permissions_subtitle">mikrofon, lokasi, file, …</string>
+    <string name="settings_permissions_subtitle">lokasi, file, …</string>
 
     <string name="permissions_title">izin</string>
     <string name="permissions_folders_title">folder ponsel</string>
@@ -44,8 +44,6 @@
     <string name="permissions_note">widget dan agen bisa memakai semua yang aktif di sini. tombolnya ada di android: aktifkan akan meminta izin, nonaktifkan membuka setelan android untuk izin itu</string>
     <string name="permissions_on">aktif · %1$s</string>
     <string name="permissions_off">nonaktif · %1$s</string>
-    <string name="permissions_mic">mikrofon</string>
-    <string name="permissions_mic_uses">mikrofon di bilah prompt, Voice, widget yang mendengarkan</string>
     <string name="permissions_location">lokasi</string>
     <string name="permissions_location_uses">perkiraan · widget seperti cuaca, saat tampil di layar · agen dengan nebulauncher location</string>
     <string name="permissions_calendar">kalender</string>
@@ -109,8 +107,7 @@
     <string name="settings_store_unreachable">tidak dapat terhubung ke toko</string>
     <string name="settings_updates_held">sudah diedit, jadi tidak diperbarui di sini: %1$s · memperbarui di toko akan menimpa perubahanmu</string>
     <string name="permissions_screen_agent">kunci layar dan agen</string>
-    <string name="permissions_screen_agent_uses">layanan aksesibilitas · ketuk dua kali mengunci layar · agen di linux membaca layar, mengambil screenshot, serta mengetuk dan mengetik di aplikasi yang kamu izinkan · gelembung suara muncul di atas aplikasi lain</string>
-    <string name="screen_agent_description">Memungkinkan Nebulauncher mengunci layar saat kamu mengetuk layar utama dua kali atau widget memintanya. Memungkinkan agen coding di Linux Nebulauncher membaca layar, mengambil screenshot, serta mengetuk dan mengetik di aplikasi setelah kamu mengizinkannya, dan menampilkan gelembung suara Nebulauncher di atas aplikasi lain selama percakapan. Jika dinonaktifkan, daftar aplikasi yang kamu izinkan akan dilupakan.</string>
+    <string name="permissions_screen_agent_uses">layanan aksesibilitas · ketuk dua kali mengunci layar · agen di linux membaca layar, mengambil screenshot, serta mengetuk dan mengetik di aplikasi yang kamu izinkan</string>
     <string name="backup_title">cadangan</string>
     <string name="backup_subtitle">ekspor atau impor layar utama, widget, dan gaya</string>
     <string name="backup_export">ekspor</string>
@@ -136,7 +133,6 @@
     <string name="backup_part_style">gaya</string>
     <string name="backup_part_style_about">tampilan, gestur, tema dan latar belakang milikmu</string>
     <string name="backup_part_settings">setelan lain</string>
-    <string name="backup_part_settings_about">bahasa, suara, editor</string>
     <string name="backup_import_about">mengganti yang ada di sini dengan isi file. widget kamu yang lain tetap ada. ini tidak bisa diurungkan: untuk menyimpan yang kamu punya, ekspor dulu. launcher dimulai ulang dan aplikasi linux yang terbuka ditutup.</string>
     <string name="backup_imported_todo">jika ini instalasi baru, atur lagi: izin, nebulauncher sebagai aplikasi layar utama, folder ponsel, wallpaper animasi, linux, perangkat tersambung, pintasan yang disematkan, serta sandi dan kunci di widget jika tidak kamu impor.</string>
     <string name="backup_left_out_with_keys">tidak ada di file: linux dan seluruh isinya, serta perangkat tersambung. menguninstal launcher akan menghapusnya.</string>

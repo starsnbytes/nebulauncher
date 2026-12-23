@@ -180,7 +180,6 @@
     <string name="style_bar_height">hauteur</string>
     <string name="style_text_size">taille du texte</string>
     <string name="style_bar_agent">demander à l’agent</string>
-    <string name="style_bar_voice">voix</string>
     <string name="style_border">couleur de bordure</string>
     <string name="style_color_theme">thème</string>
     <string name="style_bar_follows">l’opacité, le verre dépoli, la bordure et les coins suivent les widgets tant qu’ils ne sont pas changés ici</string>

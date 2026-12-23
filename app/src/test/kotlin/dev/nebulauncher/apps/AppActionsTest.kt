@@ -3,10 +3,8 @@ package dev.nebulauncher.apps
 import dev.nebulauncher.linux.AppRemoval
 import dev.nebulauncher.linux.LinuxApp
 import dev.nebulauncher.widgets.WidgetSpec
-import dev.nebulauncher.widgets.editByVoicePrompt
 import dev.nebulauncher.widgets.lang.OwlKind
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -16,7 +14,6 @@ class AppActionsTest {
 
     private fun handlers(
         edited: MutableList<String>,
-        voiced: MutableList<String>,
         uninstalled: MutableList<String> = mutableListOf(),
     ) = AppHandlers(
         launch = {},
@@ -27,29 +24,21 @@ class AppActionsTest {
         remove = {},
         shortcuts = { error("no shortcuts") },
         edit = { edited += it.name },
-        voice = { voiced += it.name },
         share = {},
         removeOwl = {},
     )
 
-    @Test fun voiceBesideEditOnlyWhenVoiceCanTalk() {
-        assertEquals(listOf("pin", "edit", "voice", "share", "remove"), hit.actionWords(voice = true))
-        assertEquals(listOf("pin", "edit", "share", "remove"), hit.actionWords(voice = false))
-    }
-
-    @Test fun voiceOpensVoiceOnTheFile() {
+    @Test fun anOwlAppEditsThroughItsFile() {
         val edited = mutableListOf<String>()
-        val voiced = mutableListOf<String>()
-        hit.act("voice", handlers(edited, voiced))
-        hit.act("edit", handlers(edited, voiced))
-        assertEquals(listOf("notes"), voiced)
+        assertEquals(listOf("pin", "edit", "share", "remove"), hit.actionWords())
+        hit.act("edit", handlers(edited))
         assertEquals(listOf("notes"), edited)
     }
 
     @Test fun aLinuxAppIsUninstalledOnlyWhenSomethingCanBeRemoved() {
         val app = LinuxApp("btop", "btop", true, "btop", null)
         val uninstalled = mutableListOf<String>()
-        val handlers = handlers(mutableListOf(), mutableListOf(), uninstalled = uninstalled)
+        val handlers = handlers(mutableListOf(), uninstalled = uninstalled)
         assertEquals(listOf("pin"), AppHit.Linux(app).actionWords())
         AppHit.Linux(app).act("uninstall", handlers)
         assertEquals(emptyList<String>(), uninstalled)
@@ -62,10 +51,4 @@ class AppActionsTest {
         assertEquals(listOf("btop", "btop"), uninstalled)
     }
 
-    @Test fun voicePromptNamesTheWholePath() {
-        val prompt = editByVoicePrompt(spec)
-        assertTrue(prompt, prompt.contains("app \"notes\" in /root/.config/nebulauncher/widgets/notes.owl"))
-        assertTrue(prompt, prompt.contains("owl-check /root/.config/nebulauncher/widgets/notes.owl"))
-        assertTrue(prompt, prompt.endsWith("What I want changed:"))
-    }
 }
