@@ -68,6 +68,7 @@ import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.frame
 import dev.nebulauncher.ui.holdsKeys
+import dev.nebulauncher.apps.initials
 
 @Composable
 fun FolderTile(

@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Home, its tiles and menus, the app drawer, and shared bits of the launcher's UI. -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <!-- A selected tile's edit bar, and the drawer's long-press menu. -->
     <string name="home_edit">تعديل</string>
@@ -103,4 +102,12 @@
     <string name="home_android_widget_add">إضافة أداة أندرويد</string>
     <string name="home_android_widget_set_up">إعداد</string>
     <string name="home_android_widget_unavailable">الأداة غير متاحة</string>
+<string name="home_browse_store">تصفح المتجر</string>
+    <string name="home_news_close">إغلاق</string>
+    <string name="home_news_off">عدم عرض الأخبار مجددا</string>
+    <string name="home_news_days">أيام</string>
+    <string name="home_news_hours">ساعات</string>
+    <string name="home_news_minutes">دقائق</string>
+    <string name="home_news_seconds">ثوان</string>
+    <string name="home_back_to_voice">العودة إلى الصوت</string>
 </resources>

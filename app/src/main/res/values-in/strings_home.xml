@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">edit</string>
     <string name="home_edit_by_voice">edit dengan suara</string>
@@ -68,4 +68,12 @@
     <string name="home_android_widget_add">tambah widget android</string>
     <string name="home_android_widget_set_up">atur</string>
     <string name="home_android_widget_unavailable">widget tidak tersedia</string>
+<string name="home_browse_store">jelajahi toko</string>
+    <string name="home_news_close">tutup</string>
+    <string name="home_news_off">jangan tampilkan berita lagi</string>
+    <string name="home_news_days">hari</string>
+    <string name="home_news_hours">jam</string>
+    <string name="home_news_minutes">mnt</string>
+    <string name="home_news_seconds">dtk</string>
+    <string name="home_back_to_voice">kembali ke suara</string>
 </resources>

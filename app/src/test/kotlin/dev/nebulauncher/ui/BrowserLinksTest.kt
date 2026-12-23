@@ -1,7 +1,7 @@
 package dev.nebulauncher.ui
 
-import dev.nebulauncher.ui.EmbeddedBrowser.Companion.linkGoes
-import dev.nebulauncher.ui.EmbeddedBrowser.LinkGoes
+import dev.nebulauncher.widgets.render.EmbeddedBrowser.Companion.linkGoes
+import dev.nebulauncher.widgets.render.EmbeddedBrowser.LinkGoes
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -10,7 +10,7 @@ import dev.nebulauncher.BuildConfig
 import dev.nebulauncher.storage.PhoneFolders
 import dev.nebulauncher.PickActivity
 import dev.nebulauncher.R
-import dev.nebulauncher.ui.files.mimeOf
+import dev.nebulauncher.storage.mimeOf
 import dev.nebulauncher.widgets.lang.Str
 import dev.nebulauncher.widgets.runtime.battery
 import android.content.ActivityNotFoundException
@@ -113,6 +113,7 @@ class PhoneBridge(
     private val airpods: () -> AirPods,
     private val surroundings: () -> Surroundings,
     private val folders: PhoneFolders,
+    private val screen: () -> ScreenCommands,
     private val scope: CoroutineScope,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
@@ -185,6 +186,7 @@ class PhoneBridge(
                     "get" -> withContext(Dispatchers.IO) { get(args.drop(1)) }
                     "put" -> withContext(Dispatchers.IO) { put(args.drop(1)) }
                     "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
+                    "screen" -> withContext(Dispatchers.Default) { screen().run(args.drop(1)) }
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -216,7 +218,7 @@ class PhoneBridge(
     ) {
         val result =
             when (reply) {
-                is Answer.Ok -> "ok"
+                is Answer.Ok, is Answer.OkJson -> "ok"
                 is Answer.Denied -> "denied"
                 is Answer.Error -> "error"
                 is Answer.Usage -> "usage"
@@ -419,6 +421,11 @@ class PhoneBridge(
             value: Value?,
         ) : Answer("ok" + (value?.let { "\n" + (Json.write(it) ?: "null") } ?: ""))
 
+        class OkJson(
+            json: String,
+        ) : Answer("ok\n$json")
+
+        /** Nothing to say: exit code 1. */
         class Error(
             message: String,
         ) : Answer("error: $message")
@@ -438,7 +445,7 @@ class PhoneBridge(
         const val UPSTREAM_COMMAND = "omalauncher"
         const val SCRIPT = "$COMMAND.sh"
         const val MAX_REQUEST_BYTES = 256 * 1024
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "screen", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val TOO_SOON = "the %s was just read; wait at least %d seconds and ask again"
@@ -449,6 +456,7 @@ class PhoneBridge(
         const val AIRPODS_MS = 12_000L
         const val CONTROL_MS = 2_000L
         const val ENVIRONMENT_MS = 3_000L
+        /** Under the script's 2 minutes, so a picker left open says nothing was picked. */
         const val PICK_MS = 110_000L
         const val DAYS = 14
         const val MAX_DAYS = 366

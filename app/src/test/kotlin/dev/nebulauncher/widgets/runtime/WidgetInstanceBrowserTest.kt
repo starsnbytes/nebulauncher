@@ -1,8 +1,8 @@
 package dev.nebulauncher.widgets.runtime
 
 import dev.nebulauncher.linux.ShellResult
-import dev.nebulauncher.ui.EmbeddedBrowser
-import dev.nebulauncher.ui.home.EmbeddedTerminal
+import dev.nebulauncher.widgets.render.EmbeddedBrowser
+import dev.nebulauncher.widgets.render.EmbeddedTerminal
 import dev.nebulauncher.widgets.lang.Compiler
 import dev.nebulauncher.widgets.lang.Program
 import dev.nebulauncher.widgets.lang.Value
@@ -44,10 +44,10 @@ class WidgetInstanceBrowserTest {
 
         override suspend fun stream(
             command: String,
-            onLine: (String) -> Unit,
+            onLine: suspend (String) -> Unit,
         ) = error("no stream")
 
-        override fun android(name: String): Value = error("no android")
+        override suspend fun android(name: String): Value = error("no android")
 
         override fun act(
             name: String,
@@ -115,7 +115,7 @@ class WidgetInstanceBrowserTest {
         val a = Any()
 
         val page = w.browser(a, "https://a.example", false, 1.0)
-        w.stop()
+        w.stop().invoke()
         assertNotSame(page, w.browser(a, "https://a.example", false, 1.0))
         assertTrue(errors.isEmpty())
     }

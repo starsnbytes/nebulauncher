@@ -14,14 +14,10 @@ private const val FRAME_BYTES = 4
 
 private const val MAX_BACKOFF_MS = 60_000L
 
-internal fun silent(
-    buf: ByteArray,
-    n: Int,
-): Boolean {
-    for (i in 0 until n) if (buf[i] != 0.toByte()) return false
-    return true
-}
-
+/**
+ * Plays guest audio: PulseAudio in the guest renders into a FIFO in the shared
+ * runtime dir (module-pipe-sink) and we copy that stream into an AudioTrack.
+ */
 class AudioBridge(
     private val proot: Proot,
 ) {
@@ -31,7 +27,7 @@ class AudioBridge(
     private val config =
         """
         load-module module-native-protocol-unix auth-anonymous=1 socket=$runtimeDir/pulse/native
-        load-module module-pipe-sink file=$runtimeDir/${fifo.name} format=s16le rate=$RATE channels=2 sink_name=android sink_properties=device.description=Android
+        load-module module-pipe-sink file=$runtimeDir/${fifo.name} format=s16le rate=$RATE channels=2 sink_name=android sink_properties=device.description=Android use_system_clock_for_timing=1
         load-module module-suspend-on-idle timeout=1
         set-default-sink android
         """.trimIndent() + "\n"
@@ -75,7 +71,7 @@ class AudioBridge(
         }
         if (started) return
         started = true
-        proot.guestFs.write("/tmp/pulse.pa", config.toByteArray())
+        proot.hostFile("/tmp/pulse.pa").writeText(config)
         File(proot.runtimeDir, "pulse").mkdirs()
         thread(name = "pulseaudio", isDaemon = true) { superviseDaemon() }
         thread(name = "audio-bridge", isDaemon = true) { pump() }
@@ -84,6 +80,7 @@ class AudioBridge(
 
     fun stop() = synchronized(runLock) { running = false }
 
+    /** Keeps PulseAudio running; it runs as the (fake) root under proot, which it warns about harmlessly. */
     private fun superviseDaemon() {
         var backoff = 1000L
         while (true) {
@@ -102,6 +99,7 @@ class AudioBridge(
         }
     }
 
+    /** Copies the sink's FIFO into the track; PulseAudio (re)creates the FIFO when it loads the sink. */
     private fun pump() {
         val buf = ByteArray(RATE * FRAME_BYTES / 50)
         while (true) {
@@ -110,24 +108,21 @@ class AudioBridge(
                 continue
             }
             try {
-                val stream = openFifoOrRemove(fifo) ?: continue
-                stream.use { input ->
+                // Opening a FIFO for reading blocks until PulseAudio opens it for writing.
+                fifo.inputStream().use { input ->
                     while (true) {
                         val n = input.read(buf)
                         if (n < 0) break
                         if (n == 0) continue
-                        val quiet = silent(buf, n)
-                        if (!quiet) lastData = SystemClock.uptimeMillis()
-                        val write =
-                            synchronized(lock) {
-                                if (!playing && !quiet) {
-                                    track.play()
-                                    playing = true
-                                    lock.notify()
-                                }
-                                playing
+                        lastData = SystemClock.uptimeMillis()
+                        synchronized(lock) {
+                            if (!playing) {
+                                track.play()
+                                playing = true
+                                lock.notify()
                             }
-                        if (write) track.write(buf, 0, n - n % FRAME_BYTES)
+                        }
+                        track.write(buf, 0, n - n % FRAME_BYTES)
                     }
                 }
             } catch (e: Exception) {

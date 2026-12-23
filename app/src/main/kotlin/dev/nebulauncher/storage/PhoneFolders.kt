@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import dev.nebulauncher.linux.deleteWithoutFollowing
-import dev.nebulauncher.ui.files.mimeOf
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException

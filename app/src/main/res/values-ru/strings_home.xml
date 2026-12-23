@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">изменить</string>
     <string name="home_edit_by_voice">изменить голосом</string>
@@ -73,4 +73,12 @@
     <string name="home_android_widget_add">добавить виджет android</string>
     <string name="home_android_widget_set_up">настроить</string>
     <string name="home_android_widget_unavailable">виджет недоступен</string>
+<string name="home_browse_store">открыть магазин</string>
+    <string name="home_news_close">закрыть</string>
+    <string name="home_news_off">больше не показывать новости</string>
+    <string name="home_news_days">дн</string>
+    <string name="home_news_hours">ч</string>
+    <string name="home_news_minutes">мин</string>
+    <string name="home_news_seconds">сек</string>
+    <string name="home_back_to_voice">вернуться к голосу</string>
 </resources>

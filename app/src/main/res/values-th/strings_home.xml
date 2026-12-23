@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">แก้ไข</string>
     <string name="home_edit_by_voice">แก้ไขด้วยเสียง</string>
@@ -57,4 +57,12 @@
     <string name="home_android_widget_add">เพิ่มวิดเจ็ต Android</string>
     <string name="home_android_widget_set_up">ตั้งค่า</string>
     <string name="home_android_widget_unavailable">วิดเจ็ตไม่พร้อมใช้งาน</string>
+<string name="home_browse_store">ดูในร้าน</string>
+    <string name="home_news_close">ปิด</string>
+    <string name="home_news_off">ไม่ต้องแสดงข่าวอีก</string>
+    <string name="home_news_days">วัน</string>
+    <string name="home_news_hours">ชม.</string>
+    <string name="home_news_minutes">นาที</string>
+    <string name="home_news_seconds">วินาที</string>
+    <string name="home_back_to_voice">กลับไปที่ Voice</string>
 </resources>

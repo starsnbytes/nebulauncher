@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">外观</string>
 
@@ -190,4 +190,25 @@
     <string name="style_terminal_built_in_hint">内置：Nebulauncher 自带的终端，像在其他应用中一样使用手机键盘 · 对之后打开的终端生效</string>
     <string name="style_android_widgets">Android 小组件</string>
     <string name="style_android_widget_colors">Material 色彩</string>
+<string name="style_theme">主题</string>
+    <string name="style_browse">浏览</string>
+    <string name="style_install">安装</string>
+    <string name="style_install_theme">安装主题</string>
+    <string name="style_install_hint">填写主题的 GitHub 仓库。它会替换已安装的同名主题。</string>
+    <string name="style_own_theme">你自己的主题</string>
+    <string name="style_update">更新</string>
+    <string name="style_remove_theme_title">移除 %1$s？</string>
+    <string name="style_remove_theme_builtin">你对它的修改会被删除；Omarchy 的版本保留。</string>
+    <string name="style_themes_downloading">正在从 github.com/omacom/omarchy 下载 Omarchy 的其他主题（约 70 MB）。</string>
+    <string name="style_themes_not_installed">Omarchy 的主题还没有安装。它们会从 github.com/omacom/omarchy 下载（约 70 MB）。</string>
+    <string name="style_downloading">正在下载… %1$d MB</string>
+    <string name="style_failed">失败：%1$s</string>
+    <string name="style_retry">重试</string>
+    <string name="style_download_themes">下载主题</string>
+
+    <string name="gestures_store">在商店中获取更多面板</string>
+    <string name="style_launcher_icons">启动器图标</string>
+    <string name="style_icons_smooth">平滑</string>
+    <string name="style_icons_pixel">像素</string>
+    <string name="style_wallpaper_store">在商店中获取更多</string>
 </resources>

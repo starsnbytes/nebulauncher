@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import android.widget.Toast
+import dev.nebulauncher.ui.settings.SettingsPage
 import dev.nebulauncher.linux.AGENTS
 import dev.nebulauncher.linux.Agent
 import dev.nebulauncher.linux.AgentStore
@@ -32,10 +33,15 @@ import dev.nebulauncher.linux.TERMINAL_COMMAND
 import dev.nebulauncher.linux.VOICE_COMMAND
 import dev.nebulauncher.linux.Gpu
 import dev.nebulauncher.linux.LinuxApp
+import dev.nebulauncher.linux.LinuxAppList
 import dev.nebulauncher.linux.LinuxDns
 import dev.nebulauncher.linux.LinuxState
+import dev.nebulauncher.linux.MissingApp
+import dev.nebulauncher.linux.MissingApps
 import dev.nebulauncher.linux.OpenBridge
 import dev.nebulauncher.linux.PhoneBridge
+import dev.nebulauncher.linux.ScreenCommands
+import dev.nebulauncher.system.ScreenApps
 import dev.nebulauncher.linux.Pacman
 import dev.nebulauncher.linux.Proot
 import dev.nebulauncher.linux.SessionBus
@@ -60,17 +66,17 @@ import dev.nebulauncher.preset.WallpaperFile
 import dev.nebulauncher.preset.wallpaperProblems
 import dev.nebulauncher.ui.home.Gestures
 import dev.nebulauncher.ui.KeyboardBridge
-import dev.nebulauncher.ui.settings.SettingsPage
 import dev.nebulauncher.voice.Speaker
 import dev.nebulauncher.voice.VoiceSession
 import dev.nebulauncher.ui.home.TerminalTiles
+import dev.nebulauncher.ui.terminal.FontFilesCache
 import dev.nebulauncher.ui.terminal.TerminalWindows
 import dev.nebulauncher.terminal.TerminalLibrary
 import dev.nebulauncher.ui.WindowManager
-import dev.nebulauncher.ui.bitmapMask
+import dev.nebulauncher.graphics.bitmapMask
 import dev.nebulauncher.ui.Palette
-import dev.nebulauncher.ui.decodeImageIcon
-import dev.nebulauncher.ui.decodeSvgIcon
+import dev.nebulauncher.graphics.decodeImageIcon
+import dev.nebulauncher.graphics.decodeSvgIcon
 import dev.nebulauncher.upgrade.Provisioner
 import dev.nebulauncher.wayland.AndroidClipboard
 import dev.nebulauncher.wayland.GuestImages
@@ -108,9 +114,12 @@ import dev.nebulauncher.apps.AndroidAppCatalog
 import dev.nebulauncher.apps.AppUsage
 import dev.nebulauncher.apps.androidAppKey
 import dev.nebulauncher.apps.androidShortcutKey
+import dev.nebulauncher.graphics.PixelIcons
+import dev.nebulauncher.graphics.pixelTile
 import dev.nebulauncher.linux.LinuxAppCatalog
 import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.storage.PhoneFolders
+import dev.nebulauncher.ui.LauncherStyle
 
 class Runtime(
     private val context: Context,
@@ -150,6 +159,7 @@ class Runtime(
             presets.onPresetMadeDefault = { engine.nativeWidgets.releaseOwner(PresetDirs.DEFAULT) }
             presets.onPresetDuplicated = { _, name -> engine.nativeWidgets.releaseOwner(name) }
         }
+    val missingApps = MissingApps(LinuxAppList(context.filesDir), pacman) { widgets.missing.values.flatten() }
 
     internal val shaderGuard by lazy { ShaderGuard.of(context) }
 
@@ -163,8 +173,19 @@ class Runtime(
 
     val phoneFolders = PhoneFolders(context)
 
+    /** `nebulauncher` in the guest; `phone` is its old name. */
+    val screenApps by lazy { ScreenApps(context) }
+
+    private val screenCommands by lazy {
+        ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, screenApps, save = { path, png ->
+            proot.guestFile(path)?.takeIf { it.parentFile?.isDirectory == true }?.let { file ->
+                runCatching { file.writeBytes(png) }.getOrNull()?.let { proot.guestFs.normalize(path) }
+            }
+        })
+    }
+
     private val phoneBridge by lazy {
-        PhoneBridge(context, proot, location, { widgets.visible }, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, scope)
+        PhoneBridge(context, proot, location, { widgets.visible }, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { screenCommands }, scope)
     }
 
     val speaker = Speaker(context)
@@ -231,7 +252,7 @@ class Runtime(
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
-    val terminalWindows = TerminalWindows(proot, scope)
+    val terminalWindows = TerminalWindows(proot, scope, FontFilesCache { File(context.cacheDir, "terminal-fonts") })
     private var started = false
     private var prepared = false
     private var rootfsPrepared = false
@@ -343,6 +364,7 @@ class Runtime(
     fun start() {
         if (started) return
         started = true
+        if (ScreenAgent.declared(context) && !ScreenAgent.enabled(context)) screenApps.forget()
         scope.launch {
             withContext(Dispatchers.IO) {
                 launcherFiles.sync()
@@ -577,6 +599,14 @@ class Runtime(
 
     val appsListed get() = androidApps.listed && linuxApps.listed && widgets.allLoaded
 
+    fun installMissing(apps: List<MissingApp>) {
+        scope.launch {
+            missingApps.install(apps)
+            widgets.recheckDependencies()
+            refreshApps()
+        }
+    }
+
     suspend fun refreshApps() {
         if (linux) linuxApps.refresh()
     }
@@ -610,7 +640,7 @@ class Runtime(
         androidKeyOf(shortcut)?.let { return if (mono) androidApps.masks[it] else androidApps.icons[it] }
         shortcut.owl?.let { file -> return widgets.specs.app(file)?.let { owlIcon(it, mono) } }
         val id = shortcut.linux?.id ?: return null
-        return if (mono) linuxApps.masks[id] else linuxApps.icons[id]
+        return linuxApps.icon(id, mono)
     }
 
     private val owlIcons = mutableStateMapOf<Pair<String, Int>, Pair<ImageBitmap, ImageBitmap>>()
@@ -764,7 +794,7 @@ class Runtime(
         name: String?,
     ): Agent? = launchedAgents[appId] ?: AGENTS.firstOrNull { it.name == name }
 
-    fun iconNamed(name: String): ImageBitmap? = linuxApps.apps.firstOrNull { it.name == name }?.let { linuxApps.icons[it.id] }
+    fun iconNamed(name: String): ImageBitmap? = linuxApps.apps.firstOrNull { it.name == name }?.let { linuxApps.icon(it.id, mono = false) }
 
     fun openSettings(
         page: SettingsPage = SettingsPage.Settings,
@@ -778,6 +808,10 @@ class Runtime(
 
     fun openVoice() {
         InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
+    }
+
+    fun backToVoice() {
+        InstantActivity.startInstantly(context, VoiceActivity.back(context))
     }
 
     fun editByVoice(spec: WidgetSpec) {

@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Linux setup, updates and the session (linux/, ui/Setup.kt, ui/LinuxScreen.kt, LinuxService.kt), the packages
-     screen (packages_), the licenses screen (licenses_), and the share activity (ShareInActivity). -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <!-- The phases of a fresh install, as the setup screen lists them. -->
     <string name="linux_stage_download">تنزيل arch linux</string>
@@ -251,4 +249,70 @@
     <string name="licenses_use_ghostty_part">جزء من محرك الطرفية المدمجة</string>
     <string name="licenses_use_sherpa">التعرّف على الكلام على الجهاز للإدخال الصوتي</string>
     <string name="licenses_use_onnxruntime">المحرّك الذي يعمل عليه التعرّف على الكلام على الجهاز</string>
+<string name="linux_welcome_body">سمات Omarchy وخلفياته، وتطبيقات Android التي لديك، وأدوات على الشاشة الرئيسية. ويضيف Arch Linux تطبيقات الطرفية ووكلاء البرمجة، الآن أو لاحقا من الإعدادات.</string>
+    <string name="linux_welcome_start_hint">تُنزَّل خلفية السمة الآن، وباقي سمات Omarchy (نحو 70 MB) في الخلفية.</string>
+    <string name="linux_welcome_getting">جارٍ تنزيل ⁨%1$s⁩</string>
+    <string name="linux_welcome_theme_failed">تعذر تنزيل السمة</string>
+    <string name="linux_welcome_wallpaper">تنزيل خلفيتها</string>
+    <string name="linux_welcome_skip">المتابعة بلا خلفيات</string>
+    <string name="linux_welcome_skip_hint">ألوان السمة تُطبَّق في كل الأحوال. يعيد المشغّل المحاولة لاحقا، أو نزّلها من الإعدادات › المظهر.</string>
+
+    <string name="linux_theme_label">السمة</string>
+    <string name="linux_more_themes">سمات أخرى ›</string>
+
+    <string name="licenses_use_omarchy">ألوان السمات المرفقة للتشغيل الأول</string>
+    <string name="licenses_use_json">يقرأ JSON ويكتبه</string>
+    <string name="link_title">توصيل جهاز</string>
+    <string name="link_ask">يريد ⁨%1$s⁩ الاتصال بهذا الجهاز</string>
+    <string name="link_what">بعد الاتصال يستطيع عرض أدواتك وإضافتها وتغييرها وإزالتها، ومزامنتها هي وقيمها والسمة والخلفية، عبر الشبكة ما دام linux يعمل. ولا شيء غير ذلك على هذا الجهاز.</string>
+    <string name="link_compare">لا تتصل به إلا إذا عرض ⁨%1$s⁩ هذا الرمز:</string>
+    <string name="link_confirm">اتصال</string>
+    <string name="link_done">تم الاتصال. يجد ⁨%1$s⁩ هذا الجهاز خلال ثوان ما دام الاثنان على الشبكة نفسها.</string>
+    <string name="link_close">إغلاق</string>
+    <string name="link_unreadable">تعذرت قراءة هذا الرمز. اعرض رمزا جديدا: في omarchy انقر nebulauncher في الشريط، ثم devices، ثم connect a device.</string>
+    <string name="link_needs_linux">توصيل جهاز يحتاج إلى linux: ثبّته من الإعدادات ثم امسح الرمز مجددا.</string>
+    <string name="link_computers_title">الأجهزة المتصلة</string>
+    <string name="link_computers_none">لا أجهزة · وصّل جهازا من omarchy</string>
+    <string name="link_computers_listening">متاح على الشبكة · المنفذ %1$d</string>
+    <string name="link_computers_waiting">غير متاح بعد · يشغّله linux</string>
+    <string name="link_unlink">قطع الاتصال</string>
+    <string name="link_computers_about">أبقِ الأدوات وقيمها والسمة والخلفية متطابقة على أجهزتك. الجهاز المتصل يستطيع تغيير أدوات هذا الجهاز وسمته وخلفيته ما دام linux يعمل. ولا شيء غير ذلك.</string>
+    <string name="link_computers_how">توصيل جهاز</string>
+    <string name="link_computers_how_body">هاتف آخر: اعرض رمزا هنا وامسحه بكاميرا ذلك الهاتف. omarchy: انقر nebulauncher في الشريط، ثم devices، ثم connect a device، وامسح ذلك الرمز بكاميرا هذا الجهاز. الاثنان على الشبكة نفسها.</string>
+    <plurals name="link_computers_count">
+        <item quantity="zero">لا أجهزة متصلة</item>
+        <item quantity="one">جهاز واحد متصل</item>
+        <item quantity="two">جهازان متصلان</item>
+        <item quantity="few">%1$d أجهزة متصلة</item>
+        <item quantity="many">%1$d جهازا متصلا</item>
+        <item quantity="other">%1$d جهاز متصل</item>
+    </plurals>
+    <string name="link_sync_theme">السمة</string>
+    <string name="link_sync_background">الخلفية</string>
+    <string name="link_sync_on">مزامنة</string>
+    <string name="link_sync_off">إيقاف</string>
+    <string name="link_sync_widgets">الأدوات</string>
+    <plurals name="link_sync_widgets_count">
+        <item quantity="zero">بلا مزامنة</item>
+        <item quantity="one">مزامنة أداة واحدة</item>
+        <item quantity="two">مزامنة أداتين</item>
+        <item quantity="few">مزامنة %1$d أدوات</item>
+        <item quantity="many">مزامنة %1$d أداة</item>
+        <item quantity="other">مزامنة %1$d أداة</item>
+    </plurals>
+    <string name="link_show_code">عرض رمز</string>
+    <string name="link_code_making">جارٍ إنشاء الرمز…</string>
+    <string name="link_code_scan">امسحه بكاميرا الجهاز الآخر؛ سيسألك هناك. لا تتصل إلا إذا عرض:</string>
+    <string name="link_code_waiting">بانتظار الجهاز…</string>
+    <string name="link_code_done">تم توصيل ⁨%1$s⁩.</string>
+    <string name="link_code_failed">لم يتصل أي جهاز. أعد المحاولة: يحتاج الاثنان إلى linux وإلى الشبكة نفسها.</string>
+    <string name="link_device_asking">جارٍ سؤاله عما يُزامَن…</string>
+    <string name="link_pause">إيقاف مؤقت</string>
+    <string name="link_resume">استئناف</string>
+    <string name="link_paused">متوقف مؤقتا. لا يصل أي جهاز إلى هذا الجهاز ولا يتبع هو أي جهاز حتى تستأنف.</string>
+    <string name="link_activity">النشاط</string>
+    <string name="link_activity_none">لا شيء بعد</string>
+    <string name="packages_missing">ناقصة (%1$d)</string>
+    <string name="packages_missing_about">من الاستيراد أو تحتاجها أدواتك.</string>
+    <string name="packages_missing_forget">تجاهل القائمة</string>
 </resources>

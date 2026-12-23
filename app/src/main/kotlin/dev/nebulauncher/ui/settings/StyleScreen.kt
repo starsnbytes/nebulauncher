@@ -125,7 +125,7 @@ import dev.nebulauncher.ui.Symbol
 import dev.nebulauncher.ui.TextDialog
 import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.bleed
-import dev.nebulauncher.ui.decodeSampled
+import dev.nebulauncher.graphics.decodeSampled
 import dev.nebulauncher.ui.frame
 import dev.nebulauncher.ui.hexColor
 import dev.nebulauncher.ui.home.IconBadge
@@ -133,9 +133,9 @@ import dev.nebulauncher.ui.terminal.AsciiArt
 import dev.nebulauncher.ui.terminal.SplashLoop
 import dev.nebulauncher.ui.terminal.SplashThumbnail
 import dev.nebulauncher.ui.home.TileLabel
-import dev.nebulauncher.ui.home.familiarApps
-import dev.nebulauncher.ui.home.icons
-import dev.nebulauncher.ui.home.initials
+import dev.nebulauncher.apps.familiarApps
+import dev.nebulauncher.apps.icons
+import dev.nebulauncher.apps.initials
 import dev.nebulauncher.ui.home.showsLabel
 import dev.nebulauncher.ui.home.tileFrame
 import dev.nebulauncher.ui.home.tileIconSize
@@ -164,6 +164,7 @@ fun StyleScreen(
             Heading(R.string.style_home_screen)
             val style = runtime.style
             Flag(R.string.style_icons, R.string.style_monochrome, R.string.style_colored, style, Style.MONOCHROME_ICONS)
+            ChoiceOption(R.string.style_launcher_icons, listOf(R.string.style_icons_smooth to Style.SMOOTH_ICONS, R.string.style_icons_pixel to Style.PIXEL_ICONS), Style.ICON_STYLE, style)
             IconPackOption(style)
             Flag(R.string.style_home_apps, R.string.style_boxed, R.string.style_icon_only, style, Style.APP_TILES)
             Flag(R.string.style_recent_apps, R.string.style_shown, R.string.style_hidden, style, Style.RECENT_APPS)

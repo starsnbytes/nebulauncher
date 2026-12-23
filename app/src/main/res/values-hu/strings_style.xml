@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">megjelenés</string>
     <string name="style_home_screen">kezdőképernyő</string>
@@ -183,4 +183,24 @@
     <string name="style_terminal_built_in_hint">beépített: a Nebulauncher saját terminálja, a telefon billentyűzetével, mint bármely alkalmazásban · a mostantól megnyitott termináloknál</string>
     <string name="style_android_widgets">android-widgetek</string>
     <string name="style_android_widget_colors">material színek</string>
+<string name="style_theme">téma</string>
+    <string name="style_browse">böngészés</string>
+    <string name="style_install">telepítés</string>
+    <string name="style_install_theme">téma telepítése</string>
+    <string name="style_install_hint">Egy téma GitHub-tárhelye. Lecseréli az azonos nevű telepített témát.</string>
+    <string name="style_own_theme">saját téma</string>
+    <string name="style_update">frissítés</string>
+    <string name="style_remove_theme_title">eltávolítod ezt: %1$s?</string>
+    <string name="style_remove_theme_builtin">A módosításaid elvesznek; az Omarchy változata megmarad.</string>
+    <string name="style_themes_downloading">Az Omarchy többi témája letöltés alatt van innen: github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_themes_not_installed">Az Omarchy témái még nincsenek telepítve. Innen tölthetők le: github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_downloading">letöltés… %1$d MB</string>
+    <string name="style_failed">nem sikerült: %1$s</string>
+    <string name="style_retry">újra</string>
+    <string name="style_download_themes">témák letöltése</string>
+    <string name="gestures_store">további panelek az áruházban</string>
+    <string name="style_launcher_icons">launcher ikonjai</string>
+    <string name="style_icons_smooth">sima</string>
+    <string name="style_icons_pixel">pixeles</string>
+    <string name="style_wallpaper_store">továbbiak az áruházban</string>
 </resources>

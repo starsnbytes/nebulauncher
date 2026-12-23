@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">スタイル</string>
 
@@ -190,4 +190,25 @@
     <string name="style_terminal_built_in_hint">内蔵：Nebulauncher 自身のターミナル。ほかのアプリと同じくスマホのキーボードで入力できます · これから開くターミナルに適用</string>
     <string name="style_android_widgets">Android ウィジェット</string>
     <string name="style_android_widget_colors">Material カラー</string>
+<string name="style_theme">テーマ</string>
+    <string name="style_browse">探す</string>
+    <string name="style_install">インストール</string>
+    <string name="style_install_theme">テーマをインストール</string>
+    <string name="style_install_hint">テーマの GitHub リポジトリを入力します。同じ名前のテーマがインストール済みの場合は置き換えられます。</string>
+    <string name="style_own_theme">自分のテーマ</string>
+    <string name="style_update">更新</string>
+    <string name="style_remove_theme_title">%1$s を削除しますか？</string>
+    <string name="style_remove_theme_builtin">加えた変更は失われますが、Omarchy 版は残ります。</string>
+    <string name="style_themes_downloading">Omarchy のほかのテーマを github.com/omacom/omarchy からダウンロードしています（約 70 MB）。</string>
+    <string name="style_themes_not_installed">Omarchy のテーマはまだインストールされていません。github.com/omacom/omarchy からダウンロードします（約 70 MB）。</string>
+    <string name="style_downloading">ダウンロード中… %1$d MB</string>
+    <string name="style_failed">失敗：%1$s</string>
+    <string name="style_retry">再試行</string>
+    <string name="style_download_themes">テーマをダウンロード</string>
+
+    <string name="gestures_store">ストアでパネルを探す</string>
+    <string name="style_launcher_icons">ランチャーのアイコン</string>
+    <string name="style_icons_smooth">なめらか</string>
+    <string name="style_icons_pixel">ピクセル</string>
+    <string name="style_wallpaper_store">ストアで探す</string>
 </resources>

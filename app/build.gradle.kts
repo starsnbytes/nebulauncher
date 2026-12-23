@@ -22,7 +22,7 @@ val releaseStore = releaseSigning("storeFile", "RELEASE_STORE_FILE")
 android {
     namespace = "dev.nebulauncher"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
     ndkVersion = prootNdk
 
@@ -30,8 +30,8 @@ android {
         applicationId = "dev.nebulauncher"
         minSdk = 29
         targetSdk = 37
-        versionCode = 57
-        versionName = "1.21.0"
+        versionCode = 61
+        versionName = "2.2.0"
         ndk { abiFilters += "arm64-v8a" }
     }
 

@@ -12,11 +12,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
+import dev.nebulauncher.ScreenAgent
 import dev.nebulauncher.widgets.FACE_PAGE
 import dev.nebulauncher.widgets.isFacePage
 import dev.nebulauncher.widgets.lang.OwlKind
@@ -67,7 +69,11 @@ import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.systemBars
 import dev.nebulauncher.preset.Style
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.structuralEqualityPolicy
+import kotlinx.coroutines.CoroutineScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -92,7 +98,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.res.stringResource
 import dev.nebulauncher.R
-import dev.nebulauncher.system.ScreenLock
 import dev.nebulauncher.Runtime
 import dev.nebulauncher.linux.LinuxState
 import androidx.compose.foundation.layout.Arrangement
@@ -122,6 +127,7 @@ import dev.nebulauncher.ui.tile
 import dev.nebulauncher.ui.passesKeys
 import dev.nebulauncher.ui.settings.SettingsPage
 import dev.nebulauncher.ui.keyActivated
+import dev.nebulauncher.apps.shortcutMenu
 
 @Composable
 fun HomeScreen(
@@ -186,7 +192,7 @@ fun HomeScreen(
                 "linux" -> state.show(SettingsPage.Linux)
                 "drawer" -> state.open()
                 "settings" -> state.show()
-                "lock" -> if (!ScreenLock.lock()) state.show(SettingsPage.Permissions)
+                "lock" -> if (runtime.gestures.canLock && !ScreenAgent.lock()) state.show(SettingsPage.Permissions)
                 else ->
                     action.removePrefix("page:").takeIf { it != action }?.toIntOrNull()?.let {
                         state.close()
@@ -216,37 +222,42 @@ fun HomeScreen(
         showPage = lastPage[screen] ?: homePage()
     }
     val listed = remember { arrayOf(slots) }
-    LaunchedEffect(pager.currentPage, slots, engine.loaded) {
-        if (!engine.loaded) return@LaunchedEffect
+    OnPage(pager, slots, engine.loaded) {
+        if (!engine.loaded) return@OnPage
         if (slots != listed[0]) {
             if (listed[0].isEmpty()) engine.activePage = slots.getOrNull(pager.currentPage)?.first() ?: 1
             listed[0] = slots
             val i = slotOf(engine.activePage)
             if (showPage == null && i >= 0 && i != pager.currentPage) {
                 pager.scrollToPage(i)
-                return@LaunchedEffect
+                return@OnPage
             }
         }
         engine.activePage = slots.getOrNull(pager.currentPage)?.first() ?: 1
         if (engine.layout.screen == shownScreen && showPage == null) lastPage[shownScreen] = engine.activePage
         state.currentPage = engine.activePage.takeIf { it >= 1 && !full(it) } ?: 1
     }
-    val shown = slots.getOrElse(pager.currentPage) { listOf(1) }
-    val faceTyping = shown.mapNotNull(::faceOn).any { f -> engine.instance(f.spec)?.let(terminals::typingIn) == true }
-    val faceShowing = shown.all(::full)
-    val statusBarAway = shown.all { faceOn(it)?.let { f -> engine.instance(f.spec) }?.showsStatusBar() == false }
+    val shown = remember(pager, engine) { derivedStateOf(structuralEqualityPolicy()) { currentSlots.getOrElse(pager.currentPage) { listOf(1) } } }
+    val faceTyping = remember(shown, terminals) { derivedStateOf { shown.value.mapNotNull(::faceOn).any { f -> engine.instance(f.spec)?.let(terminals::typingIn) == true } } }
+    val faceShowing by remember(shown) { derivedStateOf { shown.value.all(::full) } }
+    val statusBarAway by remember(shown) { derivedStateOf { shown.value.all { faceOn(it)?.let { f -> engine.instance(f.spec) }?.showsStatusBar() == false } } }
     LaunchedEffect(engine, shown) {
         snapshotFlow {
-            val showing = shown.flatMap(engine::itemsOn).filterIsInstance<WidgetItem>().mapNotNullTo(HashSet()) { engine.instance(it.spec) }
+            val showing = shown.value.flatMap(engine::itemsOn).filterIsInstance<WidgetItem>().mapNotNullTo(HashSet()) { engine.instance(it.spec) }
             showing to showing.filterTo(HashSet()) { it.holdsHome() }
         }.collect { (showing, holding) -> terminals.holdWidgets(showing, holding) }
     }
-    val fullSlots = slots.map { it.all(::full) }
+    val fullSlots by rememberUpdatedState(slots.map { it.all(::full) })
+    val faceShowingNow = faceShowing
+    val statusBarAwayNow = statusBarAway
     SideEffect {
-        state.faceShowing = faceShowing
-        state.statusBarAway = statusBarAway
+        state.faceShowing = faceShowingNow
+        state.statusBarAway = statusBarAwayNow
+    }
+    DisposableEffect(state, pager) {
         state.homeMoving = { pager.isScrollInProgress }
         state.barShift = { barShift(fullSlots, pager.currentPage + pager.currentPageOffsetFraction) }
+        onDispose {}
     }
     // Android passes the wallpaper offsets on to our live wallpaper.
     val view = LocalView.current
@@ -270,7 +281,7 @@ fun HomeScreen(
             }
         }
     }
-    LaunchedEffect(pager.currentPage) { terminals.deactivate() }
+    OnPage(pager) { terminals.deactivate() }
     val typing = terminals.active != null
     LaunchedEffect(typing) { if (!typing) terminals.keyboard?.hide() }
     DisposableEffect(state) {
@@ -339,8 +350,13 @@ fun HomeScreen(
                 awaitEachGesture { terminals.pressAt(origin + awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position) }
             },
     ) {
+        var ownKeyboard by remember { mutableStateOf<KeyboardSink?>(null) }
+        LifecycleResumeEffect(ownKeyboard) {
+            terminals.keyboard = ownKeyboard
+            onPauseOrDispose {}
+        }
         AndroidView(
-            factory = { KeyboardSink(it, runtime.keyboard).also { sink -> terminals.keyboard = sink } },
+            factory = { KeyboardSink(it, runtime.keyboard).also { sink -> ownKeyboard = sink } },
             onRelease = { if (terminals.keyboard === it) terminals.keyboard = null },
             modifier = Modifier.size(1.dp),
         )
@@ -362,7 +378,8 @@ fun HomeScreen(
                     )
             }
             .drawWithContent {
-                val keyboard = if (!terminals.typing || faceTyping) 0 else ime.getBottom(density)
+                // Reading the keyboard's inset would draw this again on each frame it slides.
+                val keyboard = if (!terminals.typing || faceTyping.value) 0 else ime.getBottom(density)
                 if (keyboard == 0) {
                     drawContent()
                 } else {
@@ -634,6 +651,15 @@ internal fun barShift(
 }
 
 @Composable
+private fun OnPage(
+    pager: PagerState,
+    vararg keys: Any?,
+    block: suspend CoroutineScope.() -> Unit,
+) {
+    LaunchedEffect(pager.currentPage, *keys, block = block)
+}
+
+@Composable
 private fun HomeTile(
     item: HomeItem,
     placed: Modifier,
@@ -659,6 +685,16 @@ private fun HomeTile(
             is Folder -> { -> arrange.folder = item.key }
         }
     var keyed by remember(item.key) { mutableStateOf(false) }
+    val dot by remember(item, runtime) {
+        derivedStateOf {
+            when (item) {
+                is Shortcut -> runtime.hasDot(item)
+                is Folder -> item.apps.any(runtime::hasDot)
+                is WidgetItem -> false
+                is NativeWidgetItem -> false
+            }
+        }
+    }
     val inside = remember(item.key) { FocusRequester() }
     val keyOpen: () -> Unit = if (item is WidgetItem && item.spec.program?.onTap == null) { { inside.requestFocus() } } else open
     val tile = placed.passesKeys(state.homeEntry).keyActivated(keyOpen, { state.editing = item.key }, inside) { keyed = it.hasFocus }
@@ -767,7 +803,7 @@ private fun HomeTile(
                 onTap = open,
                 paused = runtime.androidApps.paused(item.profile),
                 clone = runtime.androidApps.cloned(item.profile),
-                dot = runtime.hasDot(item),
+                dot = dot,
             )
         is Folder ->
             FolderTile(
@@ -777,7 +813,7 @@ private fun HomeTile(
                 focused = highlighted,
                 modifier = tile,
                 onTap = open,
-                dot = item.apps.any(runtime::hasDot),
+                dot = dot,
             )
     }
 }

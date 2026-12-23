@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">görünüm</string>
 
@@ -192,4 +192,25 @@
     <string name="style_terminal_built_in_hint">yerleşik: Nebulauncher’ın kendi terminali, her uygulamadaki gibi telefonun klavyesiyle · bundan sonra açılan terminaller</string>
     <string name="style_android_widgets">android bileşenleri</string>
     <string name="style_android_widget_colors">material renkleri</string>
+<string name="style_theme">tema</string>
+    <string name="style_browse">göz at</string>
+    <string name="style_install">yükle</string>
+    <string name="style_install_theme">tema yükle</string>
+    <string name="style_install_hint">Bir temanın GitHub deposu. Aynı adlı yüklü bir temanın yerini alır.</string>
+    <string name="style_own_theme">kendi teman</string>
+    <string name="style_update">güncelle</string>
+    <string name="style_remove_theme_title">%1$s kaldırılsın mı?</string>
+    <string name="style_remove_theme_builtin">Yaptığın değişiklikler silinir; Omarchy’nin sürümü kalır.</string>
+    <string name="style_themes_downloading">Omarchy’nin diğer temaları github.com/omacom/omarchy adresinden indiriliyor (~70 MB).</string>
+    <string name="style_themes_not_installed">Omarchy’nin temaları henüz yüklü değil. github.com/omacom/omarchy adresinden indirilirler (~70 MB).</string>
+    <string name="style_downloading">indiriliyor… %1$d MB</string>
+    <string name="style_failed">başarısız: %1$s</string>
+    <string name="style_retry">tekrar dene</string>
+    <string name="style_download_themes">temaları indir</string>
+
+    <string name="gestures_store">mağazada daha fazla panel</string>
+    <string name="style_launcher_icons">başlatıcı simgeleri</string>
+    <string name="style_icons_smooth">pürüzsüz</string>
+    <string name="style_icons_pixel">piksel</string>
+    <string name="style_wallpaper_store">mağazada daha fazlası</string>
 </resources>

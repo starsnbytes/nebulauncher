@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The settings hub (ui/SettingsScreen.kt). -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="settings_title">ustawienia</string>
 
@@ -112,4 +111,64 @@
     <string name="settings_days_ago">%1$d d temu</string>
     <string name="permissions_brightness">jasność ekranu</string>
     <string name="permissions_brightness_uses">ustawia jasność ekranu i automatyczną jasność · widżety jasności</string>
+<string name="settings_hall_of_fame">galeria sław</string>
+    <string name="hall_of_fame_empty">brak postów</string>
+    <string name="hall_of_fame_offline">nie udało się wczytać postów z X</string>
+    <string name="hall_of_fame_intro">wybrane ekrany główne i fajne konfiguracje od społeczności. chcesz tu swój? oznacz %1$s na X.</string>
+
+    <string name="settings_widget_updates">widżety</string>
+    <string name="settings_launcher_updates">launcher</string>
+    <string name="settings_launcher_update_available">nowy Nebulauncher jest w Google Play</string>
+    <string name="settings_launcher_update_failed">Google Play nie zaktualizował Nebulaunchera</string>
+    <string name="settings_launcher_update_github">Nebulauncher %1$s → %2$s na GitHubie</string>
+    <string name="settings_update_all">aktualizuj wszystko</string>
+    <string name="settings_store_unreachable">nie udało się połączyć ze sklepem</string>
+    <string name="settings_updates_held">edytowane, więc nie zaktualizowane tutaj: %1$s · aktualizacja w sklepie zastąpi twoje zmiany</string>
+    <string name="permissions_screen_agent">blokada ekranu i agenci</string>
+    <string name="permissions_screen_agent_uses">usługa ułatwień dostępu · dwukrotne dotknięcie blokuje ekran · agenci w linuksie czytają ekran, robią zrzuty oraz stukają i piszą w aplikacjach, na które pozwolisz · bańka głosu pojawia się nad innymi aplikacjami</string>
+    <string name="screen_agent_description">Pozwala Nebulauncherowi zablokować ekran, gdy dwukrotnie dotkniesz ekranu głównego lub gdy poprosi o to widżet. Pozwala agentom kodującym w Linuksie Nebulaunchera czytać ekran, robić zrzuty oraz stukać i pisać w aplikacji, gdy na nią pozwolisz, i podczas rozmowy pokazuje bańkę głosu Nebulaunchera nad innymi aplikacjami. Wyłączenie usuwa listę dozwolonych aplikacji.</string>
+    <string name="backup_title">kopia zapasowa</string>
+    <string name="backup_subtitle">eksport lub import ekranu głównego, widżetów i stylu</string>
+    <string name="backup_export">eksportuj</string>
+    <string name="backup_left_out">w pliku nie ma: linuksa i całej jego zawartości, połączonych urządzeń oraz haseł i kluczy zapisanych w widżetach. odinstalowanie launchera je usuwa.</string>
+    <string name="backup_exporting">eksportowanie…</string>
+    <string name="backup_exported">wyeksportowano</string>
+    <string name="backup_export_failed">eksport nie powiódł się: %1$s</string>
+    <string name="backup_import">importuj</string>
+    <string name="backup_reading">odczytywanie pliku…</string>
+    <string name="backup_restarting">ponowne uruchamianie…</string>
+    <string name="backup_cant_read">nie udało się odczytać pliku: %1$s</string>
+    <string name="backup_not_an_export">ten plik nie jest eksportem nebulaunchera lub jest uszkodzony</string>
+    <string name="backup_newer">utworzony przez nebulauncher %1$s, nowszy niż ten. najpierw zaktualizuj ten launcher.</string>
+    <string name="backup_confirm_title">zaimportować ten plik?</string>
+    <string name="backup_made">wyeksportowano %1$s przez nebulauncher %2$s</string>
+    <string name="backup_imported">zaimportowano</string>
+    <string name="backup_import_failed">import nie powiódł się. wszystko zostało po staremu.</string>
+    <string name="backup_no_picker">ten telefon nie ma selektora plików</string>
+    <string name="backup_export_about">zapisuje zaznaczone rzeczy w jednym pliku. zaimportuj go w innej instalacji, np. tej z githuba.</string>
+    <string name="backup_contents">w pliku: %1$s</string>
+    <string name="backup_part_home">ekran główny i widżety</string>
+    <string name="backup_part_home_about">strony, foldery, widżety i ich zapisane wartości</string>
+    <string name="backup_part_style">styl</string>
+    <string name="backup_part_style_about">wygląd, gesty, twoje motywy i tła</string>
+    <string name="backup_part_settings">inne ustawienia</string>
+    <string name="backup_part_settings_about">język, głos, edytor</string>
+    <string name="backup_import_about">zastępuje to, co tu jest, zawartością pliku. twoje pozostałe widżety zostają. nie można tego cofnąć: aby zachować obecny stan, najpierw go wyeksportuj. launcher uruchomi się ponownie, a otwarte aplikacje linuksa się zamkną.</string>
+    <string name="backup_imported_todo">jeśli to nowa instalacja, ustaw ponownie: uprawnienia, nebulauncher jako ekran główny, foldery telefonu, animowaną tapetę, linuksa, połączone urządzenia, przypięte skróty oraz hasła i klucze w widżetach, jeśli ich nie zaimportowano.</string>
+    <string name="backup_left_out_with_keys">w pliku nie ma: linuksa i całej jego zawartości oraz połączonych urządzeń. odinstalowanie launchera je usuwa.</string>
+    <string name="backup_part_keys">hasła i klucze</string>
+    <string name="backup_part_keys_about">zapisane w widżetach, chronione wybranym przez ciebie hasłem</string>
+    <string name="backup_replaced">te widżety są w obu miejscach. te z pliku, z zapisanymi wartościami, zastąpią twoje: %1$s</string>
+    <string name="backup_password">hasło</string>
+    <string name="backup_password_again">powtórz hasło</string>
+    <string name="backup_password_new">wybierz hasło</string>
+    <string name="backup_password_about">chroni hasła i klucze w pliku. bez niego nie da się ich zaimportować i nikt go nie odzyska.</string>
+    <string name="backup_password_import">plik zawiera hasła i klucze. podaj jego hasło albo zostaw puste, aby zaimportować bez nich.</string>
+    <string name="backup_password_wrong">błędne hasło</string>
+    <string name="backup_password_short">minimalna liczba znaków: %1$d</string>
+    <string name="backup_passwords_differ">hasła się różnią</string>
+    <string name="backup_part_linux_apps">aplikacje linuksa</string>
+    <string name="backup_part_linux_apps_about">lista tych, które zainstalowano. ustawienia › pakiety mogą je ponownie zainstalować po imporcie.</string>
+    <string name="backup_part_none">brak</string>
+    <string name="settings_packages_missing">brakuje: %1$d. dotknij, aby zainstalować</string>
 </resources>

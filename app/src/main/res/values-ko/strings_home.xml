@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Home, its tiles and menus, the app drawer, and shared bits of the launcher's UI. -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <!-- A selected tile's edit bar, and the drawer's long-press menu. -->
     <string name="home_edit">수정</string>
@@ -93,4 +92,12 @@
     <string name="home_android_widget_add">Android 위젯 추가</string>
     <string name="home_android_widget_set_up">설정</string>
     <string name="home_android_widget_unavailable">위젯을 사용할 수 없습니다</string>
+<string name="home_browse_store">스토어 둘러보기</string>
+    <string name="home_news_close">닫기</string>
+    <string name="home_news_off">소식 다시 표시 안 함</string>
+    <string name="home_news_days">일</string>
+    <string name="home_news_hours">시간</string>
+    <string name="home_news_minutes">분</string>
+    <string name="home_news_seconds">초</string>
+    <string name="home_back_to_voice">음성으로 돌아가기</string>
 </resources>

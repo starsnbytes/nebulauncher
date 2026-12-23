@@ -2,6 +2,7 @@ package dev.nebulauncher.ui.home
 
 import dev.nebulauncher.R
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -30,12 +32,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.ui.BracketAction
 import dev.nebulauncher.ui.EdgeGap
 import dev.nebulauncher.ui.Mono
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.frame
+import dev.nebulauncher.ui.rememberPixelPainter
 import dev.nebulauncher.ui.tile
 
 @Composable
@@ -83,6 +87,7 @@ internal fun Modifier.lockedTaps(locked: Boolean): Modifier =
 
 @Composable
 private fun LockIcon(color: Color) {
+    if (LauncherStyle.pixelIcons) return Image(rememberPixelPainter("lock"), null, Modifier.size(16.dp), colorFilter = ColorFilter.tint(color))
     Canvas(Modifier.size(14.dp)) {
         val u = size.width / 24f
         val stroke = Stroke(2f * u, cap = StrokeCap.Round)

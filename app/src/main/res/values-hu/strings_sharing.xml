@@ -31,8 +31,8 @@
     <string name="shared_not_widget">Ez a link nem tartalmaz widgetet: %1$s.</string>
     <string name="shared_unnamed_app">egy alkalmazás</string>
     <string name="shared_unnamed_widget">egy widget</string>
-    <string name="shared_info">megosztották Önnel%1$s · %2$.1f KB</string>
-    <string name="shared_warning">Csak akkor adja hozzá, ha megbízik a küldőjében. Az alábbi parancsokat az Ön nevében futtatja az Archban, hozzáféréssel a fájljaihoz és a hálózathoz.</string>
+    <string name="shared_info">megosztották veled%1$s · %2$.1f KB</string>
+    <string name="shared_warning">Csak akkor add hozzá, ha megbízol a küldőjében. Az alábbi parancsokat a te nevedben futtatja az Archban, hozzáféréssel a fájljaidhoz és a hálózathoz.</string>
     <string name="shared_needs_newer">újabb launcher szükséges (owl %1$d); a hozzáadáshoz frissítse a launchert</string>
     <string name="shared_replace">a korábban megosztott lecserélése: %1$s</string>
     <string name="shared_add_to_drawer">hozzáadás az alkalmazásfiókhoz</string>

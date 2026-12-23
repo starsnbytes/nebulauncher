@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">style</string>
 
@@ -194,4 +194,25 @@
     <string name="style_terminal_built_in_hint">intégré : le terminal de Nebulauncher, avec le clavier du téléphone comme dans toute app · terminaux ouverts à partir de maintenant</string>
     <string name="style_android_widgets">widgets android</string>
     <string name="style_android_widget_colors">couleurs material</string>
+<string name="style_theme">thème</string>
+    <string name="style_browse">parcourir</string>
+    <string name="style_install">installer</string>
+    <string name="style_install_theme">installer un thème</string>
+    <string name="style_install_hint">Le dépôt GitHub d’un thème. Il remplace un thème installé du même nom.</string>
+    <string name="style_own_theme">ton propre thème</string>
+    <string name="style_update">mettre à jour</string>
+    <string name="style_remove_theme_title">supprimer %1$s ?</string>
+    <string name="style_remove_theme_builtin">Tes modifications disparaissent ; la version d’Omarchy reste.</string>
+    <string name="style_themes_downloading">Les autres thèmes d’Omarchy se téléchargent depuis github.com/omacom/omarchy (~70 Mo).</string>
+    <string name="style_themes_not_installed">Les thèmes d’Omarchy ne sont pas encore installés. Ils se téléchargent depuis github.com/omacom/omarchy (~70 Mo).</string>
+    <string name="style_downloading">téléchargement… %1$d Mo</string>
+    <string name="style_failed">échec : %1$s</string>
+    <string name="style_retry">réessayer</string>
+    <string name="style_download_themes">télécharger les thèmes</string>
+
+    <string name="gestures_store">plus de panneaux dans la boutique</string>
+    <string name="style_launcher_icons">icônes du launcher</string>
+    <string name="style_icons_smooth">lisses</string>
+    <string name="style_icons_pixel">pixel</string>
+    <string name="style_wallpaper_store">plus dans la boutique</string>
 </resources>

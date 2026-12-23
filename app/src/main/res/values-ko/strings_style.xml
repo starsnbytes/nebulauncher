@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The style menu (ui/StyleScreen.kt), settings' pages, gestures and coding agents screens. -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">스타일</string>
 
@@ -224,4 +223,25 @@
     <string name="style_terminal_built_in_hint">내장: Nebulauncher 자체 터미널로, 다른 앱처럼 휴대전화 키보드를 사용합니다 · 지금부터 여는 터미널에 적용</string>
     <string name="style_android_widgets">Android 위젯</string>
     <string name="style_android_widget_colors">머티리얼 색상</string>
+<string name="style_theme">테마</string>
+    <string name="style_browse">둘러보기</string>
+    <string name="style_install">설치</string>
+    <string name="style_install_theme">테마 설치</string>
+    <string name="style_install_hint">테마의 GitHub 저장소입니다. 같은 이름의 설치된 테마를 대체합니다.</string>
+    <string name="style_own_theme">내 테마</string>
+    <string name="style_update">업데이트</string>
+    <string name="style_remove_theme_title">%1$s 테마를 삭제하시겠습니까?</string>
+    <string name="style_remove_theme_builtin">변경한 내용은 삭제되고 Omarchy의 기본 버전은 유지됩니다.</string>
+    <string name="style_themes_downloading">Omarchy의 다른 테마를 github.com/omacom/omarchy에서 다운로드하는 중입니다(약 70 MB).</string>
+    <string name="style_themes_not_installed">Omarchy 테마가 아직 설치되지 않았습니다. github.com/omacom/omarchy에서 다운로드합니다(약 70 MB).</string>
+    <string name="style_downloading">다운로드 중… %1$d MB</string>
+    <string name="style_failed">실패: %1$s</string>
+    <string name="style_retry">다시 시도</string>
+    <string name="style_download_themes">테마 다운로드</string>
+
+    <string name="gestures_store">스토어에서 패널 더 보기</string>
+    <string name="style_launcher_icons">런처 아이콘</string>
+    <string name="style_icons_smooth">부드럽게</string>
+    <string name="style_icons_pixel">픽셀</string>
+    <string name="style_wallpaper_store">스토어에서 더 보기</string>
 </resources>

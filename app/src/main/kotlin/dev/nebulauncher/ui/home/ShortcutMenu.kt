@@ -35,32 +35,8 @@ import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.ui.Mono
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.TextSize
-
-internal class ShortcutMenu(
-    val load: () -> List<OfferedShortcut>,
-    val open: (OfferedShortcut) -> Unit,
-    val pin: (OfferedShortcut) -> Unit,
-)
-
-internal fun shortcutMenu(
-    runtime: Runtime,
-    app: AndroidApp,
-    page: () -> Int,
-    onOpen: () -> Unit = {},
-    onPinned: () -> Unit = {},
-) = ShortcutMenu(
-    load = { runtime.androidApps.offered(app) },
-    open = {
-        onOpen()
-        runtime.androidApps.open(it)
-    },
-    pin = { offered ->
-        runtime.androidApps.pin(offered) {
-            runtime.widgets.shortcuts.addAndroidShortcut(it, page())
-            onPinned()
-        }
-    },
-)
+import dev.nebulauncher.apps.ShortcutMenu
+import dev.nebulauncher.apps.initials
 
 @Composable
 internal fun offeredShortcuts(

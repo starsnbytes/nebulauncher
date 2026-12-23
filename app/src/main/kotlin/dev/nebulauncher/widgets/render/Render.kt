@@ -109,8 +109,13 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.modifier.modifierLocalConsumer
+import androidx.compose.ui.modifier.modifierLocalOf
+import androidx.compose.ui.modifier.modifierLocalProvider
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -145,6 +150,7 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import dev.nebulauncher.graphics.PixelPainter
 import dev.nebulauncher.ui.CornerMaskOverlap
 import dev.nebulauncher.ui.LocalScreenShape
 import dev.nebulauncher.ui.screenRing
@@ -155,8 +161,6 @@ import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.frame
 import dev.nebulauncher.ui.holdsKeys
 import dev.nebulauncher.ui.keyActivated
-import dev.nebulauncher.ui.home.TerminalView
-import dev.nebulauncher.ui.BrowserView
 import dev.nebulauncher.widgets.lang.Action
 import dev.nebulauncher.widgets.lang.Builtins
 import dev.nebulauncher.widgets.lang.Env
@@ -317,6 +321,26 @@ class LongPressClaim {
 
 val LocalLongPressClaim = staticCompositionLocalOf<LongPressClaim?> { null }
 
+private class LongPressTarget(
+    val run: (Offset) -> Unit,
+) {
+    var coordinates: LayoutCoordinates? = null
+
+    fun runFrom(
+        child: LayoutCoordinates?,
+        at: Offset,
+    ) {
+        val own = coordinates?.takeIf { it.isAttached } ?: return
+        if (child?.isAttached == true) run(own.localPositionOf(child, at))
+    }
+}
+
+private class PlacedAt {
+    var coordinates: LayoutCoordinates? = null
+}
+
+private val ParentLongPress = modifierLocalOf<LongPressTarget?> { null }
+
 internal val WidgetMono get() = Mono.copy(fontSize = WIDGET_TEXT_SIZE, textAlign = TextAlign.Unspecified)
 
 private val WIDGET_TEXT_SIZE = 13.sp
@@ -376,6 +400,8 @@ private fun FrameClock(
     covered: () -> Boolean,
 ) {
     LaunchedEffect(inst, covered) {
+        var rate = inst.frameRate()
+        launch { snapshotFlow { inst.frameRate() }.collect { rate = it } }
         var start = withFrameNanos { it }
         inst.startClock(start)
         val pacer = FramePacer()
@@ -388,10 +414,10 @@ private fun FrameClock(
                 inst.awaitTimeRead()
                 unread = 0
             }
-            val rate = inst.frameRate()
             if (rate == 0.0) {
                 inst.holdClock()
                 snapshotFlow { inst.standsStill }.first { !it }
+                rate = inst.frameRate()
                 val now = withFrameNanos { it }
                 start += now - last
                 last = now
@@ -794,6 +820,10 @@ private fun Element(
                     val tint = p.observe("tint")?.let { p.color(it) } ?: Palette.foreground.takeIf { bitmap.config == ImageBitmapConfig.Alpha8 }
                     Image(bitmap, p.observe("label")?.toString(), mod, contentScale = scale, colorFilter = tint?.let { ColorFilter.tint(it) })
                 }
+                is WidgetImage.Pixels -> {
+                    val tint = p.observe("tint")?.let { p.color(it) } ?: Palette.foreground
+                    Image(remember(image.art) { PixelPainter(image.art) }, p.observe("label")?.toString(), mod, contentScale = scale, colorFilter = ColorFilter.tint(tint))
+                }
                 is WidgetImage.Vector -> {
                     val tint = p.observe("tint")?.let { p.color(it) }
                     Image(remember(image) { PicturePainter(image) }, p.observe("label")?.toString(), mod, contentScale = scale, colorFilter = tint?.let { ColorFilter.tint(it) })
@@ -1056,25 +1086,39 @@ private fun handlers(
     val claim = LocalLongPressClaim.current
     val longHeld = remember { mutableStateOf(false) }
     if (tap != null || long != null) {
+        var parentTarget by remember { mutableStateOf<LongPressTarget?>(null) }
+        val placed = remember { PlacedAt() }
+        val hold: ((Offset) -> Unit)? =
+            if (long != null) {
+                { o -> fire(long, o.x, o.y) }
+            } else {
+                parentTarget?.let { target -> { o -> target.runFrom(placed.coordinates, o) } }
+            }
+        if (long != null) {
+            val target = remember(el, p.env, density) { LongPressTarget { o -> fire(long, o.x, o.y) } }
+            m = m.modifierLocalProvider(ParentLongPress) { target }.onPlaced { target.coordinates = it }
+        } else {
+            m = m.modifierLocalConsumer { parentTarget = ParentLongPress.current }.onPlaced { placed.coordinates = it }
+        }
         val presses = remember { MutableInteractionSource() }
         val ripple = LocalRipple.current && p.observe("ripple")?.truthy != false
         if (ripple) m = m.ripple(presses, p.float("radius", if (el.kind == "Button" || p.has("border")) 8f * LauncherStyle.cornerScale else 0f))
         m =
-            m.pointerInput(el, p.env, long != null, ripple) {
+            m.pointerInput(el, p.env, long != null, parentTarget, ripple) {
                 detectTapGestures(
                     onPress = { o -> if (ripple) press(presses, o) },
                     onLongPress =
-                        long?.let { a ->
+                        hold?.let { run ->
                             { o ->
                                 claim?.claim()
                                 longHeld.value = true
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                fire(a, o.x, o.y)
+                                run(o)
                             }
                         },
                     onTap = tap?.let { a -> { o -> fire(a, o.x, o.y) } },
                 )
-            }.then(keyFocus(p, tap, long) { a, x, y -> fire(a, x, y) })
+            }.then(keyFocus(p, tap, hold) { a, x, y -> fire(a, x, y) })
     }
     el.handlers["onDrag"]?.let { a ->
         val end = el.handlers["onDragEnd"]
@@ -1239,7 +1283,7 @@ private fun keyPressed(
 private fun keyFocus(
     p: Props,
     tap: Action?,
-    long: Action?,
+    hold: ((Offset) -> Unit)?,
     fire: (Action, Float, Float) -> Unit,
 ): Modifier {
     val haptics = LocalHapticFeedback.current
@@ -1252,11 +1296,11 @@ private fun keyFocus(
         .keyActivated(
             onTap = tap?.let { { at(it) } },
             onLongPress =
-                long?.let {
+                hold?.let { run ->
                     {
                         claim?.claim()
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        at(it)
+                        run(Offset(bounds.value.width / 2f, bounds.value.height / 2f))
                     }
                 },
             ring = true,
@@ -1335,7 +1379,7 @@ private fun TextNode(
             "small", "label" -> 11.sp
             else -> WIDGET_TEXT_SIZE
         }
-    val defaultColor: () -> Color = if (style == "muted" || style == "label") ({ Palette.muted }) else ({ Palette.foreground })
+    val defaultColor: () -> Color = if (style == "muted" || style == "label") ({ Palette.themeMuted }) else ({ Palette.foreground })
     val color = p.color("color", defaultColor)
     val rtl = p.inst.program.rtl
     val textStyle =
@@ -1441,11 +1485,13 @@ private fun PopupNode(
     ) {
         // Android lays out a popup's window left to right whatever the widget runs.
         OwnDirection(inst.program.rtl) {
-            Column(
-                cardMod,
-                verticalArrangement = Arrangement.spacedBy(gap),
-                horizontalAlignment = align,
-            ) { Nodes(el.children, env, inst, this) }
+            CompositionLocalProvider(LocalLongPress provides true) {
+                Column(
+                    (if (framed) mod else Modifier.frame(2.dp, Palette.accent, Palette.background).then(mod).then(if (p.has("padding")) Modifier else Modifier.padding(4.dp))).holdsKeys(),
+                    verticalArrangement = Arrangement.spacedBy(gap),
+                    horizontalAlignment = align,
+                ) { Nodes(el.children, env, inst, this) }
+            }
         }
     }
 }

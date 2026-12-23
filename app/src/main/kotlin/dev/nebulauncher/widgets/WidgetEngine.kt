@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import dev.nebulauncher.system.FolderWatches
 import dev.nebulauncher.system.AppLanguage
 import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.Runtime
@@ -66,6 +67,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import java.io.File
+import dev.nebulauncher.widgets.render.Previews
 
 class WidgetSpec(
     val file: File,
@@ -124,6 +126,7 @@ class WidgetEngine(
     private val stateIo = Dispatchers.IO.limitedParallelism(1)
 
     var retainedNames: () -> Set<String> = { emptySet() }
+    private val limits by lazy { BuildLimits.of(context) }
     val specs = mutableStateListOf<WidgetSpec>()
     private val instances = mutableStateMapOf<String, WidgetInstance>()
     val layout = WidgetLayout(context)
@@ -150,6 +153,7 @@ class WidgetEngine(
     internal val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e("widgets", "a widget's job failed", e) })
     private val services = WidgetServices(context, proot, runtime, scope)
+    private val stateFiles = WidgetStateFiles(stateDir, pickedDir, scope)
 
     var launcherAction by services::launcherAction
 
@@ -158,7 +162,6 @@ class WidgetEngine(
     var view by services::view
 
     val airpods get() = services.airpods
-
     val surroundings get() = services.surroundings
 
     val volume get() = services.volume
@@ -192,7 +195,22 @@ class WidgetEngine(
 
     fun homeStarted() {
         started++
+        if (loaded) scope.launch { loadMissedEdits() }
     }
+
+    private suspend fun loadMissedEdits() {
+        val known = specs.associate { it.file.name to it.stamp }
+        val onDisk = withContext(Dispatchers.IO) { widgetFiles().associate { it.name to it.lastModified() } }
+        if (onDisk == known) return
+        watch?.close()
+        watch = watchWidgets()
+        changes.trySend(true)
+    }
+
+    private fun watchWidgets() =
+        FolderWatches.ofApp.watch(dir) { event, name ->
+            if (event != FileObserver.MODIFY && name != null && name.endsWith(".owl")) changes.trySend(true)
+        }
 
     fun homeStopped() {
         started = (started - 1).coerceAtLeast(0)
@@ -215,7 +233,8 @@ class WidgetEngine(
 
     var openScreen by mutableStateOf<String?>(null)
 
-    fun persistedFile(name: String) = File(stateDir, "$name.json")
+    /** Where [name]'s `persist` values are kept: `{"v":1,"savedAt":…,"values":{…}}` (PersistedValues). */
+    fun persistedFile(name: String) = stateFiles.saved(name)
 
     private fun secretFile(name: String) = File(stateDir, "$name.secret")
 
@@ -407,6 +426,24 @@ class WidgetEngine(
 
     fun isAgentWidget(spec: WidgetSpec) = spec.file.name.startsWith(AGENT_PREFIX)
 
+    private val bundledFiles by lazy {
+        listOf("widgets", "widgets/examples").flatMap { context.assets.list(it).orEmpty().filter { n -> n.endsWith(".owl") } }.toSet()
+    }
+
+    fun isOwnWidget(spec: WidgetSpec): Boolean {
+        val name = spec.file.name
+        return name !in bundledFiles && !isAgentWidget(spec) && !name.startsWith(TERMINAL_PREFIX) && !name.startsWith(Shared.FILE_PREFIX)
+    }
+
+    @WorkerThread
+    fun write(
+        name: String,
+        bytes: ByteArray,
+    ) {
+        writeWidget(dir, name, bytes)
+        changes.trySend(true)
+    }
+
     fun hasAgentWidget(agent: Agent) = specs.any { it.file.name == agentWidgetFile(agent) }
 
     suspend fun addAgentWidget(
@@ -415,14 +452,14 @@ class WidgetEngine(
     ) = withContext(Dispatchers.IO) {
         val name = agentWidgetFile(agent)
         setPage(name, page)
-        writeAtomically(File(dir, name), agentWidget(agent).toByteArray())
+        write(name, agentWidget(agent).toByteArray())
     }
 
     suspend fun addTerminalWidget(page: Int) =
         withContext(Dispatchers.IO) {
             val name = TERMINAL_PREFIX + System.currentTimeMillis().toString(36) + ".owl"
             setPage(name, page)
-            writeAtomically(File(dir, name), context.assets.open("widgets/$TERMINAL_ASSET").use { it.readBytes() })
+            write(name, context.assets.open("widgets/$TERMINAL_ASSET").use { it.readBytes() })
         }
 
     fun sharedWidgetIsSame(shared: Shared): Boolean? =
@@ -435,7 +472,7 @@ class WidgetEngine(
         val name = shared.fileName
         if (!File(dir, name).exists()) setPage(name, if (OwlKind.of(shared.text) == OwlKind.Face) newFacePage() else page)
         installDependenciesWhenLoaded(name)
-        writeAtomically(File(dir, name), shared.text.toByteArray())
+        write(name, shared.text.toByteArray())
     }
 
     suspend fun saveForReview(shared: Shared): String =
@@ -451,7 +488,7 @@ class WidgetEngine(
     fun removeWidget(spec: WidgetSpec) {
         runCatching { spec.file.renameTo(File(folderWithoutLink(File(dir, ".removed")), spec.file.name)) }
             .onFailure { Log.w("widgets", "can't move ${spec.file.name} to .removed", it) }
-        instances.remove(spec.file.name)?.halt()
+        instances.remove(spec.file.name)?.let(stateFiles::stop)
         if (spec.kind == OwlKind.App) dropAppTasks(setOf(spec.file.name))
         if (openScreen == spec.file.name) openScreen = null
         shortcuts.removeOwl(spec)
@@ -476,8 +513,8 @@ class WidgetEngine(
     private fun forget(fileName: String) {
         layout.remove(fileName)
         if (retired.take(fileName) != null) saveRetired()
+        stateFiles.forget(fileName)
         dropOutputs(fileName)
-        scope.launch(stateIo) { deleteState(fileName) }
     }
 
     private fun retire(names: Collection<String>) {
@@ -505,7 +542,9 @@ class WidgetEngine(
                 val items = itemsByPageOn(screen).values.flatten()
                 val item = items.firstOrNull { it.key == name } ?: continue
                 if (item.isFace) continue
-                val taken = items.filter { it.page == item.page && it.key != name }.mapNotNull { other -> layout.cell(other.key, screen)?.let { if (other.resizable) it else it.copy(w = 1, h = 1) } }
+                val taken =
+                    items.filter { it.page == item.page && it.key != name }
+                        .mapNotNull { other -> layout.cell(other.key, screen)?.let { if (other.resizable) it else it.copy(w = 1, h = 1) } }
                 RetiredWidgets.cellOn(place, layout.columnsOf(screen), item.minSize.first, taken)?.let { layout.set(name, it, screen) }
             }
         }
@@ -518,20 +557,13 @@ class WidgetEngine(
             val gone = retired.expire(System.currentTimeMillis() - RetiredWidgets.KEPT_MS) { it in kept }
             if (gone.isEmpty()) return@launch
             saveRetired()
-            withContext(stateIo) { gone.forEach(::deleteState) }
+            gone.forEach(stateFiles::forget)
         }
     }
 
     private fun saveRetired() {
         val text = retired.text()
         scope.launch(stateIo) { runCatching { retired.write(text) }.onFailure { Log.w("widgets", "can't save the retired widgets", it) } }
-    }
-
-    @WorkerThread
-    private fun deleteState(name: String) {
-        persistedFile(name).delete()
-        secretFile(name).delete()
-        File(pickedDir, name).deleteRecursively()
     }
 
     private fun dropOutputs(name: String) {
@@ -668,8 +700,7 @@ class WidgetEngine(
 
     private var language = textsLanguage()
 
-    @Suppress("unused")
-    private var observer: FileObserver? = null
+    private var watch: FolderWatches.Watch? = null
 
     @Suppress("unused")
     private var checkObserver: FileObserver? = null
@@ -713,15 +744,7 @@ class WidgetEngine(
                         if (path != null && path.endsWith(".req")) scope.launch { receive(path.removeSuffix(".req")) }
                     }
                 }.also { it.startWatching() }
-            observer =
-                object : FileObserver(dir, CLOSE_WRITE or MOVED_TO or MOVED_FROM or DELETE or CREATE) {
-                    override fun onEvent(
-                        event: Int,
-                        path: String?,
-                    ) {
-                        if (path != null && path.endsWith(".owl")) changes.trySend(true)
-                    }
-                }.also { it.startWatching() }
+            watch = watchWidgets()
             launch {
                 snapshotFlow { loaded }.first { it }
                 snapshotFlow { runtime.style.style[Style.COLUMNS] }.collect { layout.regrid(it, itemsByPageOn(Screen.MAIN).values.toList()) }
@@ -785,25 +808,22 @@ class WidgetEngine(
         val relanguaged = textsLanguage() != language
         language = textsLanguage()
         val old = specs.associateBy { it.file.name }
-        val parsed =
+        val running = instances.mapValues { it.value.program }
+        val linuxNow = linux
+        val compiled =
             withContext(Dispatchers.IO) {
-                files.map { f -> async { old[f.name]?.takeIf { !relanguaged && it.stamp == f.lastModified() } ?: compile(f, old[f.name]) } }.awaitAll()
+                stateFiles.settled()
+                files
+                    .map { f ->
+                        async {
+                            val spec = old[f.name]?.takeIf { !relanguaged && it.stamp == f.lastModified() } ?: compile(f, old[f.name])
+                            val starts = spec.program?.takeIf { running[f.name] !== it && (linuxNow || !it.needsLinux) }
+                            spec to starts?.let { stateFiles.kept(it, services, f.name) }
+                        }
+                    }.awaitAll()
             }
-        val previous = HashMap(instances)
-        val kept = HashMap<String, WidgetInstance>()
-        val fresh = ArrayList<WidgetSpec>()
-        for (spec in parsed) {
-            val program = spec.program ?: continue
-            if (program.needsLinux && !linux) continue
-            val name = spec.file.name
-            if (previous[name]?.program === program) kept[name] = previous.remove(name)!! else fresh += spec
-        }
-        val unsaved = previous.values.map { it.halt() }
-        val stored =
-            withContext(stateIo) {
-                unsaved.forEach { it.write() }
-                fresh.associate { spec -> spec.file.name to WidgetInstance.stored(spec.program!!, services, persistedFile(spec.file.name), secretFile(spec.file.name)) }
-            }
+        val parsed = compiled.map { it.first }
+        val kept = compiled.mapNotNull { (spec, k) -> k?.let { spec.file.name to it } }.toMap()
         unsized.retainAll(parsed.mapTo(HashSet()) { it.file.name })
         val returning = parsed.filter { old[it.file.name] == null && it.file.name in retired }.associate { it.file.name to retired.take(it.file.name)!! }
         if (returning.isNotEmpty()) saveRetired()
@@ -821,18 +841,25 @@ class WidgetEngine(
         specs += parsed.sortedWith(compareBy({ it.page }, { it.order }, { it.file.name }))
         restoreRetired(returning)
         home.widgetsLoaded(parsed.mapNotNull { spec -> spec.file.name.takeIf { old[it] == null } })
+        val previous = HashMap(instances)
         instances.clear()
-        instances.putAll(kept)
-        for (spec in fresh) {
-            val program = spec.program!!
+        for (spec in parsed) {
+            val program = spec.program ?: continue
+            if (program.needsLinux && !linux) continue
+            val prev = previous.remove(spec.file.name)
+            if (prev?.program === program) {
+                instances[spec.file.name] = prev
+                continue
+            }
+            prev?.let(stateFiles::stop)
             val name = spec.file.name
             val inst =
                 WidgetInstance(
                     program,
                     services,
                     { message -> writeError(spec.file, message, append = true) },
-                    persistedFile(name),
-                    secretFile(name),
+                    stateFiles.saved(name),
+                    stateFiles.sealed(name),
                     onScreen = { open ->
                         when {
                             program.kind == OwlKind.App -> if (!open) appCloses.tryEmit(name)
@@ -844,15 +871,17 @@ class WidgetEngine(
                     linux = { linux },
                     foreground = { (shownApps[name] ?: 0) > 0 || openScreen == name || name in shownPanels },
                     onRetract = { message -> retractError(spec.file, message) },
-                    pickedDir = File(pickedDir, name),
-                    stored = stored[name],
+                    pickedDir = stateFiles.picked(name),
+                    kept = kept[name],
+                    writer = stateFiles.writer,
                 )
             previous[name]?.let(inst::adopt)
             instances[name] = inst
             inst.start(scope) { isLive(specs.firstOrNull { it.file.name == name } ?: spec) }
         }
         if (openScreen?.let { instances[it]?.program?.screen } == null) openScreen = null
-        dropAppTasks(previous.filter { (name, inst) -> name !in instances && inst.program.kind == OwlKind.App }.keys)
+        previous.values.forEach(stateFiles::stop)
+        dropAppTasks(previous.filterValues { it.program.kind == OwlKind.App }.keys.toSet())
         if (old.isNotEmpty() && files.isNotEmpty()) retire(old.keys - parsed.map { it.file.name }.toSet())
         if (allLoaded) changed.forEach(::requestPreview)
         if (!loaded) {
@@ -1120,6 +1149,10 @@ class WidgetEngine(
         }
     }
 
+    fun recheckDependencies() {
+        scope.launch { checkDependencies(specs.toList()) }
+    }
+
     private suspend fun checkDependencies(specs: List<WidgetSpec>) {
         if (!linux) return
         val programs = specs.mapNotNull { it.program }
@@ -1181,9 +1214,9 @@ class WidgetEngine(
     }
 
     fun guestManaged(): List<Managed> =
-        listOf(Managed.text(File(proot.home, GUEST_GUIDE), Policy.Owned) { AGENT_GUIDE }) +
-            listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(proot.home, it), Policy.Seeded) { agentGuideCopy() } } +
-            AGENT_GLOBAL_FILES.map { Managed.text(File(proot.home, it), Policy.Seeded) { AGENT_GLOBAL_POINTER } } +
+        listOf(Managed.text(File(proot.home, GUEST_GUIDE), Policy.Owned) { agentGuide(limits) }) +
+            listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(proot.home, it), Policy.Seeded) { agentGuideCopy(limits) } } +
+            AGENT_GLOBAL_FILES.map { Managed.text(File(proot.home, it), Policy.Seeded) { agentPointer(limits) } } +
             listOf("owl-check", "owl-send").map { bin ->
                 Managed.asset(context, "$bin.sh", File(proot.rootfs, "usr/local/bin/$bin"), Policy.Owned, executable = true)
             }
@@ -1226,6 +1259,8 @@ class WidgetEngine(
             the phone, its home screen, widgets or apps (`.owl` files), or on why something doesn't work in this Linux
             (there is no systemd), read ~/$GUEST_GUIDE: the launcher keeps it up to date.
             """.trimIndent() + "\n"
+
+        private const val LINUX_SECTION = "\n\n## This Linux"
 
         private val AGENT_GUIDE =
             """
@@ -1345,11 +1380,15 @@ class WidgetEngine(
             with an app the user picks. `nebulauncher version` prints the launcher's version and the commands it has.
             """.trimIndent() + "\n"
 
-        private fun agentGuideCopy() =
-            AGENT_GUIDE.replaceFirst(
-                "\n\n## This Linux",
+        internal fun agentPointer(limits: BuildLimits) = AGENT_GLOBAL_POINTER + "\n" + limits.abilities
+
+        internal fun agentGuide(limits: BuildLimits) = AGENT_GUIDE.replaceFirst(LINUX_SECTION, "\n\n" + limits.abilities + LINUX_SECTION.drop(1)) + limits.guide
+
+        private fun agentGuideCopy(limits: BuildLimits) =
+            agentGuide(limits).replaceFirst(
+                "\n\n## What you can do here",
                 "\n\nThe launcher keeps this file up to date until it's edited; ~/$GUEST_GUIDE always matches the installed " +
-                    "launcher, so where the two differ, that one is right.\n\n## This Linux",
+                    "launcher, so where the two differ, that one is right.\n\n## What you can do here",
             )
     }
 }

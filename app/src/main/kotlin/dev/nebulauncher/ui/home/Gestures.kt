@@ -6,9 +6,7 @@ import android.content.Context
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import android.os.Build
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -24,10 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
-import dev.nebulauncher.system.ScreenLock
-import dev.nebulauncher.ui.RestrictedSettings
+import androidx.core.content.edit
+import dev.nebulauncher.ScreenAgent
+import dev.nebulauncher.storage.LauncherData
+import dev.nebulauncher.ui.ScreenAccessRow
 import dev.nebulauncher.R
 import dev.nebulauncher.Runtime
 import dev.nebulauncher.preset.Style
@@ -69,6 +70,8 @@ class Gestures(
         get() = LauncherStyle.style[Style.DOUBLE_TAP]
         set(choice) = style.update { it.with(Style.DOUBLE_TAP, choice) }
 
+    val canLock: Boolean get() = ScreenAgent.declared(context)
+
     fun forget(panel: String) {
         if (swipeUp == panel) swipeUp = Style.SWIPE_UP.default
         if (swipeDown == panel) swipeDown = Style.SWIPE_DOWN.default
@@ -86,8 +89,8 @@ internal fun Runtime.panelOf(choice: String) = choice.takeIf { it != Gestures.NO
 internal fun Runtime.gestureLabel(choice: String) =
     when {
         choice == Gestures.NONE -> gestures.context.getString(R.string.gestures_nothing)
-        choice == Gestures.LOCK -> gestures.context.getString(R.string.gestures_lock)
-        else -> widgets.panels().firstOrNull { it.file.name == choice }?.let(::panelName) ?: choice.removeSuffix(".owl")
+        choice == Gestures.LOCK && gestures.canLock -> gestures.context.getString(R.string.gestures_lock)
+        else -> widgets.panels().firstOrNull { it.file.name == choice }?.let(::panelName) ?: if (widgets.loaded) gestures.context.getString(R.string.gestures_missing, choice) else choice.removeSuffix(".owl")
     }
 
 internal fun Runtime.panelName(spec: WidgetSpec) =
@@ -104,7 +107,7 @@ internal fun Runtime.doubleTapAction(
     val choice = gestures.doubleTap
     return when {
         choice == Gestures.NONE -> null
-        choice == Gestures.LOCK -> ({ if (!ScreenLock.lock()) onLockOff() })
+        choice == Gestures.LOCK -> if (gestures.canLock) ({ if (!ScreenAgent.lock()) onLockOff() }) else null
         else -> ({ panelOf(choice)?.let(state::openPull) })
     }
 }
@@ -270,9 +273,16 @@ fun GesturesScreen(
         GestureRow(stringResource(R.string.gestures_swipe_down), listOf(nothing) + panels, gestures.swipeDown) { gestures.swipeDown = it }
         EditPanel(runtime, gestures.swipeDown, onAgent, onShare)
         Spacer(Modifier.height(8.dp))
-        val lock = Gestures.LOCK to stringResource(R.string.gestures_lock)
-        GestureRow(stringResource(R.string.gestures_double_tap), listOf(nothing, lock) + panels, gestures.doubleTap) { gestures.doubleTap = it }
-        if (gestures.doubleTap == Gestures.LOCK) ScreenLockRow(gestures.context)
+        val lock = if (gestures.canLock) listOf(Gestures.LOCK to stringResource(R.string.gestures_lock)) else emptyList()
+        GestureRow(stringResource(R.string.gestures_double_tap), listOf(nothing) + lock + panels, gestures.doubleTap) { gestures.doubleTap = it }
+        if (gestures.doubleTap == Gestures.LOCK && gestures.canLock) {
+            ScreenAccessRow(
+                stringResource(R.string.gestures_lock_on),
+                stringResource(R.string.gestures_lock_off),
+                stringResource(R.string.gestures_lock_why),
+                Modifier.padding(start = 6.dp, top = 2.dp),
+            )
+        }
         EditPanel(runtime, gestures.doubleTap, onAgent, onShare)
         Spacer(Modifier.height(8.dp))
         BasicText(
@@ -280,41 +290,6 @@ fun GesturesScreen(
             Modifier.padding(top = 12.dp, start = 14.dp, end = 14.dp),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
         )
-    }
-}
-
-@Composable
-private fun ScreenLockRow(context: Context) {
-    val on = ScreenLock.on
-    val restricted = !on && RestrictedSettings.blocksAccessibility(Build.VERSION.SDK_INT, RestrictedSettings.source(context))
-    Column(Modifier.padding(start = 6.dp, top = 2.dp).fillMaxWidth()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clickable { runCatching { context.startActivity(ScreenLock.settings()) } }
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BasicText(
-                "[ ${stringResource(if (on) R.string.gestures_lock_settings else R.string.gestures_lock_allow)} ]",
-                Modifier.padding(end = 8.dp),
-                style = Mono.copy(color = if (on) Palette.muted else Palette.accent),
-            )
-            BasicText(
-                stringResource(if (on) R.string.gestures_lock_on else R.string.gestures_lock_off),
-                style = Mono.copy(color = if (on) Palette.green else Palette.muted, fontSize = TextSize.Small),
-            )
-        }
-        if (!on) {
-            val notes = listOf(R.string.gestures_lock_why) + if (restricted) listOf(R.string.gestures_lock_restricted) else emptyList()
-            for (note in notes) {
-                BasicText(
-                    stringResource(note),
-                    Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
-                )
-            }
-        }
     }
 }
 
@@ -332,7 +307,7 @@ private fun EditPanel(
     ) {
         PanelAction(stringResource(R.string.gestures_edit)) { onAgent("Edit ${spec.name}") { editWidgetCommand(it, spec) } }
         PanelAction(stringResource(R.string.gestures_share)) { onShare(spec) }
-        BasicText(spec.file.name, Modifier.padding(start = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(spec.file.name, Modifier.weight(1f).padding(start = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

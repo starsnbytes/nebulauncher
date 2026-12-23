@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">editar</string>
     <string name="home_edit_by_voice">editar por voz</string>
@@ -72,4 +72,12 @@
     <string name="home_android_widget_add">añadir widget de android</string>
     <string name="home_android_widget_set_up">configurar</string>
     <string name="home_android_widget_unavailable">widget no disponible</string>
+<string name="home_browse_store">explorar la tienda</string>
+    <string name="home_news_close">cerrar</string>
+    <string name="home_news_off">no mostrar más novedades</string>
+    <string name="home_news_days">días</string>
+    <string name="home_news_hours">horas</string>
+    <string name="home_news_minutes">min</string>
+    <string name="home_news_seconds">seg</string>
+    <string name="home_back_to_voice">volver a voz</string>
 </resources>

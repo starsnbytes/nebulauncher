@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="linux_stage_download">az arch linux letöltése</string>
     <string name="linux_stage_extract">a rendszer kicsomagolása</string>
@@ -176,4 +176,60 @@
     <string name="licenses_use_ghostty_part">a beépített terminál motorjának része</string>
     <string name="licenses_use_sherpa">eszközön futó beszédfelismerés a hangbevitelhez</string>
     <string name="licenses_use_onnxruntime">a beszédfelismerést futtató motor</string>
+<string name="linux_welcome_body">Az Omarchy témái és háttérképei, az androidos alkalmazásaid és widgetek a kezdőképernyőn. Az Arch Linux terminálos alkalmazásokat és kódolóügynököket ad hozzá, most vagy később a beállításokban.</string>
+    <string name="linux_welcome_start_hint">Most letölti a téma háttérképét, a háttérben pedig az Omarchy többi témáját (körülbelül 70 MB).</string>
+    <string name="linux_welcome_getting">letöltés: %1$s</string>
+    <string name="linux_welcome_theme_failed">a témát nem sikerült letölteni</string>
+    <string name="linux_welcome_wallpaper">a háttérkép letöltése</string>
+    <string name="linux_welcome_skip">folytatás háttérképek nélkül</string>
+    <string name="linux_welcome_skip_hint">A téma színei így is érvényesek. A launcher később újra próbálkozik, de itt is letöltheted őket: beállítások › megjelenés.</string>
+    <string name="linux_theme_label">téma</string>
+    <string name="linux_more_themes">további témák ›</string>
+    <string name="licenses_use_omarchy">az első indításhoz mellékelt témaszínek</string>
+    <string name="licenses_use_json">JSON olvasása és írása</string>
+    <string name="link_title">eszköz csatlakoztatása</string>
+    <string name="link_ask">%1$s csatlakozni szeretne ehhez az eszközhöz</string>
+    <string name="link_what">csatlakozás után listázhatja, hozzáadhatja, módosíthatja és eltávolíthatja a widgetjeidet, és szinkronban tarthatja őket, az értékeiket, a témát és a hátteret, a hálózaton keresztül, amíg a linux fut. ezen az eszközön máshoz nem fér hozzá.</string>
+    <string name="link_compare">csak akkor csatlakoztasd, ha a másik eszközön (%1$s) ez a kód látható:</string>
+    <string name="link_confirm">csatlakoztatás</string>
+    <string name="link_done">csatlakoztatva. %1$s másodperceken belül megtalálja ezt az eszközt, amíg mindkettő ugyanazon a hálózaton van.</string>
+    <string name="link_close">bezárás</string>
+    <string name="link_unreadable">ez a kód nem olvasható. jeleníts meg egy újat: az omarchyban nebulauncher a sávon, devices, connect a device.</string>
+    <string name="link_needs_linux">az eszközök csatlakoztatásához linux szükséges: telepítsd a beállításokban, majd olvasd be újra a kódot.</string>
+    <string name="link_computers_title">csatlakoztatott eszközök</string>
+    <string name="link_computers_none">nincs · csatlakoztass egyet az omarchyból</string>
+    <string name="link_computers_listening">elérhető a hálózaton · port: %1$d</string>
+    <string name="link_computers_waiting">még nem érhető el · a linux indítja el</string>
+    <string name="link_unlink">leválasztás</string>
+    <string name="link_computers_about">a widgetek, az értékeik, a téma és a háttér azonos marad az eszközeiden. egy csatlakoztatott eszköz módosíthatja ennek az eszköznek a widgetjeit, témáját és hátterét, amíg a linux fut. mást nem.</string>
+    <string name="link_computers_how">eszköz csatlakoztatása</string>
+    <string name="link_computers_how_body">másik telefon: jeleníts meg itt egy kódot, és olvasd be annak a telefonnak a kamerájával. omarchy: kattints a sávon az nebulauncher, majd a devices, végül a connect a device elemre, és olvasd be azt a kódot ennek az eszköznek a kamerájával. mindkettő legyen ugyanazon a hálózaton.</string>
+    <plurals name="link_computers_count">
+        <item quantity="one">%1$d csatlakoztatva</item>
+        <item quantity="other">%1$d csatlakoztatva</item>
+    </plurals>
+    <string name="link_sync_theme">téma</string>
+    <string name="link_sync_background">háttér</string>
+    <string name="link_sync_on">szinkron</string>
+    <string name="link_sync_off">ki</string>
+    <string name="link_sync_widgets">widgetek</string>
+    <plurals name="link_sync_widgets_count">
+        <item quantity="one">%1$d szinkronizálva</item>
+        <item quantity="other">%1$d szinkronizálva</item>
+    </plurals>
+    <string name="link_show_code">kód megjelenítése</string>
+    <string name="link_code_making">a kód készítése…</string>
+    <string name="link_code_scan">olvasd be a másik eszköz kamerájával; az ott fog rákérdezni. csak akkor csatlakoztasd, ha ezt mutatja:</string>
+    <string name="link_code_waiting">várakozás az eszközre…</string>
+    <string name="link_code_done">csatlakoztatva: %1$s.</string>
+    <string name="link_code_failed">egyetlen eszköz sem csatlakozott. próbáld újra: mindkettőhöz linux és ugyanaz a hálózat kell.</string>
+    <string name="link_device_asking">annak lekérdezése, hogy mi szinkronizálódik…</string>
+    <string name="link_pause">szüneteltetés</string>
+    <string name="link_resume">folytatás</string>
+    <string name="link_paused">szüneteltetve. amíg nem folytatod, ezt az eszközt egy másik sem éri el, és ez sem követ másikat.</string>
+    <string name="link_activity">tevékenység</string>
+    <string name="link_activity_none">még semmi</string>
+    <string name="packages_missing">hiányzik (%1$d)</string>
+    <string name="packages_missing_about">az importodból, vagy a widgetjeidnek kell.</string>
+    <string name="packages_missing_forget">lista elvetése</string>
 </resources>

@@ -146,7 +146,7 @@ internal val SINCE =
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
         mapOf(WALLPAPER_FILE to 32) +
         listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
-        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask", "android.modes.brightnessGranted", "brightness", WIDGET_TILE, POPUP_CENTER, "android.wifi").associateWith { 34 }
+        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask", "android.modes.brightnessGranted", "brightness", WIDGET_TILE, POPUP_CENTER, "android.wifi", "pixelIcons").associateWith { 34 }
 
 internal const val RTL_LEVEL = 27
 
@@ -253,6 +253,8 @@ internal val HANDLER_PARAMS =
         "onProgress" to listOf("value"),
     )
 
+internal val POSITION = setOf("x", "y")
+
 internal val HANDLER_KINDS =
     mapOf(
         "onChange" to setOf("Slider", "Input"),
@@ -268,6 +270,7 @@ internal val TRIGGER_PARAMS = mapOf("on" to listOf("value", "old"))
 
 val SPEECH_ANYWHERE = setOf("stop", "cancel")
 
+/** Asked for only from a tap, never a press or a trigger: the compiler and WidgetInstance both check. */
 val BAR_ANYWHERE = setOf("set", "clear", "release", "cancel")
 
 internal val BAR_PRESS = setOf("submit", "focus")
@@ -292,14 +295,6 @@ internal val CALL_HANDLERS = setOf("onTap", "onLongPress")
 internal val SMS_HANDLERS = setOf("onTap", "onLongPress", "onSubmit")
 
 internal val DELETE_HANDLERS = setOf("onTap", "onLongPress", "onDragEnd")
-
-internal const val CALLS_COMMAND = "read the phone's calls and contacts, once you allow it"
-
-internal const val SMS_COMMAND = "read your text messages, once you allow it"
-
-internal const val SMS_SEND_COMMAND = "send text messages when you tap"
-
-internal const val AIRPODS_COMMAND = "read and change the AirPods connected to the phone over Bluetooth, once you allow it"
 
 internal val AIRPODS_MODES = setOf("off", "anc", "transparency", "adaptive")
 
@@ -403,7 +398,7 @@ internal val ACTION_WORDS =
             ),
     )
 
-internal val TILE = setOf("cols", "rows", "tileWidth", "tileHeight", "screenWidth", "screenHeight", "screenInset", "screenTop", "screenLeft", "screenRight", "screenRadius", "corners", "gapsIn", "gapsOut", "borderWidth", "tileOpacity", "tileFrost")
+internal val TILE = setOf("cols", "rows", "tileWidth", "tileHeight", "screenWidth", "screenHeight", "screenInset", "screenTop", "screenLeft", "screenRight", "screenRadius", "corners", "gapsIn", "gapsOut", "borderWidth", "tileOpacity", "tileFrost", "pixelIcons")
 
 internal val NUMBERS = setOf("int", "round", "floor", "ceil", "abs", "fixed", "len", "count", "sum", "min", "max", "clamp")
 

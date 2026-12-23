@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">vzhled</string>
     <string name="style_home_screen">plocha</string>
@@ -187,4 +187,24 @@
     <string name="style_terminal_built_in_hint">vestavěný: vlastní terminál Nebulauncheru, s klávesnicí telefonu jako v každé jiné aplikaci · pro nově otevřené terminály</string>
     <string name="style_android_widgets">androidové widgety</string>
     <string name="style_android_widget_colors">barvy materialu</string>
+<string name="style_theme">motiv</string>
+    <string name="style_browse">procházet</string>
+    <string name="style_install">nainstalovat</string>
+    <string name="style_install_theme">nainstalovat motiv</string>
+    <string name="style_install_hint">Repozitář motivu na GitHubu. Nahradí nainstalovaný motiv se stejným názvem.</string>
+    <string name="style_own_theme">váš vlastní motiv</string>
+    <string name="style_update">aktualizovat</string>
+    <string name="style_remove_theme_title">odebrat %1$s?</string>
+    <string name="style_remove_theme_builtin">Vaše změny zmizí, verze od Omarchy zůstane.</string>
+    <string name="style_themes_downloading">Další motivy Omarchy se stahují z github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_themes_not_installed">Motivy Omarchy ještě nejsou nainstalované. Stahují se z github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_downloading">stahuje se… %1$d MB</string>
+    <string name="style_failed">nezdařilo se: %1$s</string>
+    <string name="style_retry">zkusit znovu</string>
+    <string name="style_download_themes">stáhnout motivy</string>
+    <string name="gestures_store">další panely v obchodě</string>
+    <string name="style_launcher_icons">ikony launcheru</string>
+    <string name="style_icons_smooth">hladké</string>
+    <string name="style_icons_pixel">pixelové</string>
+    <string name="style_wallpaper_store">další v obchodě</string>
 </resources>

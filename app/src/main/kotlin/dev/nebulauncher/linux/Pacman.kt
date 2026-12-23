@@ -3,6 +3,7 @@ package dev.nebulauncher.linux
 import android.content.Context
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.annotation.WorkerThread
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import dev.nebulauncher.storage.LauncherData
@@ -92,17 +93,41 @@ class Pacman(
     }
 
     private suspend fun localNames(): Set<String> =
-        withContext(Dispatchers.IO) {
-            localDb.list().orEmpty().mapTo(HashSet(), ::packageName)
-        }
+        withContext(Dispatchers.IO) { localNamesNow() }
+
+    @WorkerThread
+    private fun localNamesNow(): Set<String> = localDb.list().orEmpty().mapTo(HashSet(), ::packageName)
 
     suspend fun withoutRemoved(packages: List<String>): List<String> = localNames().let { local -> packages.filter { it !in OPTIONAL_PACKAGES || it in local } }
 
     suspend fun installed(): List<Package> = withContext(Dispatchers.IO) { installedIn(localDb) }
 
+    @WorkerThread
+    fun addedByUser(): List<String> = installedIn(localDb).map { it.name } - PROTECTED_PACKAGES
+
+    @WorkerThread
+    fun notInstalled(names: Collection<String>): List<String> {
+        val local = localNamesNow()
+        return names.distinct().filter { it !in local }
+    }
+
+    suspend fun inRepos(names: Collection<String>): Set<String>? {
+        if (names.isEmpty()) return emptySet()
+        val patterns = names.joinToString(" ") { "-e ${shellQuote(it)}" }
+        val lines = output("all=\$(pacman -Slq) && [ -n \"\$all\" ] && echo $LISTED && printf '%s\\n' \"\$all\" | grep -Fx $patterns || true").lines().map { it.trim() }
+        return if (LISTED in lines) lines.toSet() - LISTED else null
+    }
+
+    suspend fun installAll(
+        names: List<String>,
+        publish: (JobState) -> Unit,
+    ) = run(names.joinToString(" "), R.string.linux_job_installing, pacmanInstall(names), publish)
+
+    suspend fun installFromAur(name: String) = run(name, R.string.linux_job_building, "/usr/local/lib/aur/install.sh ${shellQuote(name)}")
+
     suspend fun install(pkg: Package) =
         if (pkg.repo == AUR) {
-            run(pkg.name, R.string.linux_job_building, "/usr/local/lib/aur/install.sh ${shellQuote(pkg.name)}")
+            installFromAur(pkg.name)
         } else {
             run(pkg.name, R.string.linux_job_installing, pacmanInstall(listOf(pkg.name)))
         }
@@ -132,10 +157,11 @@ class Pacman(
         name: String,
         @StringRes action: Int,
         script: String,
+        publish: (JobState) -> Unit = { if (it == JobState.Idle) states.remove(name) else states[name] = it },
     ): Boolean {
         val (ok, _) =
             try {
-                proot.trackedJob(action, script, lock) { if (it == JobState.Idle) states.remove(name) else states[name] = it }
+                proot.trackedJob(action, script, lock, publish)
             } catch (e: CancellationException) {
                 if (states[name] == JobState.Working(R.string.linux_job_waiting, emptyList())) states.remove(name)
                 throw e
@@ -147,6 +173,7 @@ class Pacman(
 
     companion object {
         private const val TAG = "pacman"
+        private const val LISTED = "=listed="
 
         private const val MAX_RESULTS = 100
 

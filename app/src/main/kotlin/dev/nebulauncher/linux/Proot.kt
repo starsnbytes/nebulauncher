@@ -79,13 +79,15 @@ class Proot(
         return File(rootfs, guestPath.removePrefix("/"))
     }
 
-    private val visible by lazy { (listOf(rootfs) + binds.map { it.second }).map { it.canonicalFile } }
+    private val canonicalMounts by lazy { (binds + ("" to rootfs)).map { (guest, host) -> guest to host.canonicalFile } }
+
+    private val visible by lazy { canonicalMounts.map { it.second } }
 
     fun guestVisible(real: File) = visible.any { real.startsWith(it) }
 
     private val storageMount get() = File(rootfs, PhoneStorage.GUEST.removePrefix("/"))
 
-    val guestFs by lazy { GuestFs(::hostFile, ::guestVisible) }
+    val guestFs by lazy { GuestFs(::hostFile, { canonicalGuestPath(it, canonicalMounts) }, ::guestVisible) }
 
     fun guestFile(guestPath: String): File? = runCatching { guestFs.host(guestPath) }.getOrNull()
 

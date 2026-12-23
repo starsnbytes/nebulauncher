@@ -4,6 +4,7 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
+import dev.nebulauncher.storage.extension
 
 internal const val EDITOR_MAX_BYTES = 1L shl 20
 

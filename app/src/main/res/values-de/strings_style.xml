@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">stil</string>
 
@@ -192,4 +192,25 @@
     <string name="style_terminal_built_in_hint">eingebaut: das eigene terminal von Nebulauncher, mit der tastatur des handys wie in jeder app · für ab jetzt geöffnete terminals</string>
     <string name="style_android_widgets">android-widgets</string>
     <string name="style_android_widget_colors">materialfarben</string>
+<string name="style_theme">theme</string>
+    <string name="style_browse">durchsuchen</string>
+    <string name="style_install">installieren</string>
+    <string name="style_install_theme">theme installieren</string>
+    <string name="style_install_hint">Das GitHub-Repo eines Themes. Es ersetzt ein installiertes Theme mit demselben Namen.</string>
+    <string name="style_own_theme">dein eigenes theme</string>
+    <string name="style_update">aktualisieren</string>
+    <string name="style_remove_theme_title">%1$s entfernen?</string>
+    <string name="style_remove_theme_builtin">Deine Änderungen daran gehen verloren; Omarchys Version bleibt.</string>
+    <string name="style_themes_downloading">Omarchys andere Themes laden gerade von github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_themes_not_installed">Omarchys Themes sind noch nicht da. Sie kommen von github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_downloading">lädt… %1$d MB</string>
+    <string name="style_failed">hat nicht geklappt: %1$s</string>
+    <string name="style_retry">nochmal versuchen</string>
+    <string name="style_download_themes">themes herunterladen</string>
+
+    <string name="gestures_store">mehr panels im store</string>
+    <string name="style_launcher_icons">launcher-symbole</string>
+    <string name="style_icons_smooth">glatt</string>
+    <string name="style_icons_pixel">pixel</string>
+    <string name="style_wallpaper_store">mehr im store</string>
 </resources>

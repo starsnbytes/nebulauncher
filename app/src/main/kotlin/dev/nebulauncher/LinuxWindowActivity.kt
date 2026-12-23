@@ -54,6 +54,7 @@ import dev.nebulauncher.ui.LeftToRight
 import dev.nebulauncher.ui.WidgetAsks
 import dev.nebulauncher.ui.Mono
 import dev.nebulauncher.ui.Palette
+import dev.nebulauncher.ui.Mark
 import dev.nebulauncher.ui.linuxWindowInput
 import dev.nebulauncher.ui.terminal.AsciiArt
 import dev.nebulauncher.ui.terminal.LaunchSplash
@@ -356,7 +357,7 @@ private fun KeyboardButton(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText("⌨", style = Mono.copy(color = Palette.foreground))
+        Mark("⌨", "keyboard", Palette.foreground)
     }
 }
 
@@ -366,7 +367,7 @@ private class WindowSurfaceView(
     private val window: XdgToplevel,
 ) : SurfaceView(context),
     SurfaceHolder.Callback {
-    private val renderer = WindowRenderer(runtime.server, window)
+    private val renderer = WindowRenderer(runtime.server, window, display = ::getDisplay)
 
     var background by renderer::background
 

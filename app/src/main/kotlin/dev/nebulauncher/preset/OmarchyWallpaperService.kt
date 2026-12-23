@@ -11,7 +11,7 @@ import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Rect
+import android.graphics.RectF
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.os.Build
@@ -37,13 +37,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import dev.nebulauncher.App
 import dev.nebulauncher.ui.LauncherStyle
-import dev.nebulauncher.ui.decodeForScreen
-import dev.nebulauncher.ui.drawWallpaper
-import dev.nebulauncher.ui.wallpaperCropLeft
-import dev.nebulauncher.ui.wallpaperCrop
-import dev.nebulauncher.widgets.OffscreenOwner
+import dev.nebulauncher.graphics.decodeForScreen
+import dev.nebulauncher.graphics.drawWallpaper
+import dev.nebulauncher.graphics.placeWallpaper
+import dev.nebulauncher.system.onMainThread
+import dev.nebulauncher.widgets.render.OffscreenOwner
 import dev.nebulauncher.widgets.WidgetEngine
-import dev.nebulauncher.widgets.offscreenWindow
+import dev.nebulauncher.widgets.render.offscreenWindow
 import dev.nebulauncher.widgets.render.WallpaperContent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,37 +93,51 @@ class OmarchyWallpaperService : WallpaperService() {
 
         private val onPresetChanged: () -> Unit = { changes.trySend(Unit) }
 
-        private val onLock =
-            object : BroadcastReceiver() {
-                override fun onReceive(
-                    context: Context,
-                    intent: Intent,
-                ) = turnTo(currentPlace())
-            }
+        private var stopWatchingLock: (() -> Unit)? = null
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
             setOffsetNotificationsEnabled(true)
+            onMainThread(::start)
+        }
+
+        override fun onDestroy() {
+            onMainThread(::stop)
+            super.onDestroy()
+        }
+
+        private fun start() {
             place = currentPlace()
             reportPlaces()
             PresetStore.changeListeners.add(onPresetChanged)
-            val filter = IntentFilter(Intent.ACTION_USER_PRESENT)
-            filter.addAction(Intent.ACTION_SCREEN_OFF)
-            filter.addAction(Intent.ACTION_SCREEN_ON)
-            ContextCompat.registerReceiver(this@OmarchyWallpaperService, onLock, filter, ContextCompat.RECEIVER_EXPORTED)
+            stopWatchingLock = watchLock()
             scope.launch { snapshotFlow { LauncherStyle.style.let { it[Style.WALLPAPER] to it[Style.LOCK_WALLPAPER] } }.collect { changes.trySend(Unit) } }
             scope.launch { for (change in changes) load() }
         }
 
-        override fun onDestroy() {
+        private fun stop() {
             engines.update { it - this }
             PresetStore.changeListeners.remove(onPresetChanged)
-            unregisterReceiver(onLock)
+            stopWatchingLock?.invoke()
             scope.cancel()
-            pictures.values.forEach { it.animated?.instance?.stop() }
+            pictures.values.forEach { it.animated?.instance?.stop()?.invoke() }
             imageSurface?.release()
             window?.close()
-            super.onDestroy()
+        }
+
+        private fun watchLock(): () -> Unit {
+            val onLock =
+                object : BroadcastReceiver() {
+                    override fun onReceive(
+                        context: Context,
+                        intent: Intent,
+                    ) = turnTo(currentPlace())
+                }
+            val filter = IntentFilter(Intent.ACTION_USER_PRESENT)
+            filter.addAction(Intent.ACTION_SCREEN_OFF)
+            filter.addAction(Intent.ACTION_SCREEN_ON)
+            ContextCompat.registerReceiver(applicationContext, onLock, filter, ContextCompat.RECEIVER_EXPORTED)
+            return { applicationContext.unregisterReceiver(onLock) }
         }
 
         override fun onSurfaceChanged(
@@ -133,19 +147,25 @@ class OmarchyWallpaperService : WallpaperService() {
             height: Int,
         ) {
             super.onSurfaceChanged(holder, format, width, height)
-            size = width to height
-            imageSurface?.release()
-            imageSurface = null
-            window?.detach()
-            show()
+            onMainThread {
+                size = drawableSize(width, height)
+                dropSurface()
+                show()
+            }
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
-            size = null
+            onMainThread {
+                size = null
+                dropSurface()
+            }
+            super.onSurfaceDestroyed(holder)
+        }
+
+        private fun dropSurface() {
             imageSurface?.release()
             imageSurface = null
             window?.detach()
-            super.onSurfaceDestroyed(holder)
         }
 
         override fun onOffsetsChanged(
@@ -155,28 +175,28 @@ class OmarchyWallpaperService : WallpaperService() {
             yOffsetStep: Float,
             xPixelOffset: Int,
             yPixelOffset: Int,
-        ) {
-            if (xOffset == offset) return
-            val from = offset
-            offset = xOffset
-            if (!isVisible || window != null) return
-            val (width, height) = size ?: return
-            val image = pictures[place]?.image ?: return
-            if (cropMoves(image.width, image.height, width, height, from, xOffset)) show()
+        ) = onMainThread {
+            if (xOffset != offset) {
+                offset = xOffset
+                if (isVisible && window == null) show()
+            }
         }
 
-        override fun onVisibilityChanged(visible: Boolean) {
-            shown = visible
-            turnTo(currentPlace())
-            window?.run(visible)
-            if (visible) show()
-        }
+        override fun onVisibilityChanged(visible: Boolean) =
+            onMainThread {
+                shown = visible
+                turnTo(currentPlace())
+                window?.run(visible)
+                if (visible) show()
+            }
 
         override fun onWallpaperFlagsChanged(which: Int) {
             super.onWallpaperFlagsChanged(which)
-            reportPlaces()
-            turnTo(currentPlace())
-            changes.trySend(Unit)
+            onMainThread {
+                reportPlaces()
+                turnTo(currentPlace())
+                changes.trySend(Unit)
+            }
         }
 
         private fun reportPlaces() {
@@ -213,7 +233,7 @@ class OmarchyWallpaperService : WallpaperService() {
             val recolored = saved.colors != colors
             colors = saved.colors
             pictures = next
-            (old.mapNotNull { it.animated } - next.values.mapNotNull { it.animated }.toSet()).forEach { it.instance.stop() }
+            (old.mapNotNull { it.animated } - next.values.mapNotNull { it.animated }.toSet()).forEach { it.instance.stop().invoke() }
             show()
             if (recolored) notifyColorsChanged()
         }
@@ -263,8 +283,8 @@ class OmarchyWallpaperService : WallpaperService() {
             try {
                 canvas.drawColor(presetColor(colors, "background", Color.BLACK))
                 pictures[place]?.image?.let { bmp ->
-                    val src = wallpaperCrop(bmp.width, bmp.height, canvas.width, canvas.height, offset)
-                    canvas.drawBitmap(bmp, src, Rect(0, 0, canvas.width, canvas.height), paint)
+                    val at = placeWallpaper(bmp.width, bmp.height, canvas.width, canvas.height, offset)
+                    canvas.drawBitmap(bmp, null, RectF(at.x, at.y, at.x + bmp.width * at.scale, at.y + bmp.height * at.scale), paint)
                 }
             } finally {
                 surface.unlockCanvasAndPost(canvas)
@@ -286,14 +306,10 @@ class OmarchyWallpaperService : WallpaperService() {
     }
 }
 
-internal fun cropMoves(
-    bmpW: Int,
-    bmpH: Int,
-    w: Int,
-    h: Int,
-    from: Float,
-    to: Float,
-) = wallpaperCropLeft(bmpW, bmpH, w, h, from) != wallpaperCropLeft(bmpW, bmpH, w, h, to)
+internal fun drawableSize(
+    width: Int,
+    height: Int,
+): Pair<Int, Int>? = if (width > 0 && height > 0) width to height else null
 
 private fun releasableCopyOf(surface: Surface): Surface {
     val parcel = Parcel.obtain()
@@ -370,6 +386,7 @@ private fun presetColor(
     fallback: Int,
 ): Int = colors[key]?.let { runCatching { it.toColorInt() }.getOrNull() } ?: fallback
 
+/** The theme palette, accent first: Android seeds its system colors from the most prominent one. */
 internal fun presetWallpaperColors(colors: Map<String, String>): WallpaperColors? {
     if (colors.isEmpty()) return null
     val accent = presetColor(colors, "accent", Color.BLUE)

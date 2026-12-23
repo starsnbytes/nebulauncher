@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">bearbeiten</string>
     <string name="home_edit_by_voice">per sprache bearbeiten</string>
@@ -21,7 +21,7 @@
     <string name="home_drop_here">hier ablegen</string>
     <string name="home_drop_face_only">hierhin passt nur ein vollbild-widget</string>
     <!-- The cue over a locked home screen. -->
-    <string name="home_lock_locked">Bildschirm gesperrt</string>
+    <string name="home_lock_locked">bildschirm gesperrt</string>
     <string name="home_lock_unlock">entsperren</string>
 
     <plurals name="home_file_problems">
@@ -70,4 +70,12 @@
     <string name="home_android_widget_add">android-widget hinzufügen</string>
     <string name="home_android_widget_set_up">einrichten</string>
     <string name="home_android_widget_unavailable">widget nicht verfügbar</string>
+<string name="home_browse_store">store durchsuchen</string>
+    <string name="home_news_close">schließen</string>
+    <string name="home_news_off">keine neuigkeiten mehr zeigen</string>
+    <string name="home_news_days">tage</string>
+    <string name="home_news_hours">std</string>
+    <string name="home_news_minutes">min</string>
+    <string name="home_news_seconds">sek</string>
+    <string name="home_back_to_voice">zurück zum sprechen</string>
 </resources>

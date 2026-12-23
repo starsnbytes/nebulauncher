@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">upravit</string>
     <string name="home_edit_by_voice">upravit hlasem</string>
@@ -63,4 +63,12 @@
     <string name="home_android_widget_add">přidat androidový widget</string>
     <string name="home_android_widget_set_up">nastavit</string>
     <string name="home_android_widget_unavailable">widget není k dispozici</string>
+<string name="home_browse_store">procházet obchod</string>
+    <string name="home_news_close">zavřít</string>
+    <string name="home_news_off">novinky už nezobrazovat</string>
+    <string name="home_news_days">dny</string>
+    <string name="home_news_hours">hod.</string>
+    <string name="home_news_minutes">min</string>
+    <string name="home_news_seconds">s</string>
+    <string name="home_back_to_voice">zpět k hlasu</string>
 </resources>

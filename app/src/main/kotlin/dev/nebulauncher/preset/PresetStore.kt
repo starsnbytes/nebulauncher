@@ -19,7 +19,7 @@ import dev.nebulauncher.linux.Proot
 import dev.nebulauncher.storage.LauncherData
 import dev.nebulauncher.system.assetText
 import dev.nebulauncher.ui.Palette
-import dev.nebulauncher.ui.decodeForScreen
+import dev.nebulauncher.graphics.decodeForScreen
 import dev.nebulauncher.upgrade.reachedWithoutLinks
 import dev.nebulauncher.upgrade.writeAtomically
 import kotlinx.coroutines.CoroutineScope

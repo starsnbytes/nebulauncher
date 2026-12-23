@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="linux_stage_download">下載 arch linux</string>
     <string name="linux_stage_extract">解壓縮系統</string>
@@ -188,4 +188,60 @@
     <string name="licenses_use_ghostty_part">內建終端機引擎的一部分</string>
     <string name="licenses_use_sherpa">語音輸入的裝置端語音辨識</string>
     <string name="licenses_use_onnxruntime">裝置端語音辨識所使用的引擎</string>
+<string name="linux_welcome_body">Omarchy 的主題和桌布、你的 Android 應用程式，以及主畫面小工具。Arch Linux 再帶來終端機應用程式和程式開發代理，現在安裝，或之後在設定裡安裝都可以。</string>
+    <string name="linux_welcome_start_hint">現在下載這個主題的桌布，並在背景下載 Omarchy 的其他主題（約 70 MB）。</string>
+    <string name="linux_welcome_getting">正在取得 %1$s</string>
+    <string name="linux_welcome_theme_failed">主題沒有下載成功</string>
+    <string name="linux_welcome_wallpaper">下載它的桌布</string>
+    <string name="linux_welcome_skip">不要桌布，繼續</string>
+    <string name="linux_welcome_skip_hint">主題的顏色照樣生效。啟動器稍後會再試，你也可以在 設定 › 外觀 中下載。</string>
+
+    <string name="linux_theme_label">主題</string>
+    <string name="linux_more_themes">更多主題 ›</string>
+
+    <string name="licenses_use_omarchy">應用程式附帶、供首次執行使用的主題顏色</string>
+    <string name="licenses_use_json">讀寫 JSON</string>
+    <string name="link_title">連線裝置</string>
+    <string name="link_ask">%1$s 想連線到此裝置</string>
+    <string name="link_what">連線後，在 linux 執行期間，它可以透過網路列出、新增、修改和移除你的小工具，並同步小工具及其儲存的值、主題和背景。不會碰此裝置上的其他東西。</string>
+    <string name="link_compare">只有 %1$s 顯示這個配對碼時才連線：</string>
+    <string name="link_confirm">連線</string>
+    <string name="link_done">已連線。兩者在同一網路時，%1$s 幾秒內就能找到此裝置。</string>
+    <string name="link_close">關閉</string>
+    <string name="link_unreadable">無法讀取這個 QR 碼。請顯示一個新的：在 omarchy 中按一下狀態列上的 nebulauncher，再依序選擇 devices、connect a device。</string>
+    <string name="link_needs_linux">連線裝置需要 linux：先在設定中安裝，再重新掃描 QR 碼。</string>
+    <string name="link_computers_title">已連線的裝置</string>
+    <string name="link_computers_none">無 · 從 omarchy 連線</string>
+    <string name="link_computers_listening">可透過網路存取 · 連接埠 %1$d</string>
+    <string name="link_computers_waiting">暫時無法存取 · linux 啟動後即可存取</string>
+    <string name="link_unlink">中斷連線</string>
+    <string name="link_computers_about">讓各部裝置上的小工具及其儲存的值、主題和背景保持一致。已連線的裝置可以在 linux 執行時變更此裝置的小工具、主題和背景。僅此而已。</string>
+    <string name="link_computers_how">連線裝置</string>
+    <string name="link_computers_how_body">另一部手機：在這裡顯示 QR 碼，並用那部手機的相機掃描。omarchy：按一下狀態列上的 nebulauncher，再按 devices，然後按 connect a device，用此裝置的相機掃描那個 QR 碼。兩部裝置需在同一網路。</string>
+    <plurals name="link_computers_count">
+        <item quantity="other">已連線 %1$d 部</item>
+    </plurals>
+    <string name="link_sync_theme">主題</string>
+    <string name="link_sync_background">背景</string>
+    <string name="link_sync_on">同步</string>
+    <string name="link_sync_off">關</string>
+    <string name="link_sync_widgets">小工具</string>
+    <plurals name="link_sync_widgets_count">
+        <item quantity="other">同步 %1$d 個</item>
+    </plurals>
+    <string name="link_show_code">顯示 QR 碼</string>
+    <string name="link_code_making">正在產生 QR 碼…</string>
+    <string name="link_code_scan">用另一部裝置的相機掃描；那部裝置會詢問你。只有它顯示以下配對碼時才連線：</string>
+    <string name="link_code_waiting">正在等待裝置…</string>
+    <string name="link_code_done">已連線 %1$s。</string>
+    <string name="link_code_failed">沒有裝置連線。請重試：兩者都需要 linux 並在同一網路。</string>
+    <string name="link_device_asking">正在詢問同步內容…</string>
+    <string name="link_pause">暫停</string>
+    <string name="link_resume">恢復</string>
+    <string name="link_paused">已暫停。恢復之前，任何裝置都無法存取此裝置，它也不跟隨任何裝置。</string>
+    <string name="link_activity">活動</string>
+    <string name="link_activity_none">暫無</string>
+    <string name="packages_missing">缺少（%1$d）</string>
+    <string name="packages_missing_about">來自你匯入的檔案，或是你的小工具需要的。</string>
+    <string name="packages_missing_forget">捨棄清單</string>
 </resources>

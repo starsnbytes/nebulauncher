@@ -177,6 +177,22 @@ panel "app drawer" {
       open: "megnyitás"; ask: "kérdezés"; askInstallLinux: "ügynök kérdezése · a linux telepítése"; askInstallAgent: "ügynök kérdezése · telepítsen egyet"
       askAgent: (bin, text) => "${bin} kérdezése: ${text}"
     }
+    ro {
+      personal: "personal"; work: "serviciu"; apps: "aplicații"; linux: "linux"; shortcuts: "comenzi rapide"; android: "android"
+      workApps: "aplicații pentru lucru"; workPaused: "aplicații pentru lucru întrerupte"; linuxApps: "aplicații linux"
+      pin: "adaugă pe ecranul de pornire"; info: "informații despre aplicație"; uninstall: "dezinstalează"; remove: "elimină"; edit: "editează"; voice: "editează cu vocea"; share: "trimite"
+      settings: "setări"; turnOn: "activează"; pause: "întrerupe"; installing: "se instalează…"; installLinux: "instalează linux"
+      open: "deschide"; ask: "întreabă"; askInstallLinux: "întreabă un agent · instalează linux"; askInstallAgent: "întreabă un agent · instalează unul"
+      askAgent: (bin, text) => "întreabă ${bin}: ${text}"
+    }
+    nl {
+      personal: "privé"; work: "werk"; apps: "apps"; linux: "linux"; shortcuts: "snelkoppelingen"; android: "android"
+      workApps: "werk-apps"; workPaused: "werk-apps onderbroken"; linuxApps: "linux-apps"
+      pin: "toevoegen aan startscherm"; info: "app-info"; uninstall: "verwijderen"; remove: "weghalen"; edit: "bewerken"; voice: "bewerken met spraak"; share: "delen"
+      settings: "instellingen"; turnOn: "aanzetten"; pause: "onderbreken"; installing: "installeren…"; installLinux: "linux installeren"
+      open: "openen"; ask: "vragen"; askInstallLinux: "vraag een agent · installeer linux"; askInstallAgent: "vraag een agent · installeer er een"
+      askAgent: (bin, text) => "vraag ${bin}: ${text}"
+    }
   }
   source d = android.drawer
   source ag = android.agents
@@ -347,7 +363,7 @@ panel "app drawer" {
         background: surface
         align: center
         onTap: launcher("settings")
-        Image { src: gear; size: 22; tint: accent; label: str.settings }
+        Image { src: pixelIcons ? "pixel:gear" : gear; size: 22; tint: accent; label: str.settings }
         // System updates are waiting: settings › system updates lists them.
         Box { visible: d.updates > 0; align: topEnd; size: 44; padding: 8; Box { size: 8; radius: 4; background: red } }
       }
@@ -417,7 +433,7 @@ panel "app drawer" {
           ask(typed)
         }
       }
-      Text { text: "⏎"; color: chosen == -1 ? accent : muted }
+      if pixelIcons { Image { src: "pixel:enter"; size: 18; tint: chosen == -1 ? accent : muted } } else { Text { text: "⏎"; color: chosen == -1 ? accent : muted } }
       Text {
         text: !linux ? str.askInstallLinux : agent == null ? str.askInstallAgent : str.askAgent(agent.bin, typed)
         color: chosen == -1 ? foreground : muted

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">编辑</string>
     <string name="home_edit_by_voice">语音编辑</string>
@@ -68,4 +68,12 @@
     <string name="home_android_widget_add">添加 Android 小组件</string>
     <string name="home_android_widget_set_up">设置</string>
     <string name="home_android_widget_unavailable">小组件不可用</string>
+<string name="home_browse_store">浏览商店</string>
+    <string name="home_news_close">关闭</string>
+    <string name="home_news_off">不再显示消息</string>
+    <string name="home_news_days">天</string>
+    <string name="home_news_hours">时</string>
+    <string name="home_news_minutes">分</string>
+    <string name="home_news_seconds">秒</string>
+    <string name="home_back_to_voice">返回语音</string>
 </resources>

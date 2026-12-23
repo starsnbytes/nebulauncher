@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="linux_stage_download">stažení arch linuxu</string>
     <string name="linux_stage_extract">rozbalení systému</string>
@@ -182,4 +182,64 @@
     <string name="licenses_use_ghostty_part">součást jádra vestavěného terminálu</string>
     <string name="licenses_use_sherpa">rozpoznávání řeči v zařízení pro hlasový vstup</string>
     <string name="licenses_use_onnxruntime">engine, na kterém běží rozpoznávání řeči v zařízení</string>
+<string name="linux_welcome_body">Motivy a tapety Omarchy, vaše aplikace pro Android a widgety na ploše. Arch Linux přidá terminálové aplikace a programovací agenty, hned nebo později v nastavení.</string>
+    <string name="linux_welcome_start_hint">Teď se stáhne tapeta motivu a na pozadí další motivy Omarchy (asi 70 MB).</string>
+    <string name="linux_welcome_getting">stahuje se %1$s</string>
+    <string name="linux_welcome_theme_failed">motiv se nestáhl</string>
+    <string name="linux_welcome_wallpaper">stáhnout jeho tapetu</string>
+    <string name="linux_welcome_skip">pokračovat bez tapet</string>
+    <string name="linux_welcome_skip_hint">Barvy motivu se použijí i tak. Launcher to později zkusí znovu, nebo tapety stáhněte v nastavení › vzhled.</string>
+    <string name="linux_theme_label">motiv</string>
+    <string name="linux_more_themes">další motivy ›</string>
+    <string name="licenses_use_omarchy">barvy motivů přibalené pro první spuštění</string>
+    <string name="licenses_use_json">čte a zapisuje JSON</string>
+    <string name="link_title">připojit zařízení</string>
+    <string name="link_ask">%1$s se chce připojit k tomuto zařízení</string>
+    <string name="link_what">po připojení může přes síť, když běží linux, vypisovat, přidávat, měnit a odebírat vaše widgety a synchronizovat je, jejich hodnoty, motiv a pozadí. k ničemu jinému v tomto zařízení přístup nemá.</string>
+    <string name="link_compare">připojte ho, jen pokud %1$s ukazuje tento kód:</string>
+    <string name="link_confirm">připojit</string>
+    <string name="link_done">připojeno. %1$s najde toto zařízení během několika sekund, když jsou obě ve stejné síti.</string>
+    <string name="link_close">zavřít</string>
+    <string name="link_unreadable">tento kód nejde přečíst. zobrazte nový: v omarchy nebulauncher na liště, devices, connect a device.</string>
+    <string name="link_needs_linux">připojení zařízení vyžaduje linux: nainstalujte ho v nastavení a pak kód naskenujte znovu.</string>
+    <string name="link_computers_title">připojená zařízení</string>
+    <string name="link_computers_none">žádná · připojíte je z omarchy</string>
+    <string name="link_computers_listening">dostupné v síti · port %1$d</string>
+    <string name="link_computers_waiting">zatím nedostupné · spustí to linux</string>
+    <string name="link_unlink">odpojit</string>
+    <string name="link_computers_about">mějte na svých zařízeních stejné widgety, jejich hodnoty, motiv a pozadí. připojené zařízení může měnit widgety, motiv a pozadí tohoto zařízení, když běží linux. nic jiného.</string>
+    <string name="link_computers_how">připojit zařízení</string>
+    <string name="link_computers_how_body">jiný telefon: zobrazte kód tady a naskenujte ho fotoaparátem druhého telefonu. omarchy: klikněte na nebulauncher na liště, pak na devices a connect a device a naskenujte ten kód fotoaparátem tohoto zařízení. obě musí být ve stejné síti.</string>
+    <plurals name="link_computers_count">
+        <item quantity="one">%1$d připojené</item>
+        <item quantity="few">%1$d připojená</item>
+        <item quantity="many">%1$d připojeného</item>
+        <item quantity="other">%1$d připojených</item>
+    </plurals>
+    <string name="link_sync_theme">motiv</string>
+    <string name="link_sync_background">pozadí</string>
+    <string name="link_sync_on">synchronizovat</string>
+    <string name="link_sync_off">vypnuto</string>
+    <string name="link_sync_widgets">widgety</string>
+    <plurals name="link_sync_widgets_count">
+        <item quantity="one">%1$d synchronizovaný</item>
+        <item quantity="few">%1$d synchronizované</item>
+        <item quantity="many">%1$d synchronizovaného</item>
+        <item quantity="other">%1$d synchronizovaných</item>
+    </plurals>
+    <string name="link_show_code">zobrazit kód</string>
+    <string name="link_code_making">vytváří se kód…</string>
+    <string name="link_code_scan">naskenujte ho fotoaparátem druhého zařízení; to se zeptá. připojte ho, jen pokud ukazuje:</string>
+    <string name="link_code_waiting">čeká se na zařízení…</string>
+    <string name="link_code_done">připojeno: %1$s.</string>
+    <string name="link_code_failed">žádné zařízení se nepřipojilo. zkuste to znovu: obě potřebují linux a stejnou síť.</string>
+    <string name="link_device_asking">zjišťuje se, co se synchronizuje…</string>
+    <string name="link_pause">pozastavit</string>
+    <string name="link_resume">pokračovat</string>
+    <string name="link_paused">pozastaveno. dokud nebudete pokračovat, žádné zařízení se sem nepřipojí a toto žádné nesleduje.</string>
+    <string name="link_activity">aktivita</string>
+    <string name="link_activity_none">zatím nic</string>
+    <string name="packages_missing">chybějící (%1$d)</string>
+    <string name="packages_missing_about">z importu nebo je potřebují vaše widgety.</string>
+    <string name="packages_missing_forget">zapomenout seznam</string>
 </resources>

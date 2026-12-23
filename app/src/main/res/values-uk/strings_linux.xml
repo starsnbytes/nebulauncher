@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="linux_stage_download">завантаження arch linux</string>
     <string name="linux_stage_extract">розпакування системи</string>
@@ -197,4 +197,66 @@
     <string name="licenses_use_ghostty_part">частина рушія вбудованого термінала</string>
     <string name="licenses_use_sherpa">розпізнавання мовлення на пристрої для голосового введення</string>
     <string name="licenses_use_onnxruntime">рушій, на якому працює розпізнавання мовлення на пристрої</string>
+<string name="linux_welcome_body">Теми й шпалери Omarchy, ваші Android-додатки та віджети на головному екрані. Arch Linux додасть термінальні додатки та ШІ-агентів — зараз або пізніше в налаштуваннях.</string>
+    <string name="linux_welcome_start_hint">Шпалери теми завантажаться одразу, а інші теми Omarchy (близько 70 МБ) — у фоні.</string>
+    <string name="linux_welcome_getting">завантаження %1$s</string>
+    <string name="linux_welcome_theme_failed">тема не завантажилася</string>
+    <string name="linux_welcome_wallpaper">завантажити її шпалери</string>
+    <string name="linux_welcome_skip">продовжити без шпалер</string>
+    <string name="linux_welcome_skip_hint">Кольори теми однаково застосуються. Лаунчер спробує ще раз пізніше, або завантажте їх у налаштуваннях › стиль.</string>
+
+    <string name="linux_theme_label">тема</string>
+    <string name="linux_more_themes">більше тем ›</string>
+
+    <string name="licenses_use_omarchy">кольори тем для першого запуску</string>
+    <string name="licenses_use_json">читає й записує JSON</string>
+    <string name="link_title">під\'єднати пристрій</string>
+    <string name="link_ask">%1$s хоче під\'єднатися до цього пристрою</string>
+    <string name="link_what">після під\'єднання він зможе переглядати, додавати, змінювати й видаляти ваші віджети та синхронізувати їх, їхні значення, тему й фон — через мережу, поки працює linux. більше нічого на цьому пристрої.</string>
+    <string name="link_compare">під\'єднуйте, лише якщо %1$s показує цей код:</string>
+    <string name="link_confirm">під\'єднати</string>
+    <string name="link_done">під\'єднано. %1$s знайде цей пристрій за кілька секунд, якщо обидва в одній мережі.</string>
+    <string name="link_close">закрити</string>
+    <string name="link_unreadable">цей код не читається. покажіть новий: в omarchy nebulauncher на панелі, devices, connect a device.</string>
+    <string name="link_needs_linux">для під\'єднання пристрою потрібен linux: встановіть його в налаштуваннях і знову відскануйте код.</string>
+    <string name="link_computers_title">під\'єднані пристрої</string>
+    <string name="link_computers_none">немає · під\'єднайте з omarchy</string>
+    <string name="link_computers_listening">доступний у мережі · порт %1$d</string>
+    <string name="link_computers_waiting">поки недоступний · запрацює разом із linux</string>
+    <string name="link_unlink">від\'єднати</string>
+    <string name="link_computers_about">однакові віджети, їхні значення, тема й фон на всіх ваших пристроях. під\'єднаний пристрій може змінювати віджети, тему й фон на цьому, поки працює linux. більше нічого.</string>
+    <string name="link_computers_how">під\'єднати пристрій</string>
+    <string name="link_computers_how_body">інший телефон: покажіть тут код і відскануйте його камерою того телефона. omarchy: натисніть nebulauncher на панелі, потім devices, потім connect a device, і відскануйте той код камерою цього пристрою. обидва в одній мережі.</string>
+    <plurals name="link_computers_count">
+        <item quantity="one">%1$d під\'єднано</item>
+        <item quantity="few">%1$d під\'єднано</item>
+        <item quantity="many">%1$d під\'єднано</item>
+        <item quantity="other">%1$d під\'єднано</item>
+    </plurals>
+    <string name="link_sync_theme">тема</string>
+    <string name="link_sync_background">фон</string>
+    <string name="link_sync_on">синхр.</string>
+    <string name="link_sync_off">вимк</string>
+    <string name="link_sync_widgets">віджети</string>
+    <plurals name="link_sync_widgets_count">
+        <item quantity="one">%1$d синхронізується</item>
+        <item quantity="few">%1$d синхронізуються</item>
+        <item quantity="many">%1$d синхронізуються</item>
+        <item quantity="other">%1$d синхронізуються</item>
+    </plurals>
+    <string name="link_show_code">показати код</string>
+    <string name="link_code_making">створюю код…</string>
+    <string name="link_code_scan">відскануйте його камерою іншого пристрою; там з\'явиться запит. під\'єднуйте, лише якщо він показує:</string>
+    <string name="link_code_waiting">чекаю на пристрій…</string>
+    <string name="link_code_done">%1$s під\'єднано.</string>
+    <string name="link_code_failed">жоден пристрій не під\'єднався. спробуйте ще раз: на обох потрібен linux, і вони мають бути в одній мережі.</string>
+    <string name="link_device_asking">питаю, що синхронізується…</string>
+    <string name="link_pause">пауза</string>
+    <string name="link_resume">відновити</string>
+    <string name="link_paused">на паузі. інші пристрої не можуть зв\'язатися з цим, і він ні з ким не синхронізується, доки ви не відновите.</string>
+    <string name="link_activity">активність</string>
+    <string name="link_activity_none">поки нічого</string>
+    <string name="packages_missing">бракує (%1$d)</string>
+    <string name="packages_missing_about">з імпорту або потрібні вашим віджетам.</string>
+    <string name="packages_missing_forget">забути список</string>
 </resources>

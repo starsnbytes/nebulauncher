@@ -7,7 +7,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 PROOT=5.1.107.105
-TALLOC=2.5.0
+TALLOC=2.6.0
 SHMEM=0.7
 NDK_VERSION=30.0.16248370
 
@@ -20,7 +20,7 @@ fetch() {
 }
 
 fetch talloc "https://www.samba.org/ftp/talloc/talloc-$TALLOC.tar.gz" \
-  912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007
+  26e4cfaaf37ef924b453079fcc08ef5deb612caf6579b11fe29ebedd6f60d93d
 fetch libandroid-shmem "https://github.com/termux/libandroid-shmem/archive/refs/tags/v$SHMEM.tar.gz" \
   1e5ff8459bc0a8c229dd8a94b27d119987e09ef3414331c2b5ebfff20b98e867
 

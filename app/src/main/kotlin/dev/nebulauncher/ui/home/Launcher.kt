@@ -86,7 +86,12 @@ import dev.nebulauncher.ui.keysRoot
 import dev.nebulauncher.ui.settings.SetupScreen
 import dev.nebulauncher.ui.sharing.ShareWidgetScreen
 import dev.nebulauncher.ui.sharing.SharedWidgetScreen
-import dev.nebulauncher.ui.drawWallpaper
+import dev.nebulauncher.graphics.drawWallpaper
+import dev.nebulauncher.apps.AppHandlers
+import dev.nebulauncher.apps.AppHit
+import dev.nebulauncher.apps.open
+import dev.nebulauncher.apps.opensAnimated
+import dev.nebulauncher.apps.shortcutMenu
 
 @Composable
 fun LauncherRoot(
@@ -278,7 +283,7 @@ private fun DesktopScreen(
             if ((panelShown || drawerKept) && drawer != null) {
                 val keys = if (panelShown) Modifier.holdsKeys(enters = false, traps = false) else Modifier
                 val hidden = remember(state) { { state.drawer.value <= 0.01f } }
-                CompositionLocalProvider(LocalMenuOpened provides release) {
+                CompositionLocalProvider(LocalMenuOpened provides release, LocalBackdrop provides backdrop) {
                     UpPanel(runtime, state, drawer, hidden, Modifier.placedWhile { panelShown }.then(slide).then(keys))
                 }
             }
@@ -304,6 +309,7 @@ private fun DesktopScreen(
         }
     }
 
+    if (!panelShown) VoiceBubble(runtime, Modifier.safePadding())
     HomeMenu(runtime, state)
     state.androidWidgetProviders?.let { providers ->
         AndroidWidgetPicker(
@@ -436,7 +442,7 @@ private fun Band(
 }
 
 @Composable
-private fun Modifier.placedWhile(shown: () -> Boolean): Modifier {
+internal fun Modifier.placedWhile(shown: () -> Boolean): Modifier {
     val kept = remember { arrayOfNulls<Constraints>(1) }
     return layout { measurable, constraints ->
         val show = shown()

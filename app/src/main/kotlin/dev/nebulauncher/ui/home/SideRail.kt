@@ -56,6 +56,11 @@ import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.ui.Mono
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.promptTile
+import dev.nebulauncher.ui.TextSize
+import dev.nebulauncher.ui.tile
+import dev.nebulauncher.apps.AppHandlers
+import dev.nebulauncher.apps.recentApps
+import dev.nebulauncher.ui.Mark
 
 enum class HomeSide { Left, Right }
 
@@ -292,7 +297,7 @@ private fun PromptRail(
             val hint = if (AppLanguage.rightToLeft) "" else hints.firstOrNull { it.length <= room }.orEmpty()
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.height(line), contentAlignment = Alignment.Center) {
-                    BasicText("❯", Modifier.rotate(90f), style = style.copy(color = Palette.accent))
+                    Mark("❯", "right", Palette.accent, Modifier.rotate(90f), style.fontSize)
                 }
                 for (c in hint) {
                     Box(Modifier.height(if (c == ' ') line / 2 else line), contentAlignment = Alignment.Center) {

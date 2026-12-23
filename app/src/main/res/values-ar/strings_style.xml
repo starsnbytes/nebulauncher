@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The style menu (ui/StyleScreen.kt), settings' pages, gestures and coding agents screens. -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">المظهر</string>
 
@@ -234,4 +233,25 @@
     <string name="style_terminal_built_in_hint">المدمجة: طرفية Nebulauncher نفسه، بلوحة مفاتيح الهاتف كما في أي تطبيق · للطرفيات التي تُفتح من الآن</string>
     <string name="style_android_widgets">أدوات أندرويد</string>
     <string name="style_android_widget_colors">ألوان Material</string>
+<string name="style_theme">السمة</string>
+    <string name="style_browse">تصفح</string>
+    <string name="style_install">تثبيت</string>
+    <string name="style_install_theme">تثبيت سمة</string>
+    <string name="style_install_hint">مستودع السمة على GitHub. تحل محل أي سمة مثبتة بالاسم نفسه.</string>
+    <string name="style_own_theme">سمتك الخاصة</string>
+    <string name="style_update">تحديث</string>
+    <string name="style_remove_theme_title">إزالة ⁨%1$s⁩؟</string>
+    <string name="style_remove_theme_builtin">تزول تعديلاتك عليها، وتبقى نسخة Omarchy.</string>
+    <string name="style_themes_downloading">جارٍ تنزيل سمات Omarchy الأخرى من github.com/omacom/omarchy (⁨~70 MB⁩).</string>
+    <string name="style_themes_not_installed">سمات Omarchy غير مثبتة بعد. يتم تنزيلها من github.com/omacom/omarchy (⁨~70 MB⁩).</string>
+    <string name="style_downloading">جارٍ التنزيل… ⁨%1$d MB⁩</string>
+    <string name="style_failed">فشل: ⁨%1$s⁩</string>
+    <string name="style_retry">إعادة المحاولة</string>
+    <string name="style_download_themes">تنزيل السمات</string>
+
+    <string name="gestures_store">المزيد من اللوحات في المتجر</string>
+    <string name="style_launcher_icons">أيقونات المشغّل</string>
+    <string name="style_icons_smooth">ناعمة</string>
+    <string name="style_icons_pixel">بكسل</string>
+    <string name="style_wallpaper_store">المزيد في المتجر</string>
 </resources>

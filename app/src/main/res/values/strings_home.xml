@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Home, its tiles and menus, the app drawer, and shared bits of the launcher's UI. -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <!-- A selected tile's edit bar, and the drawer's long-press menu. -->
     <string name="home_edit">edit</string>
@@ -95,4 +94,12 @@
     <string name="home_android_widget_add">add android widget</string>
     <string name="home_android_widget_set_up">set up</string>
     <string name="home_android_widget_unavailable">widget unavailable</string>
+<string name="home_browse_store">browse store</string>
+    <string name="home_news_close">close</string>
+    <string name="home_news_off">don\'t show news again</string>
+    <string name="home_news_days">days</string>
+    <string name="home_news_hours">hours</string>
+    <string name="home_news_minutes">min</string>
+    <string name="home_news_seconds">sec</string>
+    <string name="home_back_to_voice">back to voice</string>
 </resources>

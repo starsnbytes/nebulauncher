@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
-import dev.nebulauncher.ui.BrowserPages
+import dev.nebulauncher.widgets.render.BrowserPages
 import dev.nebulauncher.ui.ImagePicker
 import dev.nebulauncher.ui.WidgetAsks
 import dev.nebulauncher.ui.Palette
@@ -182,6 +182,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (application !is App) return
         val nothingOpen =
             state.drawer.value == 0f && state.pulled == null && !state.homeMenuOpen && state.shared == null &&
                 state.sharing == null && runtime.widgets.openScreen == null && state.editing == null
@@ -231,7 +232,6 @@ class MainActivity : ComponentActivity() {
         }
         runtime.widgets.nativeWidgets.startListening()
         runtime.widgets.homeStarted()
-        runtime.androidApps.homeVisible(true)
         runtime.screenStarted()
         BrowserPages.started(true)
     }
@@ -253,7 +253,6 @@ class MainActivity : ComponentActivity() {
         runtime.widgets.nativeWidgets.stopListening()
         nativePackageReceiver?.let { runCatching { unregisterReceiver(it) } }
         nativePackageReceiver = null
-        runtime.androidApps.homeVisible(false)
         runtime.screenStopped()
         BrowserPages.started(false)
     }

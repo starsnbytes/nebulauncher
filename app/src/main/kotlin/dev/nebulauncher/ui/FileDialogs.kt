@@ -53,6 +53,9 @@ import dev.nebulauncher.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import dev.nebulauncher.graphics.decodeForScreen
+import dev.nebulauncher.ui.LauncherStyle
+import dev.nebulauncher.ui.Palette
 
 @Composable
 internal fun DialogFrame(

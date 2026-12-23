@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_title">ayarlar</string>
 
@@ -96,4 +96,64 @@
     <string name="settings_days_ago">%1$d gün önce</string>
     <string name="permissions_brightness">ekran parlaklığı</string>
     <string name="permissions_brightness_uses">ekran parlaklığını ve otomatik parlaklığı ayarlar · parlaklık widget’ları</string>
+<string name="settings_hall_of_fame">şöhretler salonu</string>
+    <string name="hall_of_fame_empty">henüz gönderi yok</string>
+    <string name="hall_of_fame_offline">gönderiler X’ten yüklenemedi</string>
+    <string name="hall_of_fame_intro">topluluğun ana ekranlarından ve havalı kurulumlarından seçilmiş bir liste. seninki de burada olsun mu? X’te %1$s etiketle.</string>
+
+    <string name="settings_widget_updates">widget’lar</string>
+    <string name="settings_launcher_updates">başlatıcı</string>
+    <string name="settings_launcher_update_available">Google Play’de yeni bir Nebulauncher var</string>
+    <string name="settings_launcher_update_failed">Google Play, Nebulauncher’ı güncelleyemedi</string>
+    <string name="settings_launcher_update_github">GitHub’da Nebulauncher %1$s → %2$s</string>
+    <string name="settings_update_all">tümünü güncelle</string>
+    <string name="settings_store_unreachable">mağazaya ulaşılamadı</string>
+    <string name="settings_updates_held">düzenlendiği için burada güncellenmedi: %1$s · birini mağazadan güncellersen değişikliklerin silinir</string>
+    <string name="permissions_screen_agent">ekran kilidi ve ajanlar</string>
+    <string name="permissions_screen_agent_uses">bir erişilebilirlik hizmeti · çift dokunma ekranı kilitler · linux’taki ajanlar ekranı okur, ekran görüntüsü alır, izin verdiğin uygulamalarda dokunur ve yazar · ses baloncuğu diğer uygulamaların üstünde görünür</string>
+    <string name="screen_agent_description">Ana ekrana çift dokunduğunda veya bir widget istediğinde Nebulauncher’ın ekranı kilitlemesini sağlar. Nebulauncher’ın Linux’undaki kodlama ajanlarının ekranı okumasına, ekran görüntüsü almasına ve izin verdiğin bir uygulamada dokunup yazmasına izin verir; konuşma sırasında Nebulauncher’ın ses baloncuğunu diğer uygulamaların üstünde gösterir. Kapatınca izin verilen uygulamalar unutulur.</string>
+    <string name="backup_title">yedekleme</string>
+    <string name="backup_subtitle">ana ekranı, widget’ları ve görünümü dışa veya içe aktar</string>
+    <string name="backup_export">dışa aktar</string>
+    <string name="backup_left_out">dosyada yok: linux ve içindeki her şey, bağlı cihazlar, widget’larda kayıtlı parolalar ve anahtarlar. başlatıcı kaldırılınca silinirler.</string>
+    <string name="backup_exporting">dışa aktarılıyor…</string>
+    <string name="backup_exported">dışa aktarıldı</string>
+    <string name="backup_export_failed">dışa aktarılamadı: %1$s</string>
+    <string name="backup_import">içe aktar</string>
+    <string name="backup_reading">dosya okunuyor…</string>
+    <string name="backup_restarting">yeniden başlatılıyor…</string>
+    <string name="backup_cant_read">dosya okunamadı: %1$s</string>
+    <string name="backup_not_an_export">bu dosya bir nebulauncher dışa aktarımı değil veya bozuk</string>
+    <string name="backup_newer">bundan daha yeni olan nebulauncher %1$s ile oluşturuldu. önce bu başlatıcıyı güncelle.</string>
+    <string name="backup_confirm_title">bu dosya içe aktarılsın mı?</string>
+    <string name="backup_made">%1$s tarihinde nebulauncher %2$s ile dışa aktarıldı</string>
+    <string name="backup_imported">içe aktarıldı</string>
+    <string name="backup_import_failed">içe aktarma başarısız oldu. buradaki her şey eskisi gibi.</string>
+    <string name="backup_no_picker">bu telefonda dosya seçici yok</string>
+    <string name="backup_export_about">işaretlediklerini tek dosyaya kaydeder. github’daki gibi başka bir kurulumda içe aktar.</string>
+    <string name="backup_contents">dosyada: %1$s</string>
+    <string name="backup_part_home">ana ekran ve widget’lar</string>
+    <string name="backup_part_home_about">sayfalar, klasörler, widget’lar ve kayıtlı değerleri</string>
+    <string name="backup_part_style">görünüm</string>
+    <string name="backup_part_style_about">görünüm, hareketler, kendi temaların ve duvar kâğıtların</string>
+    <string name="backup_part_settings">diğer ayarlar</string>
+    <string name="backup_part_settings_about">dil, ses, düzenleyici</string>
+    <string name="backup_import_about">buradakileri dosyadakilerle değiştirir. diğer widget’ların kalır. geri alınamaz: elindekileri korumak için önce dışa aktar. başlatıcı yeniden başlar, açık linux uygulamaları kapanır.</string>
+    <string name="backup_imported_todo">bu yeni bir kurulumsa şunları yeniden ayarla: izinler, ana ekran uygulaması olarak nebulauncher, telefon klasörleri, canlı duvar kâğıdı, linux, bağlı cihazlar, sabitlenmiş kısayollar ve içe aktarmadıysan widget’lardaki parolalar ve anahtarlar.</string>
+    <string name="backup_left_out_with_keys">dosyada yok: linux ve içindeki her şey, bağlı cihazlar. başlatıcı kaldırılınca silinirler.</string>
+    <string name="backup_part_keys">parolalar ve anahtarlar</string>
+    <string name="backup_part_keys_about">widget’larda kayıtlı olanlar, seçtiğin bir parolayla korunur</string>
+    <string name="backup_replaced">bu widget’lar iki yerde de var. dosyadakiler, kayıtlı değerleriyle birlikte seninkilerin yerine geçer: %1$s</string>
+    <string name="backup_password">parola</string>
+    <string name="backup_password_again">parolayı tekrarla</string>
+    <string name="backup_password_new">bir parola seç</string>
+    <string name="backup_password_about">dosyadaki parolaları ve anahtarları korur. o olmadan içe aktarılamazlar ve kimse onu kurtaramaz.</string>
+    <string name="backup_password_import">dosyada parolalar ve anahtarlar var. dosyanın parolasını gir ya da onlarsız içe aktarmak için boş bırak.</string>
+    <string name="backup_password_wrong">yanlış parola</string>
+    <string name="backup_password_short">en az %1$d karakter</string>
+    <string name="backup_passwords_differ">parolalar eşleşmiyor</string>
+    <string name="backup_part_linux_apps">linux uygulamaları</string>
+    <string name="backup_part_linux_apps_about">yüklediklerinin listesi. içe aktardıktan sonra ayarlar › paketler bunları yeniden yükleyebilir.</string>
+    <string name="backup_part_none">yok</string>
+    <string name="settings_packages_missing">%1$d eksik. yüklemek için dokun</string>
 </resources>

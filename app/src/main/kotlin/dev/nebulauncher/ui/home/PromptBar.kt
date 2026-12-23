@@ -97,6 +97,7 @@ import dev.nebulauncher.ui.Symbol
 import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.keyActivated
 import dev.nebulauncher.ui.promptTile
+import dev.nebulauncher.apps.recentApps
 import dev.nebulauncher.ui.settings.SettingsPage
 import dev.nebulauncher.voice.Speech
 import dev.nebulauncher.widgets.agentValue

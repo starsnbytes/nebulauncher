@@ -1,4 +1,9 @@
 #!/bin/bash
+# nebulauncher: the phone's location, calendar, AirPods, battery, sensors and steps as JSON,
+# notifications and Android's share sheet, the phone folders the user let
+# Linux reach, and the screen, for agents and scripts (see PhoneBridge.kt). Only what the launcher was already allowed; nothing here
+# asks for a permission. Drops a request into the launcher's inbox and waits.
+# /usr/local/bin/phone, its name until 0.20, runs this too.
 set -u
 inbox=${NEBULAUNCHER_INBOX:-/run/user/0/phone}
 
@@ -18,10 +23,10 @@ usage: nebulauncher location      {lat, lon, accuracy (metres), time}, approxima
                                   adaptiveLevel <0-100>
        nebulauncher battery       {level, charging, status, plugged, saver,
                                   temp, voltage, health, technology, cycles}
-       nebulauncher environment   {pressure (hPa), altitude (m, from the
+       nebulauncher environment    {pressure (hPa), altitude (m, from the
                                   pressure), light (lux), temp (°C), humidity
                                   (%)}, null where the phone has no such sensor
-       nebulauncher steps         {today, since}: the steps walked today, counted
+       nebulauncher steps          {today, since}: the steps walked today, counted
                                   from since, in Unix seconds (midnight, or when
                                   the launcher started counting that day)
        nebulauncher notify <title> [text]
@@ -46,6 +51,67 @@ usage: nebulauncher location      {lat, lon, accuracy (metres), time}, approxima
                                   files from anywhere on the phone (Download
                                   too); copies them into dir (~/Downloads) and
                                   prints their paths
+       nebulauncher screen         what's on the screen now: {app, label, width,
+                                  height, keyboard, nodes: [{id, role, text,
+                                  desc, label, state, res, bounds: [left, top,
+                                  right, bottom], click, edit, scroll, checked,
+                                  selected, focused, disabled, range: [min, max,
+                                  now]}]}, a line per node; label is what a
+                                  field is called, text what's in it; cut: true
+                                  when there was more than it lists
+       nebulauncher screen shot [file]
+                                  a PNG of the screen (in /tmp unless given):
+                                  {path, width, height}
+       nebulauncher screen open <app|link>
+                                  starts an Android or Linux app by its name,
+                                  package or id, or opens a link (https:, tel:, geo:, mailto:...)
+       nebulauncher screen tap <id> | <x> <y> | <text> | text <text>
+                                  taps a node of the last \`nebulauncher screen\`,
+                                  a point in pixels, or the node with that text;
+                                  a number alone is an id, so a button that says
+                                  7 is: tap text 7
+       nebulauncher screen hold <id> | <x> <y> | <text> | text <text>
+                                  the same, held down (a long press)
+       nebulauncher screen scroll up|down|left|right [id]
+                                  scrolls the list a node is in, or the
+                                  screen's biggest (down shows what's below)
+       nebulauncher screen scroll to <text>
+                                  until a node says it, down to the list's end
+                                  and then up: prints that node
+       nebulauncher screen swipe <x1> <y1> <x2> <y2> [ms]
+                                  a finger from one point to the other
+                                  (300 ms unless given)
+       nebulauncher screen zoom in|out [<x> <y>]
+                                  two fingers around a point, or the middle of
+                                  the screen
+       nebulauncher screen set <id> | <text> <value>
+                                  moves a slider (a node with a range)
+       nebulauncher screen type [<id> | <label>] <text>
+                                  types at the cursor of the field with the
+                                  focus, or the one named, like the keyboard
+       nebulauncher screen fill [<id> | <label>] <text>
+                                  replaces that field's whole text
+       nebulauncher screen key <key>
+                                  enter, tab, backspace, delete, escape, space,
+                                  up, down, left, right, home, end, pageup,
+                                  pagedown, selectall, copy, cut or paste in
+                                  that field (enter needs Android 11, the
+                                  others 13)
+       nebulauncher screen wait <text> [seconds]
+                                  until a node with that text shows (10 s
+                                  unless given): prints that node
+       nebulauncher screen back | home | recents
+                                  Android's back, home and recent apps
+       nebulauncher screen notifications | quick
+                                  pulls down the notifications or the quick
+                                  settings; back closes them
+                                  acting in an app (tap, hold, scroll, swipe,
+                                  zoom, set, type, fill, key) asks the user once for each
+                                  app; all of screen needs the launcher from
+                                  GitHub or F-Droid, with "screen lock and
+                                  agents" on in its settings (permissions).
+                                  Each prints nothing once the screen has
+                                  settled
        nebulauncher version       {version, versionCode, commands}
 
 Words that start with - are kept for options; put -- before one meant as
@@ -57,7 +123,7 @@ Times are Unix seconds. Prints JSON and exits 0, or says why not on stderr:
   2  wrong arguments
   3  the launcher isn't allowed it: a widget showing it asks, or Android's
      settings for the app (notifications: the launcher's settings, permissions;
-     a phone folder: the launcher's settings, permissions)
+     a phone folder: the launcher's settings, permissions); or the user said no
   4  the launcher isn't running or didn't answer
 USAGE
   exit $code
@@ -132,6 +198,9 @@ case $1 in
   pick)
     [ $# -le 2 ] || usage
     [ $# -eq 1 ] || set -- pick "$(absolute "$2")"
+    ;;
+  screen)
+    [ "${2-}" != shot ] || [ $# -ne 3 ] || set -- screen shot "$(absolute "$3")"
     ;;
   *) usage ;;
 esac

@@ -668,6 +668,26 @@ class LangTest {
         assertEquals("1:4", t.props["text"]!!(frame).toString())
     }
 
+    @Test fun aLoopsItemNamedXWinsOverWhereItWasTapped() {
+        val p =
+            Compiler.compile(
+                """
+                widget {
+                  state picked = ""
+                  state at = 0
+                  Row {
+                    for x, i in ["a", "b"] key x { Box { onTap: { picked = x; at = y } } }
+                  }
+                }
+                """.trimIndent(),
+            )
+        val loop = (p.root.single() as WNode.Element).children.single() as WNode.For
+        val host = TestHost(p.globals.size)
+        val env = Env.root(host).child(Str("b"), Num(1.0))
+        (loop.body.single() as WNode.Element).handlers["onTap"]!!.run(env, listOf(Num(7.0), Num(9.0)))
+        assertEquals(listOf(Str("b"), Num(9.0)), host.slots.toList())
+    }
+
     @Test fun componentsBindParameters() {
         val p =
             Compiler.compile(
@@ -1810,7 +1830,7 @@ class LangTest {
         val src = "widget {\n meta { owl: 18 }\n source a = android.airpods\n Text { text: a.granted ? a.mode : \"allow\"; onTap: airpods(\"request\") } }"
         val p = Compiler.compile(src)
         assertEquals("android.airpods", (p.globals.single() as Global.Source).kind)
-        assertEquals(listOf(AIRPODS_COMMAND), p.commands)
+        assertEquals(listOf(PhoneAccess.AirPods.text), p.commands)
         val host = TestHost(p)
         (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
         assertEquals(listOf("airpods request"), host.actions)
@@ -1818,7 +1838,7 @@ class LangTest {
         assertTrue(compileError(src.replace(" Text {", " every 1m { airpods(\"request\") }\n Text {")).contains("not in a trigger"))
         assertTrue(compileError("widget {\n meta { owl: 18 }\n Text { text: \"allow\"; onTap: airpods(\"request\") } }").contains("declare it"))
         Compiler.compile(src.replace(" Text {", " on a { airpods(\"anc\") }\n Text {").replace("onTap: airpods(\"request\")", "onPress: airpods(\"next\")"))
-        assertEquals(listOf(AIRPODS_COMMAND), Compiler.compile("widget {\n meta { owl: 18 }\n Text { text: \"anc\"; onTap: airpods(\"anc\") } }").commands)
+        assertEquals(listOf(PhoneAccess.AirPods.text), Compiler.compile("widget {\n meta { owl: 18 }\n Text { text: \"anc\"; onTap: airpods(\"anc\") } }").commands)
         assertEquals(listOf("reads and changes the AirPods connected to the phone; check where it sends what it reads"), Review.risks(p.commands).map { it.removePrefix("command ").substringBefore(": ") })
     }
 

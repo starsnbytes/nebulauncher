@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The settings hub (ui/SettingsScreen.kt). -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_title">cài đặt</string>
 
@@ -108,4 +107,64 @@
     <string name="settings_days_ago">%1$d ngày trước</string>
     <string name="permissions_brightness">độ sáng màn hình</string>
     <string name="permissions_brightness_uses">đặt độ sáng màn hình và độ sáng tự động · tiện ích độ sáng</string>
+<string name="settings_hall_of_fame">đại sảnh danh vọng</string>
+    <string name="hall_of_fame_empty">chưa có bài đăng nào</string>
+    <string name="hall_of_fame_offline">không tải được bài đăng từ X</string>
+    <string name="hall_of_fame_intro">danh sách chọn lọc các màn hình chính và thiết lập thú vị từ cộng đồng. muốn màn hình của bạn có ở đây? hãy gắn thẻ %1$s trên X.</string>
+
+    <string name="settings_widget_updates">tiện ích</string>
+    <string name="settings_launcher_updates">launcher</string>
+    <string name="settings_launcher_update_available">đã có Nebulauncher mới trên Google Play</string>
+    <string name="settings_launcher_update_failed">Google Play không cập nhật được Nebulauncher</string>
+    <string name="settings_launcher_update_github">Nebulauncher %1$s → %2$s trên GitHub</string>
+    <string name="settings_update_all">cập nhật tất cả</string>
+    <string name="settings_store_unreachable">không kết nối được cửa hàng</string>
+    <string name="settings_updates_held">đã chỉnh sửa nên không cập nhật ở đây: %1$s · cập nhật trong cửa hàng sẽ thay thế thay đổi của bạn</string>
+    <string name="permissions_screen_agent">khóa màn hình và tác nhân</string>
+    <string name="permissions_screen_agent_uses">một dịch vụ hỗ trợ tiếp cận · chạm hai lần để khóa màn hình · tác nhân trong linux đọc màn hình, chụp màn hình, chạm và gõ trong các ứng dụng bạn cho phép · bong bóng giọng nói hiện trên các ứng dụng khác</string>
+    <string name="screen_agent_description">Cho phép Nebulauncher khóa màn hình khi bạn chạm hai lần vào màn hình chính hoặc một tiện ích yêu cầu. Cho các tác nhân lập trình trong Linux của Nebulauncher đọc màn hình, chụp màn hình, chạm và gõ trong một ứng dụng khi bạn cho phép, và hiện bong bóng giọng nói của Nebulauncher trên các ứng dụng khác trong khi trò chuyện. Khi tắt, danh sách ứng dụng đã cho phép sẽ bị xóa.</string>
+    <string name="backup_title">sao lưu</string>
+    <string name="backup_subtitle">xuất hoặc nhập màn hình chính, tiện ích và giao diện</string>
+    <string name="backup_export">xuất</string>
+    <string name="backup_left_out">không có trong tệp: linux và mọi thứ bên trong, thiết bị đã kết nối, mật khẩu và khóa lưu trong tiện ích. gỡ cài đặt launcher sẽ xóa chúng.</string>
+    <string name="backup_exporting">đang xuất…</string>
+    <string name="backup_exported">đã xuất</string>
+    <string name="backup_export_failed">xuất thất bại: %1$s</string>
+    <string name="backup_import">nhập</string>
+    <string name="backup_reading">đang đọc tệp…</string>
+    <string name="backup_restarting">đang khởi động lại…</string>
+    <string name="backup_cant_read">không đọc được tệp: %1$s</string>
+    <string name="backup_not_an_export">tệp này không phải bản xuất của nebulauncher hoặc đã hỏng</string>
+    <string name="backup_newer">được tạo bởi nebulauncher %1$s, mới hơn bản này. hãy cập nhật launcher này trước.</string>
+    <string name="backup_confirm_title">nhập tệp này?</string>
+    <string name="backup_made">xuất ngày %1$s bởi nebulauncher %2$s</string>
+    <string name="backup_imported">đã nhập</string>
+    <string name="backup_import_failed">nhập thất bại. mọi thứ ở đây vẫn như cũ.</string>
+    <string name="backup_no_picker">điện thoại này không có trình chọn tệp</string>
+    <string name="backup_export_about">lưu những mục bạn chọn vào một tệp. nhập tệp đó ở bản cài khác, như bản từ github.</string>
+    <string name="backup_contents">trong tệp: %1$s</string>
+    <string name="backup_part_home">màn hình chính và tiện ích</string>
+    <string name="backup_part_home_about">trang, thư mục, tiện ích và giá trị đã lưu</string>
+    <string name="backup_part_style">giao diện</string>
+    <string name="backup_part_style_about">diện mạo, cử chỉ, chủ đề và hình nền của bạn</string>
+    <string name="backup_part_settings">cài đặt khác</string>
+    <string name="backup_part_settings_about">ngôn ngữ, giọng nói, trình chỉnh sửa</string>
+    <string name="backup_import_about">thay những gì ở đây bằng nội dung trong tệp. các tiện ích khác của bạn vẫn còn. không thể hoàn tác: muốn giữ những gì đang có, hãy xuất trước. launcher khởi động lại và các ứng dụng linux đang mở sẽ đóng.</string>
+    <string name="backup_imported_todo">nếu đây là bản cài mới, hãy thiết lập lại: quyền, nebulauncher làm ứng dụng màn hình chính, thư mục điện thoại, hình nền động, linux, thiết bị đã kết nối, lối tắt ứng dụng đã ghim, và mật khẩu cùng khóa trong tiện ích nếu bạn chưa nhập chúng.</string>
+    <string name="backup_left_out_with_keys">không có trong tệp: linux và mọi thứ bên trong, thiết bị đã kết nối. gỡ cài đặt launcher sẽ xóa chúng.</string>
+    <string name="backup_part_keys">mật khẩu và khóa</string>
+    <string name="backup_part_keys_about">được lưu trong tiện ích, khóa bằng mật khẩu bạn chọn</string>
+    <string name="backup_replaced">các tiện ích này có ở cả hai nơi. bản trong tệp, cùng giá trị đã lưu, sẽ thay bản của bạn: %1$s</string>
+    <string name="backup_password">mật khẩu</string>
+    <string name="backup_password_again">nhập lại mật khẩu</string>
+    <string name="backup_password_new">chọn mật khẩu</string>
+    <string name="backup_password_about">mật khẩu này bảo vệ các mật khẩu và khóa trong tệp. không có nó thì không nhập được chúng, và không ai khôi phục được nó.</string>
+    <string name="backup_password_import">tệp có chứa mật khẩu và khóa. điền mật khẩu của tệp, hoặc để trống để nhập tệp mà không kèm chúng.</string>
+    <string name="backup_password_wrong">sai mật khẩu</string>
+    <string name="backup_password_short">ít nhất %1$d ký tự</string>
+    <string name="backup_passwords_differ">mật khẩu không khớp</string>
+    <string name="backup_part_linux_apps">ứng dụng linux</string>
+    <string name="backup_part_linux_apps_about">danh sách những ứng dụng bạn đã cài. sau khi nhập, cài đặt › gói có thể cài lại.</string>
+    <string name="backup_part_none">không có</string>
+    <string name="settings_packages_missing">thiếu %1$d. chạm để cài</string>
 </resources>

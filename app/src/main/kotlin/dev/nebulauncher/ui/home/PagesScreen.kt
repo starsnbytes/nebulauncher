@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import dev.nebulauncher.R
 import dev.nebulauncher.Runtime
+import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.widgets.HomeItem
 import dev.nebulauncher.widgets.WidgetItem
 import dev.nebulauncher.widgets.WidgetSpec
@@ -62,6 +63,7 @@ import dev.nebulauncher.ui.ConfirmDialog
 import dev.nebulauncher.ui.Mono
 import dev.nebulauncher.ui.OverlayPanel
 import dev.nebulauncher.ui.Palette
+import dev.nebulauncher.ui.Mark
 import dev.nebulauncher.ui.ReadingWidth
 import dev.nebulauncher.ui.TextSize
 import dev.nebulauncher.ui.activateKeys
@@ -115,7 +117,7 @@ internal fun PagesScreen(
                     }
                     val lifted = dragged == page || grabbed != null && grabbed == pages.indexOf(page)
                     PageRow(
-                        page = page,
+                        isHome = page == homePageIn(pages, LauncherStyle.homePage),
                         items = engine.itemsOn(page),
                         owner = engine.layout.owner(engine.itemsOn(page)) as? WidgetItem,
                         lifted = lifted,
@@ -225,7 +227,7 @@ private fun pageContents(items: List<HomeItem>): String {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PageRow(
-    page: Int,
+    isHome: Boolean,
     items: List<HomeItem>,
     owner: WidgetItem?,
     lifted: Boolean,
@@ -243,7 +245,7 @@ private fun PageRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(handle.width(56.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            BasicText("≡", style = Mono.copy(color = if (lifted) Palette.accent else Palette.muted, fontSize = 34.sp))
+            Mark("≡", "handle", if (lifted) Palette.accent else Palette.muted, fontSize = if (LauncherStyle.pixelIcons) 18.sp else 34.sp)
         }
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -253,8 +255,8 @@ private fun PageRow(
                 BasicText(
                     when {
                         spec?.error != null -> stringResource(R.string.pages_doesnt_compile)
+                        isHome -> stringResource(R.string.pages_home)
                         spec != null -> stringResource(R.string.pages_face)
-                        page == 1 -> stringResource(R.string.pages_home)
                         else -> ""
                     },
                     style = Mono.copy(color = if (spec?.error != null) Palette.red else Palette.muted, fontSize = TextSize.Small),

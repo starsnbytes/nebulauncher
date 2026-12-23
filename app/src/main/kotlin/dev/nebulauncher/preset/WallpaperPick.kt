@@ -93,6 +93,9 @@ fun Style.withWallpaper(
             )
     }
 
+fun Style.withoutWallpaper(file: String): Style =
+    listOf(Style.WALLPAPER, Style.LOCK_WALLPAPER).fold(this) { style, key -> if (style[key] == file) style.with(key, null) else style }
+
 fun Style.withPresetName(name: String): Style =
     with(Style.PRESET, name)
         .with(Style.BACKGROUND, null)

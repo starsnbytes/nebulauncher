@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The style menu (ui/StyleScreen.kt), settings' pages, gestures and coding agents screens. -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">style</string>
 
@@ -232,4 +231,26 @@
     <string name="style_terminal_built_in_hint">built-in: Nebulauncher’s own terminal, with the phone’s keyboard as in any app · for terminals opened from now on</string>
     <string name="style_android_widgets">android widgets</string>
     <string name="style_android_widget_colors">material colors</string>
+<string name="style_theme">theme</string>
+    <string name="style_browse">browse</string>
+    <string name="style_install">install</string>
+    <string name="style_install_theme">install theme</string>
+    <string name="style_install_hint">A theme\'s GitHub repo. It replaces an installed theme of the same name.</string>
+    <string name="style_own_theme">your own theme</string>
+    <string name="style_update">update</string>
+    <string name="style_remove_theme_title">remove %1$s?</string>
+    <string name="style_remove_theme_builtin">Your changes to it go; Omarchy\'s version stays.</string>
+    <string name="style_themes_downloading">Omarchy\'s other themes are downloading from github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_themes_not_installed">Omarchy\'s themes aren\'t installed yet. They\'re downloaded from github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_downloading">downloading… %1$d MB</string>
+    <string name="style_failed">failed: %1$s</string>
+    <string name="style_retry">retry</string>
+    <string name="style_download_themes">download themes</string>
+
+    <string name="style_terminal_omaterminal" translatable="false">omaterminal</string>
+    <string name="gestures_store">more panels in the store</string>
+    <string name="style_launcher_icons">launcher icons</string>
+    <string name="style_icons_smooth">smooth</string>
+    <string name="style_icons_pixel">pixel</string>
+    <string name="style_wallpaper_store">more in the store</string>
 </resources>

@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Home, its tiles and menus, the app drawer, and shared bits of the launcher's UI. -->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <!-- A selected tile's edit bar, and the drawer's long-press menu. -->
     <string name="home_edit">chỉnh sửa</string>
@@ -93,4 +92,12 @@
     <string name="home_android_widget_add">thêm tiện ích android</string>
     <string name="home_android_widget_set_up">thiết lập</string>
     <string name="home_android_widget_unavailable">tiện ích không khả dụng</string>
+<string name="home_browse_store">xem cửa hàng</string>
+    <string name="home_news_close">đóng</string>
+    <string name="home_news_off">không hiện tin tức nữa</string>
+    <string name="home_news_days">ngày</string>
+    <string name="home_news_hours">giờ</string>
+    <string name="home_news_minutes">phút</string>
+    <string name="home_news_seconds">giây</string>
+    <string name="home_back_to_voice">quay lại giọng nói</string>
 </resources>

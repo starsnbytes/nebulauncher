@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="linux_stage_download">baixar o arch linux</string>
     <string name="linux_stage_extract">descompactar o sistema</string>
@@ -195,4 +195,64 @@
     <string name="licenses_use_ghostty_part">parte do motor do terminal integrado</string>
     <string name="licenses_use_sherpa">reconhecimento de fala no dispositivo para entrada por voz</string>
     <string name="licenses_use_onnxruntime">o motor em que o reconhecimento de fala no dispositivo é executado</string>
+<string name="linux_welcome_body">Os temas e papéis de parede do Omarchy, seus apps Android e widgets na tela inicial. O Arch Linux traz apps de terminal e agentes de programação, agora ou depois nas configurações.</string>
+    <string name="linux_welcome_start_hint">Baixa agora o papel de parede do tema e os outros temas do Omarchy (cerca de 70 MB) em segundo plano.</string>
+    <string name="linux_welcome_getting">obtendo %1$s</string>
+    <string name="linux_welcome_theme_failed">o tema não foi baixado</string>
+    <string name="linux_welcome_wallpaper">baixar o papel de parede</string>
+    <string name="linux_welcome_skip">continuar sem papéis de parede</string>
+    <string name="linux_welcome_skip_hint">As cores do tema são aplicadas mesmo assim. O launcher tenta de novo mais tarde, ou baixe-os em configurações › estilo.</string>
+
+    <string name="linux_theme_label">tema</string>
+    <string name="linux_more_themes">mais temas ›</string>
+
+    <string name="licenses_use_omarchy">cores dos temas incluídas para a primeira execução</string>
+    <string name="licenses_use_json">lê e escreve JSON</string>
+    <string name="link_title">conectar um dispositivo</string>
+    <string name="link_ask">%1$s quer se conectar a este dispositivo</string>
+    <string name="link_what">depois de conectado, ele pode listar, adicionar, alterar e remover seus widgets e mantê-los sincronizados, com seus valores, o tema e o fundo, pela rede enquanto o linux roda. nada além disso neste dispositivo.</string>
+    <string name="link_compare">só conecte se %1$s mostrar este código:</string>
+    <string name="link_confirm">conectar</string>
+    <string name="link_done">conectado. %1$s encontra este dispositivo em segundos se os dois estiverem na mesma rede.</string>
+    <string name="link_close">fechar</string>
+    <string name="link_unreadable">não dá para ler este código. mostre um novo: no omarchy, nebulauncher na barra, devices, connect a device.</string>
+    <string name="link_needs_linux">para conectar um dispositivo é preciso ter o linux: instale nas configurações e escaneie o código de novo.</string>
+    <string name="link_computers_title">dispositivos conectados</string>
+    <string name="link_computers_none">nenhum · conecte um pelo omarchy</string>
+    <string name="link_computers_listening">acessível na rede · porta %1$d</string>
+    <string name="link_computers_waiting">ainda não acessível · inicia com o linux</string>
+    <string name="link_unlink">desconectar</string>
+    <string name="link_computers_about">mantenha iguais nos seus dispositivos os widgets, seus valores, o tema e o fundo. um dispositivo conectado pode alterar widgets, tema e fundo deste enquanto o linux roda. nada além disso.</string>
+    <string name="link_computers_how">conectar um dispositivo</string>
+    <string name="link_computers_how_body">outro telefone: mostre um código aqui e escaneie com a câmera daquele telefone. omarchy: clique em nebulauncher na barra, depois em devices e em connect a device, e escaneie esse código com a câmera deste dispositivo. os dois na mesma rede.</string>
+    <plurals name="link_computers_count">
+        <item quantity="one">%1$d conectado</item>
+        <item quantity="many">%1$d conectados</item>
+        <item quantity="other">%1$d conectados</item>
+    </plurals>
+    <string name="link_sync_theme">tema</string>
+    <string name="link_sync_background">fundo</string>
+    <string name="link_sync_on">sincronizar</string>
+    <string name="link_sync_off">não</string>
+    <string name="link_sync_widgets">widgets</string>
+    <plurals name="link_sync_widgets_count">
+        <item quantity="one">%1$d sincronizado</item>
+        <item quantity="many">%1$d sincronizados</item>
+        <item quantity="other">%1$d sincronizados</item>
+    </plurals>
+    <string name="link_show_code">mostrar um código</string>
+    <string name="link_code_making">criando o código…</string>
+    <string name="link_code_scan">escaneie com a câmera do outro dispositivo; lá ele pergunta. só conecte se mostrar:</string>
+    <string name="link_code_waiting">aguardando o dispositivo…</string>
+    <string name="link_code_done">%1$s conectado.</string>
+    <string name="link_code_failed">nenhum dispositivo se conectou. tente de novo: os dois precisam do linux e da mesma rede.</string>
+    <string name="link_device_asking">perguntando o que sincroniza…</string>
+    <string name="link_pause">pausar</string>
+    <string name="link_resume">retomar</string>
+    <string name="link_paused">em pausa. nenhum dispositivo alcança este e este não segue nenhum até você retomar.</string>
+    <string name="link_activity">atividade</string>
+    <string name="link_activity_none">nada ainda</string>
+    <string name="packages_missing">faltando (%1$d)</string>
+    <string name="packages_missing_about">da sua importação ou exigidos pelos seus widgets.</string>
+    <string name="packages_missing_forget">esquecer a lista</string>
 </resources>

@@ -25,6 +25,7 @@ import dev.nebulauncher.ui.DialogFrame
 import dev.nebulauncher.ui.Mono
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.ui.TextSize
+import dev.nebulauncher.apps.initials
 
 @Composable
 internal fun PinShortcutDialog(

@@ -433,10 +433,9 @@
             </intent-filter>
         </service>
 
-        <!-- Double tap on home and launcher("lock") lock the screen with it. It asks for no events and no window
-             content. -->
+        <!-- Screen agents can see and use the phone, and double tap on home and launcher("lock") locks it. -->
         <service
-            android:name=".system.ScreenLock"
+            android:name=".ScreenAgent"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -445,7 +444,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.accessibilityservice"
-                android:resource="@xml/screen_lock" />
+                android:resource="@xml/screen_agent" />
         </service>
 
         <service

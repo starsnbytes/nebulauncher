@@ -1,10 +1,12 @@
 package dev.nebulauncher.widgets.runtime
 
+import dev.nebulauncher.system.PowerSaver
+
 import android.graphics.Bitmap
 import android.util.Log
+import androidx.annotation.CheckResult
 import androidx.annotation.MainThread
 import androidx.annotation.WorkerThread
-import dev.nebulauncher.system.PowerSaver
 import dev.nebulauncher.upgrade.writeAtomically
 import dev.nebulauncher.widgets.lang.MAX_FPS
 import dev.nebulauncher.widgets.lang.PersistedValues
@@ -27,11 +29,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.graphics.toArgb
+import dev.nebulauncher.graphics.PixelArt
 import dev.nebulauncher.linux.ShellResult
 import dev.nebulauncher.preset.Setting
 import dev.nebulauncher.preset.Style
-import dev.nebulauncher.ui.home.EmbeddedTerminal
-import dev.nebulauncher.ui.EmbeddedBrowser
+import dev.nebulauncher.widgets.render.EmbeddedTerminal
+import dev.nebulauncher.widgets.render.EmbeddedBrowser
 import dev.nebulauncher.ui.LauncherStyle
 import dev.nebulauncher.ui.Palette
 import dev.nebulauncher.widgets.HTTP_TOO_BIG
@@ -45,6 +48,7 @@ import dev.nebulauncher.widgets.lang.Json
 import dev.nebulauncher.widgets.lang.Lst
 import dev.nebulauncher.widgets.lang.MAX_TEXT
 import dev.nebulauncher.widgets.lang.Null
+import dev.nebulauncher.widgets.lang.BAR_ANYWHERE
 import dev.nebulauncher.widgets.lang.Num
 import dev.nebulauncher.widgets.lang.OwlKind
 import dev.nebulauncher.widgets.lang.Obj
@@ -53,7 +57,6 @@ import dev.nebulauncher.widgets.lang.FALSE
 import dev.nebulauncher.widgets.lang.Program
 import dev.nebulauncher.widgets.lang.ASKS
 import dev.nebulauncher.widgets.lang.SPEECH_ANYWHERE
-import dev.nebulauncher.widgets.lang.BAR_ANYWHERE
 import dev.nebulauncher.widgets.lang.Sprite
 import dev.nebulauncher.widgets.lang.Str
 import dev.nebulauncher.widgets.lang.text
@@ -63,6 +66,7 @@ import dev.nebulauncher.widgets.lang.Trigger
 import dev.nebulauncher.widgets.lang.WidgetError
 import dev.nebulauncher.widgets.lang.bool
 import dev.nebulauncher.widgets.lang.num
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -78,6 +82,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.isActive
@@ -94,6 +100,7 @@ interface Services {
         timeoutSeconds: Int,
     ): ShellResult
 
+    /** [ShellResult.code] is the HTTP status, or -1 if the request failed. */
     suspend fun http(
         url: String,
         headers: Map<String, String>,
@@ -103,6 +110,10 @@ interface Services {
         pin: String? = null,
     ): ShellResult
 
+    /**
+     * [onText] and [onBinary] run on the connection's own thread. Returns when the connection ends, throws an
+     * IOException when it breaks.
+     */
     suspend fun webSocket(
         url: String,
         headers: Map<String, String>,
@@ -132,10 +143,10 @@ interface Services {
 
     suspend fun stream(
         command: String,
-        onLine: (String) -> Unit,
+        onLine: suspend (String) -> Unit,
     )
 
-    fun android(name: String): Value
+    suspend fun android(name: String): Value
 
     fun androidUpdates(name: String): Flow<Value>? = null
 
@@ -155,6 +166,8 @@ interface Services {
     fun launcherIcon(key: String): ImageBitmap? = null
 
     fun launcherMask(key: String): ImageBitmap? = null
+
+    fun pixelIcon(name: String): PixelArt? = null
 
     fun shortcuts(
         key: String,
@@ -207,23 +220,15 @@ class WidgetInstance(
     private val savedFile: File? = null,
     private val secretFile: File? = null,
     private val onScreen: (Boolean) -> Unit = {},
+    /** Snapshot state. */
     private val linux: () -> Boolean = { true },
+    /** Snapshot state. */
     private val foreground: () -> Boolean = { false },
     private val onRetract: (String) -> Unit = {},
     pickedDir: File? = null,
-    stored: Stored? = null,
+    kept: Kept? = null,
+    private val writer: CoroutineDispatcher = Dispatchers.IO,
 ) : Host {
-    class Stored internal constructor(
-        internal val values: String?,
-        internal val sealed: Boolean,
-        internal val secrets: String?,
-    )
-
-    fun interface Unsaved {
-        @WorkerThread
-        fun write()
-    }
-
     override val budget = Budget()
     val root = Env.root(this)
     private val frameTime = mutableDoubleStateOf(0.0)
@@ -260,11 +265,9 @@ class WidgetInstance(
 
     private var lastSaved: List<Value>? = null
 
-    private val secrets = program.globals.indices.filter { (program.globals[it] as? Global.State)?.secret == true }
+    private val secrets = secretSlots(program)
 
     private var lastSealed: List<Value>? = null
-
-    @Volatile private var closed = false
 
     init {
         program.globals.forEachIndexed { i, g ->
@@ -277,33 +280,29 @@ class WidgetInstance(
                 }
         }
         program.globals.forEachIndexed { i, g -> if (g is Global.State) write(i, eval(g.init, root, g.name)) }
-        val state = stored ?: stored(program, services, savedFile, secretFile)
-        restore(state.values)
-        unseal(state)
+        restore(kept?.saved ?: readSaved(program, savedFile))
+        unseal(kept?.sealed ?: readSealed(program, services, secretFile))
     }
 
-    private fun unseal(state: Stored) {
-        if (!state.sealed || secrets.isEmpty()) return
-        lastSealed = secrets.map { read(it) }
-        val unreadable = "couldn't read the secrets it kept, so it asks for them again"
-        val text = state.secrets ?: return report(unreadable)
-        val saved = (runCatching { Json.parse(text) }.getOrNull() as? Obj)?.fields ?: return report(unreadable)
-        for (i in secrets) {
-            val name = program.globals[i].name
-            if ((saved[name] as? Obj)?.fields?.get("hosts") == hosts(name)) (saved[name] as Obj).fields["value"]?.let { write(i, it) }
+    private fun unseal(sealed: KeptFile) {
+        when (sealed) {
+            KeptFile.Missing -> {}
+            KeptFile.Unreadable -> {
+                // As if just written: one that can't be read (another install's key, or a keystore not ready yet) stays for the
+                // next start, rather than being deleted as all unset, until a secret is set again.
+                lastSealed = secrets.map { read(it) }
+                report("couldn't read the secrets it kept, so it asks for them again")
+            }
+            is KeptFile.Read -> {
+                for ((i, v) in sealed.values) write(i, v)
+                lastSealed = secrets.map { read(it) }
+            }
         }
-        lastSealed = secrets.map { read(it) }
     }
-
-    private fun hosts(name: String): Value = Lst(program.secretHosts[name].orEmpty().map { Str(it) })
 
     @Synchronized
-    private fun seal(
-        values: List<Value>,
-        last: Boolean = false,
-    ) {
+    private fun seal(values: List<Value>) {
         val file = secretFile ?: return
-        if (closed && !last) return
         if (values == lastSealed) return
         runCatching {
             if (values.all { it == Null || it == Str("") }) {
@@ -314,7 +313,7 @@ class WidgetInstance(
                         Obj(
                             secrets.indices.associate {
                                 val name = program.globals[secrets[it]].name
-                                name to Obj(mapOf("value" to values[it], "hosts" to hosts(name)))
+                                name to Obj(mapOf("value" to values[it], "hosts" to hosts(program, name)))
                             },
                         ),
                     ) ?: return
@@ -324,26 +323,29 @@ class WidgetInstance(
         }.onFailure { report("couldn't keep the secrets: ${it.message}") }
     }
 
-    private fun restore(text: String?) {
-        if (text == null) {
-            if (persisted.isNotEmpty()) lastSaved = persisted.map { read(it) }
-            return
+    @MainThread
+    fun reloadPersisted() = restore(readSaved(program, savedFile))
+
+    private fun restore(saved: KeptFile) {
+        when (saved) {
+            // Nothing saved yet: the starting values aren't written until one changes. Written at once, with the time,
+            // they'd be the newest save of a widget a linked computer had just sent with its values, and win over them.
+            KeptFile.Missing -> if (persisted.isNotEmpty()) lastSaved = persisted.map { read(it) }
+            KeptFile.Unreadable -> {}
+            is KeptFile.Read -> {
+                for ((i, v) in saved.values) write(i, v)
+                lastSaved = persisted.map { read(it) }
+            }
         }
-        for ((i, v) in PersistedValues.decode(program, text, System.currentTimeMillis() / 1000.0)) write(i, v)
-        lastSaved = persisted.map { read(it) }
     }
 
     @Synchronized
-    private fun save(
-        values: List<Value>,
-        last: Boolean = false,
-    ) {
+    private fun save(values: List<Value>) {
         val file = savedFile ?: return
-        if (closed && !last) return
+        // A list of lists thousands deep overflows the stack when compared or written as JSON.
         runCatching {
             if (values == lastSaved) return
-            val saved = runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull()
-            val text = PersistedValues.encode(program, values, System.currentTimeMillis() / 1000, saved)
+            val text = PersistedValues.encode(program, values, System.currentTimeMillis() / 1000)
             writeAtomically(file, text.toByteArray())
             lastSaved = values
         }.onFailure { report("couldn't save persisted values: ${it.message}") }
@@ -366,7 +368,7 @@ class WidgetInstance(
             "accent" -> Palette.accent
             "foreground" -> Palette.foreground
             "background" -> Palette.background
-            "muted" -> Palette.muted
+            "muted" -> Palette.themeMuted
             "surface" -> Palette.surface
             "border" -> Palette.border
             "white" -> androidx.compose.ui.graphics.Color.White
@@ -481,6 +483,7 @@ class WidgetInstance(
                 "linux" -> return bool(linux())
                 "corners" -> return Num(LauncherStyle.cornerScale.toDouble())
                 "gapsIn", "gapsOut", "borderWidth" -> return Num(LauncherStyle.style[frameSetting(name)])
+                "pixelIcons" -> return bool(LauncherStyle.pixelIcons)
                 "tileOpacity" -> return Num(LauncherStyle.style[Style.TILE_OPACITY])
                 "tileFrost" -> return Num(if (LauncherStyle.style[Style.TILE_FROST]) Style.TILE_FROST_DP else 0.0)
                 "screenWidth" -> screenSize.value[0]
@@ -570,8 +573,9 @@ class WidgetInstance(
             val r = services.http(url, sent, POST_TIMEOUT_S, bytes, method, pin)
             val ok = r.code in 200..299
             if (!ok && slot == null) report("post: ${httpFailure(r)}")
+            val out = if (slot == null || r.out.isEmpty()) Null else withContext(Dispatchers.Default) { Json.parseOrText(r.out) }
             if (slot != null && posts[slot] == n) {
-                write(slot, Obj(mapOf("code" to Num(r.code.toDouble()), "ok" to if (ok) TRUE else FALSE, "out" to if (r.out.isEmpty()) Null else Json.parseOrText(r.out), "err" to Str(r.err))))
+                write(slot, Obj(mapOf("code" to Num(r.code.toDouble()), "ok" to if (ok) TRUE else FALSE, "out" to out, "err" to Str(r.err))))
             }
             if (ok) refresh()
         }
@@ -603,6 +607,8 @@ class WidgetInstance(
             }
             return
         }
+        // An agent or an app opening on its own, from a timer or a fetched value, over whatever the user is doing: like
+        // sound(...), a trigger does it only while the app or screen is open.
         val key = args.firstOrNull().textOrNull()
         if ((name == "ask" || name == "open" || (name == "calendar" && key == "open") || (name == "calls" && (key == "open" || key == "contact")) || (name == "sms" && key == "open")) && inTrigger && !foreground()) return report("$name(...) in a trigger works only while the app or screen is open")
         if (name == "sms" && key == "send" && inTrigger) return report("sms(\"send\", …) works in onTap, not in a trigger")
@@ -626,6 +632,7 @@ class WidgetInstance(
 
     private var drawAverage = 0.0
 
+    /** ART hasn't compiled the drawing code yet for the first draws. */
     private var draws = 0
 
     var slow = false
@@ -633,6 +640,10 @@ class WidgetInstance(
 
     private var reportedSlow = false
 
+    /**
+     * Lets and conditions reading `time` can cost a frame as much as drawing: the koi pond's bodies took as long again
+     * as its Canvas on a Galaxy Tab A8.
+     */
     private var tickNanos = 0L
     private var ticked = false
     private var timedEvals = 0
@@ -773,8 +784,8 @@ class WidgetInstance(
         images.scope = scope
         fonts.scope = scope
         picked?.let { store ->
-            val values = persisted.map { read(it) }
-            jobs += scope.launch(Dispatchers.IO) { store.sweep(PickedImages.kept(savedFile, values)) }
+            val kept = PickedImages.mentioned(persisted.map { read(it) })
+            jobs += scope.launch(Dispatchers.IO) { store.sweep(kept) }
         }
         jobs +=
             scope.launch {
@@ -787,14 +798,14 @@ class WidgetInstance(
         if (secrets.isNotEmpty() && secretFile != null) {
             jobs +=
                 scope.launch {
-                    snapshotFlow { secrets.map { read(it) } }.collect { values -> withContext(Dispatchers.IO) { seal(values) } }
+                    snapshotFlow { secrets.map { read(it) } }.collect { values -> withContext(writer) { seal(values) } }
                 }
         }
         if (persisted.isNotEmpty() && savedFile != null) {
             jobs +=
                 scope.launch {
                     snapshotFlow { persisted.map { read(it) } }.conflate().collect { values ->
-                        withContext(Dispatchers.IO) { save(values) }
+                        withContext(writer) { save(values) }
                         delay(5000)
                     }
                 }
@@ -810,10 +821,10 @@ class WidgetInstance(
                     var lastWait = 0L
                     var due = true
                     while (isActive) {
-                        snapshotFlow { active() }.first { it }
+                        awaitTrue(active)
                         if (g.optional && !linux()) {
                             write(slot, Null)
-                            snapshotFlow { linux() }.first { it }
+                            awaitTrue(linux)
                             continue
                         }
                         val pushed =
@@ -842,14 +853,25 @@ class WidgetInstance(
                                     continue
                                 }
                                 val current = if (g.arg!!.const == null) ({ active() && eval(g.arg!!, root, g.name) == command }) else active
-                                val ended = untilPaused(current, g) { services.stream(command.toString()) { line -> set(slot, g, line) } }
+                                val ended =
+                                    untilPaused(current, g) {
+                                        flow { services.stream(command.toString()) { line -> emit(line) } }
+                                            .map { line -> valueOf(g, line) }
+                                            .flowOn(Dispatchers.Default)
+                                            .collect { set(slot, g, it) }
+                                    }
                                 if (ended) delay(5000)
                             }
                             "ws" -> untilPaused(active, g) { listen(slot, g) }
                             "file" ->
                                 untilPaused(active, g) {
                                     snapshotFlow { eval(g.arg!!, root, g.name) }.collectLatest { path ->
-                                        if (path != Null) services.fileUpdates(path.toString()).collect { text -> set(slot, g, text) }
+                                        if (path != Null) {
+                                            services.fileUpdates(path.toString())
+                                                .map { text -> valueOf(g, text) }
+                                                .flowOn(Dispatchers.Default)
+                                                .collect { set(slot, g, it) }
+                                        }
                                     }
                                 }
                             else -> {
@@ -895,6 +917,10 @@ class WidgetInstance(
                     }
                 }
         }
+    }
+
+    private suspend fun awaitTrue(condition: () -> Boolean) {
+        if (!condition()) snapshotFlow(condition).first { it }
     }
 
     private suspend fun untilPaused(
@@ -954,6 +980,7 @@ class WidgetInstance(
             var wait = WS_RETRY_MS
             while (true) {
                 val began = System.currentTimeMillis()
+                // A server ending it with 1000 isn't an error, though it may end each one at once.
                 var err = ""
                 val messages = WsInbox<Value?>(MAX_WS_QUEUE, MAX_WS_QUEUE_TEXT)
                 val binary = java.util.concurrent.atomic.AtomicBoolean()
@@ -1031,7 +1058,7 @@ class WidgetInstance(
                         TriggerKind.EVERY -> {
                             val ms = (t.expr.const!!.num()!! * 1000).toLong().coerceAtLeast(1000)
                             while (isActive) {
-                                snapshotFlow { active() }.first { it }
+                                awaitTrue(active)
                                 delay(ms)
                                 if (active()) fire(i, t)
                             }
@@ -1040,6 +1067,7 @@ class WidgetInstance(
                             snapshotFlow { eval(t.expr, root, "at") }.collectLatest { v ->
                                 val at = v.num()?.takeIf { it > 0 } ?: return@collectLatest
                                 if (seen[i] == Num(at)) return@collectLatest
+                                // In steps: the clock behind delay stops while the phone sleeps, so one long wait would end late.
                                 while (true) {
                                     val left = (at * 1000).toLong() - System.currentTimeMillis()
                                     if (left <= 0) break
@@ -1120,12 +1148,15 @@ class WidgetInstance(
 
     private var sounds = 0
 
+    /**
+     * A trigger plays only while the app or the widget's screen is showing, so nothing on the home screen makes a sound
+     * on its own.
+     */
     private fun sound(src: String) {
         val n = ++sounds
         if (src == "stop") return services.sound(this, null, null)
         if (inTrigger && !foreground()) return report("sound(...) in a trigger plays only while the app or screen is open")
         val scope = scope ?: return
-        val shown = foreground()
         scope.launch {
             val (file, bytes) =
                 withContext(Dispatchers.IO) {
@@ -1135,7 +1166,7 @@ class WidgetInstance(
                         else -> services.guestFile(src)?.takeIf { it.isFile } to null
                     }
                 }
-            if (n != sounds || closed || (shown && !foreground())) return@launch
+            if (n != sounds) return@launch
             if (file == null && bytes == null) return@launch report("sound '$src' couldn't be ${if (src.startsWith("https://")) "downloaded" else "found"}")
             services.sound(this@WidgetInstance, file, bytes) { report("sound '$src' couldn't play: $it") }
         }
@@ -1186,6 +1217,7 @@ class WidgetInstance(
 
     fun enterHint(): String? = program.enter?.let { eval(it, root, "enter").text() }
 
+
     fun panelOpacity(): Float = program.opacity?.let { eval(it, root, "opacity").num()?.toFloat()?.coerceIn(0f, 1f) } ?: 0.97f
 
     fun submit(text: String): Boolean {
@@ -1204,6 +1236,7 @@ class WidgetInstance(
 
     private val terminals = HashMap<Any, EmbeddedTerminal>()
 
+    /** The compiler allows two Browsers in a file, never in a `for` or a component, so each node has one page. */
     private val browsers = HashMap<Any, EmbeddedBrowser>()
 
     fun terminal(
@@ -1232,11 +1265,9 @@ class WidgetInstance(
 
     fun owns(b: EmbeddedBrowser?) = b != null && b in browsers.values
 
-    fun stop() = halt().write()
-
     @MainThread
-    fun halt(): Unsaved {
-        closed = true
+    @CheckResult
+    fun stop(): () -> Unit {
         services.sound(this, null, null)
         jobs.forEach { it.cancel() }
         jobs.clear()
@@ -1244,11 +1275,11 @@ class WidgetInstance(
         terminals.clear()
         browsers.values.forEach { it.close() }
         browsers.clear()
-        val values = if (persisted.isNotEmpty()) persisted.map { read(it) } else null
-        val sealed = if (secrets.isNotEmpty()) secrets.map { read(it) } else null
-        return Unsaved {
-            values?.let { save(it, last = true) }
-            sealed?.let { seal(it, last = true) }
+        val saved = persisted.takeIf { it.isNotEmpty() }?.map { read(it) }
+        val sealed = secrets.takeIf { it.isNotEmpty() }?.map { read(it) }
+        return {
+            saved?.let(::save)
+            sealed?.let(::seal)
         }
     }
 
@@ -1317,16 +1348,22 @@ class WidgetInstance(
         when {
             g.kind == "http" -> if (!ok(g, r)) report("${g.name}: ${httpFailure(r)}")
             r.timedOut -> report("${g.name}: timed out after ${g.timeout}s; add `timeout 30s` to the source if it needs longer")
+            // grep finding nothing and pacman -Qu with no updates exit non-zero without printing to stderr.
             r.code != 0 && r.err.isNotBlank() -> report("${g.name}: ${commandFailure(r)}")
         }
     }
 
+    private fun valueOf(
+        g: Global.Source,
+        text: String,
+    ) = if (g.json) Json.parseOrText(text) else Str(text)
+
     private fun set(
         slot: Int,
         g: Global.Source,
-        line: String,
+        value: Value,
     ) {
-        write(slot, if (g.json) Json.parseOrText(line) else Str(line))
+        write(slot, value)
         sample(g)
     }
 
@@ -1352,22 +1389,63 @@ class WidgetInstance(
 
     private val lastSample = HashMap<Int, Value>()
 
+    class Kept(
+        val saved: KeptFile,
+        val sealed: KeptFile,
+    )
+
+    sealed interface KeptFile {
+        data object Missing : KeptFile
+
+        data object Unreadable : KeptFile
+
+        class Read(
+            val values: Map<Int, Value>,
+        ) : KeptFile
+    }
+
     companion object {
-        fun stored(
+        @WorkerThread
+        fun kept(
             program: Program,
             services: Services,
             savedFile: File?,
             secretFile: File?,
-        ): Stored {
-            val sealed = secretFile?.takeIf { f -> program.globals.any { (it as? Global.State)?.secret == true } && f.exists() }
-            val secrets = sealed?.let { f -> runCatching { f.readBytes() }.getOrNull()?.let(services::unseal)?.toString(Charsets.UTF_8) }
-            return Stored(savedText(program, savedFile), sealed != null, secrets)
+        ) = Kept(readSaved(program, savedFile), readSealed(program, services, secretFile))
+
+        private fun readSaved(
+            program: Program,
+            file: File?,
+        ): KeptFile {
+            val found = file?.takeIf { PersistedValues.slots(program).isNotEmpty() && it.exists() } ?: return KeptFile.Missing
+            val text = runCatching { found.readText() }.getOrNull() ?: return KeptFile.Unreadable
+            return KeptFile.Read(PersistedValues.decode(program, text, System.currentTimeMillis() / 1000.0))
         }
 
-        private fun savedText(
+        private fun readSealed(
             program: Program,
-            savedFile: File?,
-        ): String? = savedFile?.takeIf { PersistedValues.slots(program).isNotEmpty() && it.exists() }?.let { runCatching { it.readText() }.getOrNull() }
+            services: Services,
+            file: File?,
+        ): KeptFile {
+            val secrets = secretSlots(program)
+            val found = file?.takeIf { secrets.isNotEmpty() && it.exists() } ?: return KeptFile.Missing
+            val text = runCatching { found.readBytes() }.getOrNull()?.let(services::unseal)?.toString(Charsets.UTF_8) ?: return KeptFile.Unreadable
+            val saved = (runCatching { Json.parse(text) }.getOrNull() as? Obj)?.fields ?: return KeptFile.Unreadable
+            val values = HashMap<Int, Value>()
+            for (i in secrets) {
+                val name = program.globals[i].name
+                // Sealed for other servers: the file was changed to send it elsewhere, so it's asked for again.
+                if ((saved[name] as? Obj)?.fields?.get("hosts") == hosts(program, name)) (saved[name] as Obj).fields["value"]?.let { values[i] = it }
+            }
+            return KeptFile.Read(values)
+        }
+
+        private fun secretSlots(program: Program) = program.globals.indices.filter { (program.globals[it] as? Global.State)?.secret == true }
+
+        private fun hosts(
+            program: Program,
+            name: String,
+        ): Value = Lst(program.secretHosts[name].orEmpty().map { Str(it) })
 
         private const val SLOW_DRAW_NANOS = 4_000_000.0
 

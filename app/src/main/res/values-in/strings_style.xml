@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="style_title">gaya</string>
 
@@ -190,4 +190,25 @@
     <string name="style_terminal_built_in_hint">bawaan: terminal milik Nebulauncher, dengan keyboard ponsel seperti di aplikasi lain · untuk terminal yang dibuka mulai sekarang</string>
     <string name="style_android_widgets">widget android</string>
     <string name="style_android_widget_colors">warna material</string>
+<string name="style_theme">tema</string>
+    <string name="style_browse">jelajahi</string>
+    <string name="style_install">instal</string>
+    <string name="style_install_theme">instal tema</string>
+    <string name="style_install_hint">Repo GitHub sebuah tema. Tema ini menggantikan tema terinstal dengan nama yang sama.</string>
+    <string name="style_own_theme">tema buatanmu</string>
+    <string name="style_update">perbarui</string>
+    <string name="style_remove_theme_title">hapus %1$s?</string>
+    <string name="style_remove_theme_builtin">Perubahan yang kamu buat akan hilang; versi Omarchy tetap ada.</string>
+    <string name="style_themes_downloading">Tema Omarchy lainnya sedang diunduh dari github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_themes_not_installed">Tema Omarchy belum terinstal. Tema diunduh dari github.com/omacom/omarchy (~70 MB).</string>
+    <string name="style_downloading">mengunduh… %1$d MB</string>
+    <string name="style_failed">gagal: %1$s</string>
+    <string name="style_retry">coba lagi</string>
+    <string name="style_download_themes">unduh tema</string>
+
+    <string name="gestures_store">panel lain di toko</string>
+    <string name="style_launcher_icons">ikon launcher</string>
+    <string name="style_icons_smooth">halus</string>
+    <string name="style_icons_pixel">piksel</string>
+    <string name="style_wallpaper_store">lainnya di toko</string>
 </resources>

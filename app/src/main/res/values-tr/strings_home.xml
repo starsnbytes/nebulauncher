@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="home_edit">düzenle</string>
     <string name="home_edit_by_voice">sesle düzenle</string>
@@ -69,4 +69,12 @@
     <string name="home_android_widget_add">android bileşeni ekle</string>
     <string name="home_android_widget_set_up">kur</string>
     <string name="home_android_widget_unavailable">bileşen kullanılamıyor</string>
+<string name="home_browse_store">mağazaya göz at</string>
+    <string name="home_news_close">kapat</string>
+    <string name="home_news_off">haberleri bir daha gösterme</string>
+    <string name="home_news_days">gün</string>
+    <string name="home_news_hours">saat</string>
+    <string name="home_news_minutes">dk</string>
+    <string name="home_news_seconds">sn</string>
+    <string name="home_back_to_voice">sese dön</string>
 </resources>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_title">设置</string>
 
@@ -95,4 +95,64 @@
     <string name="settings_days_ago">%1$d 天前</string>
     <string name="permissions_brightness">屏幕亮度</string>
     <string name="permissions_brightness_uses">设置屏幕亮度和自动亮度 · 亮度小组件</string>
+<string name="settings_hall_of_fame">名人堂</string>
+    <string name="hall_of_fame_empty">还没有帖子</string>
+    <string name="hall_of_fame_offline">无法从 X 加载帖子</string>
+    <string name="hall_of_fame_intro">精选的社区主屏幕和酷炫配置。想让你的也出现在这里？在 X 上标记 %1$s。</string>
+
+    <string name="settings_widget_updates">小组件</string>
+    <string name="settings_launcher_updates">启动器</string>
+    <string name="settings_launcher_update_available">Google Play 上有新版 Nebulauncher</string>
+    <string name="settings_launcher_update_failed">Google Play 无法更新 Nebulauncher</string>
+    <string name="settings_launcher_update_github">GitHub 上的 Nebulauncher %1$s → %2$s</string>
+    <string name="settings_update_all">全部更新</string>
+    <string name="settings_store_unreachable">无法连接商店</string>
+    <string name="settings_updates_held">已修改，因此这里不更新：%1$s · 在商店里更新会覆盖你的修改</string>
+    <string name="permissions_screen_agent">锁屏与智能体</string>
+    <string name="permissions_screen_agent_uses">无障碍服务 · 双击即可锁屏 · Linux 中的智能体可读取屏幕、截屏，并在你允许的应用中点按和输入 · 语音气泡会显示在其他应用上方</string>
+    <string name="screen_agent_description">让 Nebulauncher 在你双击主屏幕或小组件请求时锁定屏幕。让 Nebulauncher 的 Linux 中的编程智能体读取屏幕内容、截屏，并在你允许某个应用后在其中点按和输入；对话期间还会在其他应用上方显示 Nebulauncher 的语音气泡。关闭后会清除你允许过的应用。</string>
+    <string name="backup_title">备份</string>
+    <string name="backup_subtitle">导出或导入主屏幕、小组件和外观</string>
+    <string name="backup_export">导出</string>
+    <string name="backup_left_out">文件中不含：linux 及其中的一切、已连接的设备，以及小组件中保存的密码和密钥。卸载启动器会删除它们。</string>
+    <string name="backup_exporting">正在导出…</string>
+    <string name="backup_exported">已导出</string>
+    <string name="backup_export_failed">导出失败：%1$s</string>
+    <string name="backup_import">导入</string>
+    <string name="backup_reading">正在读取文件…</string>
+    <string name="backup_restarting">正在重启…</string>
+    <string name="backup_cant_read">无法读取文件：%1$s</string>
+    <string name="backup_not_an_export">此文件不是 nebulauncher 的导出文件，或已损坏</string>
+    <string name="backup_newer">由较新的 nebulauncher %1$s 创建。请先更新此启动器。</string>
+    <string name="backup_confirm_title">导入此文件？</string>
+    <string name="backup_made">%1$s 由 nebulauncher %2$s 导出</string>
+    <string name="backup_imported">已导入</string>
+    <string name="backup_import_failed">导入失败。这里的一切保持原样。</string>
+    <string name="backup_no_picker">此手机没有文件选择器</string>
+    <string name="backup_export_about">将勾选的内容保存到一个文件，可导入到另一处安装的 nebulauncher（如 github 版）。</string>
+    <string name="backup_contents">文件内容：%1$s</string>
+    <string name="backup_part_home">主屏幕和小组件</string>
+    <string name="backup_part_home_about">页面、文件夹、小组件及其保存的值</string>
+    <string name="backup_part_style">外观</string>
+    <string name="backup_part_style_about">界面、手势、你自己的主题和背景</string>
+    <string name="backup_part_settings">其他设置</string>
+    <string name="backup_part_settings_about">语言、语音、编辑器</string>
+    <string name="backup_import_about">用文件中的内容替换这里的内容。你的其他小组件会保留。此操作无法撤消：要保留现有内容，请先导出。启动器会重启，打开的 linux 应用会关闭。</string>
+    <string name="backup_imported_todo">如果这是新安装，请重新设置：权限、将 nebulauncher 设为主屏幕应用、手机文件夹、动态壁纸、linux、已连接的设备、固定的快捷方式，以及小组件中的密码和密钥（如果没有导入）。</string>
+    <string name="backup_left_out_with_keys">文件中不含：linux 及其中的一切，以及已连接的设备。卸载启动器会删除它们。</string>
+    <string name="backup_part_keys">密码和密钥</string>
+    <string name="backup_part_keys_about">小组件中保存的，用你选择的密码保护</string>
+    <string name="backup_replaced">这些小组件两边都有。文件中的版本连同保存的值会替换你的：%1$s</string>
+    <string name="backup_password">密码</string>
+    <string name="backup_password_again">再次输入密码</string>
+    <string name="backup_password_new">选择密码</string>
+    <string name="backup_password_about">它保护文件中的密码和密钥。没有它就无法导入，也没有人能找回它。</string>
+    <string name="backup_password_import">文件中包含密码和密钥。请输入文件的密码；如果留空，则不导入它们。</string>
+    <string name="backup_password_wrong">密码错误</string>
+    <string name="backup_password_short">至少 %1$d 个字符</string>
+    <string name="backup_passwords_differ">两次密码不一致</string>
+    <string name="backup_part_linux_apps">linux 应用</string>
+    <string name="backup_part_linux_apps_about">你安装过的应用列表。导入后可在设置 › 软件包中重新安装。</string>
+    <string name="backup_part_none">无</string>
+    <string name="settings_packages_missing">缺少 %1$d 个。点按即可安装</string>
 </resources>

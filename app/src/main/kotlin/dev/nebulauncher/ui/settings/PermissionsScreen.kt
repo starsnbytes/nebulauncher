@@ -26,8 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.nebulauncher.net.LocalNetwork
 import dev.nebulauncher.R
-import dev.nebulauncher.system.ScreenLock
+import dev.nebulauncher.ScreenAgent
 import dev.nebulauncher.Runtime
+import dev.nebulauncher.system.declares
 import dev.nebulauncher.system.hasPermission
 import dev.nebulauncher.ui.ActionsRow
 import dev.nebulauncher.ui.BracketAction
@@ -101,7 +102,6 @@ fun PermissionsScreen(
         tick
         val sdk = Build.VERSION.SDK_INT
         val notifications = context.getSystemService(NotificationManager::class.java)
-        val accessibility: () -> Unit = { runCatching { context.startActivity(ScreenLock.settings()) } }
         val rows =
             listOfNotNull(
                 Permission(
@@ -125,41 +125,51 @@ fun PermissionsScreen(
                     askCalendar,
                     appDetails,
                 ),
-                Permission(
-                    R.string.permissions_steps,
-                    stringResource(R.string.permissions_steps_uses),
-                    context.hasPermission(Manifest.permission.ACTIVITY_RECOGNITION),
-                    askSteps,
-                    appDetails,
-                ),
-                Permission(
-                    R.string.permissions_call_log,
-                    stringResource(R.string.permissions_call_log_uses),
-                    context.hasPermission(Manifest.permission.READ_CALL_LOG),
-                    askCallLog,
-                    appDetails,
-                ),
-                Permission(
-                    R.string.permissions_sms,
-                    stringResource(R.string.permissions_sms_uses),
-                    context.hasPermission(Manifest.permission.READ_SMS) && context.hasPermission(Manifest.permission.SEND_SMS),
-                    askSms,
-                    appDetails,
-                ),
-                Permission(
-                    R.string.permissions_screen_lock,
-                    stringResource(R.string.permissions_screen_lock_uses),
-                    ScreenLock.on,
-                    accessibility,
-                    accessibility,
-                ),
-                Permission(
-                    R.string.permissions_brightness,
-                    stringResource(R.string.permissions_brightness_uses),
-                    runtime.widgets.modes.brightnessGranted,
-                    runtime.widgets.modes::openBrightnessSettings,
-                    runtime.widgets.modes::openBrightnessSettings,
-                ),
+                if (context.declares(Manifest.permission.ACTIVITY_RECOGNITION)) {
+                    Permission(
+                        R.string.permissions_steps,
+                        stringResource(R.string.permissions_steps_uses),
+                        context.hasPermission(Manifest.permission.ACTIVITY_RECOGNITION),
+                        askSteps,
+                        appDetails,
+                    )
+                } else {
+                    null
+                },
+                if (context.declares(Manifest.permission.READ_CALL_LOG)) {
+                    Permission(
+                        R.string.permissions_call_log,
+                        stringResource(R.string.permissions_call_log_uses),
+                        context.hasPermission(Manifest.permission.READ_CALL_LOG),
+                        askCallLog,
+                        appDetails,
+                    )
+                } else {
+                    null
+                },
+                if (context.declares(Manifest.permission.READ_SMS)) {
+                    Permission(
+                        R.string.permissions_sms,
+                        stringResource(R.string.permissions_sms_uses),
+                        context.hasPermission(Manifest.permission.READ_SMS) && context.hasPermission(Manifest.permission.SEND_SMS),
+                        askSms,
+                        appDetails,
+                    )
+                } else {
+                    null
+                },
+                if (ScreenAgent.declared(context)) {
+                    val accessibility: () -> Unit = { runCatching { context.startActivity(ScreenAgent.settings()) } }
+                    Permission(
+                        R.string.permissions_screen_agent,
+                        stringResource(R.string.permissions_screen_agent_uses),
+                        ScreenAgent.on,
+                        accessibility,
+                        accessibility,
+                    )
+                } else {
+                    null
+                },
                 Permission(
                     R.string.permissions_contacts,
                     stringResource(R.string.permissions_contacts_uses),
