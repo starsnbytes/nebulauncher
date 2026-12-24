@@ -23,6 +23,21 @@ fun Context.registerNotExported(
     return receiver
 }
 
+fun Context.registerExported(
+    filter: IntentFilter,
+    onReceive: (Intent) -> Unit,
+): BroadcastReceiver {
+    val receiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                c: Context,
+                intent: Intent,
+            ) = onReceive(intent)
+        }
+    if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED) else registerReceiver(receiver, filter)
+    return receiver
+}
+
 fun changeObserver(
     handler: Handler,
     changed: () -> Unit,

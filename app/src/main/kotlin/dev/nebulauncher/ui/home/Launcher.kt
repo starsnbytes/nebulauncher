@@ -1,5 +1,7 @@
 package dev.nebulauncher.ui.home
 
+import android.view.Display
+import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -10,9 +12,11 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -41,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -50,6 +55,8 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
@@ -87,6 +94,8 @@ import dev.nebulauncher.ui.settings.SetupScreen
 import dev.nebulauncher.ui.sharing.ShareWidgetScreen
 import dev.nebulauncher.ui.sharing.SharedWidgetScreen
 import dev.nebulauncher.graphics.drawWallpaper
+import dev.nebulauncher.graphics.decodeImage
+import dev.nebulauncher.system.PowerSaver
 import dev.nebulauncher.apps.AppHandlers
 import dev.nebulauncher.apps.AppHit
 import dev.nebulauncher.apps.open
@@ -134,10 +143,48 @@ private fun DesktopScreen(
         }
     }
 
+    val backgroundFile = runtime.presets.background
+    val spin = LauncherStyle.backgroundSpin
+    val hdr = LauncherStyle.backgroundHdr
+    val skyActive = !runtime.presets.liveWallpaperActive && backgroundFile != null && (spin > 0f || hdr)
+    @Suppress("DEPRECATION")
+    val hdrSupported =
+        remember {
+            if (Build.VERSION.SDK_INT >= 34) {
+                context.display?.hdrCapabilities?.supportedHdrTypes?.contains(Display.HdrCapabilities.HDR_TYPE_HDR10) == true
+            } else {
+                false
+            }
+        }
+    val hdrActive = skyActive && hdr && hdrSupported && !PowerSaver.on
+    val skyMotion = remember { SkyMotion() }
+    val skyImage by produceState<ImageBitmap?>(
+        initialValue = runtime.presets.wallpaper,
+        key1 = backgroundFile,
+        key2 = skyActive,
+    ) {
+        value =
+            if (skyActive) {
+                withContext(Dispatchers.IO) { backgroundFile?.let { decodeImage(it)?.asImageBitmap() } }
+            } else {
+                runtime.presets.wallpaper
+            }
+    }
+    SkyEffects(skyMotion, spin, skyActive)
+    val highlights by produceState<ImageBitmap?>(null, backgroundFile, hdrActive) {
+        value = if (hdrActive) withContext(Dispatchers.IO) { backgroundFile?.let { hdrHighlights(it) } } else null
+    }
+    HdrWindow(hdrActive)
+
     if (!runtime.presets.liveWallpaperActive) {
-        runtime.presets.wallpaper?.let { bmp ->
-            Canvas(Modifier.fillMaxSize().graphicsLayer()) {
-                drawWallpaper(bmp, state.wallpaperOffset)
+        val image = skyImage
+        if (skyActive && image != null) {
+            SkyLayer(image, skyMotion, Modifier.fillMaxSize(), highlights)
+        } else {
+            runtime.presets.wallpaper?.let { bmp ->
+                Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+                    drawWallpaper(bmp, state.wallpaperOffset)
+                }
             }
         }
     }
@@ -226,12 +273,34 @@ private fun DesktopScreen(
                 .drawerSwipe(state),
         )
     }
+    if (panelShown && skyActive) {
+        skyImage?.let { bmp ->
+            SkyLayer(
+                bmp,
+                skyMotion,
+                Modifier.fillMaxSize().graphicsLayer {
+                    alpha = state.drawer.value.coerceAtMost(1f)
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                },
+                highlights,
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = state.drawer.value.coerceAtMost(1f)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }
+                    .background(Palette.background.copy(alpha = 0.35f)),
+            )
+        }
+    }
     val locked = runtime.terminals.locked
     val side = homeSide()
     val railShown = side != null && !panelShown
     val barOnTop = side == null && LauncherStyle.promptOnTop
     val bottomShown = !railShown && (!runtime.terminals.typing || runtime.terminals.keyboardLeaving)
-    val barShown = bottomShown && (LauncherStyle.promptShown || panelShown)
+    val barShown = bottomShown && (if (panelShown) LauncherStyle.drawerBar else LauncherStyle.promptShown)
     val barHidden = bottomShown && !barShown
     val noBar = railShown || barHidden
     LaunchedEffect(state.promptRequest, noBar) {

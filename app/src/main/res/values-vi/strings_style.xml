@@ -243,4 +243,5 @@
     <string name="style_icons_smooth">mịn</string>
     <string name="style_icons_pixel">pixel</string>
     <string name="style_wallpaper_store">xem thêm trong cửa hàng</string>
+    <string name="style_bar_drawer">trong danh sách ứng dụng</string>
 </resources>

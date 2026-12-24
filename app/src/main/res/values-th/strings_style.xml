@@ -200,4 +200,5 @@
     <string name="style_icons_smooth">เรียบ</string>
     <string name="style_icons_pixel">พิกเซล</string>
     <string name="style_wallpaper_store">เพิ่มเติมในร้าน</string>
+    <string name="style_bar_drawer">ในลิ้นชักแอป</string>
 </resources>

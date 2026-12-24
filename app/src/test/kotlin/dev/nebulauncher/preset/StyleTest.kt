@@ -309,14 +309,25 @@ class StyleTest {
     }
 
     @Test fun barSettingsArePerPreset() {
-        val t = mapOf<String, Any>("bar.shown" to false, "bar.position" to "top", "bar.agent" to false, "bar.frost" to true, "bar.text-size" to 18.0)
+        val t = mapOf<String, Any>("bar.shown" to false, "bar.in-drawer" to false, "bar.position" to "top", "bar.agent" to false, "bar.frost" to true, "bar.text-size" to 18.0)
         val style = StyleFile.perPreset(t)
         assertFalse(style[Style.BAR_SHOWN])
+        assertFalse(style[Style.BAR_IN_DRAWER])
         assertEquals("top", style[Style.BAR_POSITION])
         assertFalse(style[Style.BAR_AGENT])
         assertEquals(true, style[Style.BAR_FROST])
         assertEquals(t, StyleFile.encodePerPreset(style).filterKeys { it != "version" })
         assertTrue(StyleFile.samePerPreset(Style(), StyleFile.perPreset(emptyMap())))
+    }
+
+    @Test fun backgroundMotionSettingsArePerPreset() {
+        val t = mapOf<String, Any>(Style.BACKGROUND_SPIN.key to 0.15, Style.BACKGROUND_HDR.key to true)
+        val style = StyleFile.perPreset(t)
+        assertEquals(0.15, style[Style.BACKGROUND_SPIN], 0.0)
+        assertTrue(style[Style.BACKGROUND_HDR])
+        assertEquals(t, StyleFile.encodePerPreset(style).filterKeys { it != StyleFile.VERSION_KEY })
+        assertFalse(StyleFile.perPreset(emptyMap())[Style.BACKGROUND_HDR])
+        assertEquals(0.0, StyleFile.perPreset(emptyMap())[Style.BACKGROUND_SPIN], 0.0)
     }
 
     @Test fun defaultsTextShowsWhatTheBarFollows() {

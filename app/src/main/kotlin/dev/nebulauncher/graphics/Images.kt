@@ -124,6 +124,23 @@ fun decodeForScreen(
     }.getOrNull()
 }
 
+fun decodeImage(
+    file: File,
+    maxSide: Int = 4096,
+    hardware: Boolean = true,
+): Bitmap? =
+    runCatching {
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            val (w, h) = info.size.width to info.size.height
+            val longest = maxOf(w, h)
+            if (longest > maxSide) {
+                val scale = maxSide.toFloat() / longest
+                decoder.setTargetSize((w * scale).roundToInt(), (h * scale).roundToInt())
+            }
+            decoder.allocator = if (hardware) ImageDecoder.ALLOCATOR_HARDWARE else ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+    }.getOrNull()
+
 class WallpaperPosition(
     val scale: Float,
     val x: Float,

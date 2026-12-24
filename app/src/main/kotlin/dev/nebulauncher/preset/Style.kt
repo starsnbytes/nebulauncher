@@ -198,6 +198,8 @@ class Style(
 
         val PRESET = Setting.Name("preset", "The preset, by its folder name in ~/.config/nebulauncher/presets. Unset: \"default\". Picking another saves what changed into the one left first.")
         val BACKGROUND = Setting.Name("background", "A file name from the preset's backgrounds/ (default's when it has none). Home doesn't show it while wallpaper names an animated one. Unset: the first.")
+        val BACKGROUND_SPIN = Setting.Number("home.background-spin", 0.0, 0.0..1.0, "How fast home's background image turns, in degrees a second; 0 keeps it still. It turns around the center and covers the screen.")
+        val BACKGROUND_HDR = Setting.Flag("home.background-hdr", false, "Show the background's highlights in HDR on HDR-capable displays, with a capped HDR headroom; it is off while Android's battery saver is on.")
 
         val APP_TILES = Setting.Flag("home.app-tiles", true, "Apps on home in a tile like a widget; false draws bare icons on the wallpaper.")
         val RECENT_APPS = Setting.Flag("home.recent-apps", true, "The strip of recently used apps above the prompt bar; what it shows is the file home.strip names in the widgets folder.")
@@ -283,7 +285,13 @@ class Style(
             Setting.Flag(
                 "bar.shown",
                 true,
-                "The prompt bar on home; false hides it there, and it shows only while the app drawer is open, for search. Swiping up still opens the drawer, and home's pages take the bar's room.",
+                "The prompt bar on home; false hides it there, and it shows while the app drawer is open if bar.in-drawer is on, for search. Swiping up still opens the drawer, and home's pages take the bar's room.",
+            )
+        val BAR_IN_DRAWER =
+            Setting.Flag(
+                "bar.in-drawer",
+                true,
+                "The prompt bar while the app drawer is open, where it finds apps and asks the agent; false hides it there.",
             )
         val BAR_POSITION =
             Setting.Choice(
@@ -402,11 +410,11 @@ object StyleFile {
         )
 
     val PROMPT_BAR: List<Setting<*>> =
-        with(Style) { listOf(BAR_SHOWN, BAR_POSITION, BAR_FILE, BAR_HINT, BAR_HEIGHT, BAR_TEXT_SIZE, BAR_OPACITY, BAR_FROST, BAR_BORDER, BAR_BORDER_WIDTH, BAR_CORNERS, BAR_AGENT) }
+        with(Style) { listOf(BAR_SHOWN, BAR_IN_DRAWER, BAR_POSITION, BAR_FILE, BAR_HINT, BAR_HEIGHT, BAR_TEXT_SIZE, BAR_OPACITY, BAR_FROST, BAR_BORDER, BAR_BORDER_WIDTH, BAR_CORNERS, BAR_AGENT) }
 
     val ALL: List<Setting<*>> =
         with(Style) {
-            listOf(PRESET, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, STRIP_FILE, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED, ANDROID_WIDGET_FRAME, ANDROID_WIDGET_COLORS) +
+            listOf(PRESET, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, BACKGROUND_SPIN, BACKGROUND_HDR, APP_TILES, RECENT_APPS, STRIP_FILE, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED, ANDROID_WIDGET_FRAME, ANDROID_WIDGET_COLORS) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, KEYBAR_FILE, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE) +
                 PROMPT_BAR + listOf(STATUS_BAR_SHOWN, NAVIGATION_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
         }
@@ -418,7 +426,7 @@ object StyleFile {
 
     val PER_PRESET: List<Setting<*>> =
         with(Style) {
-            listOf(BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, STRIP_FILE, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED, ANDROID_WIDGET_FRAME, ANDROID_WIDGET_COLORS) +
+            listOf(BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, BACKGROUND_SPIN, BACKGROUND_HDR, APP_TILES, RECENT_APPS, STRIP_FILE, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED, ANDROID_WIDGET_FRAME, ANDROID_WIDGET_COLORS) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, KEYBAR_FILE, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE) +
                 PROMPT_BAR + listOf(STATUS_BAR_SHOWN, NAVIGATION_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_FONT, TERMINAL_SPLASH, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
         }

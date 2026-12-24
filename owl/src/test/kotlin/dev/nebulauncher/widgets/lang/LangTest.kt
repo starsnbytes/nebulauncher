@@ -1254,6 +1254,14 @@ class LangTest {
         assertTrue(compileError(src.replace("owl: 34", "owl: 33")).contains("android.wifi needs owl 34"))
     }
 
+    @Test fun androidScreen() {
+        val src = "widget {\n meta { owl: 34 }\n source scr = android.screen\n Text { text: scr.on ? \"on\" : \"off\" } }"
+        val p = Compiler.compile(src)
+        assertEquals("android.screen", (p.globals.single() as Global.Source).kind)
+        assertTrue(!p.needsLinux)
+        assertTrue(compileError(src.replace("owl: 34", "owl: 33")).contains("android.screen needs owl 34"))
+    }
+
     @Test fun androidPower() {
         val p = Compiler.compile("widget {\n meta { owl: 15 }\n source p = android.power every 2s\n Text { text: p.current + \" mA \" + p.watts + \" W\" } }")
         val s = p.globals.first() as Global.Source

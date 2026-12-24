@@ -45,6 +45,7 @@ import dev.nebulauncher.linux.Proot
 import dev.nebulauncher.linux.ShellPool
 import dev.nebulauncher.linux.ShellResult
 import dev.nebulauncher.widgets.runtime.SecretBox
+import dev.nebulauncher.widgets.runtime.ScreenMonitor
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.resume
 import kotlin.concurrent.thread
@@ -280,6 +281,7 @@ class WidgetServices(
             "volume" -> volume.value()
             "alarm" -> alarm.value()
             "modes" -> modes.value()
+            "screen" -> ScreenMonitor.current()
             "sim" -> sim.value()
             "wifi" -> wifi.value()
             "airpods" -> airpods.value()
@@ -304,6 +306,7 @@ class WidgetServices(
             "volume" -> volume.updates()
             "alarm" -> alarm.updates()
             "modes" -> modes.updates()
+            "screen" -> ScreenMonitor.updates()
             "sim" -> sim.updates()
             "wifi" -> wifi.updates()
             "motion" -> motion.updates()

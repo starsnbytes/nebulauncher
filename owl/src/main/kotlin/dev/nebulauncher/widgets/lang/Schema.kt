@@ -144,7 +144,7 @@ internal val SINCE =
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
         mapOf(WALLPAPER_FILE to 32) +
         listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
-        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask", "android.modes.brightnessGranted", "brightness", WIDGET_TILE, POPUP_CENTER, "android.wifi", "pixelIcons").associateWith { 34 }
+        listOf(BAR_FILE, "android.bar", "bar", "android.drawer.ask", "android.modes.brightnessGranted", "brightness", WIDGET_TILE, POPUP_CENTER, "android.wifi", "pixelIcons", "android.screen").associateWith { 34 }
 
 internal const val RTL_LEVEL = 27
 
@@ -273,7 +273,7 @@ internal val BAR_PRESS = setOf("submit", "focus")
 
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps", "brightness")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "wifi", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar", "acceleration", "environment", "compass", "steps")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "wifi", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "bar", "acceleration", "environment", "compass", "steps", "screen")
 
 internal class Words(
     val words: Set<String>,

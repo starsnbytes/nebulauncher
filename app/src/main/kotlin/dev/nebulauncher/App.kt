@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import dev.nebulauncher.system.AppLanguage
 import dev.nebulauncher.system.PowerSaver
+import dev.nebulauncher.widgets.runtime.ScreenMonitor
 import dev.nebulauncher.widgets.lang.MeshKernels
 import dev.nebulauncher.widgets.render.NativeMeshKernel
 
@@ -16,6 +17,7 @@ class App : Application() {
         super.onCreate()
         MeshKernels.kernel = NativeMeshKernel
         PowerSaver.start(this)
+        ScreenMonitor.start(this)
     }
 
     override fun attachBaseContext(base: Context) {

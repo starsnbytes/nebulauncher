@@ -132,6 +132,10 @@ object LauncherStyle {
 
     val parallax get() = style[Style.PARALLAX]
 
+    val backgroundSpin get() = style[Style.BACKGROUND_SPIN].toFloat()
+
+    val backgroundHdr get() = style[Style.BACKGROUND_HDR]
+
     val pageTurn get() = style[Style.PAGE_TURN]
 
     val homePage get() = style[Style.HOME_PAGE]
@@ -163,6 +167,8 @@ object LauncherStyle {
     ): Shape = if (scale == 0f) RectangleShape else RoundedCornerShape(radius * scale)
 
     val promptShown get() = style[Style.BAR_SHOWN]
+
+    val drawerBar get() = style[Style.BAR_IN_DRAWER]
 
     val promptOnTop get() = style[Style.BAR_POSITION] == "top"
 

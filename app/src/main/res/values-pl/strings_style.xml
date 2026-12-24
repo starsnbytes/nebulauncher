@@ -249,4 +249,5 @@
     <string name="style_icons_smooth">gładkie</string>
     <string name="style_icons_pixel">pikselowe</string>
     <string name="style_wallpaper_store">więcej w sklepie</string>
+    <string name="style_bar_drawer">w szufladzie aplikacji</string>
 </resources>

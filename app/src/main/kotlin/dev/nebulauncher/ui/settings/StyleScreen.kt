@@ -571,6 +571,7 @@ private fun PromptBarSection(
     val style = runtime.style
     Heading(R.string.style_prompt_bar)
     Flag(R.string.style_bar_on_home, R.string.style_shown, R.string.style_hidden, style, Style.BAR_SHOWN)
+    Flag(R.string.style_bar_drawer, R.string.style_shown, R.string.style_hidden, style, Style.BAR_IN_DRAWER)
     ChoiceOption(R.string.style_bar_position, listOf(R.string.style_bar_bottom to "bottom", R.string.style_bar_top to "top"), Style.BAR_POSITION, style)
     BarContentsOption(runtime, onAgent)
     HintOption(style)

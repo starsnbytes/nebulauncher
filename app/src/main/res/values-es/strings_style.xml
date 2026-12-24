@@ -214,4 +214,5 @@
     <string name="style_icons_smooth">suaves</string>
     <string name="style_icons_pixel">píxel</string>
     <string name="style_wallpaper_store">más en la tienda</string>
+    <string name="style_bar_drawer">en el cajón de apps</string>
 </resources>
