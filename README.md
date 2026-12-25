@@ -16,6 +16,8 @@ Arch Linux ARM system next to your phone apps. No root needed.
 - 🔕 **Quiet**: no update check, announcements or GitHub chips.
 - 🚫 **No store**: widgets and apps are your own files, not installed from a marketplace; pass widgets on as links or
   QR codes.
+- 🎙️ **No mic**: the voice features are gone, so the launcher doesn't use or ask for the microphone; prompts are typed
+  into the bar.
 - 🩹 **Fixes**: a handful of bug fixes and pull requests from Omalauncher's contributors that aren't in Omalauncher yet.
 
 ## 🚀 Features
